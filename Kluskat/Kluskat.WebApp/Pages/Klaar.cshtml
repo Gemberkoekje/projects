@@ -2,16 +2,17 @@
 @model KlaarModel
 @{
     ViewData["Title"] = "Tot later · Kluskat";
+    var dier = Aanmelding.Dier(User);
 }
 
 <div class="kat-plek">
     <span class="zzz" aria-hidden="true">z<span>z</span><span>z</span></span>
-    @KatSprite.Html(KatHouding.Slaap, Model.Profiel.Vorm, Model.Profiel.Accessoire)
+    @DierSprite.Html(dier, KatHouding.Slaap, Model.Profiel.Vorm, Model.Profiel.Accessoire)
 </div>
 
 <section class="kaart leeg">
     <h1>Goed gedaan</h1>
-    <p>Tot later. De kat houdt de boel in de gaten.</p>
+    <p>Tot later. @Weergave.HetDier(dier) houdt de boel in de gaten.</p>
 </section>
 
 <div class="knoppen">

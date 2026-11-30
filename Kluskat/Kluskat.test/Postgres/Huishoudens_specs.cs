@@ -99,6 +99,27 @@ public sealed class Huishoudens_specs : IAsyncDisposable
     }
 
     [Test]
+    public async Task invites_and_pairs_are_found_by_token_inviter_and_either_side()
+    {
+        using var store = DocumentStore.For(o => MartenOpties.Instellen(o, NieuweDatabase()));
+        var uitnodigingen = new MartenUitnodigingStore(store);
+        var maatschappen = new MartenMaatschapStore(store);
+        var arie = GebruikerId.Next();
+        var sanne = GebruikerId.Next();
+        var uitnodiging = Uitnodiging.Nieuw(arie, Nu);
+        await uitnodigingen.OpslaanAsync(uitnodiging);
+        await maatschappen.ToevoegenAsync(new Maatschap { Id = Guid.NewGuid(), A = (Guid)(Uuid)arie, B = (Guid)(Uuid)sanne, Sinds = Nu });
+
+        (await uitnodigingen.LadenAsync(uitnodiging.Id)).Value.Van.Should().Be((Guid)(Uuid)arie);
+        (await uitnodigingen.LadenAsync("verzonnen")).IsValid.Should().BeFalse();
+        (await uitnodigingen.VanAsync(arie)).Should().ContainSingle();
+        (await uitnodigingen.VanAsync(sanne)).Should().BeEmpty();
+        (await maatschappen.VanAsync(arie)).Should().ContainSingle();
+        (await maatschappen.VanAsync(sanne)).Should().ContainSingle();
+        (await maatschappen.VanAsync(GebruikerId.Next())).Should().BeEmpty();
+    }
+
+    [Test]
     public async Task the_one_user_data_moves_to_the_owner_and_stays_playable()
     {
         var database = NieuweDatabase();

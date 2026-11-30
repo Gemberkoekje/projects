@@ -1,7 +1,8 @@
 @page
 @model ProfielModel
 @{
-    ViewData["Title"] = "De kat · Kluskat";
+    ViewData["Title"] = "Je profiel · Kluskat";
+    var dier = Aanmelding.Dier(User);
     var stand = Model.Profiel.Spelstand;
     var vorm = Model.Profiel.Vorm;
     var behaald = Model.AlleTrofeeen.Count(Model.Behaald);
@@ -17,7 +18,7 @@
 }
 
 <div class="kat-plek">
-    @KatSprite.Html(KatHouding.Zit, vorm, Model.Profiel.Accessoire)
+    @DierSprite.Html(dier, KatHouding.Zit, vorm, Model.Profiel.Accessoire)
 </div>
 
 <section class="kaart profiel-kaart">
@@ -39,6 +40,47 @@
     </p>
 </section>
 
+@if (Model.Maatjes.MagUitnodigen || Model.Maatjes.Maatjes.Count > 0)
+{
+    var geenMaatjes = Model.Maatjes.Maatjes.Count == 0;
+    <section class="kaart maatjes">
+        <h2>Maatjes</h2>
+        @foreach (var maatje in Model.Maatjes.Maatjes)
+        {
+            <div class="maatje-regel">
+                @DierSprite.Kopje(maatje.Dier)
+                <div>
+                    <strong>@maatje.Naam</strong>
+                    <small>@Weergave.MetEen(maatje.Dier) · sinds @Weergave.DatumLang(maatje.Sinds)</small>
+                </div>
+            </div>
+        }
+        @if (Model.Maatjes.MagUitnodigen && Model.Maatjes.HeeftOpenUitnodiging)
+        {
+            <p>Stuur deze link door. Hij werkt één keer, tot @Weergave.DatumLang(Model.Maatjes.OpenUitnodiging.VerlooptOp).</p>
+            <input id="uitnodiging-link" class="link-veld" type="url" readonly value="@Model.UitnodigingLink" aria-label="Uitnodigingslink" />
+            <div class="knoppen-rij deelknoppen">
+                <button type="button" class="knop knop-zacht" data-kopieer="uitnodiging-link">Kopiëren</button>
+                <button type="button" class="knop knop-hoofd" data-deel="uitnodiging-link" hidden>Delen</button>
+            </div>
+            <form method="post" asp-page-handler="Intrekken" class="hint links">
+                <input type="hidden" name="token" value="@Model.Maatjes.OpenUitnodiging.Id" />
+                Toch niet? <button type="submit" class="tekstknop inline">Intrekken</button>
+            </form>
+        }
+        else if (Model.Maatjes.MagUitnodigen)
+        {
+            @if (geenMaatjes)
+            {
+                <p>Nodig iemand uit om ook met Kluskat te beginnen, met een eigen kat of konijn en een eigen lijst. Jullie lijsten blijven gescheiden.</p>
+            }
+            <form method="post" asp-page-handler="Uitnodigen">
+                <button type="submit" class="knop @(geenMaatjes ? "knop-hoofd" : "knop-zacht")">@(geenMaatjes ? "Maak een uitnodiging" : "Nog iemand uitnodigen")</button>
+            </form>
+        }
+    </section>
+}
+
 <section class="kaart">
     <h2>De kast</h2>
     <div class="kast">
@@ -49,7 +91,7 @@
             <form method="post" asp-page-handler="Aantrekken" class="kast-vak @(open ? "" : "dicht") @(gekozen ? "gekozen" : "")">
                 <input type="hidden" name="accessoire" value="@accessoire" />
                 <button type="submit" disabled="@(!open || gekozen)" aria-pressed="@(gekozen ? "true" : "false")">
-                    @KatSprite.Html(KatHouding.Zit, vorm, accessoire)
+                    @DierSprite.Html(dier, KatHouding.Zit, vorm, accessoire)
                     <span>@(open ? Weergave.AccessoireNaam(accessoire) : $"level {level}")</span>
                 </button>
             </form>
@@ -72,3 +114,7 @@
         }
     </ul>
 </section>
+
+@section Scripts {
+    <script src="~/js/uitnodiging.js" asp-append-version="true"></script>
+}

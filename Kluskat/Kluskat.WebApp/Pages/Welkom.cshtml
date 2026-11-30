@@ -1,0 +1,37 @@
+@page
+@model WelkomModel
+@{
+    ViewData["Title"] = "Welkom · Kluskat";
+}
+
+<div class="titel">
+    <h1>@(string.IsNullOrWhiteSpace(Model.Naam) ? "Welkom!" : $"Welkom, {Model.Naam}!")</h1>
+    <p>Wie helpt jou met je klusjes?</p>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.Fout))
+{
+    <p class="melding melding-fout" role="alert">@Model.Fout</p>
+}
+
+<form method="post" class="formulier welkom">
+    <fieldset class="keuze">
+        <legend class="verborgen">Kies je dier</legend>
+        <label class="keuze-vak">
+            <input type="radio" name="Dier" value="@Dier.Kat" checked="@(Model.Dier == Dier.Kat)" required />
+            @DierSprite.Html(Dier.Kat, KatHouding.Zit, KatVorm.Kitten)
+            <span>Kat</span>
+        </label>
+        <label class="keuze-vak">
+            <input type="radio" name="Dier" value="@Dier.Konijn" checked="@(Model.Dier == Dier.Konijn)" required />
+            @DierSprite.Html(Dier.Konijn, KatHouding.Zit, KatVorm.Kitten)
+            <span>Konijn</span>
+        </label>
+    </fieldset>
+
+    <label for="naam">Hoe heet je in Kluskat?</label>
+    <input id="naam" asp-for="Naam" maxlength="@WelkomAfrondenHandler.MaxNaamLengte" autocomplete="given-name" required />
+
+    <button type="submit" class="knop knop-hoofd">Beginnen</button>
+    <p class="hint">Je begint met een korte lijst die je op Beheer aanpast.</p>
+</form>

@@ -29,12 +29,12 @@ public sealed class AccessoireKiezenHandler(
 
         if (command.Accessoire != Accessoire.None && !gegevens.Spelstand(Clock.UtcNow()).Accessoires.Contains(command.Accessoire))
         {
-            return Result.WithMessages(ValidationMessage.Error("Die heeft de kat nog niet verdiend."));
+            return Result.WithMessages(ValidationMessage.Error("Die is nog niet verdiend."));
         }
 
         await profielen.OpslaanAsync(gegevens.Profiel with { Accessoire = command.Accessoire }, cancellationToken);
 
-        logger.LogInformation("De kat draagt nu {Accessoire}.", command.Accessoire);
+        logger.LogInformation("Het dier draagt nu {Accessoire}.", command.Accessoire);
         return Result.OK;
     }
 }

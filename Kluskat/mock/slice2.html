@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kluskat slice 2 mock</title>
+<link rel="stylesheet" href="../Kluskat.WebApp/wwwroot/css/site.css">
+<style>
+    body { display: block; padding: 24px 16px 48px; }
+    .uitleg { max-width: 1520px; margin: 0 auto 20px; }
+    .uitleg h1 { font-size: 26px; font-weight: 900; }
+    .uitleg p { margin: 6px 0 0; color: var(--zacht); }
+    .telefoons { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; max-width: 1560px; margin: 0 auto; }
+    .stuk { width: 360px; max-width: 100%; }
+    .stuk > h2 { font-size: 15px; font-weight: 900; margin: 0 0 4px; }
+    .stuk > p { margin: 0 0 10px; font-size: 14px; color: var(--zacht); min-height: 40px; }
+    .telefoon { border: 3px solid var(--rand); border-radius: 34px; background: var(--bg); padding: 18px 16px; height: 610px; overflow: hidden; }
+    .telefoon .scherm { min-height: 100%; max-width: none; gap: 14px; }
+    .telefoon .scherm.boven { justify-content: flex-start; }
+    .kat-plek .kat { width: 120px; }
+    .klein-profiel { display: flex; align-items: center; gap: 12px; }
+    .klein-profiel .kat { width: 78px; }
+    .klein-profiel h1 { font-size: 22px; font-weight: 900; }
+    .klein-profiel p { margin: 0; color: var(--zacht); font-size: 14px; }
+    .kaart h2 { font-size: 19px; font-weight: 900; margin-bottom: 6px; }
+    .kaart > p { margin: 0 0 12px; color: var(--zacht); font-size: 15px; }
+    .link-veld { font-size: 14px; padding: 10px 12px; margin-bottom: 10px; }
+    .kaart .knoppen-rij .knop, .kaart .knop { font-size: 16px; padding: 12px; }
+    .maatje-regel { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--rand); }
+    .maatje-regel .kopje { width: 34px; image-rendering: pixelated; }
+    .maatje-regel strong { font-weight: 900; }
+    .maatje-regel small { color: var(--zacht); display: block; }
+    .stip-regel { font-size: 14px; color: var(--zacht); margin: 8px 0 0; }
+    .titel { text-align: center; }
+    .titel h1 { font-size: 26px; font-weight: 900; }
+    .titel p { margin: 4px 0 0; color: var(--zacht); }
+    .vel { max-width: 1520px; margin: 36px auto 0; }
+    .vel h2 { font-size: 19px; font-weight: 900; margin-bottom: 4px; }
+    .vel > p { margin: 0 0 8px; color: var(--zacht); }
+    .vel .rij { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; margin: 10px 0 18px; }
+    .vel figure { margin: 0; text-align: center; font-size: 13px; font-weight: 800; color: var(--zacht); }
+    .vel .kat { width: 117px; }
+    .icoon { width: 96px; height: 96px; border-radius: 22px; background: #fbf4ea; border: 2px solid var(--rand); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .icoon .kat { width: 78px; }
+</style>
+<script src="sprites.js"></script>
+</head>
+<body>
+
+<div class="uitleg">
+    <h1>Kluskat slice 2: uitnodigen en het konijn</h1>
+    <p>Mock, 30 november 2026. Echte Kluskat-CSS. Het welkomstscherm ("Arie nodigt je uit") en "Wie helpt jou?" zijn al goedgekeurd en staan hier niet opnieuw.</p>
+</div>
+
+<div class="telefoons">
+
+    <section class="stuk">
+        <h2>1 · Je profiel: een maatje uitnodigen</h2>
+        <p>Een nieuwe kaart onder het profiel, alleen voor jou (de eigenaar). Nog niemand uitgenodigd.</p>
+        <div class="telefoon"><main class="scherm boven">
+            <a class="tekstknop" style="text-align:left;margin:0;padding:0">← terug naar je klus</a>
+            <section class="kaart klein-profiel">
+                <span data-dier="kat zit volwassen feestmuts"></span>
+                <div><h1>Level 4</h1><p>300 XP · 19 klussen</p></div>
+            </section>
+            <section class="kaart">
+                <h2>Maatjes</h2>
+                <p>Nodig iemand uit om ook met Kluskat te beginnen, met een eigen kat of konijn en een eigen lijst. Jullie lijsten blijven gescheiden.</p>
+                <a class="knop knop-hoofd">Maak een uitnodiging</a>
+            </section>
+            <section class="kaart"><h2>De kast</h2><p>…</p></section>
+        </main></div>
+    </section>
+
+    <section class="stuk">
+        <h2>2 · De link is gemaakt</h2>
+        <p>Je stuurt hem zelf door. "Delen" opent op je telefoon het deelmenu (WhatsApp, mail…).</p>
+        <div class="telefoon"><main class="scherm boven">
+            <a class="tekstknop" style="text-align:left;margin:0;padding:0">← terug naar je klus</a>
+            <section class="kaart klein-profiel">
+                <span data-dier="kat zit volwassen feestmuts"></span>
+                <div><h1>Level 4</h1><p>300 XP · 19 klussen</p></div>
+            </section>
+            <section class="kaart">
+                <h2>Maatjes</h2>
+                <p>Stuur deze link door. Hij werkt één keer, tot maandag 7 december.</p>
+                <input class="link-veld" readonly value="https://kluskat.gemberkoekje.nl/Uitnodiging/q8Zr2kT0bW">
+                <div class="knoppen-rij"><a class="knop knop-zacht">Kopiëren</a><a class="knop knop-hoofd">Delen</a></div>
+                <p class="stip-regel">Toch niet? <a class="tekstknop" style="display:inline;padding:0">Intrekken</a></p>
+            </section>
+        </main></div>
+    </section>
+
+    <section class="stuk">
+        <h2>3 · Zodra ze meedoet</h2>
+        <p>De link is op; je maatje staat in de lijst. Aanmoedigen komt in slice 3.</p>
+        <div class="telefoon"><main class="scherm boven">
+            <a class="tekstknop" style="text-align:left;margin:0;padding:0">← terug naar je klus</a>
+            <section class="kaart klein-profiel">
+                <span data-dier="kat zit volwassen feestmuts"></span>
+                <div><h1>Level 4</h1><p>300 XP · 19 klussen</p></div>
+            </section>
+            <section class="kaart">
+                <h2>Maatjes</h2>
+                <div class="maatje-regel">
+                    <span data-dier="konijn zit jong - kop"></span>
+                    <div><strong>Sanne</strong><small>met een konijn · sinds 1 december</small></div>
+                </div>
+                <a class="knop knop-zacht" style="margin-top:12px">Nog iemand uitnodigen</a>
+            </section>
+        </main></div>
+    </section>
+
+    <section class="stuk">
+        <h2>4 · Een oude link</h2>
+        <p>Al gebruikt, ingetrokken of verlopen: één vriendelijk scherm voor alle drie.</p>
+        <div class="telefoon"><main class="scherm">
+            <div class="kat-plek"><span class="zzz" aria-hidden="true">z<span>z</span><span>z</span></span><span data-dier="kat slaap volwassen"></span></div>
+            <div class="titel"><h1>Deze link werkt niet meer</h1><p>Hij is al gebruikt, ingetrokken of verlopen. Vraag Arie om een nieuwe.</p></div>
+            <div class="knoppen"><a class="knop knop-zacht">Over Kluskat</a></div>
+        </main></div>
+    </section>
+
+</div>
+
+<section class="vel">
+    <h2>Het konijn: de hele kast</h2>
+    <p>Dezelfde zeven accessoires als de kat, op dezelfde levels; de hoeden staan tussen de oren, het bloemetje op een oor.</p>
+    <div class="rij">
+        <figure><span data-dier="konijn zit volwassen feestmuts"></span><figcaption>feestmuts · lv 2</figcaption></figure>
+        <figure><span data-dier="konijn zit volwassen strikje"></span><figcaption>strikje · lv 4</figcaption></figure>
+        <figure><span data-dier="konijn zit volwassen bril"></span><figcaption>bril · lv 6</figcaption></figure>
+        <figure><span data-dier="konijn zit volwassen bloem"></span><figcaption>bloemetje · lv 8</figcaption></figure>
+        <figure><span data-dier="konijn zit volwassen sjaal"></span><figcaption>sjaal · lv 10</figcaption></figure>
+        <figure><span data-dier="konijn zit volwassen koksmuts"></span><figcaption>koksmuts · lv 12</figcaption></figure>
+        <figure><span data-dier="konijn zit majesteit kroon"></span><figcaption>kroon · lv 15</figcaption></figure>
+    </div>
+    <div class="rij">
+        <figure><span data-dier="konijn zit jong bril"></span><figcaption>konijntje + bril</figcaption></figure>
+        <figure><span data-dier="konijn blij jong sjaal"></span><figcaption>konijntje, blij</figcaption></figure>
+        <figure><span data-dier="kat zit volwassen bril"></span><figcaption>(kat + bril)</figcaption></figure>
+        <figure><span data-dier="kat zit volwassen koksmuts"></span><figcaption>(kat + koksmuts)</figcaption></figure>
+    </div>
+    <h2>Het pictogram op het beginscherm</h2>
+    <p>Wie een konijn kiest, krijgt "Kluskonijn" met een konijn als app op het beginscherm; zelfde adres.</p>
+    <div class="rij">
+        <figure><div class="icoon"><span data-dier="kat zit volwassen"></span></div><figcaption>Kluskat</figcaption></figure>
+        <figure><div class="icoon"><span data-dier="konijn zit volwassen"></span></div><figcaption>Kluskonijn</figcaption></figure>
+    </div>
+</section>
+
+</body>
+</html>

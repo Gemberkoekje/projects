@@ -1,0 +1,99 @@
+@page "{token}"
+@model UitnodigingModel
+@{
+    ViewData["Title"] = "Uitnodiging · Kluskat";
+}
+
+@if (!Model.IsOpen)
+{
+    <div class="kat-plek">
+        <span class="zzz" aria-hidden="true">z<span>z</span><span>z</span></span>
+        @DierSprite.Html(Model.Uitnodiging.VanDier, KatHouding.Slaap)
+    </div>
+
+    <div class="titel">
+        <h1>Deze link werkt niet meer</h1>
+        <p>
+            Hij is al gebruikt, ingetrokken of verlopen.
+            @(string.IsNullOrWhiteSpace(Model.Uitnodiging.VanNaam) ? "Vraag om een nieuwe." : $"Vraag {Model.Uitnodiging.VanNaam} om een nieuwe.")
+        </p>
+    </div>
+
+    <div class="knoppen">
+        <a class="knop knop-zacht" asp-page="/Over">Over Kluskat</a>
+    </div>
+}
+else if (Model.IsAangemeld && Model.IsEigen)
+{
+    <div class="kat-plek">
+        @DierSprite.Html(Model.Uitnodiging.VanDier, KatHouding.Zit)
+    </div>
+
+    <div class="titel">
+        <h1>Dit is je eigen uitnodiging</h1>
+        <p>Stuur de link door aan wie je wilt uitnodigen. Hij werkt één keer.</p>
+    </div>
+
+    <div class="knoppen">
+        <a class="knop knop-zacht" asp-page="/Profiel">Naar je profiel</a>
+    </div>
+}
+else if (Model.IsAangemeld)
+{
+    <div class="duo">
+        @DierSprite.Html(Model.Uitnodiging.VanDier, KatHouding.Zit)
+        @DierSprite.Html(Aanmelding.Dier(User), KatHouding.Zit)
+    </div>
+
+    <div class="titel">
+        <h1>@Model.VanNaam nodigt je uit</h1>
+        <p>Je bent aangemeld als @User.Identity?.Name.</p>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.Fout))
+    {
+        <p class="melding melding-fout" role="alert">@Model.Fout</p>
+    }
+
+    <form method="post" asp-page-handler="Aannemen" asp-route-token="@Model.Uitnodiging.Token" class="knoppen">
+        <button type="submit" class="knop knop-hoofd">Maatjes worden</button>
+    </form>
+}
+else
+{
+    <div class="duo">
+        @DierSprite.Html(Dier.Kat, KatHouding.Zit)
+        @DierSprite.Html(Dier.Konijn, KatHouding.Zit)
+    </div>
+
+    <div class="titel">
+        <h1>@Model.VanNaam nodigt je uit</h1>
+        <p>Doe je klusjes één voor één, met je eigen kat of konijn.</p>
+    </div>
+
+    <div class="knoppen">
+        @foreach (var aanbieder in Model.Aanbieders)
+        {
+            <form method="post" asp-page="/Aanmelden" asp-page-handler="Extern">
+                <input type="hidden" name="aanbieder" value="@aanbieder" />
+                <input type="hidden" name="returnUrl" value="/" />
+                <input type="hidden" name="uitnodiging" value="@Model.Uitnodiging.Token" />
+                <button type="submit" class="knop knop-aanbieder">
+                    <partial name="_AanbiederLogo" model="aanbieder" />
+                    Inloggen met @aanbieder
+                </button>
+            </form>
+        }
+        <p class="hint">Jouw klusjes zijn van jou en blijven op je eigen lijst.</p>
+    </div>
+
+    @if (Model.Ontwikkeling)
+    {
+        <form method="post" asp-page="/Aanmelden" asp-page-handler="Ontwikkeling" class="kaart aanmelden">
+            <input type="hidden" name="uitnodiging" value="@Model.Uitnodiging.Token" />
+            <label for="email">Inloggen als <small>(alleen in ontwikkeling)</small></label>
+            <input id="email" name="email" type="email" required />
+            <button type="submit" class="knop knop-zacht">Inloggen</button>
+        </form>
+    }
+}

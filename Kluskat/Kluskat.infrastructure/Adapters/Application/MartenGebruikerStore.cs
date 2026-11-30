@@ -24,6 +24,22 @@ public sealed class MartenGebruikerStore(IDocumentStore store) : IGebruikerStore
     }
 
     /// <inheritdoc />
+    public async Task<Result<Gebruiker>> LadenAsync(GebruikerId id, CancellationToken cancellationToken = default)
+    {
+        if (id == GebruikerId.Empty)
+        {
+            return Result.WithMessages<Gebruiker>(ValidationMessage.Error("Geen account opgegeven."));
+        }
+
+        using var session = store.QuerySession();
+        var gebruiker = await session.LoadAsync<Gebruiker>((Guid)(Uuid)id, cancellationToken);
+
+        return gebruiker is null
+            ? Result.WithMessages<Gebruiker>(ValidationMessage.Error("Dit account bestaat niet (meer)."))
+            : Result.For(gebruiker);
+    }
+
+    /// <inheritdoc />
     public async Task<Result<Gebruiker>> EigenaarAsync(CancellationToken cancellationToken = default)
     {
         using var session = store.QuerySession();

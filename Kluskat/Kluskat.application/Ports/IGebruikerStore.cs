@@ -9,6 +9,12 @@ public interface IGebruikerStore
     /// <returns>The account, or a message when no account carries this sign-in.</returns>
     Task<Result<Gebruiker>> MetLoginAsync(string login, CancellationToken cancellationToken = default);
 
+    /// <summary>An account by its id.</summary>
+    /// <param name="id">The account.</param>
+    /// <param name="cancellationToken">Cancels the load.</param>
+    /// <returns>The account, or a message when there is none.</returns>
+    Task<Result<Gebruiker>> LadenAsync(GebruikerId id, CancellationToken cancellationToken = default);
+
     /// <summary>The owner's account.</summary>
     /// <param name="cancellationToken">Cancels the load.</param>
     /// <returns>The owner, or a message when there is none yet.</returns>

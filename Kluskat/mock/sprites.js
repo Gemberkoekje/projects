@@ -68,6 +68,8 @@ const KAT = {
         ],
         strikje: [{ rij: 13, kolom: 7, rijen: ['oo....oo', 'orooooro', 'orrRRrro', 'orooooro', 'oo....oo'] }],
         bril: [{ rij: 5, kolom: 4, rijen: ['.ooo.....ooo.', 'o~~~ooooo~~~o', 'o~~~o...o~~~o', 'o~~~o...o~~~o', '.ooo.....ooo.'] }],
+        sjaal: [{ rij: 12, kolom: 2, rijen: ['.oooooooooooooooo.', 'ogGggGggGggGggGggo', 'ogGggGggGggGggGggo', '.ooooooooooogGgoo.', '...........ogGgo..', '...........ogGgo..', '...........oxxxo..', '...........ooooo..'] }],
+        koksmuts: [{ rij: -5, kolom: 6, rijen: ['...oooo...', '.ooxxxxoo.', 'oxxxxxxxxo', 'oxxXxxxXxo', 'oxxxxxxxxo', '.oXxxxxXo.', '.oxxxxxxo.', '.oXXXXXXo.', '.oxxxxxxo.', '.oooooooo.'] }],
         bloem: [{ rij: -1, kolom: 4, rijen: ['.oo.oo.', 'oxxoxxo', 'oxxyxxo', '.oyYyo.', 'oxxyxxo', 'oxxoxxo', '.oo.oo.'] }],
         kroon: [{ rij: -2, kolom: 7, rijen: ['y..yy..y', 'o..oo..o', 'oyoyyoyo', 'oyyrryyo', 'oYYYYYYo', 'oooooooo'] }],
     },
@@ -129,6 +131,9 @@ const KONIJN = {
         strikje: [{ rij: 15, kolom: 8, rijen: ['oo...oo', 'oroooro', 'orrRrro', 'oroooro', 'oo...oo'] }],
         bloem: [{ rij: 0, kolom: 1, rijen: ['.oo.oo.', 'oxxoxxo', 'oxxyxxo', '.oyYyo.', 'oxxyxxo', 'oxxoxxo', '.oo.oo.'] }],
         kroon: [{ rij: 2, kolom: 7, rijen: ['y..yy..y', 'o..oo..o', 'oyoyyoyo', 'oyyrryyo', 'oYYYYYYo', 'oooooooo'] }],
+        bril: [{ rij: 8, kolom: 4, rijen: ['.ooo.......ooo.', 'o~~~ooooooo~~~o', 'o~~~o.....o~~~o', 'o~~~o.....o~~~o', '.ooo.......ooo.'] }],
+        sjaal: [{ rij: 15, kolom: 2, rijen: ['.oooooooooooooooo.', 'ogGggGggGggGggGggo', '.ooooooooooogGgoo.', '...........ogGgo..', '...........oxxxo..', '...........ooooo..'] }],
+        koksmuts: [{ rij: -2, kolom: 6, rijen: ['...oooo...', '.ooxxxxoo.', 'oxxxxxxxxo', 'oxxXxxxXxo', 'oxxxxxxxxo', '.oXxxxxXo.', '.oxxxxxxo.', '.oXXXXXXo.', '.oxxxxxxo.', '.oooooooo.'] }],
     },
 };
 

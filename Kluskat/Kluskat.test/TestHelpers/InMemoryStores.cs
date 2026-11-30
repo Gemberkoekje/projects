@@ -132,6 +132,9 @@ internal sealed class InMemoryGebruikerStore : IGebruikerStore
     public Task<Result<Gebruiker>> MetLoginAsync(string login, CancellationToken cancellationToken = default)
         => Task.FromResult(Zoek(g => g.Logins.Contains(login)));
 
+    public Task<Result<Gebruiker>> LadenAsync(GebruikerId id, CancellationToken cancellationToken = default)
+        => Task.FromResult(Zoek(g => g.GebruikerId == id));
+
     public Task<Result<Gebruiker>> EigenaarAsync(CancellationToken cancellationToken = default)
         => Task.FromResult(Zoek(g => g.IsEigenaar));
 
@@ -148,5 +151,42 @@ internal sealed class InMemoryGebruikerStore : IGebruikerStore
     {
         var gevonden = gebruikers.Values.FirstOrDefault(filter);
         return gevonden is null ? Result.WithMessages<Gebruiker>(ValidationMessage.Error("Onbekend.")) : Result.For(gevonden);
+    }
+}
+
+internal sealed class InMemoryUitnodigingStore : IUitnodigingStore
+{
+    private readonly Dictionary<string, Uitnodiging> uitnodigingen = [];
+
+    public IReadOnlyCollection<Uitnodiging> Alle => uitnodigingen.Values;
+
+    public Task<Result<Uitnodiging>> LadenAsync(string token, CancellationToken cancellationToken = default)
+        => Task.FromResult(token is not null && uitnodigingen.TryGetValue(token, out var u)
+            ? Result.For(u)
+            : Result.WithMessages<Uitnodiging>(ValidationMessage.Error("Onbekend.")));
+
+    public Task<IReadOnlyList<Uitnodiging>> VanAsync(GebruikerId van, CancellationToken cancellationToken = default)
+        => Task.FromResult<IReadOnlyList<Uitnodiging>>([.. uitnodigingen.Values.Where(u => u.Van == (Guid)(Uuid)van).OrderByDescending(u => u.AangemaaktOp)]);
+
+    public Task OpslaanAsync(Uitnodiging uitnodiging, CancellationToken cancellationToken = default)
+    {
+        uitnodigingen[uitnodiging.Id] = uitnodiging;
+        return Task.CompletedTask;
+    }
+}
+
+internal sealed class InMemoryMaatschapStore : IMaatschapStore
+{
+    private readonly List<Maatschap> maatschappen = [];
+
+    public IReadOnlyList<Maatschap> Alle => maatschappen;
+
+    public Task<IReadOnlyList<Maatschap>> VanAsync(GebruikerId gebruiker, CancellationToken cancellationToken = default)
+        => Task.FromResult<IReadOnlyList<Maatschap>>([.. maatschappen.Where(m => m.Met((Guid)(Uuid)gebruiker)).OrderBy(m => m.Sinds)]);
+
+    public Task ToevoegenAsync(Maatschap maatschap, CancellationToken cancellationToken = default)
+    {
+        maatschappen.Add(maatschap);
+        return Task.CompletedTask;
     }
 }

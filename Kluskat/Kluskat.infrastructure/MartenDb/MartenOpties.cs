@@ -60,6 +60,8 @@ public static class MartenOpties
 
         // Shared by every household.
         options.Schema.For<Gebruiker>().Identity(x => x.Id);
+        options.Schema.For<Uitnodiging>().Identity(x => x.Id);
+        options.Schema.For<Maatschap>().Identity(x => x.Id);
         options.Schema.For<DataProtectionSleutel>().Identity(x => x.Id);
     }
 

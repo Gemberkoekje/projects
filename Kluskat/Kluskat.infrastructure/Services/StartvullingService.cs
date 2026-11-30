@@ -6,9 +6,11 @@ using System.Text.Json.Serialization;
 namespace Kluskat.infrastructure.Services;
 
 /// <summary>
-/// Seeds an empty database from <c>startvulling.json</c>: the chore list agreed in DESIGN.md, which
-/// started life as the "Huishoudelijke taken" sheet. Runs at every start and is a no-op once the
-/// list holds anything.
+/// Seeds the current household's empty list. The owner's from <c>startvulling.json</c>: the chore
+/// list agreed in DESIGN.md section 7, which started life as the "Huishoudelijke taken" sheet,
+/// applied at every start (a no-op once the list holds anything). An invited household's from
+/// <c>starterlijst.json</c>: a short generic list (DESIGN.md section 8.3), applied when it picks its
+/// animal.
 /// </summary>
 public sealed class StartvullingService(StartvullingToepassenHandler handler, ILogger<StartvullingService> logger)
 {
@@ -20,12 +22,25 @@ public sealed class StartvullingService(StartvullingToepassenHandler handler, IL
     private readonly StartvullingToepassenHandler handler = handler ?? throw new ArgumentNullException(nameof(handler));
     private readonly ILogger<StartvullingService> logger = logger ?? throw new ArgumentNullException(nameof(logger));
 
-    /// <summary>Applies the seed when the list is empty.</summary>
+    /// <summary>The owner's seed file.</summary>
+    internal const string Eigenaar = "startvulling.json";
+
+    /// <summary>An invited household's seed file.</summary>
+    internal const string Starter = "starterlijst.json";
+
+    /// <summary>The owner's list, when the owner's list is empty.</summary>
     /// <param name="cancellationToken">Cancels the work.</param>
     /// <returns>A task that completes once seeded (or skipped).</returns>
-    public async Task ToepassenAsync(CancellationToken cancellationToken = default)
+    public Task ToepassenAsync(CancellationToken cancellationToken = default) => ToepassenAsync(Eigenaar, cancellationToken);
+
+    /// <summary>The starter list of an invited household, when its list is empty.</summary>
+    /// <param name="cancellationToken">Cancels the work.</param>
+    /// <returns>A task that completes once seeded (or skipped).</returns>
+    public Task StarterlijstAsync(CancellationToken cancellationToken = default) => ToepassenAsync(Starter, cancellationToken);
+
+    private async Task ToepassenAsync(string bestand, CancellationToken cancellationToken)
     {
-        var result = await handler.HandleAsync(new StartvullingToepassen { Klussen = Lezen() }, cancellationToken);
+        var result = await handler.HandleAsync(new StartvullingToepassen { Klussen = Lezen(bestand) }, cancellationToken);
 
         if (!result.IsValid)
         {
@@ -33,15 +48,16 @@ public sealed class StartvullingService(StartvullingToepassenHandler handler, IL
         }
     }
 
-    /// <summary>Reads the embedded seed list.</summary>
+    /// <summary>Reads an embedded seed list.</summary>
+    /// <param name="bestand">The file: <see cref="Eigenaar"/> or <see cref="Starter"/>.</param>
     /// <returns>The klussen, in file order.</returns>
-    internal static IReadOnlyList<Klus.Data> Lezen()
+    internal static IReadOnlyList<Klus.Data> Lezen(string bestand = Eigenaar)
     {
-        using var stream = typeof(StartvullingService).Assembly.GetManifestResourceStream("Kluskat.infrastructure.Services.startvulling.json")
-            ?? throw new InvalidOperationException("Embedded resource startvulling.json is missing.");
+        using var stream = typeof(StartvullingService).Assembly.GetManifestResourceStream($"Kluskat.infrastructure.Services.{bestand}")
+            ?? throw new InvalidOperationException($"Embedded resource {bestand} is missing.");
 
         var regels = JsonSerializer.Deserialize<List<Regel>>(stream, JsonOptions)
-            ?? throw new InvalidDataException("startvulling.json is empty.");
+            ?? throw new InvalidDataException($"{bestand} is empty.");
 
         return [.. regels.Select(r => new Klus.Data { Ruimte = r.Ruimte, Naam = r.Naam, IntervalDagen = r.Dagen, Grootte = r.Grootte })];
     }

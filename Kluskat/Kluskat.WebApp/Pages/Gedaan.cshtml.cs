@@ -13,7 +13,6 @@ public sealed class GedaanModel(
     public Overwinning Overwinning { get; private set; } = new Overwinning();
 
     /// <summary>What the cat says.</summary>
-    public string Juich { get; } = Weergave.Juich();
 
     /// <summary>Shows the win.</summary>
     /// <param name="id">The klus that was just done.</param>

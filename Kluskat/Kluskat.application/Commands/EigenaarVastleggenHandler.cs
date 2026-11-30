@@ -39,6 +39,7 @@ public sealed class EigenaarVastleggenHandler(IGebruikerStore gebruikers, ILogge
                 Email = email,
                 IsEigenaar = true,
                 AangemaaktOp = Clock.UtcNow(),
+                Dier = Dier.Kat,
             };
 
             await gebruikers.OpslaanAsync(nieuw, cancellationToken);
@@ -46,12 +47,15 @@ public sealed class EigenaarVastleggenHandler(IGebruikerStore gebruikers, ILogge
             return nieuw;
         }
 
-        if (string.Equals(bestaand.Value.Email, email, StringComparison.Ordinal))
+        // The owner kept the cat from before there was a choice.
+        var dier = bestaand.Value.Dier == Dier.None ? Dier.Kat : bestaand.Value.Dier;
+
+        if (string.Equals(bestaand.Value.Email, email, StringComparison.Ordinal) && dier == bestaand.Value.Dier)
         {
             return bestaand;
         }
 
-        var bijgewerkt = bestaand.Value with { Email = email };
+        var bijgewerkt = bestaand.Value with { Email = email, Dier = dier };
         await gebruikers.OpslaanAsync(bijgewerkt, cancellationToken);
         logger.LogInformation("Adres van de eigenaar {GebruikerId} bijgewerkt uit de configuratie.", bijgewerkt.Id);
         return bijgewerkt;
