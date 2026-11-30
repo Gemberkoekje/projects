@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kluskat slice 4 mock</title>
+<link rel="stylesheet" href="../Kluskat.WebApp/wwwroot/css/site.css">
+<style>
+    body { display: block; padding: 24px 16px 48px; }
+    .uitleg { max-width: 1520px; margin: 0 auto 20px; }
+    .uitleg h1 { font-size: 26px; font-weight: 900; }
+    .uitleg p { margin: 6px 0 0; color: var(--zacht); }
+    .telefoons { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; max-width: 1560px; margin: 0 auto; }
+    .stuk { width: 360px; max-width: 100%; }
+    .stuk > h2 { font-size: 15px; font-weight: 900; margin: 0 0 4px; }
+    .stuk > p { margin: 0 0 10px; font-size: 14px; color: var(--zacht); min-height: 40px; }
+    .telefoon { border: 3px solid var(--rand); border-radius: 34px; background: var(--bg); padding: 18px 16px; height: 760px; overflow: hidden; }
+    .telefoon .scherm { min-height: 100%; max-width: none; gap: 14px; justify-content: flex-start; }
+    .telefoon .kat-plek .kat { width: 120px; }
+    .kaart h2 { font-size: 22px; font-weight: 900; margin-bottom: 4px; }
+    .kaart h3 { margin: 14px 0 8px; }
+    .klein-profiel { display: flex; align-items: center; gap: 12px; }
+    .klein-profiel h1 { font-size: 22px; font-weight: 900; }
+    .klein-profiel p { margin: 0; color: var(--zacht); font-size: 14px; }
+    .dierkeuze { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .vachten { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+    .vak { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; border: 2px solid var(--rand); border-radius: 12px; background: var(--bg); font-size: 12px; font-weight: 800; color: var(--tekst); }
+    .vak.gekozen { border-color: var(--hoofd); box-shadow: 0 0 0 2px var(--hoofd); }
+    .dierkeuze .vak { font-size: 15px; font-weight: 900; padding: 8px 4px; }
+    .dierkeuze .vak .kat { width: 78px; }
+    .vachten .vak { font-size: 11px; padding: 5px 1px; }
+    .vachten .vak .kat { width: 100%; max-width: 46px; }
+    .mini-kop .kat { width: 84px; }
+    .juich-kaart .kat { width: 78px; }
+    .kast-mini { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .kast-mini .vak .kat { width: 58px; }
+    .vel { max-width: 1520px; margin: 36px auto 0; }
+    .vel h2 { font-size: 19px; font-weight: 900; margin-bottom: 4px; }
+    .vel > p { margin: 0 0 8px; color: var(--zacht); }
+    .vel .rij { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; margin: 10px 0 18px; }
+    .vel figure { margin: 0; text-align: center; font-size: 13px; font-weight: 800; color: var(--zacht); }
+    .vel .kat { width: 104px; }
+    .vel .rijkop { width: 90px; font-weight: 900; color: var(--tekst); align-self: center; }
+</style>
+<script src="sprites.js"></script>
+</head>
+<body>
+
+<div class="uitleg">
+    <h1>Kluskat slice 4: kleur en dier kiezen</h1>
+    <p>Mock, 30 november 2026. Echte Kluskat-CSS. Vijf vachten per dier, vanaf het begin te kiezen; kat of konijn wisselen kan ook. Alles op een nieuwe kaart "Je dier" op het profiel, vlak boven "De kast".</p>
+</div>
+
+<div class="telefoons">
+
+    <section class="stuk">
+        <h2>1 · Jouw profiel: "Je dier"</h2>
+        <p>Boven: kat of konijn. Daaronder de vijf vachten van dat dier, met je eigen dier erin. Eén tik is genoeg.</p>
+        <div class="telefoon"><main class="scherm">
+            <a class="tekstknop" style="text-align:left;margin:0;padding:0">← terug naar je klus</a>
+            <div class="kat-plek"><span data-dier="kat zit volwassen feestmuts - rood"></span></div>
+            <section class="kaart klein-profiel"><div><h1>Level 4</h1><p>300 XP · 19 klussen</p></div></section>
+            <section class="kaart">
+                <h2>Je dier</h2>
+                <div class="dierkeuze">
+                    <button class="vak gekozen"><span data-dier="kat zit volwassen - - rood"></span>Kat</button>
+                    <button class="vak"><span data-dier="konijn zit volwassen - - grijs"></span>Konijn</button>
+                </div>
+                <h3>Vacht</h3>
+                <div class="vachten">
+                    <button class="vak gekozen"><span data-dier="kat zit volwassen - - rood"></span>Rood</button>
+                    <button class="vak"><span data-dier="kat zit volwassen - - grijs"></span>Grijs</button>
+                    <button class="vak"><span data-dier="kat zit volwassen - - zwart"></span>Zwart</button>
+                    <button class="vak"><span data-dier="kat zit volwassen - - wit"></span>Wit</button>
+                    <button class="vak"><span data-dier="kat zit volwassen - - lapjes"></span>Lapjes</button>
+                </div>
+            </section>
+            <section class="kaart"><h2>De kast</h2>
+                <div class="kast-mini">
+                    <button class="vak"><span data-dier="kat zit volwassen - - rood"></span>niets</button>
+                    <button class="vak gekozen"><span data-dier="kat zit volwassen feestmuts - rood"></span>feestmuts</button>
+                    <button class="vak"><span data-dier="kat zit volwassen strikje - rood"></span>strikje</button>
+                    <button class="vak"><span data-dier="kat zit volwassen bril - rood"></span>level 6</button>
+                </div>
+            </section>
+        </main></div>
+    </section>
+
+    <section class="stuk">
+        <h2>2 · Haar profiel, met een bruin konijn</h2>
+        <p>De kast toont haar spullen meteen in haar kleur. Wat ze kiest, zie jij ook: op de maatjespagina en op de juichkaart.</p>
+        <div class="telefoon"><main class="scherm">
+            <a class="tekstknop" style="text-align:left;margin:0;padding:0">← terug naar je klus</a>
+            <div class="kat-plek"><span data-dier="konijn zit jong bloem - bruin"></span></div>
+            <section class="kaart klein-profiel"><div><h1>Level 3</h1><p>140 XP · 9 klussen</p></div></section>
+            <section class="kaart">
+                <h2>Je dier</h2>
+                <div class="dierkeuze">
+                    <button class="vak"><span data-dier="kat zit jong - - rood"></span>Kat</button>
+                    <button class="vak gekozen"><span data-dier="konijn zit jong - - bruin"></span>Konijn</button>
+                </div>
+                <h3>Vacht</h3>
+                <div class="vachten">
+                    <button class="vak"><span data-dier="konijn zit jong - - grijs"></span>Grijs</button>
+                    <button class="vak gekozen"><span data-dier="konijn zit jong - - bruin"></span>Bruin</button>
+                    <button class="vak"><span data-dier="konijn zit jong - - zwart"></span>Zwart</button>
+                    <button class="vak"><span data-dier="konijn zit jong - - wit"></span>Wit</button>
+                    <button class="vak"><span data-dier="konijn zit jong - - wildkleur"></span>Wild</button>
+                </div>
+                <p class="hint" style="text-align:left;margin-top:10px">Wissel je van dier, dan verandert het pictogram op je beginscherm pas als je de app opnieuw toevoegt.</p>
+            </section>
+        </main></div>
+    </section>
+
+    <section class="stuk">
+        <h2>3 · Zo ziet jij haar daarna</h2>
+        <p>Haar kleur reist mee: maatjesknop, maatjespagina, juichkaart.</p>
+        <div class="telefoon"><main class="scherm">
+            <a class="tekstknop" style="text-align:left;margin:0;padding:0">← terug naar je klus</a>
+            <section class="kaart">
+                <div style="display:flex;align-items:center;gap:14px">
+                    <span class="mini-kop" data-dier="konijn blij jong bloem - bruin"></span>
+                    <div><h2 style="font-size:26px">Sanne</h2><p style="margin:0;color:var(--zacht)">Lv 3 · deze week 4 klusjes</p></div>
+                </div>
+            </section>
+            <section class="kaart juich-kaart" style="margin-top:0">
+                <span data-dier="konijn blij jong bloem - bruin"></span>
+                <div><h2 style="font-size:18px">Sanne juicht voor je!</h2><ul class="juich-lijst"><li><span>WC schoonmaken</span></li></ul></div>
+            </section>
+        </main></div>
+    </section>
+
+</div>
+
+<section class="vel">
+    <h2>De kat: vijf vachten</h2>
+    <p>Rood is de kat van nu. Zwart en lapjes krijgen amberkleurige ogen, anders vallen de ogen weg in de vacht.</p>
+    <div class="rij"><span class="rijkop">Rood</span><span data-dier="kat zit volwassen - - rood"></span><span data-dier="kat blij jong - - rood"></span><span data-dier="kat slaap majesteit kroon - rood"></span><span data-dier="kat zit volwassen bril - rood"></span></div>
+    <div class="rij"><span class="rijkop">Grijs</span><span data-dier="kat zit volwassen - - grijs"></span><span data-dier="kat blij jong - - grijs"></span><span data-dier="kat slaap majesteit kroon - grijs"></span><span data-dier="kat zit volwassen bril - grijs"></span></div>
+    <div class="rij"><span class="rijkop">Zwart</span><span data-dier="kat zit volwassen - - zwart"></span><span data-dier="kat blij jong - - zwart"></span><span data-dier="kat slaap majesteit kroon - zwart"></span><span data-dier="kat zit volwassen bril - zwart"></span></div>
+    <div class="rij"><span class="rijkop">Wit</span><span data-dier="kat zit volwassen - - wit"></span><span data-dier="kat blij jong - - wit"></span><span data-dier="kat slaap majesteit kroon - wit"></span><span data-dier="kat zit volwassen bril - wit"></span></div>
+    <div class="rij"><span class="rijkop">Lapjes</span><span data-dier="kat zit volwassen - - lapjes"></span><span data-dier="kat blij jong - - lapjes"></span><span data-dier="kat slaap majesteit kroon - lapjes"></span><span data-dier="kat zit volwassen bril - lapjes"></span></div>
+
+    <h2>Het konijn: vijf vachten</h2>
+    <p>Grijs is het konijn van nu. Het witte konijn krijgt roze ogen, zoals een echt wit konijn; het zwarte amber.</p>
+    <div class="rij"><span class="rijkop">Grijs</span><span data-dier="konijn zit volwassen - - grijs"></span><span data-dier="konijn blij jong - - grijs"></span><span data-dier="konijn slaap majesteit kroon - grijs"></span><span data-dier="konijn zit volwassen bril - grijs"></span></div>
+    <div class="rij"><span class="rijkop">Bruin</span><span data-dier="konijn zit volwassen - - bruin"></span><span data-dier="konijn blij jong - - bruin"></span><span data-dier="konijn slaap majesteit kroon - bruin"></span><span data-dier="konijn zit volwassen bril - bruin"></span></div>
+    <div class="rij"><span class="rijkop">Zwart</span><span data-dier="konijn zit volwassen - - zwart"></span><span data-dier="konijn blij jong - - zwart"></span><span data-dier="konijn slaap majesteit kroon - zwart"></span><span data-dier="konijn zit volwassen bril - zwart"></span></div>
+    <div class="rij"><span class="rijkop">Wit</span><span data-dier="konijn zit volwassen - - wit"></span><span data-dier="konijn blij jong - - wit"></span><span data-dier="konijn slaap majesteit kroon - wit"></span><span data-dier="konijn zit volwassen bril - wit"></span></div>
+    <div class="rij"><span class="rijkop">Wild</span><span data-dier="konijn zit volwassen - - wildkleur"></span><span data-dier="konijn blij jong - - wildkleur"></span><span data-dier="konijn slaap majesteit kroon - wildkleur"></span><span data-dier="konijn zit volwassen bril - wildkleur"></span></div>
+</section>
+
+</body>
+</html>

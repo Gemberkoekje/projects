@@ -180,6 +180,7 @@ builder.Services.AddScoped<UitnodigingMakenHandler>();
 builder.Services.AddScoped<UitnodigingIntrekkenHandler>();
 builder.Services.AddScoped<UitnodigingAannemenHandler>();
 builder.Services.AddScoped<WelkomAfrondenHandler>();
+builder.Services.AddScoped<UiterlijkKiezenHandler>();
 builder.Services.AddScoped<AanmoedigenHandler>();
 builder.Services.AddScoped<AanmoedigingenGezienHandler>();
 builder.Services.AddScoped<MaatjesGezienHandler>();

@@ -3,6 +3,7 @@
 @{
     ViewData["Title"] = "Je profiel · Kluskat";
     var dier = Aanmelding.Dier(User);
+    var vacht = Aanmelding.Vacht(User);
     var stand = Model.Profiel.Spelstand;
     var vorm = Model.Profiel.Vorm;
     var behaald = Model.AlleTrofeeen.Count(Model.Behaald);
@@ -18,7 +19,7 @@
 }
 
 <div class="kat-plek">
-    @DierSprite.Html(dier, KatHouding.Zit, vorm, Model.Profiel.Accessoire)
+    @DierSprite.Html(dier, KatHouding.Zit, vorm, Model.Profiel.Accessoire, vacht)
 </div>
 
 <section class="kaart profiel-kaart">
@@ -48,7 +49,7 @@
         @foreach (var maatje in Model.Maatjes.Maatjes)
         {
             <div class="maatje-regel">
-                @DierSprite.Kopje(maatje.Dier)
+                @DierSprite.Kopje(maatje.Dier, maatje.Vacht)
                 <div>
                     <strong>@maatje.Naam</strong>
                     <small>@Weergave.MetEen(maatje.Dier) · sinds @Weergave.DatumLang(maatje.Sinds)</small>
@@ -81,6 +82,38 @@
     </section>
 }
 
+<section class="kaart je-dier">
+    <h2>Je dier</h2>
+    <div class="dierkeuze">
+        @foreach (var keuze in new[] { Dier.Kat, Dier.Konijn })
+        {
+            var gekozen = keuze == dier;
+            <form method="post" asp-page-handler="Dier" class="kast-vak @(gekozen ? "gekozen" : "")">
+                <input type="hidden" name="dier" value="@keuze" />
+                <button type="submit" disabled="@gekozen" aria-pressed="@(gekozen ? "true" : "false")">
+                    @DierSprite.Html(keuze, KatHouding.Zit, vorm, vacht: Vachten.NaWissel(keuze, vacht))
+                    <span>@(keuze == Dier.Konijn ? "Konijn" : "Kat")</span>
+                </button>
+            </form>
+        }
+    </div>
+    <h3>Vacht</h3>
+    <div class="vachten">
+        @foreach (var keuze in Vachten.VoorDier(dier))
+        {
+            var gekozen = keuze == Vachten.Van(dier, vacht);
+            <form method="post" asp-page-handler="Vacht" class="kast-vak @(gekozen ? "gekozen" : "")">
+                <input type="hidden" name="vacht" value="@keuze" />
+                <button type="submit" disabled="@gekozen" aria-pressed="@(gekozen ? "true" : "false")">
+                    @DierSprite.Html(dier, KatHouding.Zit, vorm, vacht: keuze)
+                    <span>@Weergave.VachtNaam(keuze)</span>
+                </button>
+            </form>
+        }
+    </div>
+    <p class="hint links">Wissel je van dier, dan verandert het pictogram op je beginscherm pas als je de app opnieuw toevoegt.</p>
+</section>
+
 <section class="kaart">
     <h2>De kast</h2>
     <div class="kast">
@@ -91,7 +124,7 @@
             <form method="post" asp-page-handler="Aantrekken" class="kast-vak @(open ? "" : "dicht") @(gekozen ? "gekozen" : "")">
                 <input type="hidden" name="accessoire" value="@accessoire" />
                 <button type="submit" disabled="@(!open || gekozen)" aria-pressed="@(gekozen ? "true" : "false")">
-                    @DierSprite.Html(dier, KatHouding.Zit, vorm, accessoire)
+                    @DierSprite.Html(dier, KatHouding.Zit, vorm, accessoire, vacht)
                     <span>@(open ? Weergave.AccessoireNaam(accessoire) : $"level {level}")</span>
                 </button>
             </form>

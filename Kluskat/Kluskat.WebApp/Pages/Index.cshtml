@@ -7,6 +7,7 @@
     var vorm = Model.Profiel.Vorm;
     var accessoire = Model.Profiel.Accessoire;
     var dier = Aanmelding.Dier(User);
+    var vacht = Aanmelding.Vacht(User);
 }
 
 <header class="balk">
@@ -25,7 +26,7 @@
             <a class="maatje-knop" asp-page="/Maatjes" aria-label="@(Model.Balk.IetsNieuws ? $"{label}: iets nieuws" : label)">
                 @foreach (var maatje in Model.Balk.Maatjes.Take(2))
                 {
-                    @DierSprite.Kopje(maatje.Dier)
+                    @DierSprite.Kopje(maatje.Dier, maatje.Vacht)
                 }
                 <span>@label</span>
                 @if (Model.Balk.IetsNieuws)
@@ -43,7 +44,7 @@
     var eerste = nieuw[0];
     var eenJuicher = nieuw.Select(a => a.VanNaam).Distinct().Count() == 1;
     <section class="kaart juich-kaart" aria-live="polite">
-        @DierSprite.Html(eerste.VanDier, KatHouding.Blij, eerste.VanVorm, eerste.VanAccessoire)
+        @DierSprite.Html(eerste.VanDier, KatHouding.Blij, eerste.VanVorm, eerste.VanAccessoire, eerste.VanVacht)
         <div>
             <h2>@(eenJuicher ? $"{eerste.VanNaam} juicht voor je!" : "Je maatjes juichen voor je!")</h2>
             <ul class="juich-lijst">
@@ -77,7 +78,7 @@
 
     <div class="kat-plek">
         <p class="tekstballon">@Model.Aanmoediging</p>
-        @DierSprite.Html(dier, KatHouding.Zit, vorm, accessoire)
+        @DierSprite.Html(dier, KatHouding.Zit, vorm, accessoire, vacht)
     </div>
 
     <section class="kaart klus">
@@ -114,7 +115,7 @@ else if (keuze.Uitkomst == KeuzeUitkomst.AllesOvergeslagen)
 {
     <div class="kat-plek">
         <p class="tekstballon">Ook goed.</p>
-        @DierSprite.Html(dier, KatHouding.Zit, vorm, accessoire)
+        @DierSprite.Html(dier, KatHouding.Zit, vorm, accessoire, vacht)
     </div>
 
     <section class="kaart leeg">
@@ -133,7 +134,7 @@ else
 {
     <div class="kat-plek">
         <span class="zzz" aria-hidden="true">z<span>z</span><span>z</span></span>
-        @DierSprite.Html(dier, KatHouding.Slaap, vorm, accessoire)
+        @DierSprite.Html(dier, KatHouding.Slaap, vorm, accessoire, vacht)
     </div>
 
     <section class="kaart leeg">

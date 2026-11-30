@@ -1,4 +1,6 @@
 using Kluskat.application.Spel;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 
 namespace Kluskat.WebApp.Pages;
 
@@ -12,6 +14,7 @@ public sealed class ProfielModel(
     MaatjesOphalenHandler maatjes,
     UitnodigingMakenHandler uitnodigen,
     UitnodigingIntrekkenHandler intrekken,
+    UiterlijkKiezenHandler uiterlijk,
     ILogger<ProfielModel> logger) : PageModel
 {
     /// <summary>The score and the look.</summary>
@@ -82,6 +85,37 @@ public sealed class ProfielModel(
     {
         var result = await kiezen.HandleAsync(new AccessoireKiezen { Accessoire = accessoire }, cancellationToken);
         return Terug(result, $"Aantrekken van {accessoire}");
+    }
+
+    /// <summary>Switches between cat and rabbit.</summary>
+    /// <param name="dier">The animal.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>This page again, with the new animal.</returns>
+    public Task<IActionResult> OnPostDierAsync(Dier dier, CancellationToken cancellationToken)
+        => UiterlijkAsync(new UiterlijkKiezen { Dier = dier }, cancellationToken);
+
+    /// <summary>Picks another coat for the current animal.</summary>
+    /// <param name="vacht">The coat.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>This page again, with the new coat.</returns>
+    public Task<IActionResult> OnPostVachtAsync(Vacht vacht, CancellationToken cancellationToken)
+        => UiterlijkAsync(new UiterlijkKiezen { Vacht = vacht }, cancellationToken);
+
+    private async Task<IActionResult> UiterlijkAsync(UiterlijkKiezen opdracht, CancellationToken cancellationToken)
+    {
+        var result = await uiterlijk.HandleAsync(opdracht, cancellationToken);
+        if (!result.IsValid)
+        {
+            return Terug(Result.WithMessages(result.Messages), "Uiterlijk kiezen");
+        }
+
+        // The animal and coat travel in the sign-in cookie, so it is renewed with them.
+        await HttpContext.SignInAsync(
+            CookieAuthenticationDefaults.AuthenticationScheme,
+            Aanmelding.Principal(result.Value),
+            new AuthenticationProperties { IsPersistent = true, AllowRefresh = true });
+
+        return RedirectToPage();
     }
 
     private RedirectToPageResult Terug(Result result, string actie)

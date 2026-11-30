@@ -520,3 +520,54 @@ owner's empty week. Screens checked at phone width against the mock.
 | `Kluskat.infrastructure/Adapters/Application/MartenMaatjeInzage.cs`, `MartenAanmoedigingStore.cs` | Adapters |
 | `Kluskat.WebApp/Pages/Maatjes.cshtml(.cs)`, `Shared/_Stickers.cshtml`, `Index.cshtml(.cs)` | The page, the sticker buttons, the button and card |
 | `Kluskat.WebApp/Kat/Pictogram.cs`, `Weergave.cs` | Heart, star, carrot, fish; sticker words, days, times |
+
+## Phase 8 — coats and switching animal (maatjes slice 4, 2026-11-30)
+
+_Start with `Kluskat.core/Models/Vachten.cs` (the rules), then `Tekening.Vachten` in
+`Kluskat.WebApp/Kat/DierSprite.cs` and the "Je dier" card in `Pages/Profiel.cshtml`._
+
+### What shipped
+
+- **Five coats per animal**, open from the start: the cat in Rood (the old look), Grijs, Zwart,
+  Wit and Lapjes; the rabbit in Grijs (the old look), Bruin, Zwart, Wit and Wild. A coat is a full
+  palette over the animal's own, so every pose, form and accessory works in every coat. Dark coats
+  get amber eyes; the white rabbit has pink eyes.
+- **"Je dier"** on the profile, above De kast: cat or rabbit (the other animal's tile previews the
+  coat it would get), then the five coats of the current animal, each drawn as your own animal.
+  One tap; the cookie is renewed so every page draws the new look at once. Switching keeps level,
+  trophies and outfit, and a coat both animals have (grijs, zwart, wit); otherwise the new
+  animal's default.
+- The coat travels everywhere an animal is drawn: your own pages, De kast, and for maatjes the
+  button heads, the maatje page, the cheer card, the maatjes list on the profile and the invite page.
+- `/Dev/Katten` shows every coat of both animals.
+- 163 specs (15 new): the coat rules, picking and switching (kept, dropped, refused), what a maatje
+  sees, every coat drawing differently, and the cookie.
+
+### Verification
+
+Build clean, 163 specs. The gallery renders all ten coats in every form, matching the mock. On the
+profile: Zwart turned the cat, the wardrobe and the rabbit tile's preview black; switching to the
+rabbit kept Zwart, and the klus screen then showed a young black rabbit with amber eyes and the
+Kluskonijn manifest.
+
+### Decisions
+
+- **The coat lives on the account and in the cookie**, like the animal: maatjes see it, and the
+  pages draw it without a lookup. `Vacht.None` means "the animal's default", so existing accounts
+  look exactly as before.
+- **One enum for both animals' coats**, with the per-animal list in `Vachten`; a coat the animal
+  cannot have (or none) draws its default rather than failing.
+- **The home-screen icon stays one per animal**; the profile says the icon changes after adding the
+  app to the home screen again.
+
+### File map
+
+| Where | What |
+|---|---|
+| `Kluskat.core/Enums/Vacht.cs`, `Models/Vachten.cs` | The coats and which animal has which |
+| `Kluskat.application/Commands/UiterlijkKiezen*` | Switching animal or coat |
+| `Kluskat.application/ReadModels/*` | `Vacht`/`VanVacht` on maatjes, cards, cheers and the invite |
+| `Kluskat.WebApp/Kat/DierSprite.cs` | The coat palettes |
+| `Kluskat.WebApp/Aanmelding.cs` | The `kluskat:vacht` claim |
+| `Kluskat.WebApp/Pages/Profiel.cshtml(.cs)` | The "Je dier" card and its handlers |
+| `mock/slice4.html` | The approved mock |

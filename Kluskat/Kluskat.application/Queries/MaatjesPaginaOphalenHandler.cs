@@ -47,6 +47,7 @@ public sealed class MaatjesPaginaOphalenHandler(
                 Id = beeld.Value.Maatje.Id,
                 Naam = beeld.Value.Maatje.Naam,
                 Dier = beeld.Value.Maatje.Dier,
+                Vacht = beeld.Value.Maatje.Vacht,
                 Vorm = beeld.Value.Stand.Vorm,
                 Accessoire = beeld.Value.Accessoire,
                 Level = beeld.Value.Stand.Level,

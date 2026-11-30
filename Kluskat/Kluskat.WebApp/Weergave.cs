@@ -70,6 +70,21 @@ internal static class Weergave
         _ => "kiest nog een dier",
     };
 
+    /// <summary>A coat's name on the "Je dier" card.</summary>
+    /// <param name="vacht">The coat.</param>
+    /// <returns>E.g. "Lapjes".</returns>
+    internal static string VachtNaam(Vacht vacht) => vacht switch
+    {
+        Vacht.Rood => "Rood",
+        Vacht.Grijs => "Grijs",
+        Vacht.Zwart => "Zwart",
+        Vacht.Wit => "Wit",
+        Vacht.Lapjes => "Lapjes",
+        Vacht.Bruin => "Bruin",
+        Vacht.Wildkleur => "Wild",
+        _ => string.Empty,
+    };
+
     /// <summary>The stickers, in the order the maatje page shows them.</summary>
     internal static IReadOnlyList<Sticker> Stickers { get; } = [Sticker.Lief, Sticker.Knap, Sticker.LekkerBezig, Sticker.Dier];
 

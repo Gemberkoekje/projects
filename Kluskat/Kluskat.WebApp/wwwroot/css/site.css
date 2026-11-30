@@ -1275,3 +1275,43 @@ select {
 .gejuicht[open] .wijzig {
     display: none;
 }
+
+/* ---- "Je dier": the animal and its coat on the profile ------------------------------------ */
+
+.je-dier h3 {
+    margin: 16px 0 8px;
+}
+
+.dierkeuze {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.vachten {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.vachten .kast-vak button {
+    padding: 6px 1px;
+    font-size: 12px;
+}
+
+.kast-vak .kat.dier-konijn,
+.kast-vak .kat.dier-kat {
+    max-width: 100%;
+}
+
+.vachten .kast-vak .kat.kat-kitten,
+.vachten .kast-vak .kat.kat-volwassen,
+.vachten .kast-vak .kat.kat-majesteit {
+    width: 100%;
+    max-width: 50px;
+}
+
+.je-dier .hint.links {
+    margin-top: 10px;
+}

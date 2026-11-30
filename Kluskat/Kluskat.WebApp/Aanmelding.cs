@@ -34,6 +34,9 @@ internal static class Aanmelding
     /// </summary>
     internal const string DierClaim = "kluskat:dier";
 
+    /// <summary>The claim with the coat of the account's animal, written alongside <see cref="DierClaim"/>.</summary>
+    internal const string VachtClaim = "kluskat:vacht";
+
     /// <summary>The Google scheme.</summary>
     internal const string Google = GoogleDefaults.AuthenticationScheme;
 
@@ -80,6 +83,7 @@ internal static class Aanmelding
                 new Claim(GebruikerClaim, gebruiker.Id.ToString("D", CultureInfo.InvariantCulture)),
                 new Claim(ClaimTypes.Name, naam),
                 new Claim(DierClaim, gebruiker.Dier.ToString()),
+                new Claim(VachtClaim, gebruiker.Vacht.ToString()),
             ],
             CookieAuthenticationDefaults.AuthenticationScheme);
 
@@ -93,6 +97,12 @@ internal static class Aanmelding
         => Enum.TryParse<Dier>(principal?.FindFirstValue(DierClaim), out var dier) && dier == core.Enums.Dier.Konijn
             ? core.Enums.Dier.Konijn
             : core.Enums.Dier.Kat;
+
+    /// <summary>The coat of the signed-in account's animal.</summary>
+    /// <param name="principal">The request's user.</param>
+    /// <returns>The chosen coat; <see cref="core.Enums.Vacht.None"/> (the animal's default) when there is none.</returns>
+    internal static Vacht Vacht(ClaimsPrincipal principal)
+        => Enum.TryParse<Vacht>(principal?.FindFirstValue(VachtClaim), out var vacht) ? vacht : core.Enums.Vacht.None;
 
     /// <summary>Whether the signed-in account still has to pick its animal: an invited account's first visit.</summary>
     /// <param name="principal">The request's user.</param>

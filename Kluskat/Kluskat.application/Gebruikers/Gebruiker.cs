@@ -35,6 +35,9 @@ public sealed record Gebruiker
     /// <summary>The animal that keeps this household company; <see cref="Dier.None"/> until chosen.</summary>
     public Dier Dier { get; init; }
 
+    /// <summary>The colour of the animal's coat; <see cref="Vacht.None"/> for the animal's default.</summary>
+    public Vacht Vacht { get; init; }
+
     /// <summary>Whether the account still has to pick its animal and name: an invited account on its first visit.</summary>
     [JsonIgnore]
     public bool MoetKiezen => Dier == Dier.None;

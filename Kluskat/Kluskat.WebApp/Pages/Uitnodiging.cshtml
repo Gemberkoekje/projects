@@ -8,7 +8,7 @@
 {
     <div class="kat-plek">
         <span class="zzz" aria-hidden="true">z<span>z</span><span>z</span></span>
-        @DierSprite.Html(Model.Uitnodiging.VanDier, KatHouding.Slaap)
+        @DierSprite.Html(Model.Uitnodiging.VanDier, KatHouding.Slaap, vacht: Model.Uitnodiging.VanVacht)
     </div>
 
     <div class="titel">
@@ -26,7 +26,7 @@
 else if (Model.IsAangemeld && Model.IsEigen)
 {
     <div class="kat-plek">
-        @DierSprite.Html(Model.Uitnodiging.VanDier, KatHouding.Zit)
+        @DierSprite.Html(Model.Uitnodiging.VanDier, KatHouding.Zit, vacht: Model.Uitnodiging.VanVacht)
     </div>
 
     <div class="titel">
@@ -41,8 +41,8 @@ else if (Model.IsAangemeld && Model.IsEigen)
 else if (Model.IsAangemeld)
 {
     <div class="duo">
-        @DierSprite.Html(Model.Uitnodiging.VanDier, KatHouding.Zit)
-        @DierSprite.Html(Aanmelding.Dier(User), KatHouding.Zit)
+        @DierSprite.Html(Model.Uitnodiging.VanDier, KatHouding.Zit, vacht: Model.Uitnodiging.VanVacht)
+        @DierSprite.Html(Aanmelding.Dier(User), KatHouding.Zit, vacht: Aanmelding.Vacht(User))
     </div>
 
     <div class="titel">
