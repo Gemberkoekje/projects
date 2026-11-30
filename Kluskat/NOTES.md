@@ -248,3 +248,105 @@ field read as 0 and were rightly left alone); a third start wrote nothing.
 | `Kluskat.WebApp/Program.cs` | registers and runs it after the seed |
 | `Kluskat.test/Kiezen/KlusKiezer_specs.cs`, `Models/Klus_specs.cs`, `TestHelpers/Fixtures.cs` | the specs |
 | `DESIGN.md` §1, §3 | the rule, the two before it, and the reasons |
+
+## Phase 5 — accounts and households (maatjes slice 1, 2026-11-30)
+
+_Start with DESIGN.md §8 (the maatjes design and its slices), then
+`Kluskat.infrastructure/MartenDb/MartenOpties.cs` + `HuishoudenSessies.cs` (how a household becomes
+a Marten tenant), then `Kluskat.WebApp/Aanmelding.cs` and `Pages/Aanmelden.cshtml.cs` (sign-in)._
+
+### Why
+
+A friend wants her own Kluskat with a rabbit and to cheer the user on (DESIGN.md §8; mock in
+`mock/`). Slice 1 lays the ground: accounts instead of one password, every account its own
+household, and everything from the one-user days moved to the owner. Nothing visible changes except
+the sign-in page.
+
+### What shipped
+
+- **Sign-in with Google or Microsoft.** The provider's answer lands in a 10-minute external cookie;
+  `/Aanmelden?handler=Terug` turns it into an `Aanmelden` command and signs in with Kluskat's own
+  year-long sliding cookie, which names the account (`kluskat:gebruiker`). Google is required
+  outside Development, Microsoft only shows when configured. The password page is gone.
+- **Accounts** (`Gebruiker`, shared document): sign-ins as `provider:subject`, address, name, owner
+  flag. `EigenaarVastleggen` makes the owner at every start from `Auth:Eigenaar`; `Aanmelden` opens
+  the account of a known sign-in, links a first **Google** sign-in with a verified matching address
+  to the owner, and turns everyone else away ("alleen op uitnodiging"). Invites are slice 2.
+- **Households as Marten tenants.** `HuidigHuishouden` (scoped) is chosen per request from the
+  cookie; `HuishoudenSessies` opens every household session for it and throws when none was chosen.
+  The four household documents are conjoined multi-tenanted; the event store is not (see below).
+  `MartenKlusRepository` only loads a klus whose overview is in the household.
+- **The move** (`VerhuisService`): at every start, after the schema update, one transaction moves
+  whatever sits in Marten's default tenant (household documents, streams, events) to the owner.
+- Start-up runs per household: the owner's seed on an empty household, the read-model refresh for
+  every household. Old password cookies are rejected (`Aanmelding.ControlerenAsync`), so every
+  device signs in once.
+- Development-only "Inloggen als" form on the sign-in page (404 elsewhere); Beheer shows who is
+  signed in.
+- 99 specs (16 new, the 4 password specs gone): sign-in rules and owner set-up in memory, claim
+  mapping, and six on a real PostgreSQL via Testcontainers (households isolated, a cross-household
+  append refused, own sessie/profiel per household, no household = throw, account look-ups, the
+  move of one-user data that stays playable and runs only once).
+
+### Verification
+
+Build clean, 99 specs. In the browser (Development, throwaway Postgres): a stranger is turned away,
+the owner signs in and plays, Beheer names the account, sign-out works, the sign-in survives a
+restart. With dummy client ids both provider buttons render and the challenges go to
+`accounts.google.com/…&redirect_uri=…/signin-google` and `login.microsoftonline.com/common/…`;
+an unknown provider gets a 400. **Rehearsal on a copy of the live database** (pg_dump, read-only):
+today's image showed level 4, 300 XP, 19 klussen, a 3-week streak, 3 trophies and the feestmuts;
+the new image moved 234 rows (64 + 19 + 1 + 1 overviews/completions/sessie/profiel, 64 streams,
+85 events), turned the old cookie away, showed the very same profile and klus after the dev sign-in,
+and a Gedaan + undo on a moved stream wrote two events under the owner. The copy was deleted
+afterwards.
+
+### Decisions
+
+- **The event store keeps its single-tenant schema.** A prototype showed Marten 9.14 cannot migrate
+  an existing event store to conjoined tenancy: the generated migration adds
+  `fkey_mt_events_stream_id_tenant_id` twice and rolls back (safely). Hand-written DDL on the
+  history was not worth it: Marten stamps `tenant_id` on streams and events anyway and its append
+  function refuses a session of another tenant ("The tenantid does not match the existing stream"),
+  and stream ids are random Guids. The move only updates `tenant_id` values.
+- **Tenant id = the account Guid as 32 hex digits** (`HuishoudenSessies.TenantVan`). Logs print the
+  account as a Guid, so it matches the `id` of `mt_doc_gebruiker` and the tenant at a glance.
+- **The owner is claimed by address only once, and only via Google**: Microsoft accounts can carry
+  any address. After that the sign-in subject is what counts; changing `Auth:Eigenaar` lets one more
+  Google account link to the owner.
+- **Nothing above the stores knows about households**: handlers and pages are unchanged.
+- The sign-in rate limit went from 10 to 30 per 5 minutes per address: a sign-in is now three
+  requests (page, hand-off, return), sign-out shares the page, and a household shares an address.
+- The Google user info is mapped for both `email_verified` (v3) and `verified_email` (v2).
+
+### Gotchas
+
+- `TenancyStyle` lives in `JasperFx.MultiTenancy`, `StorageConstants.DefaultTenantId` in `JasperFx`.
+- With single-tenant events, a tenanted session still writes its tenant into `mt_streams` /
+  `mt_events`; an untenanted (`*DEFAULT*`) session can no longer append to a moved stream. That is
+  also why the previous image cannot run on a moved database (DEPLOY.md has the safety copy).
+- `ApplyAllConfiguredChangesToDatabaseAsync` now runs at start-up: the move needs the `tenant_id`
+  columns on the document tables before it runs.
+- The rate limiter covers every handler of `/Aanmelden`, sign-out included; a burst of test clicks
+  hits 429 and looks like a sign-out that did nothing.
+- `extern` is a C# keyword. Headless Edge has a minimum window width (~500 px), so a 390 px
+  screenshot is cropped, not overflowing.
+
+### File map
+
+| Where | What |
+|---|---|
+| `Kluskat.core/Models/Ids/GebruikerId.cs` | The account (and household) id |
+| `Kluskat.application/Gebruikers/` | `Gebruiker` (account document), `HuidigHuishouden` (scoped choice) |
+| `Kluskat.application/Commands/Aanmelden*.cs`, `EigenaarVastleggen*.cs` | Sign-in rules, owner set-up |
+| `Kluskat.application/Ports/IGebruikerStore.cs` | Account port |
+| `Kluskat.infrastructure/MartenDb/MartenOpties.cs` | The Marten set-up, shared with the specs; why events stay single-tenant |
+| `Kluskat.infrastructure/MartenDb/HuishoudenSessies.cs` | Household → tenant sessions |
+| `Kluskat.infrastructure/Adapters/Application/*` | Household stores on `HuishoudenSessies`; `MartenGebruikerStore` |
+| `Kluskat.infrastructure/Services/VerhuisService.cs` | The move to the owner |
+| `Kluskat.WebApp/Aanmelding.cs` | Schemes, claims, cookie principal, claims → command, old-cookie check |
+| `Kluskat.WebApp/Pages/Aanmelden.cshtml(.cs)` | Provider buttons, the way back, dev sign-in, sign-out |
+| `Kluskat.WebApp/Program.cs` | Auth wiring, scoped persistence, household middleware, per-household start-up |
+| `Kluskat.test/Commands/Aanmelden_specs.cs`, `Web/Aanmelding_specs.cs`, `Postgres/Huishoudens_specs.cs` | The new specs |
+| `mock/` | The maatjes mock (sprite JS port + rabbit draft), for the later slices |
+| `DEPLOY.md` | Google/Microsoft set-up, 1Password fields, the first deploy with accounts |

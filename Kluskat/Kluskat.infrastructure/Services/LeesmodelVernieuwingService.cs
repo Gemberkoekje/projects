@@ -7,15 +7,16 @@ namespace Kluskat.infrastructure.Services;
 /// Re-projects every <see cref="KlusOverzicht"/> from its stream at start-up and stores the ones
 /// that differ. A field added to the read model (such as <see cref="KlusOverzicht.KeerGedaan"/>) is
 /// then filled in for klussen that were not saved since, instead of reading as its default. Cheap:
-/// one short stream per klus, and nothing is written when nothing changed.
+/// one short stream per klus, and nothing is written when nothing changed. Works on the current
+/// household; start-up runs it once per household.
 /// </summary>
 public sealed class LeesmodelVernieuwingService(
     KlusRepository repository,
-    IDocumentStore documentStore,
+    HuishoudenSessies sessies,
     ILogger<LeesmodelVernieuwingService> logger)
 {
     private readonly KlusRepository repository = repository ?? throw new ArgumentNullException(nameof(repository));
-    private readonly IDocumentStore documentStore = documentStore ?? throw new ArgumentNullException(nameof(documentStore));
+    private readonly HuishoudenSessies sessies = sessies ?? throw new ArgumentNullException(nameof(sessies));
     private readonly ILogger<LeesmodelVernieuwingService> logger = logger ?? throw new ArgumentNullException(nameof(logger));
 
     /// <summary>Brings every stored <see cref="KlusOverzicht"/> in line with its stream.</summary>
@@ -24,12 +25,12 @@ public sealed class LeesmodelVernieuwingService(
     public async Task VernieuwenAsync(CancellationToken cancellationToken = default)
     {
         IReadOnlyList<KlusOverzicht> opgeslagen;
-        using (var query = documentStore.QuerySession())
+        using (var query = sessies.Lezen())
         {
             opgeslagen = await query.Query<KlusOverzicht>().ToListAsync(cancellationToken);
         }
 
-        using var session = documentStore.LightweightSession();
+        using var session = sessies.Schrijven();
         var bijgewerkt = 0;
 
         foreach (var bestaand in opgeslagen)

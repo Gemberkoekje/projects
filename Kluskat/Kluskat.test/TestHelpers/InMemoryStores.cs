@@ -122,3 +122,31 @@ internal sealed class InMemoryProfielStore : IProfielStore
         return Task.CompletedTask;
     }
 }
+
+internal sealed class InMemoryGebruikerStore : IGebruikerStore
+{
+    private readonly Dictionary<Guid, Gebruiker> gebruikers = [];
+
+    public IReadOnlyCollection<Gebruiker> Alle => gebruikers.Values;
+
+    public Task<Result<Gebruiker>> MetLoginAsync(string login, CancellationToken cancellationToken = default)
+        => Task.FromResult(Zoek(g => g.Logins.Contains(login)));
+
+    public Task<Result<Gebruiker>> EigenaarAsync(CancellationToken cancellationToken = default)
+        => Task.FromResult(Zoek(g => g.IsEigenaar));
+
+    public Task<IReadOnlyList<Gebruiker>> AlleAsync(CancellationToken cancellationToken = default)
+        => Task.FromResult<IReadOnlyList<Gebruiker>>([.. gebruikers.Values]);
+
+    public Task OpslaanAsync(Gebruiker gebruiker, CancellationToken cancellationToken = default)
+    {
+        gebruikers[gebruiker.Id] = gebruiker;
+        return Task.CompletedTask;
+    }
+
+    private Result<Gebruiker> Zoek(Func<Gebruiker, bool> filter)
+    {
+        var gevonden = gebruikers.Values.FirstOrDefault(filter);
+        return gevonden is null ? Result.WithMessages<Gebruiker>(ValidationMessage.Error("Onbekend.")) : Result.For(gevonden);
+    }
+}

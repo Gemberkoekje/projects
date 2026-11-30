@@ -16,14 +16,25 @@ CQRS (one record + one handler per file), Marten behind Marten-free ports, inlin
 
 - **Warnings are errors** (projects/ house style). Keep the build clean; tune a rule only in
   `.globalconfig` with a `[Justification: …]`.
-- **One user, one password** (`Auth:Password`), cookie auth, fallback policy closes every page.
-  No Identity, no roles.
+- **Accounts and households** (since 2026-11-30): sign-in with Google or Microsoft (an external
+  cookie, then Kluskat's own year-long cookie naming the account), fallback policy closes every
+  page. No Identity, no roles. The owner is config `Auth:Eigenaar`, matched only on a Google
+  sign-in with a verified address; everyone else is invite only.
+- **Every household store opens its sessions through `HuishoudenSessies`**, never on the
+  `IDocumentStore`: that is where the signed-in account becomes the Marten tenant. A store used
+  before the household is chosen throws. Shared documents (`Gebruiker`, the key ring) use plain
+  sessions. Start-up work per household creates a scope and calls `HuidigHuishouden.Kiezen` first.
+- The event store keeps its single-tenant schema on purpose (`MartenOpties` says why); a new
+  household document type goes in `MartenOpties.HuishoudenDocumenten` and is `.MultiTenanted()`.
 - **The product rule above all**: nothing user-facing may count or list what is *left* to do. The
   klus screen shows one klus; Beheer lists chores but never due dates or overdue markers.
 - Dutch domain nouns and Dutch UI (`Klus`, `Ruimte`, `Grootte`, `Overslaan`, `Voltooiing`);
   English for technical names. Test methods are snake_case English sentences.
 - Local Postgres on **5434**, web on **8082** (`docker compose up -d postgres`, then run the
-  WebApp; dev password in `appsettings.Development.json`).
+  WebApp). In Development the sign-in page has an "Inloggen als" form; the owner's address is in
+  `appsettings.Development.json`. Google and Microsoft only appear when their client ids are set.
+- `dotnet test` needs Docker: `Postgres/Huishoudens_specs` run against a Testcontainers
+  `postgres:17`.
 - CI is GitHub Actions in the projects repo (`kluskat-build-and-push.yml`), image on GHCR.
 
 ## Working here

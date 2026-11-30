@@ -1,3 +1,4 @@
+global using Kluskat.application.Gebruikers;
 global using Kluskat.application.Kiezen;
 global using Kluskat.application.Ports;
 global using Kluskat.application.ReadModels;

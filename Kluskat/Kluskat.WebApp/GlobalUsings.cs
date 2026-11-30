@@ -1,4 +1,5 @@
 global using Kluskat.application.Commands;
+global using Kluskat.application.Gebruikers;
 global using Kluskat.application.Kiezen;
 global using Kluskat.application.Queries;
 global using Kluskat.application.ReadModels;

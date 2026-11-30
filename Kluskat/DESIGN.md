@@ -5,13 +5,13 @@ how many chores are waiting. A pixel cat cheers you on, levels up and collects h
 
 _To understand this, read this file first, then [NOTES.md](NOTES.md) for what was built and what is next._
 
-Status: design agreed 2026-10-28; chore list approved ("I'll tell you when a chore doesn't work and we refine"). Phases 1 and 2 built. Task order changed on 2026-11-17 and again on 2026-11-26 (§3).
+Status: design agreed 2026-10-28; chore list approved ("I'll tell you when a chore doesn't work and we refine"). Phases 1 and 2 built. Task order changed on 2026-11-17 and again on 2026-11-26 (§3). §8 (maatjes: a second household with a rabbit, cheering, Google/Microsoft sign-in) proposed 2026-11-30; four questions answered, mock and slices awaiting your OK.
 
 ## 1. Decisions so far
 
 | Topic | Decision |
 |---|---|
-| Users | Just me. One password, remembered on the device for a year. |
+| Users | Accounts, signed in with Google or Microsoft and remembered on the device for a year; each account is a household of its own. The owner exists without an invite (since 2026-11-30, §8). |
 | Language | Dutch UI. |
 | Task order | Most behind relative to its own interval, once the app has seen a chore done; until then the chore counts as weekly, so nothing nobody remembers doing waits behind a weekly chore coming round again (since 2026-11-26, see §3). |
 | Skips | A skipped chore goes to the back of the queue. Skips wear off 3 hours after your last tap, so this morning's skip is first again tonight. |
@@ -142,7 +142,7 @@ Management, inline DI).
     streak, achievements).
   - Because stats come from history, achievements can be added later and earned
     retroactively.
-- **Auth:**
+- **Auth** (replaced on 2026-11-30 by Google and Microsoft sign-in, §8.1):
   - The password comes from config `Auth:Password` (a 1Password secret) and is compared with
     `CryptographicOperations.FixedTimeEquals`.
   - The cookie lasts 365 days and is sliding.
@@ -252,3 +252,134 @@ Answered on 2026-10-28:
   slaapkamer (L). Curtains stay a guess (woonkamer, slaapkamer) until a chore says otherwise.
 - The name **Kluskat** / `kluskat.gemberkoekje.nl` is fine.
 - The first cat mock-up felt "a bit MS Paint"; phase 1 redrew it as proper pixel art.
+
+## 8. Maatjes: a second household and cheering (proposed 2026-11-30)
+
+The ask: a friend wants her own Kluskat with a **klus konijn**, and she wants to cheer you on when
+you do a chore. Sign-in moves to OAuth, and everything that is in the app now moves to your Google
+account. The mock is [mock/maatjes.html](mock/maatjes.html) (serve `Kluskat/` with
+`python -m http.server` and open `/mock/maatjes.html`; it uses the real `site.css`).
+
+Answered on 2026-11-30: Google **and** Microsoft sign-in, a short starter list for her, cheering
+both ways, in the app first and push notifications as a later slice; fur colours to choose from as
+a slice of their own. Everything else is a proposed default you can overrule. Slice 1 is built
+(NOTES.md, phase 5); where it differs from the first draft below, the text says so.
+
+### 8.1 Accounts and sign-in
+
+- **Sign in with Google or Microsoft** (as DatumPrikker does). The one-password sign-in goes away.
+- An account is a `Gebruiker` document keyed by the provider's subject (`google:<sub>` or
+  `microsoft:<id>`), which never changes, with the e-mail address, a display name (the provider's
+  first name, editable) and the chosen animal.
+- **Invite only.** The owner is the one e-mail address in config `Auth:Eigenaar` (a 1Password
+  field, never in git), and it is matched only on a **Google** sign-in, whose address Google has
+  verified: nobody can claim the owner account by putting that address on a Microsoft account.
+  Anyone else needs an invite link; an account that has neither gets "Dit account kent Kluskat nog
+  niet. Kluskat is alleen op uitnodiging." The site is on the public ingress, so it must not become
+  an open sign-up.
+- **Invites**: on your profile, "Nodig iemand uit" makes a link (random token, one use, valid for
+  7 days) that you send yourself. Opening it and signing in creates her account *and* makes you
+  maatjes. Only the owner can invite (the friend cannot let a third person in).
+- **Your data moves to you**: the first start of the release gives every existing chore,
+  completion, the session and the profile to the owner account. Your first Google sign-in with that
+  address picks it up: XP, level, the cat's wardrobe, the streak and the trophies all stay, since
+  they are computed from the completion log, which moves along.
+- Every device signs in once more (the old cookie carries no account); then 365 days sliding, as
+  now.
+- A Development-only "Inloggen als …" page for local runs and the end-to-end specs (404 in
+  production, like `/Dev/Katten`).
+
+### 8.2 One database, separate households
+
+- **Marten tenants**: the tenant is the account. `KlusOverzicht`, `Voltooiing`, `Sessie` and
+  `Profiel` are conjoined multi-tenanted, and every store opens its Marten session for the signed-in
+  account through `HuishoudenSessies`. Nobody can read or touch another household by a forgotten
+  `Where`: the scoping lives in the store adapters, not in each query.
+- _As built:_ the **event store keeps its single-tenant schema**. Marten 9.14 cannot migrate an
+  existing event store to conjoined tenancy (its migration adds the new stream foreign key twice
+  and rolls back, found by a prototype). Marten still stamps each stream and event with the writing
+  session's tenant and refuses an append from another tenant, so writes stay in the household;
+  reads are guarded by `MartenKlusRepository`, which only loads a klus whose overview is in the
+  household.
+- **No event changes**: the owner lives in the tenant column, not in the events, so
+  `KlusEvent_schema_guard_specs` stays as it is.
+- Not tenanted (shared): `Gebruiker`, `Uitnodiging`, `Maatjes` (a pair), `Aanmoediging` (a cheer)
+  and the data-protection keys.
+- **Migration** (`VerhuisService`): after the schema update every household row sits in Marten's
+  default tenant; one transaction at start-up moves the four household document tables, the streams
+  and the events to the owner (only `tenant_id` values change). It runs at every start and moves
+  nothing once the default tenant is empty. Rehearsed on a copy of the live database on 2026-11-30:
+  234 rows moved, and the profile read the same before and after (level 4, 300 XP, 19 klussen, a
+  3-week streak, 3 trophies, the feestmuts).
+- Start-up then works per household: the owner's chore list is seeded when the owner's household is
+  empty (a fresh database, as before), and `LeesmodelVernieuwingService` runs once per household.
+  An invited household gets its starter list when the account is made (slice 2).
+
+### 8.3 The klus konijn
+
+- At the first sign-in through an invite: "Wie helpt jou?" **Kat** or **Konijn**, plus the name.
+  Changeable later on the profile.
+- The rabbit is a new sprite on the cat's canvas (26 × 22 plus 6 rows of headroom), drawn as a
+  grey **Hollander** (Dutch rabbit) with a white blaze and collar. Same three poses and blink, same
+  growth: **konijntje** (lv 1–4: big eyes, short ears), **konijn** (5–14), **majesteit** (15+: ear
+  tufts, cheek fluff, sparkles). The seven accessories are redrawn for the long ears (hats sit
+  between them, the flower on an ear). Fur colours to choose from come in their own slice (§8.6).
+- Same game, same rules, same picker, her own Beheer. Every "de kat" text follows the animal.
+- Home screen: the layout links a per-animal manifest, so her installed app is called
+  **Kluskonijn** with a rabbit icon (same address, kluskat.gemberkoekje.nl).
+- **Her starting list**: a short generic starter list (about 25 chores with sizes and intervals,
+  staggered like yours) that she trims on Beheer. The list itself is drafted in slice 2 for your
+  OK, as §7 was.
+
+### 8.4 Maatjes and cheering
+
+- **What a maatje sees**: only what was done, never what is left and never a skip. The product
+  rule ("nothing counts what is left") extends to maatjes. A done chore shows as name, room and
+  time; the maatje page also shows the animal, its level and "deze week N klusjes".
+- **Both ways**: you see what she did and can cheer her too.
+- **Where**: a pill top right on the klus screen with the maatje's animal head and name, and a dot
+  when there is something new to cheer. It opens the maatje page: the last 7 days, grouped per day.
+- **A cheer is one tap on a sticker**: Lief (hart), Knap! (ster), Lekker bezig (vlam), and a fourth
+  from the cheerer's animal (konijn: wortel "Hop hop!", kat: visje). One sticker per completion; a
+  tap on another one replaces it. No free text in these slices.
+- **Receiving**: the next time you open the app, a card at the top of the klus screen: her rabbit
+  hopping, "Sanne juicht voor je!", the chore and the sticker. "Dank je" clears it. Several cheers
+  share one card (at most three rows).
+- An undone completion ("Oeps, niet gedaan") disappears from the maatje page with its cheers.
+  Completions entered on Beheer are not shown (they were not "played", as with XP).
+- Cheers give no XP and no trophies for now. (Trophies are computed, so "Aangemoedigd" or
+  "Supporter" could be added later and be earned retroactively.)
+- **Notifications**: in the app first (slice 3). Web Push follows in slice 4: she hears it when you
+  do a chore, you hear it when she cheers. It works on Android, and on iOS 16.4+ once the app is on
+  the home screen; it needs a service worker, two VAPID keys and a stored subscription per
+  device.
+
+### 8.5 What you have to do
+
+- A Google OAuth client: a Google Cloud project named Kluskat (its consent screen shows that name to
+  her), redirect URI `https://kluskat.gemberkoekje.nl/signin-google`, and published (in "Testing"
+  only listed test users can sign in). Reusing DatumPrikker's client would show her a DatumPrikker
+  consent screen.
+- A Microsoft app registration (Entra admin center, "personal Microsoft accounts" allowed),
+  redirect URI `https://kluskat.gemberkoekje.nl/signin-microsoft`.
+- New fields on the `kluskat-secrets` 1Password item: `Authentication__Google__ClientId`,
+  `Authentication__Google__ClientSecret`, `Authentication__Microsoft__ClientId`,
+  `Authentication__Microsoft__ClientSecret`, `Auth__Eigenaar`; `Auth__Password` can go after the
+  switch. The deployment in gembernodes gets the new env vars.
+
+### 8.6 Slices (one PR each, a stop after each)
+
+1. **Google and Microsoft sign-in, accounts, your data moved to you.** Tenancy plus the migration, verified on a
+   copy of the live database first. Visible change: only the sign-in.
+2. **Invites, the second household and the rabbit.** Invite link, "Wie helpt jou?", the rabbit
+   sprite with all poses, forms and accessories (on `/Dev/Katten`), per-animal texts and manifest,
+   her starting list.
+3. **Maatjes and cheering in the app.** The maatje pill and page, stickers, the cheer card.
+4. **Fur colours** (asked for on 2026-11-30). A handful of colours per animal to choose from, for
+   choice only: open from the start, not unlocked by level. Picked on the profile next to the
+   wardrobe ("Vacht"), stored in the household's `Profiel`, and drawn by swapping the sprite's fur
+   palette, so every pose, form and accessory works in every colour. A first idea, to mock before
+   building: the cat in rood (today's), grijs-cyperse, zwart, wit and schildpad; the rabbit as a
+   grey Hollander (today's draft), havanna Hollander, zwart-wit, wit and wildkleur. This also
+   answers the open question in §8.3: she can pick the colour closest to a real rabbit.
+5. **Push notifications**, both directions.

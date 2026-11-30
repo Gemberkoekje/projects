@@ -1,16 +1,16 @@
-using Marten;
+using Kluskat.infrastructure.MartenDb;
 
 namespace Kluskat.infrastructure.Adapters.Application;
 
-/// <summary>Keeps the one <see cref="Profiel"/> document.</summary>
-public sealed class MartenProfielStore(IDocumentStore store) : IProfielStore
+/// <summary>Keeps the current household's one <see cref="Profiel"/> document.</summary>
+public sealed class MartenProfielStore(HuishoudenSessies sessies) : IProfielStore
 {
-    private readonly IDocumentStore store = store ?? throw new ArgumentNullException(nameof(store));
+    private readonly HuishoudenSessies sessies = sessies ?? throw new ArgumentNullException(nameof(sessies));
 
     /// <inheritdoc />
     public async Task<Profiel> LadenAsync(CancellationToken cancellationToken = default)
     {
-        using var session = store.QuerySession();
+        using var session = sessies.Lezen();
         return await session.LoadAsync<Profiel>(Profiel.HuidigeId, cancellationToken) ?? new Profiel();
     }
 
@@ -24,7 +24,7 @@ public sealed class MartenProfielStore(IDocumentStore store) : IProfielStore
 
     private async Task StoreAsync(Profiel profiel, CancellationToken cancellationToken)
     {
-        using var session = store.LightweightSession();
+        using var session = sessies.Schrijven();
         session.Store(profiel);
         await session.SaveChangesAsync(cancellationToken);
     }

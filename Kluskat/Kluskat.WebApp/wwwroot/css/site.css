@@ -877,3 +877,46 @@ select {
         animation: none !important;
     }
 }
+
+/* ---- Sign-in ------------------------------------------------------------------------------ */
+
+.titel {
+    text-align: center;
+}
+
+.titel h1 {
+    font-size: 30px;
+    font-weight: 900;
+}
+
+.titel p {
+    margin: 4px 0 0;
+    color: var(--zacht);
+}
+
+/* The providers' own buttons stay white in both themes, as their brand guidelines ask. */
+.knop-aanbieder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: #ffffff;
+    color: #3c3c3c;
+    border: 2px solid var(--rand);
+    box-shadow: 0 4px 0 var(--knop-rand);
+}
+
+.knop-aanbieder:active {
+    box-shadow: 0 1px 0 var(--knop-rand);
+}
+
+.knop-aanbieder svg {
+    width: 22px;
+    height: 22px;
+    flex: none;
+}
+
+.melding-fout {
+    background: var(--chip-groot);
+    color: var(--chip-groot-tekst);
+}

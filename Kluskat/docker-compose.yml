@@ -41,7 +41,11 @@ services:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
       TZ: Europe/Amsterdam
       ConnectionStrings__Postgres: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-kluskat};Username=${POSTGRES_USER:-kluskat};Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}"
-      Auth__Password: ${KLUSKAT_PASSWORD:?Set KLUSKAT_PASSWORD in .env}
+      Auth__Eigenaar: ${KLUSKAT_EIGENAAR:?Set KLUSKAT_EIGENAAR in .env}
+      Authentication__Google__ClientId: ${GOOGLE_CLIENT_ID:?Set GOOGLE_CLIENT_ID in .env}
+      Authentication__Google__ClientSecret: ${GOOGLE_CLIENT_SECRET:?Set GOOGLE_CLIENT_SECRET in .env}
+      Authentication__Microsoft__ClientId: ${MICROSOFT_CLIENT_ID:-}
+      Authentication__Microsoft__ClientSecret: ${MICROSOFT_CLIENT_SECRET:-}
 
 volumes:
   postgres_data:

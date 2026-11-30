@@ -1,12 +1,14 @@
 using JasperFx.Events;
-using Marten;
 
 namespace Kluskat.infrastructure.MartenDb;
 
-/// <summary>Marten's event store behind <see cref="IEventStore{TId}"/>.</summary>
-public sealed class MartenEventStore(IDocumentStore store) : IEventStore<Uuid>
+/// <summary>
+/// Marten's event store behind <see cref="IEventStore{TId}"/>, writing as the current household: a new
+/// stream belongs to it, and Marten refuses an append to a stream of another household.
+/// </summary>
+public sealed class MartenEventStore(HuishoudenSessies sessies) : IEventStore<Uuid>
 {
-    private readonly IDocumentStore store = store ?? throw new ArgumentNullException(nameof(store));
+    private readonly HuishoudenSessies sessies = sessies ?? throw new ArgumentNullException(nameof(sessies));
 
     /// <inheritdoc />
     public Task<Result> SaveEventsAsync(Uuid aggregateId, long expectedVersion, IEnumerable<object> events, CancellationToken cancellationToken = default)
@@ -19,7 +21,7 @@ public sealed class MartenEventStore(IDocumentStore store) : IEventStore<Uuid>
     /// <inheritdoc />
     public async Task<IReadOnlyList<object>> LoadEventsAsync(Uuid aggregateId, CancellationToken cancellationToken = default)
     {
-        using var session = store.QuerySession();
+        using var session = sessies.Lezen();
 
         var stream = await session.Events.FetchStreamAsync((Guid)aggregateId, token: cancellationToken);
         return [.. stream.Select(e => e.Data)];
@@ -34,7 +36,7 @@ public sealed class MartenEventStore(IDocumentStore store) : IEventStore<Uuid>
 
         try
         {
-            using var session = store.LightweightSession();
+            using var session = sessies.Schrijven();
 
             var stream = session.Events.Append((Guid)aggregateId, buffered);
             stream.ExpectedVersionOnServer = expectedVersion;
