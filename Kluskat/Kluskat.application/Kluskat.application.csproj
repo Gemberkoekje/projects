@@ -12,6 +12,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
     <PackageReference Include="Qowaiv" />
+    <PackageReference Include="Qowaiv.Diagnostics.Contracts" PrivateAssets="all" />
     <PackageReference Include="Qowaiv.DomainModel" />
     <PackageReference Include="Qowaiv.Validation.Abstractions" />
   </ItemGroup>

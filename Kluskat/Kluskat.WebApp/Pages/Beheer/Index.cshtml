@@ -60,5 +60,6 @@
 </form>
 
 <form method="post" asp-page="/Aanmelden" asp-page-handler="Afmelden" class="voet">
+    <p class="hint">Aangemeld als @User.Identity?.Name</p>
     <button type="submit" class="tekstknop">afmelden op dit apparaat</button>
 </form>

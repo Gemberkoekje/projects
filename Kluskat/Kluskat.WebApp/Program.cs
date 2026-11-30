@@ -1,12 +1,11 @@
-using JasperFx.Events;
 using Kluskat.application.Ports;
-using Kluskat.core.Events;
 using Kluskat.infrastructure.Adapters.Application;
 using Kluskat.infrastructure.Adapters.DataProtection;
 using Kluskat.infrastructure.MartenDb;
 using Kluskat.infrastructure.Services;
-using Kluskat.WebApp.Pages;
+using Kluskat.WebApp;
 using Marten;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.DataProtection;
@@ -18,7 +17,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using System.Threading.RateLimiting;
-using Weasel.Core;
 
 // The content root is the app's own directory, not whatever working directory it was started from.
 // Without that, static assets are found in the manifest next to the assembly but their files are
@@ -40,40 +38,17 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 var connectionString = builder.Configuration.GetConnectionString("Postgres")
     ?? throw new InvalidOperationException("Connection string 'Postgres' not found.");
 
-// The one password. Read here only to fail at boot rather than at the first sign-in; the sign-in
-// page reads it again at its own read site.
-if (string.IsNullOrWhiteSpace(builder.Configuration["Auth:Password"]))
+// The owner: the one account that exists without an invite, and the one that everything from the
+// one-user days belongs to. Its first Google sign-in must bring this address.
+var eigenaarAdres = builder.Configuration["Auth:Eigenaar"];
+if (string.IsNullOrWhiteSpace(eigenaarAdres))
 {
-    throw new InvalidOperationException("Auth:Password is not set; without it nobody can sign in.");
+    throw new InvalidOperationException("Auth:Eigenaar is not set; without the owner's address nobody can sign in.");
 }
 
 // Marten is both the event store (the klus streams) and the document store (read models, the
-// sessie, the completion log and the data-protection keys).
-builder.Services.AddMarten(options =>
-{
-    options.Connection(connectionString);
-    options.AutoCreateSchemaObjects = JasperFx.AutoCreate.CreateOrUpdate;
-
-    // Enums by name: the stream is kept forever and an integer would silently change meaning the
-    // day somebody inserts a member.
-    options.UseSystemTextJsonForSerialization(EnumStorage.AsString);
-
-    options.Events.AddEventTypes(
-    [
-        typeof(KlusToegevoegd),
-        typeof(KlusAangepast),
-        typeof(KlusGedaan),
-        typeof(KlusGedaanTeruggedraaid),
-        typeof(KlusOvergeslagen),
-        typeof(KlusGeschrapt),
-    ]);
-
-    options.Schema.For<KlusOverzicht>().Identity(x => x.Id);
-    options.Schema.For<Voltooiing>().Identity(x => x.Id);
-    options.Schema.For<Sessie>().Identity(x => x.Id);
-    options.Schema.For<Profiel>().Identity(x => x.Id);
-    options.Schema.For<DataProtectionSleutel>().Identity(x => x.Id);
-});
+// sessie, the completion log, the accounts and the data-protection keys); see MartenOpties.
+builder.Services.AddMarten(options => MartenOpties.Instellen(options, connectionString));
 
 // Data protection. The pod has no volume, so without a persisted ring every image bump would hand
 // out fresh keys and sign you out of a cookie that is meant to last a year.
@@ -82,39 +57,88 @@ builder.Services.AddSingleton<IConfigureOptions<KeyManagementOptions>>(sp =>
     new ConfigureOptions<KeyManagementOptions>(options =>
         options.XmlRepository = new MartenXmlRepository(sp.GetRequiredService<IDocumentStore>())));
 
-// One user, one password, signed in for a year on each device. Sliding, so a phone that is used
-// every few days never asks again.
-builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+// Signed in with Google or Microsoft, then for a year on each device through Kluskat's own cookie,
+// which names the account. Sliding, so a phone that is used every few days never asks again. The
+// provider's answer first lands in a short-lived external cookie that the sign-in page reads.
+var authentication = builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
         options.LoginPath = "/Aanmelden";
         options.Cookie.Name = "kluskat";
         options.Cookie.HttpOnly = true;
         options.Cookie.SameSite = SameSiteMode.Lax;
-        options.ExpireTimeSpan = AanmeldenModel.Geldigheid;
+        options.ExpireTimeSpan = Aanmelding.Geldigheid;
         options.SlidingExpiration = true;
+        options.Events.OnValidatePrincipal = Aanmelding.ControlerenAsync;
+    })
+    .AddCookie(Aanmelding.ExternSchema, options =>
+    {
+        options.Cookie.Name = "kluskat-extern";
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.ExpireTimeSpan = TimeSpan.FromMinutes(10);
     });
+
+// Google is how the owner signs in, so outside Development it must be configured.
+var googleClientId = builder.Configuration["Authentication:Google:ClientId"];
+var googleClientSecret = builder.Configuration["Authentication:Google:ClientSecret"];
+if (!string.IsNullOrWhiteSpace(googleClientId) && !string.IsNullOrWhiteSpace(googleClientSecret))
+{
+    authentication.AddGoogle(Aanmelding.Google, options =>
+    {
+        options.ClientId = googleClientId;
+        options.ClientSecret = googleClientSecret;
+        options.SignInScheme = Aanmelding.ExternSchema;
+
+        // Whether Google verified the address: the owner's account is only ever claimed by a verified
+        // one. The user-info endpoint calls it email_verified (v3) or verified_email (v2).
+        options.ClaimActions.MapJsonKey(Aanmelding.GeverifieerdClaim, "email_verified");
+        options.ClaimActions.MapJsonKey(Aanmelding.GeverifieerdClaim, "verified_email");
+    });
+}
+else if (!builder.Environment.IsDevelopment())
+{
+    throw new InvalidOperationException("Authentication:Google:ClientId and Authentication:Google:ClientSecret are not set; the owner signs in with Google.");
+}
+
+// Microsoft is optional: for invited people without a Google account.
+var microsoftClientId = builder.Configuration["Authentication:Microsoft:ClientId"];
+var microsoftClientSecret = builder.Configuration["Authentication:Microsoft:ClientSecret"];
+if (!string.IsNullOrWhiteSpace(microsoftClientId) && !string.IsNullOrWhiteSpace(microsoftClientSecret))
+{
+    authentication.AddMicrosoftAccount(Aanmelding.Microsoft, options =>
+    {
+        options.ClientId = microsoftClientId;
+        options.ClientSecret = microsoftClientSecret;
+        options.SignInScheme = Aanmelding.ExternSchema;
+    });
+}
 
 // Every page is closed unless it says [AllowAnonymous]: the site is on the public ingress.
 builder.Services.AddAuthorizationBuilder()
     .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
 
-// The password form is the one thing a stranger can poke at, so it is rate limited per address.
+// The sign-in page is the one thing a stranger can poke at, so it is rate limited per address. A
+// sign-in takes three requests (the page, the hand-off to the provider, the way back), and a
+// household shares one address, so the limit leaves room for a few attempts by two people.
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-    options.AddPolicy(AanmeldenModel.RateLimitPolicy, context => RateLimitPartition.GetFixedWindowLimiter(
+    options.AddPolicy(Aanmelding.RateLimitPolicy, context => RateLimitPartition.GetFixedWindowLimiter(
         context.Connection.RemoteIpAddress?.ToString() ?? "onbekend",
-        _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(5) }));
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(5) }));
 });
 
 builder.Services.AddRazorPages()
     .AddMvcOptions(options => options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true);
 
-// Persistence: the event store is stateless over the singleton IDocumentStore; everything above it
-// is scoped, as in the template.
-builder.Services.AddSingleton<MartenEventStore>();
-builder.Services.AddSingleton<IEventStore<Uuid>>(sp => sp.GetRequiredService<MartenEventStore>());
+// The household a request works on: chosen from the sign-in cookie, read by every household store.
+builder.Services.AddScoped<HuidigHuishouden>();
+builder.Services.AddScoped<HuishoudenSessies>();
+
+// Persistence. Everything that reads or writes a household is scoped, because the household is.
+builder.Services.AddScoped<MartenEventStore>();
+builder.Services.AddScoped<IEventStore<Uuid>>(sp => sp.GetRequiredService<MartenEventStore>());
 builder.Services.AddScoped<KlusRepository>();
 builder.Services.AddScoped<MartenKlusRepository>();
 builder.Services.AddScoped<IKlusRepository>(sp => sp.GetRequiredService<MartenKlusRepository>());
@@ -126,6 +150,8 @@ builder.Services.AddScoped<MartenVoltooiingStore>();
 builder.Services.AddScoped<IVoltooiingStore>(sp => sp.GetRequiredService<MartenVoltooiingStore>());
 builder.Services.AddScoped<MartenProfielStore>();
 builder.Services.AddScoped<IProfielStore>(sp => sp.GetRequiredService<MartenProfielStore>());
+builder.Services.AddScoped<MartenGebruikerStore>();
+builder.Services.AddScoped<IGebruikerStore>(sp => sp.GetRequiredService<MartenGebruikerStore>());
 
 // Command handlers.
 builder.Services.AddScoped<KlusGedaanMeldenHandler>();
@@ -138,6 +164,8 @@ builder.Services.AddScoped<KlusSchrappenHandler>();
 builder.Services.AddScoped<KlusGedaanOpHandler>();
 builder.Services.AddScoped<StartvullingToepassenHandler>();
 builder.Services.AddScoped<AccessoireKiezenHandler>();
+builder.Services.AddScoped<AanmeldenHandler>();
+builder.Services.AddScoped<EigenaarVastleggenHandler>();
 
 // Query handlers.
 builder.Services.AddScoped<VolgendeKlusOphalenHandler>();
@@ -148,14 +176,40 @@ builder.Services.AddScoped<ProfielOphalenHandler>();
 
 builder.Services.AddScoped<StartvullingService>();
 builder.Services.AddScoped<LeesmodelVernieuwingService>();
+builder.Services.AddScoped<VerhuisService>();
 
 var app = builder.Build();
 
-// Seed the chore list on the very first start (a no-op ever after), then bring the stored chore
-// overviews in line with their streams, so a read-model field added in a release is filled in.
+// Start-up, before the first request: bring the schema up to date, make sure the owner's account
+// exists, and give it everything from the one-user days (a no-op ever after).
+IReadOnlyList<Gebruiker> gebruikers;
 using (var scope = app.Services.CreateScope())
 {
-    await scope.ServiceProvider.GetRequiredService<StartvullingService>().ToepassenAsync();
+    await scope.ServiceProvider.GetRequiredService<IDocumentStore>().Storage.ApplyAllConfiguredChangesToDatabaseAsync();
+
+    var eigenaar = await scope.ServiceProvider.GetRequiredService<EigenaarVastleggenHandler>()
+        .HandleAsync(new EigenaarVastleggen { Email = eigenaarAdres });
+    if (!eigenaar.IsValid)
+    {
+        throw new InvalidOperationException($"The owner's account could not be set up: {string.Join("; ", eigenaar.Messages.Select(m => m.Message))}");
+    }
+
+    await scope.ServiceProvider.GetRequiredService<VerhuisService>().VerhuizenAsync(eigenaar.Value.GebruikerId);
+    gebruikers = await scope.ServiceProvider.GetRequiredService<IGebruikerStore>().AlleAsync();
+}
+
+// Then per household: the owner's chore list on an empty database, and the stored chore overviews
+// brought in line with their streams, so a read-model field added in a release is filled in.
+foreach (var gebruiker in gebruikers)
+{
+    using var scope = app.Services.CreateScope();
+    scope.ServiceProvider.GetRequiredService<HuidigHuishouden>().Kiezen(gebruiker.GebruikerId);
+
+    if (gebruiker.IsEigenaar)
+    {
+        await scope.ServiceProvider.GetRequiredService<StartvullingService>().ToepassenAsync();
+    }
+
     await scope.ServiceProvider.GetRequiredService<LeesmodelVernieuwingService>().VernieuwenAsync();
 }
 
@@ -170,6 +224,18 @@ if (!app.Environment.IsDevelopment())
 app.UseRouting();
 app.UseRateLimiter();
 app.UseAuthentication();
+
+// The signed-in account's household is the one this request reads and writes.
+app.Use(async (context, next) =>
+{
+    if (Aanmelding.TryGebruiker(context.User, out var gebruiker))
+    {
+        context.RequestServices.GetRequiredService<HuidigHuishouden>().Kiezen(gebruiker);
+    }
+
+    await next(context);
+});
+
 app.UseAuthorization();
 
 // The sign-in page, the manifest and the icons must load before anyone is signed in.

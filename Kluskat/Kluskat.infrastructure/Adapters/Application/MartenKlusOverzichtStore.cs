@@ -1,23 +1,24 @@
+using Kluskat.infrastructure.MartenDb;
 using Marten;
 
 namespace Kluskat.infrastructure.Adapters.Application;
 
-/// <summary>Reads <see cref="KlusOverzicht"/> documents.</summary>
-public sealed class MartenKlusOverzichtStore(IDocumentStore store) : IKlusOverzichtStore
+/// <summary>Reads the <see cref="KlusOverzicht"/> documents of the current household.</summary>
+public sealed class MartenKlusOverzichtStore(HuishoudenSessies sessies) : IKlusOverzichtStore
 {
-    private readonly IDocumentStore store = store ?? throw new ArgumentNullException(nameof(store));
+    private readonly HuishoudenSessies sessies = sessies ?? throw new ArgumentNullException(nameof(sessies));
 
     /// <inheritdoc />
     public async Task<IReadOnlyList<KlusOverzicht>> ActieveAsync(CancellationToken cancellationToken = default)
     {
-        using var session = store.QuerySession();
+        using var session = sessies.Lezen();
         return await session.Query<KlusOverzicht>().Where(k => !k.Geschrapt).ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
     public async Task<Result<KlusOverzicht>> LadenAsync(KlusId id, CancellationToken cancellationToken = default)
     {
-        using var session = store.QuerySession();
+        using var session = sessies.Lezen();
         var document = await session.LoadAsync<KlusOverzicht>((Guid)(Uuid)id, cancellationToken);
 
         return document is null
@@ -28,7 +29,7 @@ public sealed class MartenKlusOverzichtStore(IDocumentStore store) : IKlusOverzi
     /// <inheritdoc />
     public async Task<bool> HeeftKlussenAsync(CancellationToken cancellationToken = default)
     {
-        using var session = store.QuerySession();
+        using var session = sessies.Lezen();
         return await session.Query<KlusOverzicht>().AnyAsync(cancellationToken);
     }
 }

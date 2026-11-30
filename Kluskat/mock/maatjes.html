@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kluskat maatjes mock</title>
+<link rel="stylesheet" href="../Kluskat.WebApp/wwwroot/css/site.css">
+<style>
+    body { display: block; padding: 24px 16px 48px; }
+    .uitleg { max-width: 1180px; margin: 0 auto 20px; }
+    .uitleg h1 { font-size: 26px; font-weight: 900; }
+    .uitleg p { margin: 6px 0 0; color: var(--zacht); }
+    .telefoons { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; max-width: 1180px; margin: 0 auto; }
+    .stuk { width: 360px; max-width: 100%; }
+    .stuk > h2 { font-size: 15px; font-weight: 900; margin: 0 0 4px; }
+    .stuk > p { margin: 0 0 10px; font-size: 14px; color: var(--zacht); min-height: 40px; }
+    .telefoon { border: 3px solid var(--rand); border-radius: 34px; background: var(--bg); padding: 18px 16px; height: 740px; overflow: hidden; }
+    .telefoon .scherm { min-height: 100%; max-width: none; gap: 16px; }
+    .telefoon .scherm.boven { justify-content: flex-start; padding-top: 52px; }
+    .google { display: flex; align-items: center; justify-content: center; gap: 10px; background: #ffffff; color: #3c3c3c; box-shadow: 0 4px 0 var(--knop-rand); border: 2px solid var(--rand); }
+    .google-g { width: 24px; height: 24px; border-radius: 50%; border: 3px solid #4285f4; border-right-color: #34a853; border-bottom-color: #fbbc05; border-left-color: #ea4335; }
+    .ms-logo { display: grid; grid-template-columns: 10px 10px; gap: 2px; }
+    .ms-logo i { width: 10px; height: 10px; background: #f25022; }
+    .ms-logo i:nth-child(2) { background: #7fba00; }
+    .ms-logo i:nth-child(3) { background: #00a4ef; }
+    .ms-logo i:nth-child(4) { background: #ffb900; }
+    .duo { display: flex; justify-content: center; align-items: flex-end; gap: 6px; }
+    .duo .kat { width: 120px; }
+    .titel { text-align: center; }
+    .titel h1 { font-size: 30px; font-weight: 900; }
+    .titel p { margin: 4px 0 0; color: var(--zacht); }
+    .keuze { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .keuze button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px; border: 2px solid var(--rand); border-radius: 16px; background: var(--kaart); color: var(--tekst); font: inherit; font-weight: 900; }
+    .keuze button .kat { width: 104px; }
+    .keuze button.gekozen { border-color: var(--hoofd); box-shadow: 0 0 0 2px var(--hoofd); }
+    .maatje-knop { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px 4px 8px; border-radius: 999px; background: var(--kaart); border: 2px solid var(--rand); font-weight: 900; font-size: 15px; text-decoration: none; position: relative; }
+    .kopje { width: 30px; height: auto; display: block; image-rendering: pixelated; }
+    .stip { position: absolute; top: -3px; right: -3px; width: 12px; height: 12px; border-radius: 50%; background: var(--gevaar); border: 2px solid var(--bg); }
+    .juich-kaart { display: flex; gap: 12px; align-items: center; padding: 14px 16px; border-color: var(--xp); box-shadow: 0 4px 0 var(--xp); }
+    .juich-kaart .kat { width: 78px; flex: none; }
+    .juich-kaart h2 { font-size: 18px; font-weight: 900; }
+    .juich-kaart p { margin: 2px 0 0; color: var(--zacht); font-size: 15px; }
+    .juich-kaart .tekstknop { margin: 4px 0 0; padding: 0; text-align: left; font-size: 14px; }
+    .sticker-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--chip-bonus); color: var(--chip-bonus-tekst); font-weight: 900; font-size: 14px; }
+    .sticker-chip .pictogram { width: 16px; }
+    .maatje-kop { display: flex; align-items: center; gap: 14px; }
+    .maatje-kop .kat { width: 96px; flex: none; }
+    .maatje-kop h1 { font-size: 26px; font-weight: 900; }
+    .maatje-kop p { margin: 2px 0 0; color: var(--zacht); font-size: 15px; }
+    .gedaan-lijst { list-style: none; margin: 0; padding: 0; }
+    .gedaan-lijst li { padding: 10px 0; border-bottom: 1px solid var(--rand); }
+    .gedaan-lijst li:last-child { border-bottom: 0; }
+    .gedaan-regel { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+    .gedaan-regel strong { font-weight: 900; }
+    .gedaan-regel small { color: var(--zacht); white-space: nowrap; }
+    .stickers { display: flex; gap: 8px; margin-top: 8px; }
+    .stickers button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px 5px; border: 2px solid var(--rand); border-radius: 12px; background: var(--bg); color: var(--zacht); font: inherit; font-size: 12px; font-weight: 800; box-shadow: 0 3px 0 var(--rand); }
+    .stickers .pictogram { width: 22px; }
+    .gejuicht { margin-top: 6px; }
+    .terug { font-size: 15px; color: var(--zacht); }
+    .melding-telefoon { height: 430px; background: #1d1a24; border-color: #1d1a24; color: #ffffff; }
+    .melding-telefoon .tijd { text-align: center; font-size: 64px; font-weight: 300; margin: 40px 0 0; letter-spacing: 1px; }
+    .melding-telefoon .datum { text-align: center; color: #cfc8dc; margin: 0 0 30px; }
+    .push { display: flex; gap: 10px; padding: 12px; border-radius: 18px; background: rgba(255, 255, 255, 0.14); margin-bottom: 10px; }
+    .push-icoon { width: 38px; height: 38px; border-radius: 9px; background: #f2a65a; flex: none; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .push-icoon .kopje { width: 32px; }
+    .push b { display: block; font-size: 15px; }
+    .push span { font-size: 14px; color: #e4def0; }
+    .push small { float: right; color: #cfc8dc; font-size: 12px; }
+    .vel { max-width: 1180px; margin: 36px auto 0; }
+    .vel h2 { font-size: 19px; font-weight: 900; margin-bottom: 4px; }
+    .vel > p { margin: 0 0 8px; color: var(--zacht); }
+    .vel .rij { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-end; margin: 10px 0 18px; }
+    .vel figure { margin: 0; text-align: center; font-size: 13px; font-weight: 800; color: var(--zacht); }
+    .vel .kat { width: 130px; }
+    .vel .pictogram { width: 36px; }
+</style>
+<script src="sprites.js"></script>
+</head>
+<body>
+
+<div class="uitleg">
+    <h1>Kluskat: maatjes en het klus­konijn</h1>
+    <p>Mock, 30 november 2026. Echte Kluskat-CSS en de echte kat; het konijn en de stickers zijn een eerste schets. Namen zijn verzonnen.</p>
+</div>
+
+<div class="telefoons">
+
+    <section class="stuk">
+        <h2>1 · Inloggen</h2>
+        <p>Google of Microsoft; het wachtwoord verdwijnt. Alleen jij, en wie je uitnodigt, komt binnen.</p>
+        <div class="telefoon"><main class="scherm">
+            <div class="kat-plek"><span data-dier="kat zit volwassen bril"></span></div>
+            <div class="titel"><h1>Kluskat</h1><p>Eén klusje tegelijk.</p></div>
+            <div class="knoppen">
+                <a class="knop google"><span class="google-g"></span>Inloggen met Google</a>
+                <a class="knop google"><span class="ms-logo"><i></i><i></i><i></i><i></i></span>Inloggen met Microsoft</a>
+                <p class="hint">Kluskat is alleen op uitnodiging.</p>
+            </div>
+        </main></div>
+    </section>
+
+    <section class="stuk">
+        <h2>2 · De uitnodiging</h2>
+        <p>Jij maakt een link op je profiel en stuurt die zelf door. Eén keer te gebruiken, 7 dagen geldig.</p>
+        <div class="telefoon"><main class="scherm">
+            <div class="duo"><span data-dier="kat zit volwassen bril"></span><span data-dier="konijn zit volwassen"></span></div>
+            <div class="titel"><h1>Arie nodigt je uit</h1><p>Doe je klusjes met je eigen kat of konijn, en moedig elkaar aan.</p></div>
+            <div class="knoppen">
+                <a class="knop google"><span class="google-g"></span>Inloggen met Google</a>
+                <a class="knop google"><span class="ms-logo"><i></i><i></i><i></i><i></i></span>Inloggen met Microsoft</a>
+                <p class="hint">Jouw klusjes zijn van jou. Arie ziet alleen wat je gedaan hebt.</p>
+            </div>
+        </main></div>
+    </section>
+
+    <section class="stuk">
+        <h2>3 · Kies je maatje</h2>
+        <p>Eén keer, bij de eerste keer inloggen. De naam komt van Google en mag je aanpassen.</p>
+        <div class="telefoon"><main class="scherm">
+            <div class="titel"><h1>Welkom, Sanne!</h1><p>Wie helpt jou met je klusjes?</p></div>
+            <div class="keuze">
+                <button type="button"><span data-dier="kat zit jong"></span>Kat</button>
+                <button type="button" class="gekozen"><span data-dier="konijn zit jong"></span>Konijn</button>
+            </div>
+            <div class="formulier">
+                <label>Hoe heet je in Kluskat?</label>
+                <input value="Sanne">
+            </div>
+            <div class="knoppen">
+                <a class="knop knop-hoofd">Beginnen</a>
+                <p class="hint">Je begint met een korte lijst die je op Beheer aanpast.</p>
+            </div>
+        </main></div>
+    </section>
+
+    <section class="stuk">
+        <h2>4 · Haar klusscherm</h2>
+        <p>Precies hetzelfde spel, met een konijn. Rechtsboven: jij, haar maatje. De stip zegt dat je iets gedaan hebt.</p>
+        <div class="telefoon"><main class="scherm">
+            <header class="balk">
+                <a class="niveau"><span class="niveau-getal">Lv 2</span><span class="xp-balk klein"><span style="width: 40%"></span></span></a>
+                <a class="maatje-knop"><span data-dier="kat zit volwassen bril kop"></span>Arie<span class="stip"></span></a>
+            </header>
+            <div class="kat-plek">
+                <p class="tekstballon">Hop, eentje maar?</p>
+                <span data-dier="konijn zit jong feestmuts"></span>
+            </div>
+            <section class="kaart klus">
+                <p class="ruimte">Badkamer</p>
+                <h1 class="klusnaam">Wastafel schoonmaken</h1>
+                <p class="chips"><span class="chip chip-klein">klein</span></p>
+            </section>
+            <div class="knoppen">
+                <a class="knop knop-hoofd">Gedaan!</a>
+                <div class="knoppen-rij"><a class="knop knop-zacht">Geen zin</a><a class="knop knop-zacht">Geen tijd</a></div>
+            </div>
+            <footer class="voet"><a>beheer</a></footer>
+        </main></div>
+    </section>
+
+    <section class="stuk">
+        <h2>5 · Aanmoedigen</h2>
+        <p>Wat jij gedaan hebt, deze week. Nooit wat er nog ligt, nooit wat je overslaat. Eén tik op een sticker.</p>
+        <div class="telefoon"><main class="scherm boven">
+            <a class="terug">← terug</a>
+            <section class="kaart">
+                <div class="maatje-kop">
+                    <span data-dier="kat blij volwassen bril"></span>
+                    <div><h1>Arie</h1><p>Lv 9 · deze week 4 klusjes</p></div>
+                </div>
+                <h3>Vandaag</h3>
+                <ul class="gedaan-lijst">
+                    <li>
+                        <div class="gedaan-regel"><strong>WC schoonmaken</strong><small>Toiletruimte · 14:32</small></div>
+                        <div class="stickers">
+                            <button><span data-picto="hart"></span>Lief</button>
+                            <button><span data-picto="ster"></span>Knap!</button>
+                            <button><span data-picto="vlam"></span>Lekker bezig</button>
+                            <button><span data-picto="wortel"></span>Hop hop!</button>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="gedaan-regel"><strong>Stofzuigen</strong><small>Gang · 09:10</small></div>
+                        <div class="gejuicht"><span class="sticker-chip"><span data-picto="ster"></span>Je juichte: Knap!</span></div>
+                    </li>
+                </ul>
+                <h3>Gisteren</h3>
+                <ul class="gedaan-lijst">
+                    <li>
+                        <div class="gedaan-regel"><strong>Planten water geven</strong><small>Planten · 20:41</small></div>
+                        <div class="gejuicht"><span class="sticker-chip"><span data-picto="hart"></span>Je juichte: Lief</span></div>
+                    </li>
+                </ul>
+            </section>
+        </main></div>
+    </section>
+
+    <section class="stuk">
+        <h2>6 · Jij krijgt een aanmoediging</h2>
+        <p>Bovenaan je klusscherm, de volgende keer dat je de app opent. "Dank je" haalt hem weg.</p>
+        <div class="telefoon"><main class="scherm">
+            <header class="balk">
+                <a class="niveau"><span class="niveau-getal">Lv 9</span><span class="xp-balk klein"><span style="width: 70%"></span></span></a>
+                <a class="maatje-knop"><span data-dier="konijn zit jong - kop"></span>Sanne</a>
+            </header>
+            <section class="kaart juich-kaart" style="margin-top: 52px;">
+                <span data-dier="konijn blij jong feestmuts"></span>
+                <div>
+                    <h2>Sanne juicht voor je!</h2>
+                    <p>WC schoonmaken</p>
+                    <span class="sticker-chip"><span data-picto="ster"></span>Knap!</span>
+                    <button class="tekstknop">Dank je</button>
+                </div>
+            </section>
+            <div class="kat-plek">
+                <span data-dier="kat zit volwassen bril"></span>
+            </div>
+            <section class="kaart klus">
+                <p class="ruimte">Keuken</p>
+                <h1 class="klusnaam">Oven schoonmaken</h1>
+                <p class="chips"><span class="chip chip-middel">middel</span></p>
+            </section>
+            <div class="knoppen">
+                <a class="knop knop-hoofd">Gedaan!</a>
+                <div class="knoppen-rij"><a class="knop knop-zacht">Geen zin</a><a class="knop knop-zacht">Geen tijd</a></div>
+            </div>
+        </main></div>
+    </section>
+
+    <section class="stuk">
+        <h2>7 · Alleen met meldingen: het slot­scherm</h2>
+        <p>Als je pushmeldingen kiest (een latere stap): zij hoort het als jij iets doet, jij hoort het als zij juicht.</p>
+        <div class="telefoon melding-telefoon"><main class="scherm boven" style="padding-top: 0;">
+            <p class="tijd">14:33</p>
+            <p class="datum">maandag 30 november</p>
+            <div class="push">
+                <span class="push-icoon"><span data-dier="kat zit volwassen - kop"></span></span>
+                <div><small>nu</small><b>Arie deed een klusje</b><span>WC schoonmaken. Moedig aan!</span></div>
+            </div>
+            <div class="push">
+                <span class="push-icoon" style="background: #a49cb4;"><span data-dier="konijn zit jong - kop"></span></span>
+                <div><small>2 min</small><b>Sanne juicht voor je!</b><span>Knap! voor WC schoonmaken</span></div>
+            </div>
+        </main></div>
+    </section>
+
+</div>
+
+<section class="vel">
+    <h2>Het konijn</h2>
+    <p>Zelfde doek als de kat (26 × 22 pixels), zelfde houdingen en groei. Een Hollander: grijs met een witte bles en kraag.</p>
+    <div class="rij">
+        <figure><span data-dier="konijn zit jong"></span><figcaption>konijntje · lv 1–4</figcaption></figure>
+        <figure><span data-dier="konijn zit volwassen"></span><figcaption>konijn · lv 5–14</figcaption></figure>
+        <figure><span data-dier="konijn zit majesteit"></span><figcaption>majesteit · lv 15+</figcaption></figure>
+        <figure><span data-dier="konijn blij volwassen"></span><figcaption>blij</figcaption></figure>
+        <figure><span data-dier="konijn slaap volwassen"></span><figcaption>slaap</figcaption></figure>
+    </div>
+    <div class="rij">
+        <figure><span data-dier="konijn zit volwassen feestmuts"></span><figcaption>feestmuts</figcaption></figure>
+        <figure><span data-dier="konijn zit volwassen strikje"></span><figcaption>strikje</figcaption></figure>
+        <figure><span data-dier="konijn zit volwassen bloem"></span><figcaption>bloemetje</figcaption></figure>
+        <figure><span data-dier="konijn zit volwassen kroon"></span><figcaption>kroon</figcaption></figure>
+        <figure><span data-dier="kat zit volwassen kroon"></span><figcaption>(de kat, ter vergelijking)</figcaption></figure>
+    </div>
+    <h2>De stickers</h2>
+    <p>Pixel-plaatjes in de stijl van de vlam. De vierde hoort bij het dier van wie juicht: een wortel van het konijn, een visje van de kat.</p>
+    <div class="rij">
+        <figure><span data-picto="hart"></span><figcaption>Lief</figcaption></figure>
+        <figure><span data-picto="ster"></span><figcaption>Knap!</figcaption></figure>
+        <figure><span data-picto="vlam"></span><figcaption>Lekker bezig</figcaption></figure>
+        <figure><span data-picto="wortel"></span><figcaption>Hop hop!</figcaption></figure>
+    </div>
+</section>
+
+</body>
+</html>

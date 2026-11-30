@@ -1,21 +1,39 @@
 using Kluskat.infrastructure.MartenDb;
-using Marten;
 
 namespace Kluskat.infrastructure.Adapters.Application;
 
-/// <summary>Saves a klus stream, then refreshes its <see cref="KlusOverzicht"/> document.</summary>
+/// <summary>
+/// Loads and saves klus streams of the current household, and refreshes the <see cref="KlusOverzicht"/>
+/// document after every save.
+/// </summary>
+/// <remarks>
+/// The event store reads streams of any household (its schema is single-tenant, see
+/// <see cref="MartenOpties"/>), so a klus is only loaded when its overview is in this household. That
+/// keeps a hand-made post with someone else's klus id from even reading it.
+/// </remarks>
 public sealed class MartenKlusRepository(
     KlusRepository repository,
-    IDocumentStore documentStore,
+    HuishoudenSessies sessies,
     ILogger<MartenKlusRepository> logger) : IKlusRepository
 {
     private readonly KlusRepository repository = repository ?? throw new ArgumentNullException(nameof(repository));
-    private readonly IDocumentStore documentStore = documentStore ?? throw new ArgumentNullException(nameof(documentStore));
+    private readonly HuishoudenSessies sessies = sessies ?? throw new ArgumentNullException(nameof(sessies));
     private readonly ILogger<MartenKlusRepository> logger = logger ?? throw new ArgumentNullException(nameof(logger));
 
     /// <inheritdoc />
-    public Task<Result<Klus>> LadenAsync(KlusId id, CancellationToken cancellationToken = default)
-        => repository.LadenAsync(id, cancellationToken);
+    public async Task<Result<Klus>> LadenAsync(KlusId id, CancellationToken cancellationToken = default)
+    {
+        if (id != KlusId.Empty)
+        {
+            using var session = sessies.Lezen();
+            if (await session.LoadAsync<KlusOverzicht>((Guid)(Uuid)id, cancellationToken) is null)
+            {
+                return Result.WithMessages<Klus>(ValidationMessage.Error("Deze klus bestaat niet (meer)."));
+            }
+        }
+
+        return await repository.LadenAsync(id, cancellationToken);
+    }
 
     /// <inheritdoc />
     public Task<Result> OpslaanAsync(Klus klus, CancellationToken cancellationToken = default)
@@ -35,7 +53,7 @@ public sealed class MartenKlusRepository(
 
         try
         {
-            using var session = documentStore.LightweightSession();
+            using var session = sessies.Schrijven();
             session.Store(KlusOverzicht.Van(klus));
             await session.SaveChangesAsync(cancellationToken);
         }
