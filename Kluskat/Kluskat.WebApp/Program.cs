@@ -157,6 +157,11 @@ builder.Services.AddScoped<IUitnodigingStore>(sp => sp.GetRequiredService<Marten
 builder.Services.AddScoped<MartenMaatschapStore>();
 builder.Services.AddScoped<IMaatschapStore>(sp => sp.GetRequiredService<MartenMaatschapStore>());
 builder.Services.AddScoped<Uitnodigingen>();
+builder.Services.AddScoped<MartenAanmoedigingStore>();
+builder.Services.AddScoped<IAanmoedigingStore>(sp => sp.GetRequiredService<MartenAanmoedigingStore>());
+builder.Services.AddScoped<MartenMaatjeInzage>();
+builder.Services.AddScoped<IMaatjeInzage>(sp => sp.GetRequiredService<MartenMaatjeInzage>());
+builder.Services.AddScoped<Maatjesbeelden>();
 
 // Command handlers.
 builder.Services.AddScoped<KlusGedaanMeldenHandler>();
@@ -175,6 +180,9 @@ builder.Services.AddScoped<UitnodigingMakenHandler>();
 builder.Services.AddScoped<UitnodigingIntrekkenHandler>();
 builder.Services.AddScoped<UitnodigingAannemenHandler>();
 builder.Services.AddScoped<WelkomAfrondenHandler>();
+builder.Services.AddScoped<AanmoedigenHandler>();
+builder.Services.AddScoped<AanmoedigingenGezienHandler>();
+builder.Services.AddScoped<MaatjesGezienHandler>();
 
 // Query handlers.
 builder.Services.AddScoped<VolgendeKlusOphalenHandler>();
@@ -184,6 +192,9 @@ builder.Services.AddScoped<KlusOphalenHandler>();
 builder.Services.AddScoped<ProfielOphalenHandler>();
 builder.Services.AddScoped<UitnodigingOphalenHandler>();
 builder.Services.AddScoped<MaatjesOphalenHandler>();
+builder.Services.AddScoped<MaatjesPaginaOphalenHandler>();
+builder.Services.AddScoped<MaatjesBalkOphalenHandler>();
+builder.Services.AddScoped<AanmoedigingenOphalenHandler>();
 
 builder.Services.AddScoped<StartvullingService>();
 builder.Services.AddScoped<LeesmodelVernieuwingService>();

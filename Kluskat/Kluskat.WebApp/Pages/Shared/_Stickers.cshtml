@@ -1,0 +1,13 @@
+@model (Guid Maatje, Guid Voltooiing, Dier IkDier)
+@* The four sticker buttons under one of a maatje's done klussen; the fourth comes from your own animal. *@
+<form method="post" asp-page="/Maatjes" asp-page-handler="Juichen" class="stickers">
+    <input type="hidden" name="maatje" value="@Model.Maatje" />
+    <input type="hidden" name="voltooiing" value="@Model.Voltooiing" />
+    @foreach (var sticker in Weergave.Stickers)
+    {
+        <button type="submit" name="sticker" value="@sticker">
+            @Weergave.StickerPlaatje(sticker, Model.IkDier)
+            <span>@Weergave.StickerNaam(sticker, Model.IkDier)</span>
+        </button>
+    }
+</form>

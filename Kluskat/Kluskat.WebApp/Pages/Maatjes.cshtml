@@ -1,0 +1,72 @@
+@page
+@model MaatjesModel
+@{
+    ViewData["Title"] = "Maatjes · Kluskat";
+    ViewData["SchermKlasse"] = "breed";
+    var ikDier = Aanmelding.Dier(User);
+}
+
+<header class="kop">
+    <a class="tekstknop" asp-page="/Index">← terug naar je klus</a>
+</header>
+
+@if (!string.IsNullOrEmpty(Model.Melding))
+{
+    <p class="melding melding-fout" role="alert">@Model.Melding</p>
+}
+
+@if (Model.Pagina.Maatjes.Count == 0)
+{
+    <section class="kaart leeg">
+        <h1>Nog geen maatjes</h1>
+        <p>Hier zie je straks wat je maatjes gedaan hebben, en kun je ze aanmoedigen.</p>
+    </section>
+}
+
+@foreach (var maatje in Model.Pagina.Maatjes)
+{
+    <section class="kaart maatje-kaart">
+        <div class="maatje-kop">
+            @DierSprite.Html(maatje.Dier, KatHouding.Blij, maatje.Vorm, maatje.Accessoire)
+            <div>
+                <h1>@maatje.Naam</h1>
+                <p>Lv @maatje.Level · deze week @Weergave.Klusjes(maatje.DezeWeek)</p>
+            </div>
+        </div>
+
+        @if (maatje.Gedaan.Count == 0)
+        {
+            <p class="hint links">Deze week nog niets gedaan. Dat komt vast.</p>
+        }
+
+        @foreach (var dag in maatje.Gedaan.GroupBy(g => Weergave.Dag(g.Op, Model.Nu)))
+        {
+            <h3>@dag.Key</h3>
+            <ul class="gedaan-lijst">
+                @foreach (var klus in dag)
+                {
+                    <li id="v-@klus.VoltooiingId.ToString("N")">
+                        <div class="gedaan-regel">
+                            <strong>@klus.Naam</strong>
+                            <small>@klus.Ruimte · @Weergave.Tijd(klus.Op)</small>
+                        </div>
+                        @if (klus.MijnSticker != Sticker.None)
+                        {
+                            <details class="gejuicht">
+                                <summary>
+                                    <span class="sticker-chip">@Weergave.StickerPlaatje(klus.MijnSticker, ikDier) Je juichte: @Weergave.StickerNaam(klus.MijnSticker, ikDier)</span>
+                                    <span class="wijzig">wijzig</span>
+                                </summary>
+                                <partial name="_Stickers" model="(maatje.Id, klus.VoltooiingId, ikDier)" />
+                            </details>
+                        }
+                        else
+                        {
+                            <partial name="_Stickers" model="(maatje.Id, klus.VoltooiingId, ikDier)" />
+                        }
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+}

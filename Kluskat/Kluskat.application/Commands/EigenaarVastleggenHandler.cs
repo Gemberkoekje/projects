@@ -57,7 +57,7 @@ public sealed class EigenaarVastleggenHandler(IGebruikerStore gebruikers, ILogge
 
         var bijgewerkt = bestaand.Value with { Email = email, Dier = dier };
         await gebruikers.OpslaanAsync(bijgewerkt, cancellationToken);
-        logger.LogInformation("Adres van de eigenaar {GebruikerId} bijgewerkt uit de configuratie.", bijgewerkt.Id);
+        logger.LogInformation("Account van de eigenaar {GebruikerId} bijgewerkt (adres uit de configuratie, dier {Dier}).", bijgewerkt.Id, bijgewerkt.Dier);
         return bijgewerkt;
     }
 }

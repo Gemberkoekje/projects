@@ -1073,3 +1073,205 @@ select {
     margin: 0;
     padding: 0;
 }
+
+/* ---- Cheering: the maatje button, the cheer card, the maatje page ------------------------- */
+
+.balk-rechts {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.maatje-knop {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px 4px 8px;
+    border-radius: 999px;
+    background: var(--kaart);
+    border: 2px solid var(--rand);
+    font-weight: 900;
+    font-size: 15px;
+    text-decoration: none;
+}
+
+.maatje-knop .kopje {
+    width: 30px;
+}
+
+.stip {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--gevaar);
+    border: 2px solid var(--bg);
+}
+
+.juich-kaart {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-top: 48px;
+    padding: 14px 16px;
+    border-color: var(--xp);
+    box-shadow: 0 4px 0 var(--xp);
+}
+
+.juich-kaart > .kat {
+    width: 78px;
+    flex: none;
+}
+
+.juich-kaart h2 {
+    font-size: 18px;
+    font-weight: 900;
+}
+
+.juich-lijst {
+    list-style: none;
+    margin: 4px 0 2px;
+    padding: 0;
+    color: var(--zacht);
+    font-size: 15px;
+}
+
+.juich-lijst li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 8px;
+    margin-bottom: 4px;
+}
+
+.sticker-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--chip-bonus);
+    color: var(--chip-bonus-tekst);
+    font-weight: 900;
+    font-size: 14px;
+}
+
+.sticker-chip .pictogram {
+    width: 16px;
+}
+
+.maatje-kop {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.maatje-kop .kat {
+    width: 96px;
+    flex: none;
+}
+
+.maatje-kop h1 {
+    font-size: 26px;
+    font-weight: 900;
+}
+
+.maatje-kop p {
+    margin: 2px 0 0;
+    color: var(--zacht);
+    font-size: 15px;
+}
+
+.gedaan-lijst {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.gedaan-lijst li {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--rand);
+    scroll-margin-top: 16px;
+}
+
+.gedaan-lijst li:last-child {
+    border-bottom: 0;
+}
+
+.gedaan-regel {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+}
+
+.gedaan-regel strong {
+    font-weight: 900;
+}
+
+.gedaan-regel small {
+    color: var(--zacht);
+    white-space: nowrap;
+}
+
+.stickers {
+    display: flex;
+    gap: 8px;
+    margin: 8px 0 0;
+}
+
+.stickers button {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 6px 2px 5px;
+    border: 2px solid var(--rand);
+    border-radius: 12px;
+    background: var(--bg);
+    color: var(--zacht);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    box-shadow: 0 3px 0 var(--rand);
+    cursor: pointer;
+}
+
+.stickers button:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--rand);
+}
+
+.stickers .pictogram {
+    width: 22px;
+}
+
+.gejuicht {
+    margin-top: 6px;
+}
+
+.gejuicht summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    list-style: none;
+    cursor: pointer;
+}
+
+.gejuicht summary::-webkit-details-marker {
+    display: none;
+}
+
+.gejuicht .wijzig {
+    color: var(--zacht);
+    font-size: 13px;
+    text-decoration: underline;
+}
+
+.gejuicht[open] .wijzig {
+    display: none;
+}

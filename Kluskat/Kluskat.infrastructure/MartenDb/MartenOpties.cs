@@ -62,6 +62,7 @@ public static class MartenOpties
         options.Schema.For<Gebruiker>().Identity(x => x.Id);
         options.Schema.For<Uitnodiging>().Identity(x => x.Id);
         options.Schema.For<Maatschap>().Identity(x => x.Id);
+        options.Schema.For<Aanmoediging>().Identity(x => x.Id);
         options.Schema.For<DataProtectionSleutel>().Identity(x => x.Id);
     }
 

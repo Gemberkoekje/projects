@@ -9,9 +9,9 @@ public interface IMaatschapStore
     /// <returns>The pairs, oldest first.</returns>
     Task<IReadOnlyList<Maatschap>> VanAsync(GebruikerId gebruiker, CancellationToken cancellationToken = default);
 
-    /// <summary>Stores a new pair.</summary>
+    /// <summary>Stores a pair, replacing the stored one.</summary>
     /// <param name="maatschap">The pair.</param>
     /// <param name="cancellationToken">Cancels the save.</param>
     /// <returns>A task that completes once stored.</returns>
-    Task ToevoegenAsync(Maatschap maatschap, CancellationToken cancellationToken = default);
+    Task OpslaanAsync(Maatschap maatschap, CancellationToken cancellationToken = default);
 }
