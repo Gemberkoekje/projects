@@ -7,8 +7,17 @@ public sealed class IndexModel(
     KlusGedaanMeldenHandler gedaan,
     KlusOverslaanHandler overslaan,
     OvergeslagenVrijgevenHandler vrijgeven,
+    MaatjesBalkOphalenHandler balk,
+    AanmoedigingenOphalenHandler aanmoedigingen,
+    AanmoedigingenGezienHandler bedankt,
     ILogger<IndexModel> logger) : PageModel
 {
+    /// <summary>The maatjes button: who, and whether there is something new to cheer.</summary>
+    public Maatjesbalk Balk { get; private set; } = new Maatjesbalk();
+
+    /// <summary>The cheers you have not said "Dank je" for.</summary>
+    public Aanmoedigingenoverzicht Aanmoedigingen { get; private set; } = new Aanmoedigingenoverzicht();
+
     /// <summary>What to show.</summary>
     public Keuze Keuze { get; private set; } = new Keuze();
 
@@ -47,7 +56,30 @@ public sealed class IndexModel(
             Profiel = stand.Value;
         }
 
+        var maatjes = await balk.HandleAsync(new MaatjesBalkOphalen(), cancellationToken);
+
+        if (maatjes.IsValid)
+        {
+            Balk = maatjes.Value;
+        }
+
+        var nieuw = await aanmoedigingen.HandleAsync(new AanmoedigingenOphalen(), cancellationToken);
+
+        if (nieuw.IsValid)
+        {
+            Aanmoedigingen = nieuw.Value;
+        }
+
         return Page();
+    }
+
+    /// <summary>"Dank je" on the cheer card.</summary>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>Back here, without the card.</returns>
+    public async Task<IActionResult> OnPostBedanktAsync(CancellationToken cancellationToken)
+    {
+        var result = await bedankt.HandleAsync(new AanmoedigingenGezien(), cancellationToken);
+        return result.IsValid ? RedirectToPage() : Terug(result);
     }
 
     /// <summary>"Gedaan!".</summary>

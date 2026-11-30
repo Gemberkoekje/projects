@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Html;
+
 namespace Kluskat.WebApp;
 
 /// <summary>Dutch display text shared by the pages.</summary>
@@ -67,6 +69,57 @@ internal static class Weergave
         Dier.Kat => "met een kat",
         _ => "kiest nog een dier",
     };
+
+    /// <summary>The stickers, in the order the maatje page shows them.</summary>
+    internal static IReadOnlyList<Sticker> Stickers { get; } = [Sticker.Lief, Sticker.Knap, Sticker.LekkerBezig, Sticker.Dier];
+
+    /// <summary>A sticker's word.</summary>
+    /// <param name="sticker">The sticker.</param>
+    /// <param name="van">The cheerer's animal, which decides the fourth sticker.</param>
+    /// <returns>E.g. "Knap!".</returns>
+    internal static string StickerNaam(Sticker sticker, Dier van) => sticker switch
+    {
+        Sticker.Lief => "Lief",
+        Sticker.Knap => "Knap!",
+        Sticker.LekkerBezig => "Lekker bezig",
+        Sticker.Dier => van == Dier.Konijn ? "Hop hop!" : "Prrr!",
+        _ => string.Empty,
+    };
+
+    /// <summary>A sticker's picture.</summary>
+    /// <param name="sticker">The sticker.</param>
+    /// <param name="van">The cheerer's animal: a carrot from the rabbit, a fish from the cat.</param>
+    /// <returns>A small pixel icon.</returns>
+    internal static IHtmlContent StickerPlaatje(Sticker sticker, Dier van) => sticker switch
+    {
+        Sticker.Lief => Pictogram.Hart,
+        Sticker.Knap => Pictogram.Ster,
+        Sticker.LekkerBezig => Pictogram.Vlam,
+        Sticker.Dier => van == Dier.Konijn ? Pictogram.Wortel : Pictogram.Vis,
+        _ => HtmlString.Empty,
+    };
+
+    /// <summary>The day heading on the maatje page.</summary>
+    /// <param name="utc">When the klus was done.</param>
+    /// <param name="nu">The current moment (UTC).</param>
+    /// <returns>"Vandaag", "Gisteren" or e.g. "zaterdag 28 november".</returns>
+    internal static string Dag(DateTime utc, DateTime nu)
+    {
+        var dag = Kalender.Datum(utc);
+        var vandaag = Kalender.Datum(nu);
+
+        if (dag == vandaag)
+        {
+            return "Vandaag";
+        }
+
+        return dag == vandaag.AddDays(-1) ? "Gisteren" : DatumLang(utc);
+    }
+
+    /// <summary>A UTC instant as a local time of day.</summary>
+    /// <param name="utc">The instant.</param>
+    /// <returns>E.g. "14:32".</returns>
+    internal static string Tijd(DateTime utc) => Kalender.Lokaal(utc).ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture);
 
     /// <summary>A UTC instant as a local date in words.</summary>
     /// <param name="utc">The instant.</param>

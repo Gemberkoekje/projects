@@ -451,3 +451,72 @@ and a made-up link show "werkt niet meer"; a stranger without a link is still tu
 | `Kluskat.WebApp/Pages/Profiel.cshtml(.cs)`, `wwwroot/js/uitnodiging.js` | The maatjes card, copy and share |
 | `Kluskat.WebApp/wwwroot/manifest-konijn.webmanifest`, `img/*konijn*` | Kluskonijn |
 | `mock/slice2.html` | The approved mock |
+
+## Phase 7 — the maatje page and cheering (maatjes slice 3, 2026-11-30)
+
+_Start with DESIGN.md §8.4, then `Kluskat.application/Ports/IMaatjeInzage.cs` (the one read across
+households), `Gebruikers/Maatjesbeelden.cs`, and `Commands/AanmoedigenHandler.cs`._
+
+### What shipped
+
+- **The maatje button** on the klus screen, top right next to the streak: the maatje's head and
+  name (two heads and "Maatjes" with more than one), and a red dot when a maatje did a klus since
+  you last opened the maatje page (`Maatschap.AGezienTot`/`BGezienTot`).
+- **The maatje page** `/Maatjes`: a card per maatje with their animal (happy, grown, dressed),
+  level and this week's count, and the last 7 days of klussen done on the klus screen, per day
+  (Vandaag, Gisteren, then dates), each with name, room and time. Four sticker buttons under each:
+  Lief (heart), Knap! (star), Lekker bezig (flame) and one from your own animal (a carrot "Hop
+  hop!" from the rabbit, a new pixel fish "Prrr!" from the cat). A given sticker becomes a chip
+  "Je juichte: Knap!" with "wijzig". Opening the page clears the dot.
+- **The cheer card** at the top of the klus screen: the cheerer's animal hopping, "Sanne juicht voor
+  je!" (or "Je maatjes juichen voor je!"), up to three klussen with their stickers, and "Dank je",
+  which marks them seen.
+- A taken-back klus leaves the maatje page, and a cheer on it never shows. Cheers give no XP.
+- The invite page now says "en moedig elkaar aan" and "… ziet alleen wat je gedaan hebt"; the
+  privacy page spells out what a maatje sees. The owner's start-up log line now says what changed.
+- 148 specs (14 new): stickers kept, replaced, maatjes only, last week only, a sticker needed; the
+  page's order and stickers, a taken-back klus; the dot until the page is opened and again after
+  something new; the card until "Dank je" and without taken-back klussen; the fourth sticker per
+  animal; and on Postgres, the cross-household read and the cheer store.
+
+### Verification
+
+Build clean, 148 specs. Against a throwaway Postgres: Sanne (invited, rabbit) did two klussen; the
+owner's button got the dot, the maatje page showed both under "Vandaag" with the fish as fourth
+sticker, "Knap!" became the chip, the dot went away; Sanne's klus screen showed the owner's happy
+cat with "juicht voor je!" and the sticker, and "Dank je" removed it; her maatje page shows the
+owner's empty week. Screens checked at phone width against the mock.
+
+### Decisions
+
+- **One port reads across households**, `IMaatjeInzage` (adapter `MartenMaatjeInzage`): read-only,
+  the completion log and the profile only, and every caller checks the pair first. All other stores
+  still see the current household only.
+- **The log is what a maatje sees**: it only holds klussen done on the klus screen (Beheer fix-ups
+  never were in it) and loses an entry on undo, so "never what is left, never a skip" and "an undo
+  takes the cheer with it" come for free.
+- **One cheer per cheerer and completion** (`Aanmoediging`, shared): a second tap replaces the
+  sticker. A seen cheer stays seen when the sticker changes.
+- **The dot is "since you last looked"**, stored on the pair, rather than "anything uncheered":
+  otherwise a klus you chose not to cheer would keep the dot on for a week.
+
+### Gotchas
+
+- **Never query a `DateTime.MinValue` "not set" value in Marten**: Npgsql sends `DateTime.MinValue`
+  as `-infinity`, which never equals the `0001-01-01` in the JSON, so the query finds nothing. The
+  in-memory store hid it; the Postgres spec caught it. Cheers carry an explicit `Gezien` flag.
+- Sonar S3220 on `session.Store([.. list])`: call `Store<T>(IEnumerable<T>)` explicitly.
+- A parameter that shadows a field needs `this.` (S927 wants the interface's parameter name).
+
+### File map
+
+| Where | What |
+|---|---|
+| `Kluskat.core/Enums/Sticker.cs` | Lief, Knap, LekkerBezig, Dier |
+| `Kluskat.application/Gebruikers/Aanmoediging.cs`, `Maatschap.cs`, `Maatjesbeelden.cs` | Cheers, "seen until" on the pair, what you see of a maatje |
+| `Kluskat.application/Ports/IMaatjeInzage.cs`, `IAanmoedigingStore.cs` | The cross-household read, the cheer store |
+| `Kluskat.application/Commands/Aanmoedigen*`, `AanmoedigingenGezien*`, `MaatjesGezien*` | Cheering, "Dank je", page seen |
+| `Kluskat.application/Queries/MaatjesPaginaOphalen*`, `MaatjesBalkOphalen*`, `AanmoedigingenOphalen*` | The page, the button, the card |
+| `Kluskat.infrastructure/Adapters/Application/MartenMaatjeInzage.cs`, `MartenAanmoedigingStore.cs` | Adapters |
+| `Kluskat.WebApp/Pages/Maatjes.cshtml(.cs)`, `Shared/_Stickers.cshtml`, `Index.cshtml(.cs)` | The page, the sticker buttons, the button and card |
+| `Kluskat.WebApp/Kat/Pictogram.cs`, `Weergave.cs` | Heart, star, carrot, fish; sticker words, days, times |

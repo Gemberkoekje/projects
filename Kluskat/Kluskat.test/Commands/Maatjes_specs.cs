@@ -139,7 +139,7 @@ public sealed class Maatjes_specs
     {
         using var klok = Clock.SetTimeForCurrentContext(() => Nu);
         await gebruikers.OpslaanAsync(sanne with { Dier = Dier.Konijn });
-        await maatschappen.ToevoegenAsync(new Maatschap { Id = Guid.NewGuid(), A = eigenaar.Id, B = sanne.Id, Sinds = Nu });
+        await maatschappen.OpslaanAsync(new Maatschap { Id = Guid.NewGuid(), A = eigenaar.Id, B = sanne.Id, Sinds = Nu });
         await MakenAsync(eigenaar);
 
         var voorArie = (await KaartAsync(eigenaar)).Value;

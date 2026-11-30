@@ -17,7 +17,7 @@ public sealed class MartenMaatschapStore(IDocumentStore store) : IMaatschapStore
     }
 
     /// <inheritdoc />
-    public Task ToevoegenAsync(Maatschap maatschap, CancellationToken cancellationToken = default)
+    public Task OpslaanAsync(Maatschap maatschap, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(maatschap);
 

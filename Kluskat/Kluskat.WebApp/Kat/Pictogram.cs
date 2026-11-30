@@ -17,6 +17,10 @@ internal static class Pictogram
         ['u'] = "#7fb2f0",
         ['U'] = "#3f74c9",
         ['w'] = "#ffffff",
+        ['g'] = "#46b07a",
+        ['G'] = "#2b7d52",
+        ['n'] = "#f08a2c",
+        ['N'] = "#c4621a",
     };
 
     /// <summary>The streak flame.</summary>
@@ -59,6 +63,58 @@ internal static class Pictogram
             "oyyyyYo",
             ".oyyYo.",
             "..ooo..",
+        ]);
+
+    /// <summary>The "Lief" sticker: a heart.</summary>
+    internal static IHtmlContent Hart => Html(
+        "hart",
+        [
+            ".oo.oo.",
+            "orrorro",
+            "orwrrro",
+            "orrrrro",
+            ".orrro.",
+            "..oro..",
+            "...o...",
+        ]);
+
+    /// <summary>The "Knap!" sticker: a star.</summary>
+    internal static IHtmlContent Ster => Html(
+        "ster",
+        [
+            "...o...",
+            "..oyo..",
+            "ooyyyoo",
+            "oyywyyo",
+            ".oyyyo.",
+            ".oyoyo.",
+            ".oo.oo.",
+        ]);
+
+    /// <summary>The rabbit's own sticker: a carrot.</summary>
+    internal static IHtmlContent Wortel => Html(
+        "wortel",
+        [
+            "....g.g",
+            "...gGg.",
+            "..ooGo.",
+            ".onnno.",
+            ".onNo..",
+            "onno...",
+            "ono....",
+            "oo.....",
+        ]);
+
+    /// <summary>The cat's own sticker: a fish.</summary>
+    internal static IHtmlContent Vis => Html(
+        "vis",
+        [
+            "..oooo....",
+            ".ouuuuo.oo",
+            "ououuuuouo",
+            "ouuuuuuouo",
+            ".oUUUUo.oo",
+            "..oooo....",
         ]);
 
     private static HtmlString Html(string naam, string[] rijen)

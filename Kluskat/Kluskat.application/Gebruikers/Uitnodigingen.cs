@@ -43,7 +43,7 @@ public sealed class Uitnodigingen(IUitnodigingStore uitnodigingen, IMaatschapSto
         var bestaand = await maatschappen.VanAsync(gebruiker.GebruikerId, cancellationToken);
         if (!bestaand.Any(m => m.Met(uitnodiging.Van)))
         {
-            await maatschappen.ToevoegenAsync(new Maatschap { Id = Guid.NewGuid(), A = uitnodiging.Van, B = gebruiker.Id, Sinds = nu }, cancellationToken);
+            await maatschappen.OpslaanAsync(new Maatschap { Id = Guid.NewGuid(), A = uitnodiging.Van, B = gebruiker.Id, Sinds = nu }, cancellationToken);
         }
 
         await uitnodigingen.OpslaanAsync(uitnodiging with { GebruiktDoor = gebruiker.Id, GebruiktOp = nu }, cancellationToken);

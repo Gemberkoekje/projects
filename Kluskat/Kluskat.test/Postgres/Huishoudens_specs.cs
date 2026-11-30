@@ -108,7 +108,7 @@ public sealed class Huishoudens_specs : IAsyncDisposable
         var sanne = GebruikerId.Next();
         var uitnodiging = Uitnodiging.Nieuw(arie, Nu);
         await uitnodigingen.OpslaanAsync(uitnodiging);
-        await maatschappen.ToevoegenAsync(new Maatschap { Id = Guid.NewGuid(), A = (Guid)(Uuid)arie, B = (Guid)(Uuid)sanne, Sinds = Nu });
+        await maatschappen.OpslaanAsync(new Maatschap { Id = Guid.NewGuid(), A = (Guid)(Uuid)arie, B = (Guid)(Uuid)sanne, Sinds = Nu });
 
         (await uitnodigingen.LadenAsync(uitnodiging.Id)).Value.Van.Should().Be((Guid)(Uuid)arie);
         (await uitnodigingen.LadenAsync("verzonnen")).IsValid.Should().BeFalse();
@@ -117,6 +117,39 @@ public sealed class Huishoudens_specs : IAsyncDisposable
         (await maatschappen.VanAsync(arie)).Should().ContainSingle();
         (await maatschappen.VanAsync(sanne)).Should().ContainSingle();
         (await maatschappen.VanAsync(GebruikerId.Next())).Should().BeEmpty();
+    }
+
+    [Test]
+    public async Task a_maatje_reads_the_other_households_log_and_outfit_and_nothing_else_does()
+    {
+        using var store = DocumentStore.For(o => MartenOpties.Instellen(o, NieuweDatabase()));
+        var arie = GebruikerId.Next();
+        var sanne = GebruikerId.Next();
+        await new MartenVoltooiingStore(Sessies(store, sanne)).ToevoegenAsync(Voltooid(Nu) with { Naam = "WC schoonmaken" });
+        await new MartenProfielStore(Sessies(store, sanne)).OpslaanAsync(new Profiel { Accessoire = Accessoire.Feestmuts });
+
+        var inzage = new MartenMaatjeInzage(store);
+
+        (await inzage.VoltooiingenAsync(sanne)).Should().ContainSingle().Which.Naam.Should().Be("WC schoonmaken");
+        (await inzage.ProfielAsync(sanne)).Accessoire.Should().Be(Accessoire.Feestmuts);
+        (await new MartenVoltooiingStore(Sessies(store, arie)).AlleAsync()).Should().BeEmpty("Arie's own household is still his own");
+    }
+
+    [Test]
+    public async Task cheers_are_found_by_both_sides_and_seen_ones_drop_off()
+    {
+        using var store = DocumentStore.For(o => MartenOpties.Instellen(o, NieuweDatabase()));
+        var aanmoedigingen = new MartenAanmoedigingStore(store);
+        var arie = GebruikerId.Next();
+        var sanne = GebruikerId.Next();
+        var nieuw = new Aanmoediging { Id = Guid.NewGuid(), Van = (Guid)(Uuid)sanne, Voor = (Guid)(Uuid)arie, VoltooiingId = Guid.NewGuid(), Sticker = Sticker.Knap, Op = Nu };
+        var gezien = nieuw with { Id = Guid.NewGuid(), VoltooiingId = Guid.NewGuid(), Gezien = true, GezienOp = Nu };
+        await aanmoedigingen.OpslaanAsync([nieuw, gezien]);
+
+        (await aanmoedigingen.GegevenAsync(sanne, arie)).Should().HaveCount(2);
+        (await aanmoedigingen.GegevenAsync(arie, sanne)).Should().BeEmpty();
+        (await aanmoedigingen.NieuwVoorAsync(arie)).Should().ContainSingle().Which.Id.Should().Be(nieuw.Id);
+        (await aanmoedigingen.NieuwVoorAsync(sanne)).Should().BeEmpty();
     }
 
     [Test]

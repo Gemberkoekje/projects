@@ -14,11 +14,57 @@
         <span class="niveau-getal">Lv @stand.Level</span>
         <span class="xp-balk klein" aria-hidden="true"><span style="width: @Weergave.Procent(stand.Voortgang)"></span></span>
     </a>
-    @if (stand.Reeks > 0)
-    {
-        <a class="reeks" asp-page="/Profiel" aria-label="Reeks: @Weergave.Weken(stand.Reeks)">@Pictogram.Vlam @stand.Reeks</a>
-    }
+    <div class="balk-rechts">
+        @if (stand.Reeks > 0)
+        {
+            <a class="reeks" asp-page="/Profiel" aria-label="Reeks: @Weergave.Weken(stand.Reeks)">@Pictogram.Vlam @stand.Reeks</a>
+        }
+        @if (Model.Balk.Maatjes.Count > 0)
+        {
+            var label = Model.Balk.Maatjes.Count == 1 ? Model.Balk.Maatjes[0].Naam : "Maatjes";
+            <a class="maatje-knop" asp-page="/Maatjes" aria-label="@(Model.Balk.IetsNieuws ? $"{label}: iets nieuws" : label)">
+                @foreach (var maatje in Model.Balk.Maatjes.Take(2))
+                {
+                    @DierSprite.Kopje(maatje.Dier)
+                }
+                <span>@label</span>
+                @if (Model.Balk.IetsNieuws)
+                {
+                    <span class="stip" aria-hidden="true"></span>
+                }
+            </a>
+        }
+    </div>
 </header>
+
+@if (Model.Aanmoedigingen.Nieuw.Count > 0)
+{
+    var nieuw = Model.Aanmoedigingen.Nieuw;
+    var eerste = nieuw[0];
+    var eenJuicher = nieuw.Select(a => a.VanNaam).Distinct().Count() == 1;
+    <section class="kaart juich-kaart" aria-live="polite">
+        @DierSprite.Html(eerste.VanDier, KatHouding.Blij, eerste.VanVorm, eerste.VanAccessoire)
+        <div>
+            <h2>@(eenJuicher ? $"{eerste.VanNaam} juicht voor je!" : "Je maatjes juichen voor je!")</h2>
+            <ul class="juich-lijst">
+                @foreach (var aanmoediging in nieuw.Take(3))
+                {
+                    <li>
+                        <span>@(eenJuicher ? aanmoediging.KlusNaam : $"{aanmoediging.VanNaam}: {aanmoediging.KlusNaam}")</span>
+                        <span class="sticker-chip">@Weergave.StickerPlaatje(aanmoediging.Sticker, aanmoediging.VanDier) @Weergave.StickerNaam(aanmoediging.Sticker, aanmoediging.VanDier)</span>
+                    </li>
+                }
+            </ul>
+            @if (nieuw.Count > 3)
+            {
+                <p class="hint links">en nog @(nieuw.Count - 3)</p>
+            }
+            <form method="post" asp-page-handler="Bedankt">
+                <button type="submit" class="tekstknop inline">Dank je</button>
+            </form>
+        </div>
+    </section>
+}
 
 @if (!string.IsNullOrEmpty(Model.Melding))
 {
