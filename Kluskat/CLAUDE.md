@@ -50,10 +50,16 @@ dotnet test Kluskat.slnx
 - Qowaiv.DomainModel aggregates are immutable: continue with `result.Value`, never with the
   instance you called the mutation on.
 - Events are frozen by `KlusEvent_schema_guard_specs`: add a new event, never change one.
-- The cat is `Kluskat.WebApp/Kat/KatSprite.cs` (base grid + form/pose/accessory layers). Draw
-  against `/Dev/Katten` (Development only) — it renders every combination. After changing the
-  *base* sprite, regenerate the icons in `wwwroot/img` from it (any SVG-to-PNG with
-  nearest-neighbour scaling, e.g. ImageMagick `-filter point`).
+- The cat and the rabbit are `Kluskat.WebApp/Kat/DierSprite.cs`: one `Tekening` each (base grid
+  + form/pose/accessory layers) on a shared 26×22 canvas and one renderer. Draw against
+  `/Dev/Katten` (Development only) — it renders every combination of both. After changing a
+  *base* sprite, regenerate its icons in `wwwroot/img` (`icon*.png`/`.svg` for the cat,
+  `icon-konijn*` for the rabbit; nearest-neighbour scaling, the sprite at offset 7,9 on a 40×40
+  canvas).
+- The account's animal travels in the sign-in cookie (`kluskat:dier`); pages and the layout read it
+  with `Aanmelding.Dier(User)`. Anything that changes the animal or name signs in again with
+  `Aanmelding.Principal`, as the welcome page does. Texts that name the animal go through
+  `Weergave.HetDier`.
 - The game is a pure function of the completion log (`Spelregels.Bereken`): change a rule there,
   and history re-scores itself. Never store XP or levels.
 - Every phase ends with a written summary appended to `NOTES.md`.

@@ -22,12 +22,17 @@ public sealed class IndexModel(
     [TempData]
     public string Melding { get; set; } = string.Empty;
 
-    /// <summary>Shows the klus to do.</summary>
+    /// <summary>Shows the klus to do; an invited account that has not picked its animal yet goes to the welcome first.</summary>
     /// <param name="vooruit">Whether the user asked to get ahead.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
-    /// <returns>A task that completes once loaded.</returns>
-    public async Task OnGetAsync(bool vooruit, CancellationToken cancellationToken)
+    /// <returns>The page, or the welcome.</returns>
+    public async Task<IActionResult> OnGetAsync(bool vooruit, CancellationToken cancellationToken)
     {
+        if (Aanmelding.MoetKiezen(User))
+        {
+            return RedirectToPage("/Welkom");
+        }
+
         var result = await volgende.HandleAsync(new VolgendeKlusOphalen { Vooruit = vooruit }, cancellationToken);
 
         if (result.IsValid)
@@ -41,6 +46,8 @@ public sealed class IndexModel(
         {
             Profiel = stand.Value;
         }
+
+        return Page();
     }
 
     /// <summary>"Gedaan!".</summary>

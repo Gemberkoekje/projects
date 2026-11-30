@@ -23,6 +23,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Services/startvulling.json" />
+    <EmbeddedResource Include="Services/starterlijst.json" />
   </ItemGroup>
 
   <ItemGroup>

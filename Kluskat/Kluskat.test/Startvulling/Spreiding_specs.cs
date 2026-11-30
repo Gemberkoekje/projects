@@ -50,4 +50,15 @@ public sealed class Spreiding_specs
         var vandaag = klussen.Where((data, i) => laatstGedaan[i].AddDays(data.IntervalDagen) <= Nu).Count();
         vandaag.Should().BeLessThan(12);
     }
+
+    [Test]
+    public void the_starter_list_for_an_invited_household_is_valid()
+    {
+        var klussen = StartvullingService.Lezen(StartvullingService.Starter);
+        var laatstGedaan = Spreiding.LaatstGedaan([.. klussen.Select(k => k.IntervalDagen)], Nu);
+
+        klussen.Should().HaveCount(27);
+        klussen.Select((data, i) => Klus.Toevoegen(data, laatstGedaan[i]).IsValid).Should().AllBeEquivalentTo(true);
+        klussen.Select(k => (k.Ruimte, k.Naam)).Should().OnlyHaveUniqueItems();
+    }
 }

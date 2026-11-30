@@ -9,10 +9,21 @@ namespace Kluskat.WebApp.Pages;
 public sealed class ProfielModel(
     ProfielOphalenHandler ophalen,
     AccessoireKiezenHandler kiezen,
+    MaatjesOphalenHandler maatjes,
+    UitnodigingMakenHandler uitnodigen,
+    UitnodigingIntrekkenHandler intrekken,
     ILogger<ProfielModel> logger) : PageModel
 {
     /// <summary>The score and the look.</summary>
     public Profieloverzicht Profiel { get; private set; } = new Profieloverzicht();
+
+    /// <summary>The maatjes card: the maatjes and, for the owner, the open invite.</summary>
+    public Maatjesoverzicht Maatjes { get; private set; } = new Maatjesoverzicht();
+
+    /// <summary>The open invite as a full link, ready to send.</summary>
+    public string UitnodigingLink => Maatjes.HeeftOpenUitnodiging
+        ? Url.Page("/Uitnodiging", pageHandler: null, values: new { token = Maatjes.OpenUitnodiging.Id }, protocol: Request.Scheme) ?? string.Empty
+        : string.Empty;
 
     /// <summary>A one-off message after a failed choice, carried over the redirect.</summary>
     [TempData]
@@ -35,6 +46,32 @@ public sealed class ProfielModel(
         {
             Profiel = result.Value;
         }
+
+        var kaart = await maatjes.HandleAsync(new MaatjesOphalen(), cancellationToken);
+
+        if (kaart.IsValid)
+        {
+            Maatjes = kaart.Value;
+        }
+    }
+
+    /// <summary>Makes (or shows again) the owner's invite link.</summary>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>This page again, with the link.</returns>
+    public async Task<IActionResult> OnPostUitnodigenAsync(CancellationToken cancellationToken)
+    {
+        var result = await uitnodigen.HandleAsync(new UitnodigingMaken(), cancellationToken);
+        return Terug(result.IsValid ? Result.OK : Result.WithMessages(result.Messages), "Uitnodigen");
+    }
+
+    /// <summary>Withdraws the open invite.</summary>
+    /// <param name="token">The invite.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>This page again.</returns>
+    public async Task<IActionResult> OnPostIntrekkenAsync(string token, CancellationToken cancellationToken)
+    {
+        var result = await intrekken.HandleAsync(new UitnodigingIntrekken { Token = token }, cancellationToken);
+        return Terug(result, "Intrekken");
     }
 
     /// <summary>Dresses the cat.</summary>
@@ -44,11 +81,15 @@ public sealed class ProfielModel(
     public async Task<IActionResult> OnPostAantrekkenAsync(Accessoire accessoire, CancellationToken cancellationToken)
     {
         var result = await kiezen.HandleAsync(new AccessoireKiezen { Accessoire = accessoire }, cancellationToken);
+        return Terug(result, $"Aantrekken van {accessoire}");
+    }
 
+    private RedirectToPageResult Terug(Result result, string actie)
+    {
         if (!result.IsValid)
         {
             Melding = string.Join(" ", result.Messages.Select(m => m.Message));
-            logger.LogWarning("Aantrekken van {Accessoire} afgewezen: {Reden}", accessoire, Melding);
+            logger.LogWarning("{Actie} afgewezen: {Reden}", actie, Melding);
         }
 
         return RedirectToPage();

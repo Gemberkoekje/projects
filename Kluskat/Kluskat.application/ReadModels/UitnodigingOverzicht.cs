@@ -1,0 +1,20 @@
+namespace Kluskat.application.ReadModels;
+
+/// <summary>What the invite page needs: where the invite stands and who sent it.</summary>
+public sealed record UitnodigingOverzicht
+{
+    /// <summary>The token.</summary>
+    public string Token { get; init; } = string.Empty;
+
+    /// <summary>Where it stands; <see cref="UitnodigingStatus.None"/> for an unknown token.</summary>
+    public UitnodigingStatus Status { get; init; }
+
+    /// <summary>The inviter's account.</summary>
+    public Guid Van { get; init; }
+
+    /// <summary>The inviter's name; empty when unknown.</summary>
+    public string VanNaam { get; init; } = string.Empty;
+
+    /// <summary>The inviter's animal.</summary>
+    public Dier VanDier { get; init; }
+}

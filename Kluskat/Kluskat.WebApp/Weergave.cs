@@ -25,13 +25,57 @@ internal static class Weergave
         "Yes!",
     ];
 
+    private static readonly string[] KonijnJuichkreten =
+    [
+        "Lekker bezig!",
+        "Hop hop!",
+        "Kijk jou nou!",
+        "Goed gedaan!",
+        "Wat een held!",
+        "Het konijn is trots.",
+        "Yes!",
+    ];
+
+    private static readonly string[] Dagen = ["zondag", "maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag"];
+
+    private static readonly string[] Maanden = ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"];
+
     /// <summary>What the cat says above a klus.</summary>
     /// <returns>A random encouragement.</returns>
     internal static string Aanmoediging() => Aanmoedigingen[Random.Shared.Next(Aanmoedigingen.Length)];
 
-    /// <summary>What the cat says after a "Gedaan".</summary>
+    /// <summary>What the cat or rabbit says after a "Gedaan".</summary>
+    /// <param name="dier">The animal.</param>
     /// <returns>A random cheer.</returns>
-    internal static string Juich() => Juichkreten[Random.Shared.Next(Juichkreten.Length)];
+    internal static string Juich(Dier dier)
+    {
+        var kreten = dier == Dier.Konijn ? KonijnJuichkreten : Juichkreten;
+        return kreten[Random.Shared.Next(kreten.Length)];
+    }
+
+    /// <summary>The animal with its article, to start a sentence with.</summary>
+    /// <param name="dier">The animal.</param>
+    /// <returns>"Het konijn" or "De kat".</returns>
+    internal static string HetDier(Dier dier) => dier == Dier.Konijn ? "Het konijn" : "De kat";
+
+    /// <summary>How the maatjes card describes someone's animal.</summary>
+    /// <param name="dier">The animal.</param>
+    /// <returns>E.g. "met een konijn".</returns>
+    internal static string MetEen(Dier dier) => dier switch
+    {
+        Dier.Konijn => "met een konijn",
+        Dier.Kat => "met een kat",
+        _ => "kiest nog een dier",
+    };
+
+    /// <summary>A UTC instant as a local date in words.</summary>
+    /// <param name="utc">The instant.</param>
+    /// <returns>E.g. "maandag 7 december". Written out by hand, so it doesn't depend on the culture data in the image.</returns>
+    internal static string DatumLang(DateTime utc)
+    {
+        var datum = Kalender.Datum(utc);
+        return $"{Dagen[(int)datum.DayOfWeek]} {datum.Day} {Maanden[datum.Month - 1]}";
+    }
 
     /// <summary>The size chip text.</summary>
     /// <param name="grootte">The size.</param>

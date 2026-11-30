@@ -5,7 +5,7 @@ how many chores are waiting. A pixel cat cheers you on, levels up and collects h
 
 _To understand this, read this file first, then [NOTES.md](NOTES.md) for what was built and what is next._
 
-Status: design agreed 2026-10-28; chore list approved ("I'll tell you when a chore doesn't work and we refine"). Phases 1 and 2 built. Task order changed on 2026-11-17 and again on 2026-11-26 (§3). §8 (maatjes: a second household with a rabbit, cheering, Google/Microsoft sign-in) proposed 2026-11-30; four questions answered, mock and slices awaiting your OK.
+Status: design agreed 2026-10-28; chore list approved ("I'll tell you when a chore doesn't work and we refine"). Phases 1 and 2 built. Task order changed on 2026-11-17 and again on 2026-11-26 (§3). §8 (maatjes: a second household with a rabbit, cheering, Google/Microsoft sign-in) agreed 2026-11-30; slices 1 and 2 built.
 
 ## 1. Decisions so far
 
@@ -262,8 +262,8 @@ account. The mock is [mock/maatjes.html](mock/maatjes.html) (serve `Kluskat/` wi
 
 Answered on 2026-11-30: Google **and** Microsoft sign-in, a short starter list for her, cheering
 both ways, in the app first and push notifications as a later slice; fur colours to choose from as
-a slice of their own. Everything else is a proposed default you can overrule. Slice 1 is built
-(NOTES.md, phase 5); where it differs from the first draft below, the text says so.
+a slice of their own. Slices 1 and 2 are built (NOTES.md, phases 5 and 6); where they differ from
+the first draft below, the text says so.
 
 ### 8.1 Accounts and sign-in
 
@@ -318,7 +318,8 @@ a slice of their own. Everything else is a proposed default you can overrule. Sl
 ### 8.3 The klus konijn
 
 - At the first sign-in through an invite: "Wie helpt jou?" **Kat** or **Konijn**, plus the name.
-  Changeable later on the profile.
+  _As built:_ changing it later on the profile moves to slice 4, next to the fur colours, so the
+  profile gets one "how my animal looks" section rather than two.
 - The rabbit is a new sprite on the cat's canvas (26 × 22 plus 6 rows of headroom), drawn as a
   grey **Hollander** (Dutch rabbit) with a white blaze and collar. Same three poses and blink, same
   growth: **konijntje** (lv 1–4: big eyes, short ears), **konijn** (5–14), **majesteit** (15+: ear
@@ -327,9 +328,39 @@ a slice of their own. Everything else is a proposed default you can overrule. Sl
 - Same game, same rules, same picker, her own Beheer. Every "de kat" text follows the animal.
 - Home screen: the layout links a per-animal manifest, so her installed app is called
   **Kluskonijn** with a rabbit icon (same address, kluskat.gemberkoekje.nl).
-- **Her starting list**: a short generic starter list (about 25 chores with sizes and intervals,
-  staggered like yours) that she trims on Beheer. The list itself is drafted in slice 2 for your
-  OK, as §7 was.
+- **Her starting list** (approved 2026-11-30): 27 generic chores, about 15 a week, staggered like
+  yours, seeded when she picks her animal; she trims it on Beheer. The file is
+  `Kluskat.infrastructure/Services/starterlijst.json`.
+
+  | Waar | Klus | Dagen | Grootte |
+  |---|---|---|---|
+  | Keuken | Stofzuigen of vegen | 7 | S |
+  | Keuken | Aanrecht en kastjes nat afnemen | 7 | S |
+  | Keuken | Koelkast: over-de-datum weggooien | 14 | S |
+  | Keuken | Magnetron schoonmaken | 14 | S |
+  | Keuken | Vloer dweilen | 14 | M |
+  | Keuken | Oven schoonmaken | 28 | M |
+  | Keuken | Koelkast: planken en lades afnemen | 84 | M |
+  | Keuken | Waterkoker ontkalken | 84 | S |
+  | Keuken | Afzuigkapfilter schoonmaken | 180 | M |
+  | Badkamer | Handdoeken verschonen | 7 | S |
+  | Badkamer | Wastafel en kraan schoonmaken | 7 | S |
+  | Badkamer | Spiegel poetsen | 14 | S |
+  | Badkamer | Douche schoonmaken | 14 | M |
+  | Badkamer | Vloer dweilen | 14 | S |
+  | Toilet | WC schoonmaken | 7 | S |
+  | Woonkamer | Stofzuigen | 7 | S |
+  | Woonkamer | 10 minuten opruimen | 7 | M |
+  | Woonkamer | Stof afnemen | 14 | S |
+  | Slaapkamer | Beddengoed verschonen | 14 | M |
+  | Slaapkamer | Stofzuigen | 14 | S |
+  | Slaapkamer | Matras keren | 84 | S |
+  | Gang | Stofzuigen | 14 | S |
+  | Afval | Vuilnis buiten zetten | 7 | S |
+  | Afval | Papier en glas wegbrengen | 14 | S |
+  | Planten | Water geven | 7 | S |
+  | Overal | Deurklinken en lichtknopjes afnemen | 28 | S |
+  | Ramen | Ramen zemen (binnen) | 84 | L |
 
 ### 8.4 Maatjes and cheering
 
@@ -373,7 +404,8 @@ a slice of their own. Everything else is a proposed default you can overrule. Sl
    copy of the live database first. Visible change: only the sign-in.
 2. **Invites, the second household and the rabbit.** Invite link, "Wie helpt jou?", the rabbit
    sprite with all poses, forms and accessories (on `/Dev/Katten`), per-animal texts and manifest,
-   her starting list.
+   her starting list. _Built 2026-11-30 (mock: `mock/slice2.html`); joining also stores the maatje
+   pair, so slice 3 starts from it._
 3. **Maatjes and cheering in the app.** The maatje pill and page, stickers, the cheer card.
 4. **Fur colours** (asked for on 2026-11-30). A handful of colours per animal to choose from, for
    choice only: open from the start, not unlocked by level. Picked on the profile next to the

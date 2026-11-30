@@ -152,6 +152,11 @@ builder.Services.AddScoped<MartenProfielStore>();
 builder.Services.AddScoped<IProfielStore>(sp => sp.GetRequiredService<MartenProfielStore>());
 builder.Services.AddScoped<MartenGebruikerStore>();
 builder.Services.AddScoped<IGebruikerStore>(sp => sp.GetRequiredService<MartenGebruikerStore>());
+builder.Services.AddScoped<MartenUitnodigingStore>();
+builder.Services.AddScoped<IUitnodigingStore>(sp => sp.GetRequiredService<MartenUitnodigingStore>());
+builder.Services.AddScoped<MartenMaatschapStore>();
+builder.Services.AddScoped<IMaatschapStore>(sp => sp.GetRequiredService<MartenMaatschapStore>());
+builder.Services.AddScoped<Uitnodigingen>();
 
 // Command handlers.
 builder.Services.AddScoped<KlusGedaanMeldenHandler>();
@@ -166,6 +171,10 @@ builder.Services.AddScoped<StartvullingToepassenHandler>();
 builder.Services.AddScoped<AccessoireKiezenHandler>();
 builder.Services.AddScoped<AanmeldenHandler>();
 builder.Services.AddScoped<EigenaarVastleggenHandler>();
+builder.Services.AddScoped<UitnodigingMakenHandler>();
+builder.Services.AddScoped<UitnodigingIntrekkenHandler>();
+builder.Services.AddScoped<UitnodigingAannemenHandler>();
+builder.Services.AddScoped<WelkomAfrondenHandler>();
 
 // Query handlers.
 builder.Services.AddScoped<VolgendeKlusOphalenHandler>();
@@ -173,6 +182,8 @@ builder.Services.AddScoped<OverwinningOphalenHandler>();
 builder.Services.AddScoped<KlussenOphalenHandler>();
 builder.Services.AddScoped<KlusOphalenHandler>();
 builder.Services.AddScoped<ProfielOphalenHandler>();
+builder.Services.AddScoped<UitnodigingOphalenHandler>();
+builder.Services.AddScoped<MaatjesOphalenHandler>();
 
 builder.Services.AddScoped<StartvullingService>();
 builder.Services.AddScoped<LeesmodelVernieuwingService>();

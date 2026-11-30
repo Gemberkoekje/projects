@@ -54,8 +54,9 @@ public sealed class AanmeldenModel(
     /// <summary>Sends the visitor to a provider.</summary>
     /// <param name="aanbieder">The provider's scheme name.</param>
     /// <param name="returnUrl">Where to go after signing in.</param>
+    /// <param name="uitnodiging">The token of the invite the visitor came through, if any.</param>
     /// <returns>A challenge to the provider.</returns>
-    public async Task<IActionResult> OnPostExternAsync(string aanbieder, string returnUrl)
+    public async Task<IActionResult> OnPostExternAsync(string aanbieder, string returnUrl, string uitnodiging)
     {
         await AanbiedersLadenAsync();
 
@@ -69,6 +70,10 @@ public sealed class AanmeldenModel(
             RedirectUri = Url.Page("/Aanmelden", "Terug", new { returnUrl = Lokaal(returnUrl) }) ?? "/Aanmelden",
         };
         eigenschappen.Items[Aanmelding.AanbiederSleutel] = aanbieder;
+        if (!string.IsNullOrWhiteSpace(uitnodiging))
+        {
+            eigenschappen.Items[Aanmelding.UitnodigingSleutel] = uitnodiging;
+        }
 
         return Challenge(eigenschappen, aanbieder);
     }
@@ -87,22 +92,25 @@ public sealed class AanmeldenModel(
             return await AfwijzenAsync("Aanmelden is niet gelukt. Probeer het opnieuw.", returnUrl);
         }
 
-        var aanbieder = antwoord.Properties?.Items.TryGetValue(Aanmelding.AanbiederSleutel, out var naam) == true ? naam ?? string.Empty : string.Empty;
-        return await InloggenAsync(Aanmelding.Opdracht(antwoord.Principal, aanbieder), returnUrl, cancellationToken);
+        var items = antwoord.Properties?.Items ?? new Dictionary<string, string?>();
+        var aanbieder = items.TryGetValue(Aanmelding.AanbiederSleutel, out var naam) ? naam ?? string.Empty : string.Empty;
+        var uitnodiging = items.TryGetValue(Aanmelding.UitnodigingSleutel, out var token) ? token ?? string.Empty : string.Empty;
+        return await InloggenAsync(Aanmelding.Opdracht(antwoord.Principal, aanbieder) with { Uitnodiging = uitnodiging }, returnUrl, cancellationToken);
     }
 
     /// <summary>Development only: sign in as an address, as if Google vouched for it.</summary>
     /// <param name="email">The address.</param>
+    /// <param name="uitnodiging">The token of the invite to sign in through, if any.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The klus screen, this page with a reason, or 404 outside Development.</returns>
-    public async Task<IActionResult> OnPostOntwikkelingAsync(string email, CancellationToken cancellationToken)
+    public async Task<IActionResult> OnPostOntwikkelingAsync(string email, string uitnodiging, CancellationToken cancellationToken)
     {
         if (!omgeving.IsDevelopment())
         {
             return NotFound();
         }
 
-        return await InloggenAsync(Aanmelding.Ontwikkelaar(email), "~/", cancellationToken);
+        return await InloggenAsync(Aanmelding.Ontwikkelaar(email) with { Uitnodiging = uitnodiging ?? string.Empty }, "~/", cancellationToken);
     }
 
     /// <summary>Signs out on this device.</summary>
@@ -128,7 +136,9 @@ public sealed class AanmeldenModel(
             new AuthenticationProperties { IsPersistent = true, AllowRefresh = true });
 
         logger.LogInformation("Aangemeld: {GebruikerId} vanaf {Adres}.", result.Value.Id, HttpContext.Connection.RemoteIpAddress);
-        return LocalRedirect(Lokaal(returnUrl));
+
+        // A new account first picks its animal and name.
+        return result.Value.MoetKiezen ? RedirectToPage("/Welkom") : LocalRedirect(Lokaal(returnUrl));
     }
 
     private async Task<IActionResult> AfwijzenAsync(string fout, string returnUrl)

@@ -32,6 +32,13 @@ public sealed record Gebruiker
     /// <summary>When the account was made (UTC).</summary>
     public DateTime AangemaaktOp { get; init; }
 
+    /// <summary>The animal that keeps this household company; <see cref="Dier.None"/> until chosen.</summary>
+    public Dier Dier { get; init; }
+
+    /// <summary>Whether the account still has to pick its animal and name: an invited account on its first visit.</summary>
+    [JsonIgnore]
+    public bool MoetKiezen => Dier == Dier.None;
+
     /// <summary>The typed id.</summary>
     [JsonIgnore]
     public GebruikerId GebruikerId => GebruikerId.Create((Uuid)Id);

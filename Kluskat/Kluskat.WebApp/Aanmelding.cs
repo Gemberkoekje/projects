@@ -25,6 +25,15 @@ internal static class Aanmelding
     /// <summary>The challenge property that remembers which provider was asked.</summary>
     internal const string AanbiederSleutel = "kluskat:aanbieder";
 
+    /// <summary>The challenge property that carries an invite's token through the provider.</summary>
+    internal const string UitnodigingSleutel = "kluskat:uitnodiging";
+
+    /// <summary>
+    /// The claim with the account's animal, so every page (and the layout's manifest) knows it
+    /// without a lookup. Written when signing in and again when the animal is chosen.
+    /// </summary>
+    internal const string DierClaim = "kluskat:dier";
+
     /// <summary>The Google scheme.</summary>
     internal const string Google = GoogleDefaults.AuthenticationScheme;
 
@@ -70,11 +79,26 @@ internal static class Aanmelding
             [
                 new Claim(GebruikerClaim, gebruiker.Id.ToString("D", CultureInfo.InvariantCulture)),
                 new Claim(ClaimTypes.Name, naam),
+                new Claim(DierClaim, gebruiker.Dier.ToString()),
             ],
             CookieAuthenticationDefaults.AuthenticationScheme);
 
         return new ClaimsPrincipal(identiteit);
     }
+
+    /// <summary>The signed-in account's animal.</summary>
+    /// <param name="principal">The request's user.</param>
+    /// <returns>The rabbit when chosen; the cat otherwise, including for cookies from before the choice existed.</returns>
+    internal static Dier Dier(ClaimsPrincipal principal)
+        => Enum.TryParse<Dier>(principal?.FindFirstValue(DierClaim), out var dier) && dier == core.Enums.Dier.Konijn
+            ? core.Enums.Dier.Konijn
+            : core.Enums.Dier.Kat;
+
+    /// <summary>Whether the signed-in account still has to pick its animal: an invited account's first visit.</summary>
+    /// <param name="principal">The request's user.</param>
+    /// <returns><see langword="true"/> when the cookie says the animal is not chosen yet.</returns>
+    internal static bool MoetKiezen(ClaimsPrincipal principal)
+        => principal?.FindFirstValue(DierClaim) == nameof(core.Enums.Dier.None);
 
     /// <summary>Turns a provider's answer into the sign-in command.</summary>
     /// <param name="principal">What the provider said, from the external cookie.</param>

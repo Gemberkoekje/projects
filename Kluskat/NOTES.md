@@ -374,3 +374,80 @@ time so it stays out of this public repository.
 | `Kluskat.WebApp/wwwroot/css/site.css` | `.tekstpagina` |
 | `DEPLOY.md` step 2 | The URLs for Google's branding page |
 
+## Phase 6 — invites, a second household, the rabbit (maatjes slice 2, 2026-11-30)
+
+_Start with DESIGN.md §8.1 and §8.3, then `Kluskat.application/Commands/AanmeldenHandler.cs` (the
+sign-in rules, now with invites), `Gebruikers/Uitnodigingen.cs`, and `Kluskat.WebApp/Kat/DierSprite.cs`._
+
+### What shipped
+
+- **Invites.** The owner's profile has a "Maatjes" card: "Maak een uitnodiging" makes a link (a
+  128-bit token, one use, 7 days) with Kopiëren and Delen (the phone's share sheet; hidden where the
+  browser has none) and Intrekken. While an invite is open, asking again hands out the same one.
+  Only the owner may invite.
+- **The invite page** `/Uitnodiging/{token}` (anonymous, rate limited): signed out and open, the
+  approved welcome with both animals and the provider buttons; your own link, "Dit is je eigen
+  uitnodiging"; signed in as someone else, "Maatjes worden"; used, withdrawn, expired or unknown,
+  one "Deze link werkt niet meer" screen with the inviter's animal asleep.
+- **New accounts.** The token rides through Google or Microsoft in the challenge properties;
+  `AanmeldenHandler` turns an unknown sign-in with an open invite into a new account (its own
+  household), spends the link and stores the pair (`Maatschap`). A known account following a link
+  just becomes a maatje.
+- **"Wie helpt jou?"** (`/Welkom`): a new account picks Kat or Konijn and its name; the klus screen
+  sends it there until it has. Picking seeds the 27-chore starter list and renews the cookie.
+- **The rabbit** in C#: `KatSprite` became `DierSprite` with a `Tekening` per animal (shared
+  renderer, CSS classes and canvas); all forms, poses and the seven accessories, plus a head crop
+  for lists. `/Dev/Katten` shows both animals.
+- **Per animal**: sprites on every page, "Het konijn is tevreden" and friends
+  (`Weergave.HetDier`), rabbit cheers ("Hop hop!"), and the layout links `manifest-konijn` and the
+  rabbit icons, so her home-screen app is "Kluskonijn".
+- The maatjes card lists each side's maatjes (name, animal, since when) for everyone who has one;
+  the invite button only for the owner. The owner gets the cat explicitly at start-up.
+- The privacy page says maatjes see each other's name and animal.
+- 134 specs (35 new): invite rules and tokens, invite sign-ins (new household, spent, expired,
+  unknown, own link, known account), making and withdrawing, the welcome, the maatjes card, the
+  invite page query, the rabbit sprite, the starter list, and the new stores on Postgres.
+
+### Verification
+
+Build clean, 134 specs. End to end against a throwaway Postgres (Development sign-in): the owner
+invites (link "tot maandag 7 december"), opens their own link (own-invite screen), Sanne opens it
+signed out (welcome), signs in through it, lands on the welcome, is refused without an animal, picks
+the rabbit, gets her own 27 chores (the owner keeps 64), sees the young rabbit, the Kluskonijn
+manifest and the rabbit win screen; each profile lists the other; copy and withdraw work; the spent
+and a made-up link show "werkt niet meer"; a stranger without a link is still turned away.
+
+### Decisions
+
+- **The animal lives on the account and in the cookie**, not in the household: maatjes see it, and
+  the layout needs it for the manifest on every page without a lookup.
+- **A missing animal claim reads as the cat** (cookies from before slice 2); an explicit `None`
+  means "still has to choose".
+- **Changing the animal later moves to slice 4** (fur colours), so the profile gets one section for
+  the animal's look.
+- **The pair is stored now** (`Maatschap`, shared), so slice 3 only adds the page and the cheers.
+- A household's documents stay in its tenant; invites and pairs are shared documents like accounts.
+
+### Gotchas
+
+- StyleCop 1.1.118 does not know `required` (SA1206 wants it before `public`): the drawing record
+  uses init properties with empty defaults instead.
+- An empty command record trips Sonar S2094; `UitnodigingMaken` carries a justified suppression.
+- `[hidden]` loses to `.knop { display: block }`: `site.css` now has `[hidden] { display: none !important; }`.
+- The pane's desktop Chromium has no `navigator.share`, so "Delen" only shows on phones.
+
+### File map
+
+| Where | What |
+|---|---|
+| `Kluskat.core/Enums/Dier.cs` | Kat, Konijn |
+| `Kluskat.application/Gebruikers/Uitnodiging.cs`, `Maatschap.cs`, `Uitnodigingen.cs` | Invites, pairs, using an invite |
+| `Kluskat.application/Commands/Uitnodiging*`, `WelkomAfronden*`, `AanmeldenHandler.cs` | Making, withdrawing, taking invites; the welcome; sign-in with invites |
+| `Kluskat.application/Queries/UitnodigingOphalen*`, `MaatjesOphalen*` | The invite page, the maatjes card |
+| `Kluskat.infrastructure/Adapters/Application/MartenUitnodigingStore.cs`, `MartenMaatschapStore.cs` | Shared stores |
+| `Kluskat.infrastructure/Services/starterlijst.json`, `StartvullingService.cs` | The starter list |
+| `Kluskat.WebApp/Kat/DierSprite.cs` | The cat and the rabbit |
+| `Kluskat.WebApp/Pages/Uitnodiging.cshtml(.cs)`, `Welkom.cshtml(.cs)`, `Shared/_AanbiederLogo.cshtml` | New pages, the provider logos |
+| `Kluskat.WebApp/Pages/Profiel.cshtml(.cs)`, `wwwroot/js/uitnodiging.js` | The maatjes card, copy and share |
+| `Kluskat.WebApp/wwwroot/manifest-konijn.webmanifest`, `img/*konijn*` | Kluskonijn |
+| `mock/slice2.html` | The approved mock |

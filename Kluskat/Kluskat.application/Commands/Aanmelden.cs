@@ -21,4 +21,10 @@ public sealed record Aanmelden
     /// can carry any address, so it never may.
     /// </summary>
     public bool AdresBetrouwbaar { get; init; }
+
+    /// <summary>
+    /// The token of the invite the sign-in came through, if any. It lets a sign-in without an
+    /// account make one, and makes an existing account a maatje of the inviter.
+    /// </summary>
+    public string Uitnodiging { get; init; } = string.Empty;
 }
