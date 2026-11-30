@@ -920,3 +920,31 @@ select {
     background: var(--chip-groot);
     color: var(--chip-groot-tekst);
 }
+
+/* ---- Text pages: over, privacy, voorwaarden ---------------------------------------------- */
+
+.tekstpagina h1 {
+    font-size: 26px;
+    font-weight: 900;
+    margin-bottom: 8px;
+}
+
+.tekstpagina h2 {
+    margin: 20px 0 6px;
+    font-size: 18px;
+    font-weight: 900;
+}
+
+.tekstpagina p,
+.tekstpagina li {
+    margin: 0 0 8px;
+}
+
+.tekstpagina ul {
+    margin: 0 0 8px;
+    padding-left: 20px;
+}
+
+.tekstpagina .hint {
+    text-align: left;
+}

@@ -1,0 +1,45 @@
+@page
+@model VoorwaardenModel
+@{
+    ViewData["Title"] = "Voorwaarden · Kluskat";
+    ViewData["SchermKlasse"] = "breed";
+}
+
+<header class="kop">
+    <a class="tekstknop" asp-page="/Over">← over Kluskat</a>
+</header>
+
+<section class="kaart tekstpagina">
+    <h1>Voorwaarden</h1>
+    <p class="hint">Laatst bijgewerkt: 30 november 2026. <a href="#english">English below.</a></p>
+
+    <ul>
+        <li>
+            Kluskat is een gratis hobbyproject, zonder garantie. Het kan fouten bevatten, soms niet
+            werken of ooit stoppen; dat wordt dan zo goed mogelijk van tevoren gemeld.
+        </li>
+        <li>Meedoen kan alleen op uitnodiging. Je account is van jou: deel je inlog niet.</li>
+        <li>
+            Gebruik Kluskat waarvoor het bedoeld is, je eigen klusjes. Probeer niet bij de gegevens
+            van anderen te komen en verstoor de site niet.
+        </li>
+        <li>De beheerder kan een account verwijderen, bijvoorbeeld bij misbruik, of als je daarom vraagt.</li>
+        <li>Wat er met je gegevens gebeurt, staat in de <a asp-page="/Privacy">privacyverklaring</a>.</li>
+        <li>Op deze voorwaarden is Nederlands recht van toepassing.</li>
+    </ul>
+    <p>Vragen: <a href="mailto:@Model.Contact">@Model.Contact</a>.</p>
+
+    <h2 id="english">Terms of use (English)</h2>
+    <ul>
+        <li>Kluskat is a free hobby project without any warranty. It may contain bugs, be unavailable at times, or stop one day; that will be announced in advance where possible.</li>
+        <li>It is invite only. Your account is yours: don't share your sign-in.</li>
+        <li>Use Kluskat for what it is meant for, your own chores. Don't try to reach other people's data or disrupt the site.</li>
+        <li>The owner may remove an account, for example after abuse, or when you ask.</li>
+        <li>What happens to your data is described in the <a asp-page="/Privacy">privacy policy</a>.</li>
+        <li>These terms are governed by Dutch law.</li>
+    </ul>
+</section>
+
+<footer class="voet">
+    <a asp-page="/Over">over Kluskat</a> · <a asp-page="/Privacy">privacy</a>
+</footer>

@@ -1,0 +1,94 @@
+@page
+@model PrivacyModel
+@{
+    ViewData["Title"] = "Privacy · Kluskat";
+    ViewData["SchermKlasse"] = "breed";
+}
+
+<header class="kop">
+    <a class="tekstknop" asp-page="/Over">← over Kluskat</a>
+</header>
+
+<section class="kaart tekstpagina">
+    <h1>Privacyverklaring</h1>
+    <p class="hint">Laatst bijgewerkt: 30 november 2026. <a href="#english">English below.</a></p>
+
+    <h2>Wie</h2>
+    <p>
+        Kluskat (kluskat.gemberkoekje.nl) is een hobbyproject van de beheerder van gemberkoekje.nl.
+        Vragen en verzoeken over je gegevens: <a href="mailto:@Model.Contact">@Model.Contact</a>.
+    </p>
+
+    <h2>Welke gegevens</h2>
+    <ul>
+        <li>
+            Als je inlogt met Google of Microsoft, krijgt Kluskat van die dienst je account-id, je
+            e-mailadres en je voornaam. Kluskat gebruikt die alleen om je te herkennen als je inlogt
+            en om je naam in de app te tonen. Kluskat vraagt geen toegang tot je mail, agenda,
+            bestanden of contacten.
+        </li>
+        <li>
+            Wat je in de app doet: je klusjes, wanneer je ze deed of oversloeg, je level, je
+            trofeeën en wat je kat of konijn aanheeft.
+        </li>
+    </ul>
+
+    <h2>Waarvoor</h2>
+    <p>
+        Alleen om de app te laten werken. Geen reclame, geen verkoop, geen profilering en geen
+        analytics of trackers van anderen. Je gegevens worden met niemand gedeeld.
+    </p>
+
+    <h2>Cookies</h2>
+    <p>
+        Kluskat zet alleen cookies die nodig zijn: een inlogcookie, zodat je niet steeds opnieuw hoeft
+        in te loggen (een jaar geldig), een kortdurend cookie tijdens het inloggen bij Google of
+        Microsoft, en een cookie dat formulieren beschermt tegen vervalsing. Geen trackingcookies.
+    </p>
+
+    <h2>Waar en hoe lang</h2>
+    <p>
+        In een database op een eigen server in Nederland, zolang je account bestaat. Wil je je
+        gegevens inzien, laten verbeteren of laten verwijderen, mail dan naar het adres hierboven;
+        dat gebeurt binnen een maand. Je kunt Kluskat ook de toegang ontnemen bij
+        <a href="https://myaccount.google.com/permissions">Google</a> of
+        <a href="https://account.live.com/consent/Manage">Microsoft</a>.
+    </p>
+
+    <h2>Google</h2>
+    <p>
+        Het gebruik van gegevens die Kluskat van Google API's ontvangt, houdt zich aan de
+        <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>,
+        inclusief de Limited Use-eisen.
+    </p>
+
+    <h2>Wijzigingen</h2>
+    <p>Verandert er iets, dan staat dat op deze pagina, met de datum bovenaan.</p>
+
+    <h2 id="english">Privacy policy (English)</h2>
+    <p>
+        Kluskat (kluskat.gemberkoekje.nl) is a hobby project by the owner of gemberkoekje.nl. Questions
+        and requests about your data: <a href="mailto:@Model.Contact">@Model.Contact</a>.
+    </p>
+    <ul>
+        <li>
+            When you sign in with Google or Microsoft, Kluskat receives your account id with that
+            service, your e-mail address and your first name. It uses them only to recognise you when
+            you sign in and to show your name in the app. It asks for no access to your mail,
+            calendar, files or contacts.
+        </li>
+        <li>What you do in the app is stored: your chores, when you did or skipped them, your level, trophies and your pet's outfit.</li>
+        <li>No ads, no selling, no profiling, no third-party analytics or trackers. Your data is shared with no one.</li>
+        <li>Only necessary cookies: a sign-in cookie (valid for a year), a short-lived cookie while signing in with Google or Microsoft, and a cookie that protects forms against forgery.</li>
+        <li>Stored in a database on a private server in the Netherlands for as long as your account exists. Ask by e-mail to see, correct or delete your data; this is done within a month.</li>
+        <li>
+            Kluskat's use of information received from Google APIs adheres to the
+            <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>,
+            including the Limited Use requirements.
+        </li>
+    </ul>
+</section>
+
+<footer class="voet">
+    <a asp-page="/Over">over Kluskat</a> · <a asp-page="/Voorwaarden">voorwaarden</a>
+</footer>

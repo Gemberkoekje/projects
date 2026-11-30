@@ -1,0 +1,38 @@
+@page
+@model OverModel
+@{
+    ViewData["Title"] = "Over Kluskat";
+    ViewData["SchermKlasse"] = "breed";
+}
+
+<div class="kat-plek">
+    @KatSprite.Html(KatHouding.Zit)
+</div>
+
+<section class="kaart tekstpagina">
+    <h1>Over Kluskat</h1>
+    <p>
+        Kluskat geeft je één klein klusje tegelijk, zodat het huishouden nooit een berg wordt. Je
+        ziet nooit hoeveel er nog ligt: alleen wat je nu kunt doen. Een pixelkat of -konijn moedigt
+        je aan, groeit mee en verzamelt hoedjes.
+    </p>
+    <p>
+        Kluskat is een hobbyproject: gratis, zonder reclame en zonder trackers. Meedoen kan alleen
+        als iemand je uitnodigt.
+    </p>
+
+    <h2>About Kluskat</h2>
+    <p>
+        Kluskat hands you one small household chore at a time, so the housework never becomes a
+        mountain. A pixel cat or rabbit cheers you on. It is a free hobby project without ads or
+        trackers, and it is invite only.
+    </p>
+</section>
+
+<div class="knoppen">
+    <a class="knop knop-hoofd" asp-page="/Aanmelden">Inloggen</a>
+</div>
+
+<footer class="voet">
+    <a asp-page="/Privacy">privacy</a> · <a asp-page="/Voorwaarden">voorwaarden</a>
+</footer>
