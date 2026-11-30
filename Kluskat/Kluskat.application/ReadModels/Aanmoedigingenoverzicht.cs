@@ -16,6 +16,9 @@ public sealed record OntvangenAanmoediging
     /// <summary>Their animal, which also decides the fourth sticker.</summary>
     public Dier VanDier { get; init; }
 
+    /// <summary>Its coat.</summary>
+    public Vacht VanVacht { get; init; }
+
     /// <summary>How grown-up their animal is.</summary>
     public KatVorm VanVorm { get; init; }
 

@@ -37,7 +37,7 @@ public sealed class MaatjesOphalenHandler(
             var ander = await gebruikers.LadenAsync(GebruikerId.Create((Uuid)maatschap.Ander(gebruiker.Value.Id)), cancellationToken);
             if (ander.IsValid)
             {
-                maatjes.Add(new Maatje { Naam = ander.Value.Naam, Dier = ander.Value.Dier, Sinds = maatschap.Sinds });
+                maatjes.Add(new Maatje { Naam = ander.Value.Naam, Dier = ander.Value.Dier, Vacht = ander.Value.Vacht, Sinds = maatschap.Sinds });
             }
         }
 

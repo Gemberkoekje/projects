@@ -34,6 +34,7 @@ public sealed class UitnodigingOphalenHandler(IUitnodigingStore uitnodigingen, I
             Van = uitnodiging.Value.Van,
             VanNaam = van.IsValid ? van.Value.Naam : string.Empty,
             VanDier = van.IsValid ? van.Value.Dier : Dier.None,
+            VanVacht = van.IsValid ? van.Value.Vacht : Vacht.None,
         };
     }
 }

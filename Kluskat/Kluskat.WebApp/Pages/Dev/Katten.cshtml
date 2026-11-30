@@ -25,6 +25,17 @@
         <figure>@DierSprite.Kopje(dier)<figcaption>kopje</figcaption></figure>
     </div>
 
+    <h2>@dier: vachten (volwassen zit, jong blij, majesteit slaap met kroon, kopje)</h2>
+    @foreach (var vacht in Vachten.VoorDier(dier))
+    {
+        <div class="galerij-rij">
+            <figure>@DierSprite.Html(dier, KatHouding.Zit, KatVorm.Kat, vacht: vacht)<figcaption>@vacht</figcaption></figure>
+            <figure>@DierSprite.Html(dier, KatHouding.Blij, KatVorm.Kitten, vacht: vacht)<figcaption>jong</figcaption></figure>
+            <figure>@DierSprite.Html(dier, KatHouding.Slaap, KatVorm.Majesteit, Accessoire.Kroon, vacht)<figcaption>majesteit</figcaption></figure>
+            <figure>@DierSprite.Kopje(dier, vacht)<figcaption>kopje</figcaption></figure>
+        </div>
+    }
+
     <h2>@dier: accessoires (volwassen, zit)</h2>
     <div class="galerij-rij">
         @foreach (var accessoire in accessoires)

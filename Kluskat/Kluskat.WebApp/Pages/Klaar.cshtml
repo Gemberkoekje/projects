@@ -3,11 +3,12 @@
 @{
     ViewData["Title"] = "Tot later · Kluskat";
     var dier = Aanmelding.Dier(User);
+    var vacht = Aanmelding.Vacht(User);
 }
 
 <div class="kat-plek">
     <span class="zzz" aria-hidden="true">z<span>z</span><span>z</span></span>
-    @DierSprite.Html(dier, KatHouding.Slaap, Model.Profiel.Vorm, Model.Profiel.Accessoire)
+    @DierSprite.Html(dier, KatHouding.Slaap, Model.Profiel.Vorm, Model.Profiel.Accessoire, vacht)
 </div>
 
 <section class="kaart leeg">

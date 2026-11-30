@@ -56,8 +56,12 @@ dotnet test Kluskat.slnx
   *base* sprite, regenerate its icons in `wwwroot/img` (`icon*.png`/`.svg` for the cat,
   `icon-konijn*` for the rabbit; nearest-neighbour scaling, the sprite at offset 7,9 on a 40×40
   canvas).
-- The account's animal travels in the sign-in cookie (`kluskat:dier`); pages and the layout read it
-  with `Aanmelding.Dier(User)`. Anything that changes the animal or name signs in again with
+- Coats (`Vacht`) are full palettes per animal in `DierSprite` (`Tekening.Vachten`); which animal
+  has which is `Kluskat.core/Models/Vachten.cs`. Draw your own animal with
+  `DierSprite.Html(dier, …, vacht)` and a maatje's with their `Vacht`; a coat the animal cannot have
+  draws its default.
+- The account's animal and coat travel in the sign-in cookie (`kluskat:dier`, `kluskat:vacht`);
+  pages and the layout read them with `Aanmelding.Dier(User)` and `Aanmelding.Vacht(User)`. Anything that changes the animal or name signs in again with
   `Aanmelding.Principal`, as the welcome page does. Texts that name the animal go through
   `Weergave.HetDier`.
 - The game is a pure function of the completion log (`Spelregels.Bereken`): change a rule there,

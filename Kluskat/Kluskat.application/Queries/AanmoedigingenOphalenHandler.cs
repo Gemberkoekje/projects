@@ -57,6 +57,7 @@ public sealed class AanmoedigingenOphalenHandler(
             {
                 VanNaam = juicher.Maatje.Naam,
                 VanDier = juicher.Maatje.Dier,
+                VanVacht = juicher.Maatje.Vacht,
                 VanVorm = juicher.Stand.Vorm,
                 VanAccessoire = juicher.Accessoire,
                 KlusNaam = aanmoediging.KlusNaam,

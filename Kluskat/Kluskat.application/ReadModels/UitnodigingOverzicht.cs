@@ -17,4 +17,7 @@ public sealed record UitnodigingOverzicht
 
     /// <summary>The inviter's animal.</summary>
     public Dier VanDier { get; init; }
+
+    /// <summary>Its coat.</summary>
+    public Vacht VanVacht { get; init; }
 }

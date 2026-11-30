@@ -19,6 +19,9 @@ public sealed record MaatjeKaart
     /// <summary>Their animal.</summary>
     public Dier Dier { get; init; }
 
+    /// <summary>Its coat.</summary>
+    public Vacht Vacht { get; init; }
+
     /// <summary>How grown-up their animal is.</summary>
     public KatVorm Vorm { get; init; }
 

@@ -82,6 +82,24 @@ internal static class DierSprite
         ['X'] = "#e4ddd6",
     };
 
+    /// <summary>The cat's other coats. Dark coats get amber eyes, or the eyes would vanish into the fur.</summary>
+    private static readonly Dictionary<Vacht, IReadOnlyDictionary<char, string>> KatVachten = new Dictionary<Vacht, IReadOnlyDictionary<char, string>>
+    {
+        [Vacht.Grijs] = Met(KatKleuren, new Dictionary<char, string> { ['a'] = "#aaa6a3", ['b'] = "#8b8783", ['s'] = "#6e6966", ['c'] = "#f4f0ea", ['k'] = "#f2b8b0" }),
+        [Vacht.Zwart] = Met(KatKleuren, new Dictionary<char, string> { ['a'] = "#4b4753", ['b'] = "#3a3642", ['s'] = "#58535f", ['c'] = "#5f5a68", ['k'] = "#c98a92", ['e'] = "#e2b33c" }),
+        [Vacht.Wit] = Met(KatKleuren, new Dictionary<char, string> { ['a'] = "#f6f3ef", ['b'] = "#ddd6cd", ['s'] = "#ebe5dd", ['c'] = "#ffffff" }),
+        [Vacht.Lapjes] = Met(KatKleuren, new Dictionary<char, string> { ['a'] = "#463830", ['b'] = "#352a24", ['s'] = "#e08a3e", ['c'] = "#fff1dc", ['e'] = "#e2b33c" }),
+    };
+
+    /// <summary>The rabbit's other coats. The white rabbit has pink eyes, like a real one.</summary>
+    private static readonly Dictionary<Vacht, IReadOnlyDictionary<char, string>> KonijnVachten = new Dictionary<Vacht, IReadOnlyDictionary<char, string>>
+    {
+        [Vacht.Bruin] = Met(KonijnKleuren, new Dictionary<char, string> { ['a'] = "#7c5747", ['b'] = "#5f4135", ['s'] = "#4c3329" }),
+        [Vacht.Zwart] = Met(KonijnKleuren, new Dictionary<char, string> { ['a'] = "#4b4753", ['b'] = "#3a3642", ['s'] = "#34303b", ['e'] = "#e2b33c" }),
+        [Vacht.Wit] = Met(KonijnKleuren, new Dictionary<char, string> { ['a'] = "#f6f3ef", ['b'] = "#ddd6cd", ['s'] = "#cfc7bd", ['c'] = "#ffffff", ['e'] = "#c2405a" }),
+        [Vacht.Wildkleur] = Met(KonijnKleuren, new Dictionary<char, string> { ['a'] = "#a78b6c", ['b'] = "#876a50", ['s'] = "#6c543e", ['c'] = "#f0e4d3" }),
+    };
+
     /// <summary>The cat.</summary>
     internal static Tekening Kat { get; } = new Tekening
     {
@@ -115,6 +133,7 @@ internal static class DierSprite
             "..ooooooooooooooooooooo...",
         ],
         Kleuren = KatKleuren,
+        Vachten = KatVachten,
 
         // Two 2×3 eyes; the kitten's are 3×3, which is most of what makes it a kitten.
         Ogen = [.. Blok(6, 6, 3, 2), .. Blok(6, 14, 3, 2)],
@@ -190,6 +209,7 @@ internal static class DierSprite
             "..oooooooooooooooooooo....",
         ],
         Kleuren = KonijnKleuren,
+        Vachten = KonijnVachten,
         Ogen = [.. Blok(9, 6, 3, 2), .. Blok(9, 15, 3, 2)],
         JongOgen = [.. Blok(9, 5, 3, 3), .. Blok(9, 15, 3, 3)],
         JongGlans = [(9, 5), (9, 15)],
@@ -243,20 +263,22 @@ internal static class DierSprite
     /// <param name="houding">The pose.</param>
     /// <param name="vorm">The growth form.</param>
     /// <param name="accessoire">What it wears.</param>
+    /// <param name="vacht">Its coat; another animal's coat, or none, draws its default.</param>
     /// <returns>An inline SVG.</returns>
-    public static IHtmlContent Html(Dier dier, KatHouding houding, KatVorm vorm = KatVorm.Kat, Accessoire accessoire = Accessoire.None)
-        => new HtmlString(Svg(dier, houding, vorm, accessoire));
+    public static IHtmlContent Html(Dier dier, KatHouding houding, KatVorm vorm = KatVorm.Kat, Accessoire accessoire = Accessoire.None, Vacht vacht = Vacht.None)
+        => new HtmlString(Svg(dier, houding, vorm, accessoire, vacht));
 
     /// <summary>The animal's head only, small, for a list or a button.</summary>
     /// <param name="dier">The animal.</param>
+    /// <param name="vacht">Its coat.</param>
     /// <returns>An inline SVG.</returns>
-    public static IHtmlContent Kopje(Dier dier)
+    public static IHtmlContent Kopje(Dier dier, Vacht vacht = Vacht.None)
     {
         var tekening = Van(dier);
         var pixels = Schilderen(tekening, KatHouding.Zit, KatVorm.Kat, Accessoire.None);
         var svg = new StringBuilder();
         svg.Append(CultureInfo.InvariantCulture, $"<svg class=\"kopje kopje-{tekening.Naam}\" viewBox=\"{tekening.KopjeKader}\" xmlns=\"http://www.w3.org/2000/svg\" shape-rendering=\"crispEdges\" aria-hidden=\"true\">");
-        Pixels.Rechthoeken(svg, pixels, tekening.Kleuren, -Kop);
+        Pixels.Rechthoeken(svg, pixels, tekening.Palet(vacht), -Kop);
         svg.Append("</svg>");
         return new HtmlString(svg.ToString());
     }
@@ -266,10 +288,12 @@ internal static class DierSprite
     /// <param name="houding">The pose.</param>
     /// <param name="vorm">The growth form.</param>
     /// <param name="accessoire">What it wears.</param>
+    /// <param name="vacht">Its coat.</param>
     /// <returns>An inline SVG.</returns>
-    internal static string Svg(Dier dier, KatHouding houding, KatVorm vorm = KatVorm.Kat, Accessoire accessoire = Accessoire.None)
+    internal static string Svg(Dier dier, KatHouding houding, KatVorm vorm = KatVorm.Kat, Accessoire accessoire = Accessoire.None, Vacht vacht = Vacht.None)
     {
         var tekening = Van(dier);
+        var palet = tekening.Palet(vacht);
         var ogen = vorm == KatVorm.Kitten ? tekening.JongOgen : tekening.Ogen;
         var pixels = Schilderen(tekening, houding, vorm, accessoire);
         var hoogte = tekening.Basis.Count;
@@ -279,7 +303,7 @@ internal static class DierSprite
         // A soft floor shadow under the paws, coloured by the theme.
         svg.Append(CultureInfo.InvariantCulture, $"<rect class=\"kat-schaduw\" x=\"3\" y=\"{hoogte}\" width=\"21\" height=\"1\"/>");
         svg.Append("<g class=\"kat-lijf\">");
-        Pixels.Rechthoeken(svg, pixels, tekening.Kleuren, -Kop);
+        Pixels.Rechthoeken(svg, pixels, palet, -Kop);
 
         if (houding == KatHouding.Zit)
         {
@@ -287,7 +311,7 @@ internal static class DierSprite
             var knipper = Leeg(tekening);
             Ogen(knipper, ogen, (rij, _) => rij == tekening.OndersteOogrij ? 'o' : 'a');
             svg.Append("<g class=\"kat-knipper\">");
-            Pixels.Rechthoeken(svg, knipper, tekening.Kleuren, -Kop);
+            Pixels.Rechthoeken(svg, knipper, palet, -Kop);
             svg.Append("</g>");
         }
 
@@ -298,7 +322,7 @@ internal static class DierSprite
             var glans = Leeg(tekening);
             Array.ForEach(tekening.Glans, laag => Leggen(glans, laag));
             svg.Append("<g class=\"kat-glans\">");
-            Pixels.Rechthoeken(svg, glans, tekening.Kleuren, -Kop);
+            Pixels.Rechthoeken(svg, glans, palet, -Kop);
             svg.Append("</g>");
         }
 
@@ -404,6 +428,18 @@ internal static class DierSprite
         }
     }
 
+    /// <summary>A palette with some colours replaced.</summary>
+    private static Dictionary<char, string> Met(IReadOnlyDictionary<char, string> basis, IReadOnlyDictionary<char, string> anders)
+    {
+        var palet = new Dictionary<char, string>(basis);
+        foreach (var (teken, kleur) in anders)
+        {
+            palet[teken] = kleur;
+        }
+
+        return palet;
+    }
+
     private static IEnumerable<(int Rij, int Kolom)> Blok(int rij, int kolom, int hoogte, int breedte)
         => Enumerable.Range(rij, hoogte).SelectMany(r => Enumerable.Range(kolom, breedte).Select(k => (r, k)));
 }
@@ -417,8 +453,16 @@ internal sealed record Tekening
     /// <summary>The sitting animal, one string of <see cref="DierSprite.Breedte"/> characters per row.</summary>
     public IReadOnlyList<string> Basis { get; init; } = [];
 
-    /// <summary>The palette.</summary>
+    /// <summary>The palette of the default coat.</summary>
     public IReadOnlyDictionary<char, string> Kleuren { get; init; } = new Dictionary<char, string>();
+
+    /// <summary>The full palettes of the animal's other coats.</summary>
+    public IReadOnlyDictionary<Vacht, IReadOnlyDictionary<char, string>> Vachten { get; init; } = new Dictionary<Vacht, IReadOnlyDictionary<char, string>>();
+
+    /// <summary>The palette to draw a coat with.</summary>
+    /// <param name="vacht">The coat.</param>
+    /// <returns>The coat's palette; the default for the default coat, none, or another animal's coat.</returns>
+    public IReadOnlyDictionary<char, string> Palet(Vacht vacht) => Vachten.TryGetValue(vacht, out var palet) ? palet : Kleuren;
 
     /// <summary>The eye pixels of the grown animal.</summary>
     public IReadOnlyList<(int Rij, int Kolom)> Ogen { get; init; } = [];

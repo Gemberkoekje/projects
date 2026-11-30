@@ -3,11 +3,12 @@
 @{
     ViewData["Title"] = "Oeps · Kluskat";
     var dier = Aanmelding.Dier(User);
+    var vacht = Aanmelding.Vacht(User);
 }
 
 <div class="kat-plek">
     <p class="tekstballon">@(dier == Dier.Konijn ? "Snuf?" : "Miauw?")</p>
-    @DierSprite.Html(dier, KatHouding.Zit)
+    @DierSprite.Html(dier, KatHouding.Zit, vacht: vacht)
 </div>
 
 <section class="kaart leeg">

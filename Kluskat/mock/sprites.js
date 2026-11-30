@@ -15,6 +15,24 @@ const KONIJN_KLEUREN = Object.assign({}, KLEUREN, {
     a: '#a49cb4', b: '#857c98', s: '#6c6480', c: '#fffaf2', k: '#f4b3b8', x: '#ffffff', X: '#e4ddd6',
 });
 
+// Fur colours: overrides of an animal's base palette. Dark coats get amber eyes so the eyes show.
+const VACHTEN = {
+    kat: {
+        rood: {},
+        grijs: { a: '#aaa6a3', b: '#8b8783', s: '#6e6966', c: '#f4f0ea', k: '#f2b8b0' },
+        zwart: { a: '#4b4753', b: '#3a3642', s: '#58535f', c: '#5f5a68', k: '#c98a92', e: '#e2b33c' },
+        wit: { a: '#f6f3ef', b: '#ddd6cd', s: '#ebe5dd', c: '#ffffff' },
+        lapjes: { a: '#463830', b: '#352a24', s: '#e08a3e', c: '#fff1dc', e: '#e2b33c' },
+    },
+    konijn: {
+        grijs: {},
+        bruin: { a: '#7c5747', b: '#5f4135', s: '#4c3329' },
+        zwart: { a: '#4b4753', b: '#3a3642', s: '#34303b', e: '#e2b33c' },
+        wit: { a: '#f6f3ef', b: '#ddd6cd', s: '#cfc7bd', c: '#ffffff', e: '#c2405a' },
+        wildkleur: { a: '#a78b6c', b: '#876a50', s: '#6c543e', c: '#f0e4d3' },
+    },
+};
+
 const KAT = {
     basis: [
         '...o..............o.......',
@@ -220,8 +238,9 @@ function rechthoeken(pixels, kleuren, yVerschuiving) {
 }
 
 // The pixel cat or rabbit as an inline SVG, with the same class names the real CSS animates.
-function dierSvg(soort, houding = 'zit', vorm = 'volwassen', accessoire = '', kop = false) {
-    const dier = soort === 'konijn' ? KONIJN : KAT;
+function dierSvg(soort, houding = 'zit', vorm = 'volwassen', accessoire = '', kop = false, vacht = '') {
+    const basis = soort === 'konijn' ? KONIJN : KAT;
+    const dier = Object.assign({}, basis, { kleuren: Object.assign({}, basis.kleuren, (VACHTEN[soort === 'konijn' ? 'konijn' : 'kat'] || {})[vacht] || {}) });
     const { pixels, oog, onder } = schilderen(dier, houding, vorm, accessoire);
     const hoogte = dier.basis.length;
     const vormKlasse = vorm === 'jong' ? 'kat-kitten' : vorm === 'majesteit' ? 'kat-majesteit' : 'kat-volwassen';
@@ -273,8 +292,8 @@ function pictogram(naam, klasse = '') {
 // Fill every <span data-dier="konijn zit volwassen strikje"> and <span data-picto="hart">.
 function vullen() {
     document.querySelectorAll('[data-dier]').forEach(el => {
-        const [soort, houding, vorm, accessoire, kop] = el.dataset.dier.split(' ');
-        el.innerHTML = dierSvg(soort, houding, vorm, accessoire && accessoire !== '-' ? accessoire : '', kop === 'kop');
+        const [soort, houding, vorm, accessoire, kop, vacht] = el.dataset.dier.split(' ');
+        el.innerHTML = dierSvg(soort, houding, vorm, accessoire && accessoire !== '-' ? accessoire : '', kop === 'kop', vacht && vacht !== '-' ? vacht : '');
     });
     document.querySelectorAll('[data-picto]').forEach(el => {
         el.innerHTML = pictogram(el.dataset.picto);

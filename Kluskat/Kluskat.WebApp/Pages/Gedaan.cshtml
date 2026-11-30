@@ -7,11 +7,12 @@
     var na = beloning.Na;
     var voor = beloning.Voor;
     var dier = Aanmelding.Dier(User);
+    var vacht = Aanmelding.Vacht(User);
 }
 
 <div class="kat-plek" data-feest>
     <p class="tekstballon">@Weergave.Juich(dier)</p>
-    @DierSprite.Html(dier, KatHouding.Blij, na.Vorm, Model.Overwinning.Accessoire)
+    @DierSprite.Html(dier, KatHouding.Blij, na.Vorm, Model.Overwinning.Accessoire, vacht)
 </div>
 
 <section class="kaart winst">
@@ -67,7 +68,7 @@
         @foreach (var nieuw in beloning.NieuweAccessoires)
         {
             <div class="nieuw-accessoire">
-                @DierSprite.Html(dier, KatHouding.Zit, na.Vorm, nieuw)
+                @DierSprite.Html(dier, KatHouding.Zit, na.Vorm, nieuw, vacht)
                 <p>Nieuw in de kast: <strong>@Weergave.AccessoireNaam(nieuw)</strong>. <a asp-page="/Profiel">Aantrekken?</a></p>
             </div>
         }

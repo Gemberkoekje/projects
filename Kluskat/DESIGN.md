@@ -5,7 +5,7 @@ how many chores are waiting. A pixel cat cheers you on, levels up and collects h
 
 _To understand this, read this file first, then [NOTES.md](NOTES.md) for what was built and what is next._
 
-Status: design agreed 2026-10-28; chore list approved ("I'll tell you when a chore doesn't work and we refine"). Phases 1 and 2 built. Task order changed on 2026-11-17 and again on 2026-11-26 (§3). §8 (maatjes: a second household with a rabbit, cheering, Google/Microsoft sign-in) agreed 2026-11-30; slices 1 to 3 built.
+Status: design agreed 2026-10-28; chore list approved ("I'll tell you when a chore doesn't work and we refine"). Phases 1 and 2 built. Task order changed on 2026-11-17 and again on 2026-11-26 (§3). §8 (maatjes: a second household with a rabbit, cheering, Google/Microsoft sign-in) agreed 2026-11-30; slices 1 to 4 built.
 
 ## 1. Decisions so far
 
@@ -262,7 +262,7 @@ account. The mock is [mock/maatjes.html](mock/maatjes.html) (serve `Kluskat/` wi
 
 Answered on 2026-11-30: Google **and** Microsoft sign-in, a short starter list for her, cheering
 both ways, in the app first and push notifications as a later slice; fur colours to choose from as
-a slice of their own. Slices 1 to 3 are built (NOTES.md, phases 5 to 7); where they differ from
+a slice of their own. Slices 1 to 4 are built (NOTES.md, phases 5 to 8); where they differ from
 the first draft below, the text says so.
 
 ### 8.1 Accounts and sign-in
@@ -414,8 +414,11 @@ the first draft below, the text says so.
 4. **Fur colours** (asked for on 2026-11-30). A handful of colours per animal to choose from, for
    choice only: open from the start, not unlocked by level. Picked on the profile next to the
    wardrobe ("Vacht"), stored in the household's `Profiel`, and drawn by swapping the sprite's fur
-   palette, so every pose, form and accessory works in every colour. A first idea, to mock before
-   building: the cat in rood (today's), grijs-cyperse, zwart, wit and schildpad; the rabbit as a
-   grey Hollander (today's draft), havanna Hollander, zwart-wit, wit and wildkleur. This also
-   answers the open question in §8.3: she can pick the colour closest to a real rabbit.
+   palette, so every pose, form and accessory works in every colour. This also answers the open
+   question in §8.3: she can pick the colour closest to a real rabbit. _Built 2026-11-30 as in
+   `mock/slice4.html`: the cat in Rood (the old look), Grijs, Zwart, Wit and Lapjes; the rabbit in
+   Grijs (the old look), Bruin, Zwart, Wit and Wild. Dark coats get amber eyes, the white rabbit
+   pink ones. A "Je dier" card on the profile, above De kast, switches between cat and rabbit and
+   picks the coat; switching keeps a coat both animals have (grijs, zwart, wit) and otherwise takes
+   the new animal's default. The home-screen icon stays one per animal._
 5. **Push notifications**, both directions.

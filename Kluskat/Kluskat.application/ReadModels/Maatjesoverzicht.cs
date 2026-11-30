@@ -25,6 +25,9 @@ public sealed record Maatje
     /// <summary>Their animal.</summary>
     public Dier Dier { get; init; }
 
+    /// <summary>Its coat.</summary>
+    public Vacht Vacht { get; init; }
+
     /// <summary>Maatjes since (UTC).</summary>
     public DateTime Sinds { get; init; }
 }

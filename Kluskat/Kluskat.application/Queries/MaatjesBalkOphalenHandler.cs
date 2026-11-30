@@ -39,7 +39,7 @@ public sealed class MaatjesBalkOphalenHandler(
                 continue;
             }
 
-            maatjes.Add(new Maatje { Naam = maatje.Value.Naam, Dier = maatje.Value.Dier, Sinds = maatschap.Sinds });
+            maatjes.Add(new Maatje { Naam = maatje.Value.Naam, Dier = maatje.Value.Dier, Vacht = maatje.Value.Vacht, Sinds = maatschap.Sinds });
 
             var gezienTot = maatschap.GezienTot(ik);
             ietsNieuws |= (await inzage.VoltooiingenAsync(id, cancellationToken))
