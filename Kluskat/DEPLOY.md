@@ -39,6 +39,11 @@ APIs & Services → OAuth consent screen and Credentials).
    - Audience: **External**.
    - Contact information: your address. Agree to the policy and **Create**.
    - Don't upload a logo: a logo needs Google's brand verification, the name alone doesn't.
+   - Branding (https://console.cloud.google.com/auth/branding), App domain: home page
+     `https://kluskat.gemberkoekje.nl/Over`, privacy policy
+     `https://kluskat.gemberkoekje.nl/Privacy`, terms of service
+     `https://kluskat.gemberkoekje.nl/Voorwaarden`; authorized domain `gemberkoekje.nl`. These
+     pages are open without signing in and show the `Auth__Eigenaar` address as the contact.
    - Data access (https://console.cloud.google.com/auth/scopes): add nothing. Kluskat asks only
      for `openid`, `email` and `profile`, the basic scopes that need no verification.
 3. **The client.** https://console.cloud.google.com/auth/clients → **Create client**:

@@ -350,3 +350,27 @@ afterwards.
 | `Kluskat.test/Commands/Aanmelden_specs.cs`, `Web/Aanmelding_specs.cs`, `Postgres/Huishoudens_specs.cs` | The new specs |
 | `mock/` | The maatjes mock (sprite JS port + rabbit draft), for the later slices |
 | `DEPLOY.md` | Google/Microsoft set-up, 1Password fields, the first deploy with accounts |
+
+## Phase 5a — public pages for Google's consent screen (2026-11-30)
+
+Google's branding page asks for a home page, a privacy policy and terms of service on an
+authorized domain. Three anonymous pages, each in Dutch with an English part below:
+`/Over` (what Kluskat is, the way in), `/Privacy` and `/Voorwaarden`, linked from the sign-in page
+and from each other. They show the owner's address (`Auth:Eigenaar`) as the contact, read at run
+time so it stays out of this public repository.
+
+- The privacy policy describes what the app really keeps (the provider's account id, address and
+  first name; the chores and game state; three necessary cookies; a database on a private server in
+  the Netherlands) and carries Google's Limited Use statement. **Change it together with the app**:
+  slice 3 (maatjes see each other's done chores) needs a line here.
+- Publishing the consent screen with only the basic scopes needs no verification; the links make it
+  complete and are needed should a logo or verification ever come.
+- Verified: anonymous 200 on all three, a signed-in page still redirects, screenshots in light mode.
+
+| Where | What |
+|---|---|
+| `Kluskat.WebApp/Pages/Over.cshtml(.cs)`, `Privacy.cshtml(.cs)`, `Voorwaarden.cshtml(.cs)` | The pages |
+| `Kluskat.WebApp/Pages/Aanmelden.cshtml` | Footer links |
+| `Kluskat.WebApp/wwwroot/css/site.css` | `.tekstpagina` |
+| `DEPLOY.md` step 2 | The URLs for Google's branding page |
+
