@@ -604,7 +604,7 @@ a link lets in)._
 
 ### The bug
 
-Lindy's starter list held exactly the first 16 of the 27 klussen in `starterlijst.json` (Keuken,
+The first maatje's starter list held exactly the first 16 of the 27 klussen in `starterlijst.json` (Keuken,
 Badkamer, Toilet, Woonkamer: Stofzuigen); the rest was missing, not retired. The seed saves one stream
 per klus with the request's cancellation token, and a refused klus only logs and goes on, so only a
 cancellation or an exception stops it halfway. A second tap on "Beginnen" (27 saves take seconds on
@@ -615,14 +615,14 @@ skips the seed because the list is no longer empty. Not confirmed from the pod l
 ### Verification
 
 Build clean, 177 specs (Postgres ones through Docker). End to end against a throwaway Postgres
-(Development sign-in): the owner invites Lindy and Ceri; Lindy makes a maatjes link; a stranger is
-refused through it; Ceri, signed in, takes it and now sees the owner and Lindy. "Was al gedaan" moves
+(Development sign-in): the owner invites two accounts; the first makes a maatjes link; a stranger is
+refused through it; the second, signed in, takes it and now sees the owner and the first. "Was al gedaan" moves
 on with the message; the win screen and "Klaar voor nu" show the bar, and the maatjes button leads
 on. "Laat me kiezen" shows three cards (S, M, M when no L is due); "Andere klussen" skipped all due
-klussen and showed "Dat was het voor nu". The repair rehearsal: Lindy's household cut back to the
+klussen and showed "Dat was het voor nu". The repair rehearsal: the first one's household cut back to the
 first 16 (streams, events and overviews deleted, the mark cleared), her own Slaapkamer klussen added
 on Beheer (Afstoffen, Beddengoed verschonen, Stofzuigen), restart: "9 klussen toegevoegd, 18 waren er
-al"; her own two were not doubled, Matras keren came back; Ceri's complete list was untouched.
+al"; her own two were not doubled, Matras keren came back; the second one's complete list was untouched.
 
 ### Decisions
 
