@@ -228,8 +228,18 @@ everything else is formulas.
   third plays it** (Dad, 2026-11-25; hand 1 used to start with the first Wij), then clockwise. The Speler is
   the one to the dealer's left (Dad, Q15). The dealer and player numbers are plain, not bold (Dad). After every 4 hands there's a subtotal row to fill in (a running total), with the
   **control number** across the Gever and Speler columns: what both pairs' points (without roem) must
-  add up to so far, 648, 1296, 1944 and 2592, as on Dad's sheets and placemat. At
-  the bottom, per pair: totaal punten, totaal roem, eindtotaal and pitten. _(Dad's wish, 2026-11-23.)_
+  add up to so far, 648, 1296, 1944 and 2592, as on Dad's sheets and placemat. The last of those (2592)
+  is each pair's points total. Under it the totals are laid out exactly as on Dad's own printed sheet,
+  per pair:
+  - **Roem Totaal:** written in the Punten column, in a box that runs on into the Roem column, where
+    "← Roem" points at it.
+  - **Eindtotaal** (points + roem): written in the Punten column below that.
+  - **Pitten:** a box in the Roem column, starting under "← Roem", with "↓ Pitten" and an X.
+  - The labels "Roem Totaal" and "Eindtotaal" sit in one box from under the distribution up to the Wij
+    column; the distribution ends at the 2592 row.
+
+  The earlier block (Punten/Roem/Eindtotaal/Pitten rows labelled on the right) confused the players.
+  _(Dad's wish 2026-11-23; layout from Dad's printed sheet 2026-12-01.)_
 
 ## Lessons from samenspelers.nl (your answer, 2026-11-23)
 

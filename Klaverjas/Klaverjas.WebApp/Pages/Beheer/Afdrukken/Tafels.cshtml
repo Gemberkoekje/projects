@@ -19,6 +19,9 @@
         => nummers.Count > 1 ? string.Join(", ", nummers.Take(nummers.Count - 1)) + " en " + nummers[^1] : string.Join(string.Empty, nummers);
 
     // The two seats of a pair, linked by a big arrow: some players otherwise think they play with the person across.
+    // Dad's own sheet points at the boxes: a red arrow to the roem total, a blue one down into the pits box.
+    const string NaarRoem = "<svg width=\"10\" height=\"7\" viewBox=\"0 0 20 12\" aria-hidden=\"true\"><polygon points=\"0,6 7,0 7,3.5 20,3.5 20,8.5 7,8.5 7,12\" fill=\"#d0202a\"/></svg>";
+    const string NaarPitten = "<svg width=\"8\" height=\"11\" viewBox=\"0 0 12 18\" aria-hidden=\"true\"><polygon points=\"6,18 0,11 3.5,11 3.5,0 8.5,0 8.5,11 12,11\" fill=\"#2a4fb0\"/></svg>";
     const string Pijl = "<svg class=\"arr\" viewBox=\"0 0 14 40\" aria-hidden=\"true\"><path d=\"M7 4 L7 36\" stroke=\"currentColor\" stroke-width=\"2.8\"/><path d=\"M1.5 10.5 L7 3 L12.5 10.5 M1.5 29.5 L7 37 L12.5 29.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></svg>";
 }
 
@@ -84,10 +87,13 @@
                                     <tr class="chk" title="Subtotaal na @spel spellen: wij + zij samen @(162 * spel) punten (zonder roem)"><td></td><td></td><td></td><td></td><td></td><td colspan="2" class="ctrl">@(162 * spel)</td></tr>
                                 }
                             }
-                            <tr class="tot"><th rowspan="4" class="totcol"><span>Totaal</span></th><td colspan="2"></td><td colspan="2"></td><td colspan="2" class="lbl2">Punten</td></tr>
-                            <tr class="tot2"><td colspan="2"></td><td colspan="2"></td><td colspan="2" class="lbl2">Roem</td></tr>
-                            <tr class="eind"><td colspan="2"></td><td colspan="2"></td><td colspan="2" class="lbl2"><b>Eindtotaal</b></td></tr>
-                            <tr class="tot2"><td colspan="2"></td><td colspan="2"></td><td colspan="2" class="lbl2">Pitten</td></tr>
+                        </table>
+                        @* The totals as on Dad's own sheet: the 2592 row is the points; under it the roem total, then points + roem, and the pits. *@
+                        <table class="totalen">
+                            <colgroup><col style="width:8%"><col style="width:23.5%"><col style="width:12%"><col style="width:23.5%"><col style="width:12%"><col style="width:10.5%"><col style="width:10.5%"></colgroup>
+                            <tr class="t1"><td rowspan="2" class="lbl"><div class="roem">Roem Totaal</div></td><td rowspan="2" class="open"></td><td class="wijs">@Html.Raw(NaarRoem)Roem</td><td rowspan="2" class="open"></td><td class="wijs">@Html.Raw(NaarRoem)Roem</td><td rowspan="3" colspan="2" class="hart">&hearts;</td></tr>
+                            <tr class="t2"><td rowspan="2" class="pit"><span>@Html.Raw(NaarPitten)Pitten</span><i>X</i></td><td rowspan="2" class="pit"><span>@Html.Raw(NaarPitten)Pitten</span><i>X</i></td></tr>
+                            <tr class="t3"><td class="lbl"><div class="eind">Eindtotaal</div></td><td></td><td></td></tr>
                         </table>
                     </div>
                 </div>

@@ -665,3 +665,43 @@ To understand this, read `Klaverjas.WebApp/Pages/Beheer/Spelers.cshtml` and `Spe
 - 283 specs (9 new, `Klaverjas.test/Web/Spelerslijst_specs.cs`). Checked locally with invented players, at computer and phone
   width; local DB wiped after.
 
+## The table sheet's totals as on Dad's own sheet (2026-12-01)
+
+To understand this, read the `table.totalen` part of `Klaverjas.WebApp/Pages/Beheer/Afdrukken/Tafels.cshtml` and the
+"totals under hand 16" block in `wwwroot/css/afdruk.css`.
+
+**Why:** the players had trouble filling in the bottom of the table sheet. It had four rows (Punten, Roem, Eindtotaal,
+Pitten), each box across both the Punten and Roem columns, with the labels far off on the right. The user sent a photo of
+Dad's own printed sheet; this round copies its bottom block. It took four mocks, each corrected against that photo.
+
+**How it fills in** (per pair, Wij and Zij alike):
+
+- The 2592 subtotal row is the points total; there is no separate points row.
+- **Roem Totaal:** the roem total goes in the Punten column, in a box that runs on into the Roem column with no line
+  between, where a red arrow and "Roem" point at it.
+- **Eindtotaal:** points plus roem go in the Punten column below that.
+- **Pitten:** a box in the Roem column from under "← Roem" to the bottom, with a blue "↓ Pitten" and a big X.
+- The two total rows are equal and only a little taller than a hand row (the user: the first try was "too high").
+- The labels "Roem Totaal" (red) and "Eindtotaal" sit in one box from under the distribution up to the Wij column.
+- The heart on the right copies Dad's sheet; the user said it isn't the important part, so it can go.
+
+**Layout**
+
+- `.ts-body` now has two grid rows. In the first, the distribution and the hand table stretch to the same height, so the
+  distribution ends at the 2592 row like Dad's (its line height went 1.22 → 1.1, and the hand rows grew a little).
+- The second row holds `table.totalen`, with the same column widths as the hand table. Its label cells hold an
+  absolutely placed box that reaches left under the distribution.
+
+**Gotchas**
+
+- Row heights of a table with `rowspan`s go on the `tr`, not the `td`. A `td` height on a spanning cell only sets the
+  span's total, so the middle row ("Pitten" starts there) got no height and the label rows came out unequal.
+- Two stacked tables double the line between them. The totals table has no top line; the 2592 row's line serves.
+- The label box is outside the table's borders, so it was placed by measuring a 600 dpi print. Lines are whole pixels
+  (2px). The 2592 line hangs 1px into the hand table's own box, hence `top: -2px` while the bottom is `-1px`. All three
+  of its lines now meet the boxes' lines exactly.
+- The stylesheet is fingerprinted at build: restart `dotnet run` after a CSS change before printing a proof.
+
+**Checked:** 283 specs pass (layout only, no new specs). The 16-player sheets were printed through Chrome to A5 and
+measured at 600 dpi. It fits with about 15 mm to spare; the vertical lines of the totals meet those above.
+
