@@ -7,6 +7,7 @@ public sealed class IndexModel(
     KlusGedaanMeldenHandler gedaan,
     KlusOverslaanHandler overslaan,
     KlusAlGedaanHandler alGedaan,
+    KlussenVasthoudenHandler vasthouden,
     OvergeslagenVrijgevenHandler vrijgeven,
     MaatjesBalkOphalenHandler balk,
     AanmoedigingenOphalenHandler aanmoedigingen,
@@ -49,6 +50,11 @@ public sealed class IndexModel(
         {
             Keuze = result.Value;
         }
+
+        // On a shared list, what is on screen is held for whoever looks (never someone else's hold).
+        await vasthouden.HandleAsync(
+            new KlussenVasthouden { Klussen = [.. Keuze.Opties.Where(o => string.IsNullOrEmpty(o.BezigDoor)).Select(o => o.Klus.KlusId)] },
+            cancellationToken);
 
         var stand = await profiel.HandleAsync(new ProfielOphalen(), cancellationToken);
 
@@ -96,6 +102,8 @@ public sealed class IndexModel(
             return Terug(result);
         }
 
+        // Done: nothing is on screen any more, so nothing stays held. The next look holds again.
+        await vasthouden.HandleAsync(new KlussenVasthouden(), cancellationToken);
         return RedirectToPage("/Gedaan", new { id });
     }
 

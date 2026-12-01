@@ -157,6 +157,9 @@ builder.Services.AddScoped<IUitnodigingStore>(sp => sp.GetRequiredService<Marten
 builder.Services.AddScoped<MartenMaatschapStore>();
 builder.Services.AddScoped<IMaatschapStore>(sp => sp.GetRequiredService<MartenMaatschapStore>());
 builder.Services.AddScoped<Uitnodigingen>();
+builder.Services.AddScoped<Huisgenoten>();
+builder.Services.AddScoped<MartenVasthoudingStore>();
+builder.Services.AddScoped<IVasthoudingStore>(sp => sp.GetRequiredService<MartenVasthoudingStore>());
 builder.Services.AddScoped<MartenAanmoedigingStore>();
 builder.Services.AddScoped<IAanmoedigingStore>(sp => sp.GetRequiredService<MartenAanmoedigingStore>());
 builder.Services.AddScoped<MartenMaatjeInzage>();
@@ -173,6 +176,7 @@ builder.Services.AddScoped<KlusAanpassenHandler>();
 builder.Services.AddScoped<KlusSchrappenHandler>();
 builder.Services.AddScoped<KlusGedaanOpHandler>();
 builder.Services.AddScoped<KlusAlGedaanHandler>();
+builder.Services.AddScoped<KlussenVasthoudenHandler>();
 builder.Services.AddScoped<StartvullingToepassenHandler>();
 builder.Services.AddScoped<StarterlijstAanvullenHandler>();
 builder.Services.AddScoped<AccessoireKiezenHandler>();
@@ -187,6 +191,7 @@ builder.Services.AddScoped<UiterlijkKiezenHandler>();
 builder.Services.AddScoped<AanmoedigenHandler>();
 builder.Services.AddScoped<AanmoedigingenGezienHandler>();
 builder.Services.AddScoped<MaatjesGezienHandler>();
+builder.Services.AddScoped<DelenStoppenHandler>();
 
 // Query handlers.
 builder.Services.AddScoped<VolgendeKlusOphalenHandler>();
@@ -199,6 +204,7 @@ builder.Services.AddScoped<MaatjesOphalenHandler>();
 builder.Services.AddScoped<MaatjesPaginaOphalenHandler>();
 builder.Services.AddScoped<MaatjesBalkOphalenHandler>();
 builder.Services.AddScoped<AanmoedigingenOphalenHandler>();
+builder.Services.AddScoped<HuisgenotenOphalenHandler>();
 
 builder.Services.AddScoped<StartvullingService>();
 builder.Services.AddScoped<LeesmodelVernieuwingService>();
@@ -224,9 +230,10 @@ using (var scope = app.Services.CreateScope())
     gebruikers = await scope.ServiceProvider.GetRequiredService<IGebruikerStore>().AlleAsync();
 }
 
-// Then per household: the owner's chore list on an empty database, an invited household's starter
-// list topped up if its seed was cut off, and the stored chore overviews brought in line with their
-// streams, so a read-model field added in a release is filled in.
+// Then per account, on its own list: the owner's chore list on an empty database, an invited
+// account's starter list topped up if its seed was cut off, and the stored chore overviews brought in
+// line with their streams, so a read-model field added in a release is filled in. Every list is some
+// account's own: a shared list is its first member's, a parked one is waiting for its owner.
 foreach (var gebruiker in gebruikers)
 {
     using var scope = app.Services.CreateScope();
@@ -257,15 +264,7 @@ app.UseRateLimiter();
 app.UseAuthentication();
 
 // The signed-in account's household is the one this request reads and writes.
-app.Use(async (context, next) =>
-{
-    if (Aanmelding.TryGebruiker(context.User, out var gebruiker))
-    {
-        context.RequestServices.GetRequiredService<HuidigHuishouden>().Kiezen(gebruiker);
-    }
-
-    await next(context);
-});
+app.Use(HuishoudenKeuze.KiezenAsync);
 
 app.UseAuthorization();
 

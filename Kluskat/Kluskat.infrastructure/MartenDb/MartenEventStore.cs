@@ -21,7 +21,7 @@ public sealed class MartenEventStore(HuishoudenSessies sessies) : IEventStore<Uu
     /// <inheritdoc />
     public async Task<IReadOnlyList<object>> LoadEventsAsync(Uuid aggregateId, CancellationToken cancellationToken = default)
     {
-        using var session = sessies.Lezen();
+        using var session = sessies.LijstLezen();
 
         var stream = await session.Events.FetchStreamAsync((Guid)aggregateId, token: cancellationToken);
         return [.. stream.Select(e => e.Data)];
@@ -36,7 +36,7 @@ public sealed class MartenEventStore(HuishoudenSessies sessies) : IEventStore<Uu
 
         try
         {
-            using var session = sessies.Schrijven();
+            using var session = sessies.LijstSchrijven();
 
             var stream = session.Events.Append((Guid)aggregateId, buffered);
             stream.ExpectedVersionOnServer = expectedVersion;

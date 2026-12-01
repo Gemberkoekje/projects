@@ -101,16 +101,17 @@ public sealed class AanmeldenModel(
     /// <summary>Development only: sign in as an address, as if Google vouched for it.</summary>
     /// <param name="email">The address.</param>
     /// <param name="uitnodiging">The token of the invite to sign in through, if any.</param>
+    /// <param name="returnUrl">Where to go after signing in.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The klus screen, this page with a reason, or 404 outside Development.</returns>
-    public async Task<IActionResult> OnPostOntwikkelingAsync(string email, string uitnodiging, CancellationToken cancellationToken)
+    public async Task<IActionResult> OnPostOntwikkelingAsync(string email, string uitnodiging, string returnUrl, CancellationToken cancellationToken)
     {
         if (!omgeving.IsDevelopment())
         {
             return NotFound();
         }
 
-        return await InloggenAsync(Aanmelding.Ontwikkelaar(email) with { Uitnodiging = uitnodiging ?? string.Empty }, "~/", cancellationToken);
+        return await InloggenAsync(Aanmelding.Ontwikkelaar(email) with { Uitnodiging = uitnodiging ?? string.Empty }, returnUrl, cancellationToken);
     }
 
     /// <summary>Signs out on this device.</summary>

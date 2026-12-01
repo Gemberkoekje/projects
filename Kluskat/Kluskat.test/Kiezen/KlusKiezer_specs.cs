@@ -216,4 +216,56 @@ public sealed class KlusKiezer_specs
         keuze.Opties.Single(o => o.Klus == aanDeBeurt).Vooruit.Should().BeFalse();
         keuze.Opties.Single(o => o.Klus == bijna).Vooruit.Should().BeTrue();
     }
+
+    [Test]
+    public void a_klus_held_for_a_housemate_is_passed_over()
+    {
+        var urgent = Overzicht("Stofzuigen", dagen: 7, dagenGeleden: 20);
+        var later = Overzicht("WC schoonmaken", dagen: 7, dagenGeleden: 9);
+
+        var keuze = KlusKiezer.Kies([urgent, later], new Sessie(), Nu, vooruit: false, 1, Bezig(urgent));
+
+        keuze.Klus.Should().Be(later);
+        keuze.BezigDoor.Should().BeEmpty();
+    }
+
+    [Test]
+    public void when_only_held_klussen_are_left_one_is_offered_with_the_housemates_name()
+    {
+        var urgent = Overzicht("Stofzuigen", dagen: 7, dagenGeleden: 20);
+        var nietAanDeBeurt = Overzicht("Ramen", dagen: 84, dagenGeleden: 3);
+
+        var keuze = KlusKiezer.Kies([urgent, nietAanDeBeurt], new Sessie(), Nu, vooruit: false, 1, Bezig(urgent));
+
+        keuze.Klus.Should().Be(urgent);
+        keuze.BezigDoor.Should().Be("Noor");
+    }
+
+    [Test]
+    public void laat_me_kiezen_leaves_out_what_is_held_for_a_housemate()
+    {
+        var klein = Overzicht("Deurknop", dagen: 7, dagenGeleden: 20, Grootte.Klein);
+        var middel = Overzicht("Oven", dagen: 14, dagenGeleden: 40, Grootte.Middel);
+        var groot = Overzicht("Ramen", dagen: 84, dagenGeleden: 400, Grootte.Groot);
+        var nogEen = Overzicht("Spiegel", dagen: 7, dagenGeleden: 8, Grootte.Klein);
+
+        var keuze = KlusKiezer.Kies([klein, middel, groot, nogEen], new Sessie(), Nu, vooruit: false, KlusKiezer.AantalOpties, Bezig(klein, groot));
+
+        keuze.Opties.Select(o => o.Klus).Should().Equal(nogEen, middel);
+        keuze.Opties.Should().AllSatisfy(o => o.BezigDoor.Should().BeEmpty());
+    }
+
+    [Test]
+    public void getting_ahead_also_passes_over_a_held_klus()
+    {
+        var bijna = Overzicht("Stofzuigen", dagen: 7, dagenGeleden: 6);
+        var vers = Overzicht("Dweilen", dagen: 14, dagenGeleden: 1);
+
+        var keuze = KlusKiezer.Kies([bijna, vers], new Sessie(), Nu, vooruit: true, 1, Bezig(bijna));
+
+        keuze.Klus.Should().Be(vers);
+    }
+
+    private static Dictionary<Guid, string> Bezig(params KlusOverzicht[] klussen)
+        => klussen.ToDictionary(k => k.Id, _ => "Noor");
 }

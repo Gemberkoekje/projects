@@ -1,10 +1,11 @@
-using System.Diagnostics.CodeAnalysis;
-
 namespace Kluskat.application.Commands;
 
 /// <summary>
-/// The owner asks for an invite link, on the profile page. Returns the invite, so it is not an
-/// <see cref="ICommand"/>.
+/// An account asks for an invite link, on the profile page: a maatjes link, or a housemate link to
+/// share its list. Returns the invite, so it is not an <see cref="ICommand"/>.
 /// </summary>
-[SuppressMessage("Major Code Smell", "S2094:Classes should not be empty", Justification = "A command without fields: the handler takes the inviter from the current household.")]
-public sealed record UitnodigingMaken;
+public sealed record UitnodigingMaken
+{
+    /// <summary>Whether the link asks to share this account's list (DESIGN.md §10).</summary>
+    public bool Huisgenoot { get; init; }
+}

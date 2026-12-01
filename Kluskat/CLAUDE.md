@@ -22,9 +22,13 @@ CQRS (one record + one handler per file), Marten behind Marten-free ports, inlin
   sign-in with a verified address; everyone else is invite only. Everyone can make an invite link,
   but only the owner's makes a new account (`AanmeldenHandler`); anyone else's only makes maatjes.
 - **Every household store opens its sessions through `HuishoudenSessies`**, never on the
-  `IDocumentStore`: that is where the signed-in account becomes the Marten tenant. A store used
-  before the household is chosen throws. Shared documents (`Gebruiker`, the key ring) use plain
-  sessions. Start-up work per household creates a scope and calls `HuidigHuishouden.Kiezen` first.
+  `IDocumentStore`: that is where an account becomes the Marten tenant. Two kinds (DESIGN.md §10.5):
+  `Lijst…()` for the list (klus streams, `KlusOverzicht`, `Vasthouding`), in the tenant of
+  `HuidigHuishouden.Lijst`, which is a housemate's when the account shares one; `Eigen…()` for the
+  account's own documents (`Voltooiing`, `Sessie`, `Profiel`). Pick the right one in a new store. A
+  store used before the household is chosen throws. Shared documents (`Gebruiker`, the key ring)
+  use plain sessions. The web app chooses the household per request from the account
+  (`HuishoudenKeuze`); start-up work creates a scope and calls `HuidigHuishouden.Kiezen` first.
 - The event store keeps its single-tenant schema on purpose (`MartenOpties` says why); a new
   household document type goes in `MartenOpties.HuishoudenDocumenten` and is `.MultiTenanted()`.
 - **The product rule above all**: nothing user-facing may count or list what is *left* to do. The

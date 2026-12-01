@@ -25,7 +25,7 @@ public sealed class MartenKlusRepository(
     {
         if (id != KlusId.Empty)
         {
-            using var session = sessies.Lezen();
+            using var session = sessies.LijstLezen();
             if (await session.LoadAsync<KlusOverzicht>((Guid)(Uuid)id, cancellationToken) is null)
             {
                 return Result.WithMessages<Klus>(ValidationMessage.Error("Deze klus bestaat niet (meer)."));
@@ -53,7 +53,7 @@ public sealed class MartenKlusRepository(
 
         try
         {
-            using var session = sessies.Schrijven();
+            using var session = sessies.LijstSchrijven();
             session.Store(KlusOverzicht.Van(klus));
             await session.SaveChangesAsync(cancellationToken);
         }

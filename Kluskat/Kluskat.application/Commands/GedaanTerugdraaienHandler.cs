@@ -1,6 +1,9 @@
 namespace Kluskat.application.Commands;
 
-/// <summary>Takes back the latest "Gedaan" of a klus, and its entry in the completion log.</summary>
+/// <summary>
+/// Takes back the latest "Gedaan" of a klus, and its entry in the completion log. Only your own, and
+/// only while it is still the klus's latest: on a shared list a housemate may have done it since.
+/// </summary>
 public sealed class GedaanTerugdraaienHandler(
     IKlusRepository repository,
     IVoltooiingStore voltooiingen,
@@ -23,7 +26,19 @@ public sealed class GedaanTerugdraaienHandler(
 
     private async Task<Result> TerugdraaienAsync(GedaanTerugdraaien command, CancellationToken cancellationToken)
     {
-        var result = await KlusMutatie.UitvoerenAsync(repository, command.KlusId, klus => klus.Terugdraaien(), cancellationToken);
+        var klusId = (Guid)(Uuid)command.KlusId;
+        var mijnLaatste = (await voltooiingen.AlleAsync(cancellationToken))
+            .Where(v => v.KlusId == klusId)
+            .OrderByDescending(v => v.Op)
+            .FirstOrDefault();
+
+        var result = await KlusMutatie.UitvoerenAsync(
+            repository,
+            command.KlusId,
+            klus => mijnLaatste is not null && klus.LaatstGedaan == mijnLaatste.Op
+                ? klus.Terugdraaien()
+                : Result.WithMessages<Klus>(ValidationMessage.Error("Dit kun je niet terugdraaien: de laatste keer was niet jouw Gedaan.")),
+            cancellationToken);
 
         if (!result.IsValid)
         {

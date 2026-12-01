@@ -58,6 +58,15 @@ public sealed class MartenGebruikerStore(IDocumentStore store) : IGebruikerStore
     }
 
     /// <inheritdoc />
+    public async Task<IReadOnlyList<Gebruiker>> OpLijstAsync(GebruikerId lijst, CancellationToken cancellationToken = default)
+    {
+        var id = (Guid)(Uuid)lijst;
+
+        using var session = store.QuerySession();
+        return await session.Query<Gebruiker>().Where(g => g.Huishouden == id).ToListAsync(cancellationToken);
+    }
+
+    /// <inheritdoc />
     public Task OpslaanAsync(Gebruiker gebruiker, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(gebruiker);

@@ -40,6 +40,12 @@ public sealed record Keuze
 
     /// <summary>Whether the screen offers a choice rather than one klus.</summary>
     public bool IsKeuze => Opties.Count > 1;
+
+    /// <summary>
+    /// The housemate <see cref="Klus"/> is held for, when nothing else was left (DESIGN.md §10.3);
+    /// empty when it is free.
+    /// </summary>
+    public string BezigDoor { get; init; } = string.Empty;
 }
 
 /// <summary>One klus to choose from.</summary>
@@ -50,4 +56,7 @@ public sealed record Optie
 
     /// <summary>Whether it is not due yet: the user asked to get ahead.</summary>
     public bool Vooruit { get; init; }
+
+    /// <summary>The housemate it is held for, when nothing else was left; empty when it is free.</summary>
+    public string BezigDoor { get; init; } = string.Empty;
 }

@@ -5,7 +5,7 @@ how many chores are waiting. A pixel cat cheers you on, levels up and collects h
 
 _To understand this, read this file first, then [NOTES.md](NOTES.md) for what was built and what is next._
 
-Status: design agreed 2026-10-28; chore list approved ("I'll tell you when a chore doesn't work and we refine"). Phases 1 and 2 built. Task order changed on 2026-11-17 and again on 2026-11-26 (§3). §8 (maatjes: a second household with a rabbit, cheering, Google/Microsoft sign-in) agreed 2026-11-30; slices 1 to 4 built. §9 (the first maatjes' feedback: "Laat me kiezen", "Was al gedaan", maatjes inviting each other) agreed and built 2026-12-01. §10 (huisgenoten: one list for a shared house) agreed 2026-12-01; not built yet.
+Status: design agreed 2026-10-28; chore list approved ("I'll tell you when a chore doesn't work and we refine"). Phases 1 and 2 built. Task order changed on 2026-11-17 and again on 2026-11-26 (§3). §8 (maatjes: a second household with a rabbit, cheering, Google/Microsoft sign-in) agreed 2026-11-30; slices 1 to 4 built. §9 (the first maatjes' feedback: "Laat me kiezen", "Was al gedaan", maatjes inviting each other) agreed and built 2026-12-01. §10 (huisgenoten: one list for a shared house) agreed and built 2026-12-01.
 
 ## 1. Decisions so far
 
@@ -467,7 +467,7 @@ Two invited friends started on 2026-12-01 and reported straight away. Answered t
 Not built, noted: a **shared household** (two accounts on one list, so two people in the same house
 do not both vacuum on the same day). Designed in §10.
 
-## 10. Huisgenoten: one list for a shared house (agreed 2026-12-01)
+## 10. Huisgenoten: one list for a shared house (agreed and built 2026-12-01)
 
 The ask (a maatje, 2026-12-01): a friend who lives with her partner would like Kluskat, but then
 "the app has to know those chores are in the same house, so they don't both vacuum on the same day".
@@ -568,9 +568,13 @@ privacy page gets a line: housemates see the whole shared list and what the othe
   Joining also stores a `Maatschap` when the two are not maatjes yet.
 - **Events stay frozen.** Nothing new on the klus stream: who did a klus is in the personal log,
   where the game already reads it.
-- **Start-up** walks households for the list work (the owner's seed, the starter top-up, the
-  overview refresh) and accounts for the personal work. The starter top-up is the list's first
-  member's business only; a member's parked list is left alone.
+- **Start-up** stays one pass per account, each on its own list: every list is some account's own
+  (a shared one its first member's, a parked one its owner's), so the owner's seed, the starter
+  top-up and the overview refresh each meet every list once. _As built:_ simpler than first drawn.
+  The starter top-up also refuses to run on a list that is not the account's own, so finishing the
+  welcome after joining never tops up the shared list.
+- **The request** reads the account on every request to learn its list (`HuishoudenKeuze`), not the
+  cookie: a housemate who is seen off loses the shared list at once.
 - **Undo**: `GedaanTerugdraaien` checks that the klus's latest completion is in your own log.
 - The event store stays single-tenant (§8.2); streams are stamped with the household's tenant, so a
   housemate's append goes through the same household session.
@@ -591,3 +595,6 @@ privacy page gets a line: housemates see the whole shared list and what the othe
 2. **Huisgenoten**: the household link, the invite page, joining (parking the own list, automatic
    maatjes), stopping and seeing someone off, the profile card, the privacy line.
 3. **Different klussen**: holds, the "misschien al mee bezig" line, undo of your own completion only.
+
+All three were built on 2026-12-01 (NOTES.md, phase 10). The invite page says "… wil een lijst met
+je delen" rather than "haar lijst", and a housemate link makes no account, not even the owner's.

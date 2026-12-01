@@ -17,6 +17,9 @@ public sealed class AanmeldenHandler(
     /// <summary>What someone without an account is told.</summary>
     public const string NietUitgenodigd = "Dit account kent Kluskat nog niet. Kluskat is alleen op uitnodiging.";
 
+    /// <summary>What someone without an account is told when the link is a housemate link.</summary>
+    public const string AlleenVoorHuisgenoten = "Dit account kent Kluskat nog niet. Met deze link deel je een lijst met iemand, als je Kluskat al gebruikt; een nieuw account kan alleen met een uitnodiging van de eigenaar.";
+
     /// <summary>What someone without an account is told when the link is not the owner's.</summary>
     public const string AlleenVoorMaatjes = "Dit account kent Kluskat nog niet. Met deze link word je maatjes als je Kluskat al gebruikt; een nieuw account kan alleen met een uitnodiging van de eigenaar.";
 
@@ -51,8 +54,9 @@ public sealed class AanmeldenHandler(
         if (bekend.IsValid)
         {
             // Following someone's link with an account of your own makes you maatjes; a spent link
-            // or your own changes nothing about signing in.
-            if (uitnodiging.IsValid)
+            // or your own changes nothing about signing in. A housemate link waits on its page for
+            // the choice: nothing is shared before "Lijst delen".
+            if (uitnodiging.IsValid && !uitnodiging.Value.Huisgenoot)
             {
                 await uitnodigingen.AannemenAsync(bekend.Value, uitnodiging.Value, cancellationToken);
             }
@@ -89,6 +93,12 @@ public sealed class AanmeldenHandler(
         {
             logger.LogWarning("Aanmelding {Login} geweigerd: de uitnodiging werkt niet meer.", command.Login);
             return Result.WithMessages<Gebruiker>(ValidationMessage.Error(Uitnodigingen.WerktNietMeer));
+        }
+
+        if (uitnodiging.Huisgenoot)
+        {
+            logger.LogWarning("Aanmelding {Login} geweigerd: een huisgenootlink maakt geen account.", command.Login);
+            return Result.WithMessages<Gebruiker>(ValidationMessage.Error(AlleenVoorHuisgenoten));
         }
 
         var van = await gebruikers.LadenAsync(GebruikerId.Create((Uuid)uitnodiging.Van), cancellationToken);

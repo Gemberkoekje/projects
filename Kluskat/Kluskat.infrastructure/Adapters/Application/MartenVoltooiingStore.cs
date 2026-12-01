@@ -3,7 +3,7 @@ using Marten;
 
 namespace Kluskat.infrastructure.Adapters.Application;
 
-/// <summary>Keeps the current household's completion log as <see cref="Voltooiing"/> documents.</summary>
+/// <summary>Keeps the signed-in account's own completion log as <see cref="Voltooiing"/> documents.</summary>
 public sealed class MartenVoltooiingStore(HuishoudenSessies sessies) : IVoltooiingStore
 {
     private readonly HuishoudenSessies sessies = sessies ?? throw new ArgumentNullException(nameof(sessies));
@@ -18,7 +18,7 @@ public sealed class MartenVoltooiingStore(HuishoudenSessies sessies) : IVoltooii
 
     private async Task StoreAsync(Voltooiing voltooiing, CancellationToken cancellationToken)
     {
-        using var session = sessies.Schrijven();
+        using var session = sessies.EigenSchrijven();
         session.Store(voltooiing);
         await session.SaveChangesAsync(cancellationToken);
     }
@@ -28,7 +28,7 @@ public sealed class MartenVoltooiingStore(HuishoudenSessies sessies) : IVoltooii
     {
         var klusId = (Guid)(Uuid)id;
 
-        using var session = sessies.Schrijven();
+        using var session = sessies.EigenSchrijven();
         var laatste = await session.Query<Voltooiing>()
             .Where(v => v.KlusId == klusId)
             .OrderByDescending(v => v.Op)
@@ -44,7 +44,7 @@ public sealed class MartenVoltooiingStore(HuishoudenSessies sessies) : IVoltooii
     /// <inheritdoc />
     public async Task<IReadOnlyList<Voltooiing>> AlleAsync(CancellationToken cancellationToken = default)
     {
-        using var session = sessies.Lezen();
+        using var session = sessies.EigenLezen();
         return await session.Query<Voltooiing>().ToListAsync(cancellationToken);
     }
 }

@@ -144,6 +144,9 @@ internal sealed class InMemoryGebruikerStore : IGebruikerStore
     public Task<IReadOnlyList<Gebruiker>> AlleAsync(CancellationToken cancellationToken = default)
         => Task.FromResult<IReadOnlyList<Gebruiker>>([.. gebruikers.Values]);
 
+    public Task<IReadOnlyList<Gebruiker>> OpLijstAsync(GebruikerId lijst, CancellationToken cancellationToken = default)
+        => Task.FromResult<IReadOnlyList<Gebruiker>>([.. gebruikers.Values.Where(g => g.Huishouden == (Guid)(Uuid)lijst)]);
+
     public Task OpslaanAsync(Gebruiker gebruiker, CancellationToken cancellationToken = default)
     {
         gebruikers[gebruiker.Id] = gebruiker;
@@ -244,4 +247,29 @@ internal sealed class InMemoryMaatjeInzage : IMaatjeInzage
 
     public Task<Profiel> ProfielAsync(GebruikerId maatje, CancellationToken cancellationToken = default)
         => Task.FromResult(profielen.TryGetValue(maatje, out var profiel) ? profiel : new Profiel());
+}
+
+internal sealed class InMemoryVasthoudingStore : IVasthoudingStore
+{
+    private readonly Dictionary<Guid, Vasthouding> documenten = [];
+
+    public IReadOnlyCollection<Vasthouding> Alle => documenten.Values;
+
+    public Task<IReadOnlyList<Vasthouding>> AlleAsync(CancellationToken cancellationToken = default)
+        => Task.FromResult<IReadOnlyList<Vasthouding>>([.. documenten.Values]);
+
+    public Task VervangenAsync(GebruikerId door, IReadOnlyList<Vasthouding> nieuw, CancellationToken cancellationToken = default)
+    {
+        foreach (var weg in documenten.Values.Where(v => v.Door == (Guid)(Uuid)door).ToList())
+        {
+            documenten.Remove(weg.Id);
+        }
+
+        foreach (var vasthouding in nieuw)
+        {
+            documenten[vasthouding.Id] = vasthouding;
+        }
+
+        return Task.CompletedTask;
+    }
 }

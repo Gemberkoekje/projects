@@ -38,6 +38,23 @@ public sealed record Gebruiker
     /// <summary>The colour of the animal's coat; <see cref="Vacht.None"/> for the animal's default.</summary>
     public Vacht Vacht { get; init; }
 
+    /// <summary>
+    /// The account whose klus list this account shares (DESIGN.md §10); <see cref="Guid.Empty"/> for
+    /// its own. While it shares, its own list is parked: untouched, back when it stops.
+    /// </summary>
+    public Guid Huishouden { get; init; }
+
+    /// <summary>Since when it shares <see cref="Huishouden"/> (UTC); <see cref="DateTime.MinValue"/> while it does not.</summary>
+    public DateTime HuishoudenSinds { get; init; }
+
+    /// <summary>Whether the account shares a housemate's list instead of using its own.</summary>
+    [JsonIgnore]
+    public bool DeeltLijstVanAnder => Huishouden != Guid.Empty;
+
+    /// <summary>The account whose klus list this account uses: a housemate's, or its own.</summary>
+    [JsonIgnore]
+    public GebruikerId Lijst => DeeltLijstVanAnder ? GebruikerId.Create((Uuid)Huishouden) : GebruikerId;
+
     /// <summary>Whether the account still has to pick its animal and name: an invited account on its first visit.</summary>
     [JsonIgnore]
     public bool MoetKiezen => Dier == Dier.None;

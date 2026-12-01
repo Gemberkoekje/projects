@@ -39,6 +39,12 @@ public sealed class UitnodigingModel(
     /// <summary>Whether the signed-in account made this invite.</summary>
     public bool IsEigen => Aanmelding.TryGebruiker(User, out var gebruiker) && (Guid)(Uuid)gebruiker == Uitnodiging.Van;
 
+    /// <summary>
+    /// Where signing in through the link leads: a maatjes link is taken at sign-in, so to the klus
+    /// screen; a housemate link back here, where nothing is shared before "Lijst delen".
+    /// </summary>
+    public string Terug => Uitnodiging.Huisgenoot ? $"/Uitnodiging/{Uitnodiging.Token}" : "/";
+
     /// <summary>The inviter's name, or a stand-in when it is unknown.</summary>
     public string VanNaam => string.IsNullOrWhiteSpace(Uitnodiging.VanNaam) ? "Je maatje" : Uitnodiging.VanNaam;
 
@@ -63,7 +69,9 @@ public sealed class UitnodigingModel(
         var result = await aannemen.HandleAsync(new UitnodigingAannemen { Token = token }, cancellationToken);
         if (result.IsValid)
         {
-            return RedirectToPage("/Profiel");
+            // Shared a list: straight to it. Became maatjes: the profile shows the new maatje.
+            await LadenAsync(token, cancellationToken);
+            return Uitnodiging.Huisgenoot ? RedirectToPage("/Index") : RedirectToPage("/Profiel");
         }
 
         Fout = string.Join(" ", result.Messages.Select(m => m.Message));

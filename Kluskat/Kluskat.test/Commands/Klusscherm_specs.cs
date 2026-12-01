@@ -14,6 +14,9 @@ public sealed class Klusscherm_specs
     private readonly InMemorySessieStore sessies = new InMemorySessieStore();
     private readonly InMemoryVoltooiingStore voltooiingen = new InMemoryVoltooiingStore();
     private readonly InMemoryProfielStore profielen = new InMemoryProfielStore();
+    private readonly InMemoryVasthoudingStore vasthoudingen = new InMemoryVasthoudingStore();
+    private readonly InMemoryGebruikerStore gebruikers = new InMemoryGebruikerStore();
+    private readonly HuidigHuishouden alleen = Huishouden(GebruikerId.Next());
 
     private IKlusRepository Repository => new InMemoryKlusRepository(events, overzichten);
 
@@ -168,6 +171,17 @@ public sealed class Klusscherm_specs
     }
 
     [Test]
+    public async Task the_starter_list_never_tops_up_a_housemates_list()
+    {
+        using var klok = Clock.SetTimeForCurrentContext(() => Nu);
+
+        await StarterlijstAsync(Huishouden(GebruikerId.Next(), GebruikerId.Next()), Data("Stofzuigen"));
+
+        overzichten.Alle.Should().BeEmpty();
+        profielen.Profiel.StarterlijstToegepast.Should().BeFalse();
+    }
+
+    [Test]
     public async Task a_starter_list_applied_in_full_is_left_alone()
     {
         using var klok = Clock.SetTimeForCurrentContext(() => Nu);
@@ -179,8 +193,18 @@ public sealed class Klusscherm_specs
     }
 
     private Task<Result> StarterlijstAsync(params Klus.Data[] klussen)
-        => new StarterlijstAanvullenHandler(Repository, overzichten, profielen, NullLogger<StarterlijstAanvullenHandler>.Instance)
+        => StarterlijstAsync(Huishouden(GebruikerId.Next()), klussen);
+
+    private Task<Result> StarterlijstAsync(HuidigHuishouden huishouden, params Klus.Data[] klussen)
+        => new StarterlijstAanvullenHandler(huishouden, Repository, overzichten, profielen, NullLogger<StarterlijstAanvullenHandler>.Instance)
             .HandleAsync(new StarterlijstAanvullen { Klussen = klussen });
+
+    private static HuidigHuishouden Huishouden(GebruikerId gebruiker, GebruikerId? lijst = null)
+    {
+        var huishouden = new HuidigHuishouden();
+        huishouden.Kiezen(gebruiker, lijst ?? gebruiker);
+        return huishouden;
+    }
 
     private async Task<KlusId> ToevoegenAsync(Klus.Data data, DateTime laatstGedaan)
     {
@@ -190,5 +214,5 @@ public sealed class Klusscherm_specs
     }
 
     private async Task<Keuze> VolgendeAsync()
-        => (await new VolgendeKlusOphalenHandler(overzichten, sessies, profielen).HandleAsync(new VolgendeKlusOphalen())).Value;
+        => (await new VolgendeKlusOphalenHandler(alleen, overzichten, sessies, profielen, vasthoudingen, gebruikers).HandleAsync(new VolgendeKlusOphalen())).Value;
 }

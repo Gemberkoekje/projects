@@ -1352,3 +1352,43 @@ select {
 .je-dier .hint.links {
     margin-top: 10px;
 }
+
+/* The housemate invite: what sharing a list means, one line per promise. */
+.belofte {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.belofte li {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+}
+
+.belofte .pictogram {
+    width: 20px;
+    flex: none;
+    margin-top: 3px;
+}
+
+.vraag h1 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 900;
+}
+
+.vraag .knoppen {
+    margin-top: 16px;
+}
+
+/* "Noor is hier misschien al mee bezig": under a klus held for a housemate. */
+.bezig {
+    margin: -6px 0 0;
+    text-align: center;
+    font-size: 14px;
+    color: var(--zacht);
+}
