@@ -61,6 +61,9 @@ internal sealed class InMemoryKlusOverzichtStore : IKlusOverzichtStore
     public Task<IReadOnlyList<KlusOverzicht>> ActieveAsync(CancellationToken cancellationToken = default)
         => Task.FromResult<IReadOnlyList<KlusOverzicht>>([.. documenten.Values.Where(k => !k.Geschrapt)]);
 
+    public Task<IReadOnlyList<KlusOverzicht>> AlleAsync(CancellationToken cancellationToken = default)
+        => Task.FromResult<IReadOnlyList<KlusOverzicht>>([.. documenten.Values]);
+
     public Task<Result<KlusOverzicht>> LadenAsync(KlusId id, CancellationToken cancellationToken = default)
         => Task.FromResult(documenten.TryGetValue((Guid)(Uuid)id, out var document)
             ? Result.For(document)

@@ -90,6 +90,98 @@ public sealed class Klusscherm_specs
         overzichten.Alle.Should().HaveCount(2);
     }
 
+    [Test]
+    public async Task was_al_gedaan_moves_the_klus_on_without_xp_or_a_maatje_seeing_it()
+    {
+        using var klok = Clock.SetTimeForCurrentContext(() => Nu);
+        var id = await ToevoegenAsync(Data(), Nu.AddDays(-10));
+
+        var result = await new KlusAlGedaanHandler(Repository, sessies, NullLogger<KlusAlGedaanHandler>.Instance)
+            .HandleAsync(new KlusAlGedaan { KlusId = id });
+
+        result.IsValid.Should().BeTrue();
+        events.Stream(id).OfType<KlusGedaan>().Should().ContainSingle().Which.ViaBeheer.Should().BeTrue();
+        voltooiingen.Log.Should().BeEmpty();
+        (await VolgendeAsync()).Uitkomst.Should().Be(KeuzeUitkomst.NiksTeDoen);
+    }
+
+    [Test]
+    public async Task was_al_gedaan_takes_a_skipped_klus_off_the_skipped_list()
+    {
+        using var klok = Clock.SetTimeForCurrentContext(() => Nu);
+        var id = await ToevoegenAsync(Data(), Nu.AddDays(-10));
+        await new KlusOverslaanHandler(Repository, sessies, NullLogger<KlusOverslaanHandler>.Instance)
+            .HandleAsync(new KlusOverslaan { KlusId = id, Reden = OverslaanReden.GeenZin });
+
+        await new KlusAlGedaanHandler(Repository, sessies, NullLogger<KlusAlGedaanHandler>.Instance)
+            .HandleAsync(new KlusAlGedaan { KlusId = id });
+
+        sessies.Sessie.Overgeslagen.Should().BeEmpty();
+    }
+
+    [Test]
+    public async Task laat_me_kiezen_is_kept_on_the_profile_and_offers_a_choice()
+    {
+        using var klok = Clock.SetTimeForCurrentContext(() => Nu);
+        await ToevoegenAsync(Data("Deurknop", 7, Grootte.Klein), Nu.AddDays(-10));
+        await ToevoegenAsync(Data("Oven", 14, Grootte.Middel), Nu.AddDays(-20));
+        await ToevoegenAsync(Data("Ramen", 84, Grootte.Groot), Nu.AddDays(-100));
+        (await VolgendeAsync()).IsKeuze.Should().BeFalse();
+
+        var result = await new ZelfKiezenInstellenHandler(profielen, NullLogger<ZelfKiezenInstellenHandler>.Instance)
+            .HandleAsync(new ZelfKiezenInstellen { Aan = true });
+
+        result.IsValid.Should().BeTrue();
+        (await new ProfielOphalenHandler(voltooiingen, overzichten, profielen).HandleAsync(new ProfielOphalen())).Value.ZelfKiezen.Should().BeTrue();
+        (await VolgendeAsync()).Opties.Select(o => o.Klus.Grootte).Should().Equal(Grootte.Klein, Grootte.Middel, Grootte.Groot);
+    }
+
+    [Test]
+    public async Task the_starter_list_tops_up_what_a_cut_off_seed_left_out()
+    {
+        using var klok = Clock.SetTimeForCurrentContext(() => Nu);
+        await ToevoegenAsync(Data("Stofzuigen", ruimte: "Woonkamer"), Nu.AddDays(-1));
+        await ToevoegenAsync(Data("beddengoed verschonen", 14, Grootte.Middel, "Slaapkamer"), Nu.AddDays(-1));
+
+        var result = await StarterlijstAsync(
+            Data("Stofzuigen", ruimte: "Woonkamer"),
+            Data("Beddengoed verschonen", 14, Grootte.Middel, "Slaapkamer"),
+            Data("Matras keren", 84, ruimte: "Slaapkamer"),
+            Data("Vuilnis buiten zetten", ruimte: "Afval"));
+
+        result.IsValid.Should().BeTrue();
+        overzichten.Alle.Select(k => $"{k.Ruimte}: {k.Naam}").Should().BeEquivalentTo(
+            "Woonkamer: Stofzuigen", "Slaapkamer: beddengoed verschonen", "Slaapkamer: Matras keren", "Afval: Vuilnis buiten zetten");
+        profielen.Profiel.StarterlijstToegepast.Should().BeTrue();
+    }
+
+    [Test]
+    public async Task a_trimmed_starter_list_stays_trimmed()
+    {
+        using var klok = Clock.SetTimeForCurrentContext(() => Nu);
+        var id = await ToevoegenAsync(Data("Matras keren", 84, ruimte: "Slaapkamer"), Nu.AddDays(-1));
+        await new KlusSchrappenHandler(Repository, NullLogger<KlusSchrappenHandler>.Instance).HandleAsync(new KlusSchrappen { KlusId = id });
+
+        await StarterlijstAsync(Data("Matras keren", 84, ruimte: "Slaapkamer"));
+
+        overzichten.Alle.Should().ContainSingle().Which.Geschrapt.Should().BeTrue();
+    }
+
+    [Test]
+    public async Task a_starter_list_applied_in_full_is_left_alone()
+    {
+        using var klok = Clock.SetTimeForCurrentContext(() => Nu);
+        await StarterlijstAsync(Data("Stofzuigen"));
+
+        await StarterlijstAsync(Data("Stofzuigen"), Data("Nieuw in de lijst"));
+
+        overzichten.Alle.Should().ContainSingle().Which.Naam.Should().Be("Stofzuigen");
+    }
+
+    private Task<Result> StarterlijstAsync(params Klus.Data[] klussen)
+        => new StarterlijstAanvullenHandler(Repository, overzichten, profielen, NullLogger<StarterlijstAanvullenHandler>.Instance)
+            .HandleAsync(new StarterlijstAanvullen { Klussen = klussen });
+
     private async Task<KlusId> ToevoegenAsync(Klus.Data data, DateTime laatstGedaan)
     {
         var klus = NieuweKlus(data, laatstGedaan);
@@ -98,5 +190,5 @@ public sealed class Klusscherm_specs
     }
 
     private async Task<Keuze> VolgendeAsync()
-        => (await new VolgendeKlusOphalenHandler(overzichten, sessies).HandleAsync(new VolgendeKlusOphalen())).Value;
+        => (await new VolgendeKlusOphalenHandler(overzichten, sessies, profielen).HandleAsync(new VolgendeKlusOphalen())).Value;
 }

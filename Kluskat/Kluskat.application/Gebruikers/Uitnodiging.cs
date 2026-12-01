@@ -23,9 +23,10 @@ public enum UitnodigingStatus
 }
 
 /// <summary>
-/// A link the owner sends to someone: signing in through it makes an account (a household of its
-/// own) and makes the two of them maatjes. One use, valid for a week, and the inviter can take it
-/// back. Shared by all households; the token is the document identity.
+/// A link an account sends to someone: following it makes the two of them maatjes. Signing in
+/// through the owner's link also makes an account (a household of its own); anyone else's link only
+/// works for an account Kluskat already knows. One use, valid for a week, and the inviter can take
+/// it back. Shared by all households; the token is the document identity.
 /// </summary>
 public sealed record Uitnodiging
 {

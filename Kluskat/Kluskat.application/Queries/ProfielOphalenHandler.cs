@@ -23,6 +23,6 @@ public sealed class ProfielOphalenHandler(IVoltooiingStore voltooiingen, IKlusOv
         var gegevens = await Spelgegevens.LadenAsync(voltooiingen, overzichten, profielen, cancellationToken);
         var spelstand = gegevens.Spelstand(Clock.UtcNow());
 
-        return Result.For(new Profieloverzicht { Spelstand = spelstand, Accessoire = gegevens.Draagt(spelstand) });
+        return Result.For(new Profieloverzicht { Spelstand = spelstand, Accessoire = gegevens.Draagt(spelstand), ZelfKiezen = gegevens.Profiel.ZelfKiezen });
     }
 }

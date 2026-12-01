@@ -146,4 +146,74 @@ public sealed class KlusKiezer_specs
 
         keuze.Klus.Should().Be(klein);
     }
+
+    [Test]
+    public void one_at_a_time_offers_only_the_most_urgent_klus()
+    {
+        var klein = Overzicht("Deurknop", dagen: 7, dagenGeleden: 20, Grootte.Klein);
+        var middel = Overzicht("Oven", dagen: 14, dagenGeleden: 40, Grootte.Middel);
+
+        var keuze = KlusKiezer.Kies([klein, middel], new Sessie(), Nu, vooruit: false);
+
+        keuze.Opties.Should().ContainSingle().Which.Klus.Should().Be(keuze.Klus);
+        keuze.IsKeuze.Should().BeFalse();
+    }
+
+    [Test]
+    public void laat_me_kiezen_offers_the_most_urgent_klus_of_each_size_smallest_first()
+    {
+        var groot = Overzicht("Ramen", dagen: 84, dagenGeleden: 400, Grootte.Groot);
+        var middel = Overzicht("Oven", dagen: 14, dagenGeleden: 40, Grootte.Middel);
+        var kleinEerst = Overzicht("Deurknop", dagen: 7, dagenGeleden: 20, Grootte.Klein);
+        var kleinLater = Overzicht("Spiegel", dagen: 7, dagenGeleden: 8, Grootte.Klein);
+
+        var keuze = KlusKiezer.Kies([groot, kleinLater, middel, kleinEerst], new Sessie(), Nu, vooruit: false, KlusKiezer.AantalOpties);
+
+        keuze.Opties.Select(o => o.Klus).Should().Equal(kleinEerst, middel, groot);
+        keuze.Klus.Should().Be(groot, because: "the one klus at a time stays the most urgent");
+        keuze.IsKeuze.Should().BeTrue();
+    }
+
+    [Test]
+    public void laat_me_kiezen_fills_up_with_the_next_most_urgent_when_a_size_is_missing()
+    {
+        var a = Overzicht("Deurknop", dagen: 7, dagenGeleden: 30, Grootte.Klein);
+        var b = Overzicht("Spiegel", dagen: 7, dagenGeleden: 20, Grootte.Klein);
+        var c = Overzicht("Kraan", dagen: 7, dagenGeleden: 10, Grootte.Klein);
+        var middel = Overzicht("Oven", dagen: 14, dagenGeleden: 15, Grootte.Middel);
+
+        var keuze = KlusKiezer.Kies([c, middel, b, a], new Sessie(), Nu, vooruit: false, KlusKiezer.AantalOpties);
+
+        keuze.Opties.Select(o => o.Klus).Should().Equal(a, b, middel);
+    }
+
+    [Test]
+    public void laat_me_kiezen_leaves_out_skipped_klussen_and_keeps_the_size_cap()
+    {
+        var overgeslagen = Overzicht("Deurknop", dagen: 7, dagenGeleden: 30, Grootte.Klein);
+        var groot = Overzicht("Ramen", dagen: 84, dagenGeleden: 400, Grootte.Groot);
+        var middel = Overzicht("Oven", dagen: 14, dagenGeleden: 40, Grootte.Middel);
+        var klein = Overzicht("Spiegel", dagen: 7, dagenGeleden: 8, Grootte.Klein);
+        var sessie = new Sessie()
+            .NaOverslaan(overgeslagen, OverslaanReden.GeenZin, Nu)
+            .NaOverslaan(groot, OverslaanReden.GeenTijd, Nu);
+
+        var keuze = KlusKiezer.Kies([overgeslagen, groot, middel, klein], sessie, Nu, vooruit: false, KlusKiezer.AantalOpties);
+
+        keuze.Opties.Select(o => o.Klus).Should().Equal(klein, middel);
+        keuze.KleinGehouden.Should().BeTrue();
+    }
+
+    [Test]
+    public void laat_me_kiezen_while_getting_ahead_marks_what_is_not_due_yet()
+    {
+        var aanDeBeurt = Overzicht("Deurknop", dagen: 7, dagenGeleden: 8, Grootte.Klein);
+        var bijna = Overzicht("Oven", dagen: 14, dagenGeleden: 13, Grootte.Middel);
+
+        var keuze = KlusKiezer.Kies([bijna, aanDeBeurt], new Sessie(), Nu, vooruit: true, KlusKiezer.AantalOpties);
+
+        keuze.Opties.Should().HaveCount(2);
+        keuze.Opties.Single(o => o.Klus == aanDeBeurt).Vooruit.Should().BeFalse();
+        keuze.Opties.Single(o => o.Klus == bijna).Vooruit.Should().BeTrue();
+    }
 }

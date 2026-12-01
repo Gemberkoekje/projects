@@ -1,6 +1,6 @@
 namespace Kluskat.application.Queries;
 
-/// <summary>Gathers the maatjes card: the pairs this account is in, each maatje's name and animal, and the owner's open invite.</summary>
+/// <summary>Gathers the maatjes card: the pairs this account is in, each maatje's name and animal, and the account's open invite.</summary>
 public sealed class MaatjesOphalenHandler(
     HuidigHuishouden huishouden,
     IGebruikerStore gebruikers,
@@ -42,13 +42,11 @@ public sealed class MaatjesOphalenHandler(
         }
 
         var nu = Clock.UtcNow();
-        var open = gebruiker.Value.IsEigenaar
-            ? (await uitnodigingen.VanAsync(huishouden.Gebruiker, cancellationToken)).FirstOrDefault(u => u.Status(nu) == UitnodigingStatus.Open)
-            : null;
+        var open = (await uitnodigingen.VanAsync(huishouden.Gebruiker, cancellationToken)).FirstOrDefault(u => u.Status(nu) == UitnodigingStatus.Open);
 
         return new Maatjesoverzicht
         {
-            MagUitnodigen = gebruiker.Value.IsEigenaar,
+            KanNieuwenUitnodigen = gebruiker.Value.IsEigenaar,
             OpenUitnodiging = open ?? new Uitnodiging(),
             Maatjes = maatjes,
         };

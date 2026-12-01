@@ -172,8 +172,11 @@ builder.Services.AddScoped<KlusToevoegenHandler>();
 builder.Services.AddScoped<KlusAanpassenHandler>();
 builder.Services.AddScoped<KlusSchrappenHandler>();
 builder.Services.AddScoped<KlusGedaanOpHandler>();
+builder.Services.AddScoped<KlusAlGedaanHandler>();
 builder.Services.AddScoped<StartvullingToepassenHandler>();
+builder.Services.AddScoped<StarterlijstAanvullenHandler>();
 builder.Services.AddScoped<AccessoireKiezenHandler>();
+builder.Services.AddScoped<ZelfKiezenInstellenHandler>();
 builder.Services.AddScoped<AanmeldenHandler>();
 builder.Services.AddScoped<EigenaarVastleggenHandler>();
 builder.Services.AddScoped<UitnodigingMakenHandler>();
@@ -221,8 +224,9 @@ using (var scope = app.Services.CreateScope())
     gebruikers = await scope.ServiceProvider.GetRequiredService<IGebruikerStore>().AlleAsync();
 }
 
-// Then per household: the owner's chore list on an empty database, and the stored chore overviews
-// brought in line with their streams, so a read-model field added in a release is filled in.
+// Then per household: the owner's chore list on an empty database, an invited household's starter
+// list topped up if its seed was cut off, and the stored chore overviews brought in line with their
+// streams, so a read-model field added in a release is filled in.
 foreach (var gebruiker in gebruikers)
 {
     using var scope = app.Services.CreateScope();
@@ -231,6 +235,10 @@ foreach (var gebruiker in gebruikers)
     if (gebruiker.IsEigenaar)
     {
         await scope.ServiceProvider.GetRequiredService<StartvullingService>().ToepassenAsync();
+    }
+    else if (!gebruiker.MoetKiezen)
+    {
+        await scope.ServiceProvider.GetRequiredService<StartvullingService>().StarterlijstAsync();
     }
 
     await scope.ServiceProvider.GetRequiredService<LeesmodelVernieuwingService>().VernieuwenAsync();

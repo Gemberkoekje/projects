@@ -255,6 +255,37 @@ a {
     text-align: center;
 }
 
+/* "Laat me kiezen": a few smaller klus cards, each with its own Gedaan. */
+.opties {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.optie .klusnaam {
+    margin: 4px 0 10px;
+    font-size: 22px;
+}
+
+.optie .chips {
+    margin-bottom: 12px;
+}
+
+.optie .knop-hoofd {
+    padding: 11px 16px;
+    font-size: 18px;
+}
+
+.keuzerij .knop {
+    height: 100%;
+}
+
+.optie .tekstknop {
+    margin-top: 4px;
+    padding: 4px 8px;
+    font-size: 14px;
+}
+
 .ruimte {
     margin: 0;
     font-size: 13px;
@@ -578,6 +609,12 @@ select {
     display: flex;
     justify-content: space-between;
     align-items: center;
+}
+
+/* The bar sits on top of the screen, so a screen that has one keeps its height free: a long screen
+   (the win screen, "Laat me kiezen") would otherwise slide its first lines under it. */
+.scherm:has(> .balk) {
+    padding-top: 52px;
 }
 
 .niveau,

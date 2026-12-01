@@ -3,9 +3,10 @@ namespace Kluskat.application.Commands;
 /// <summary>
 /// Finds the account behind a sign-in. A known sign-in opens its account. An unknown one opens the
 /// owner's account only when it brings the owner's address and the provider vouches for it; the
-/// sign-in is then remembered, so the address never matters again. An unknown sign-in through an
-/// open invite makes a new account, a household of its own. Anyone else is turned away: Kluskat is
-/// invite only.
+/// sign-in is then remembered, so the address never matters again. An unknown sign-in through the
+/// owner's open invite makes a new account, a household of its own; a maatje's invite only makes
+/// maatjes of accounts that already exist. Anyone else is turned away: Kluskat is invite only, and
+/// only the owner lets new people in.
 /// </summary>
 public sealed class AanmeldenHandler(
     IGebruikerStore gebruikers,
@@ -15,6 +16,9 @@ public sealed class AanmeldenHandler(
 {
     /// <summary>What someone without an account is told.</summary>
     public const string NietUitgenodigd = "Dit account kent Kluskat nog niet. Kluskat is alleen op uitnodiging.";
+
+    /// <summary>What someone without an account is told when the link is not the owner's.</summary>
+    public const string AlleenVoorMaatjes = "Dit account kent Kluskat nog niet. Met deze link word je maatjes als je Kluskat al gebruikt; een nieuw account kan alleen met een uitnodiging van de eigenaar.";
 
     private readonly IGebruikerStore gebruikers = gebruikers ?? throw new ArgumentNullException(nameof(gebruikers));
     private readonly IUitnodigingStore uitnodigingStore = uitnodigingStore ?? throw new ArgumentNullException(nameof(uitnodigingStore));
@@ -85,6 +89,13 @@ public sealed class AanmeldenHandler(
         {
             logger.LogWarning("Aanmelding {Login} geweigerd: de uitnodiging werkt niet meer.", command.Login);
             return Result.WithMessages<Gebruiker>(ValidationMessage.Error(Uitnodigingen.WerktNietMeer));
+        }
+
+        var van = await gebruikers.LadenAsync(GebruikerId.Create((Uuid)uitnodiging.Van), cancellationToken);
+        if (!van.IsValid || !van.Value.IsEigenaar)
+        {
+            logger.LogWarning("Aanmelding {Login} geweigerd: de uitnodiging van {Van} is alleen voor bestaande accounts.", command.Login, uitnodiging.Van);
+            return Result.WithMessages<Gebruiker>(ValidationMessage.Error(AlleenVoorMaatjes));
         }
 
         var nieuw = new Gebruiker

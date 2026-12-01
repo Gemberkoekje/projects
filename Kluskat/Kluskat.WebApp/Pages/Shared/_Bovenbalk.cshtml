@@ -1,0 +1,33 @@
+@model Bovenbalk
+@{
+    var stand = Model.Spelstand;
+    var maatjes = Model.Maatjes;
+}
+
+<header class="balk">
+    <a class="niveau" asp-page="/Profiel" aria-label="Je profiel: level @stand.Level">
+        <span class="niveau-getal">Lv @stand.Level</span>
+        <span class="xp-balk klein" aria-hidden="true"><span style="width: @Weergave.Procent(stand.Voortgang)"></span></span>
+    </a>
+    <div class="balk-rechts">
+        @if (stand.Reeks > 0)
+        {
+            <a class="reeks" asp-page="/Profiel" aria-label="Reeks: @Weergave.Weken(stand.Reeks)">@Pictogram.Vlam @stand.Reeks</a>
+        }
+        @if (maatjes.Maatjes.Count > 0)
+        {
+            var label = maatjes.Maatjes.Count == 1 ? maatjes.Maatjes[0].Naam : "Maatjes";
+            <a class="maatje-knop" asp-page="/Maatjes" aria-label="@(maatjes.IetsNieuws ? $"{label}: iets nieuws" : label)">
+                @foreach (var maatje in maatjes.Maatjes.Take(2))
+                {
+                    @DierSprite.Kopje(maatje.Dier, maatje.Vacht)
+                }
+                <span>@label</span>
+                @if (maatjes.IetsNieuws)
+                {
+                    <span class="stip" aria-hidden="true"></span>
+                }
+            </a>
+        }
+    </div>
+</header>

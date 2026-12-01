@@ -15,12 +15,13 @@ public sealed class ProfielModel(
     UitnodigingMakenHandler uitnodigen,
     UitnodigingIntrekkenHandler intrekken,
     UiterlijkKiezenHandler uiterlijk,
+    ZelfKiezenInstellenHandler zelfKiezen,
     ILogger<ProfielModel> logger) : PageModel
 {
     /// <summary>The score and the look.</summary>
     public Profieloverzicht Profiel { get; private set; } = new Profieloverzicht();
 
-    /// <summary>The maatjes card: the maatjes and, for the owner, the open invite.</summary>
+    /// <summary>The maatjes card: the maatjes and the open invite.</summary>
     public Maatjesoverzicht Maatjes { get; private set; } = new Maatjesoverzicht();
 
     /// <summary>The open invite as a full link, ready to send.</summary>
@@ -58,7 +59,7 @@ public sealed class ProfielModel(
         }
     }
 
-    /// <summary>Makes (or shows again) the owner's invite link.</summary>
+    /// <summary>Makes (or shows again) the invite link.</summary>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>This page again, with the link.</returns>
     public async Task<IActionResult> OnPostUitnodigenAsync(CancellationToken cancellationToken)
@@ -85,6 +86,16 @@ public sealed class ProfielModel(
     {
         var result = await kiezen.HandleAsync(new AccessoireKiezen { Accessoire = accessoire }, cancellationToken);
         return Terug(result, $"Aantrekken van {accessoire}");
+    }
+
+    /// <summary>One klus at a time, or "Laat me kiezen".</summary>
+    /// <param name="aan">Whether the klus screen offers a choice.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>This page again.</returns>
+    public async Task<IActionResult> OnPostZelfKiezenAsync(bool aan, CancellationToken cancellationToken)
+    {
+        var result = await zelfKiezen.HandleAsync(new ZelfKiezenInstellen { Aan = aan }, cancellationToken);
+        return Terug(result, "Zelf kiezen");
     }
 
     /// <summary>Switches between cat and rabbit.</summary>

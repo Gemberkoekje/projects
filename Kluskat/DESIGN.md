@@ -5,7 +5,7 @@ how many chores are waiting. A pixel cat cheers you on, levels up and collects h
 
 _To understand this, read this file first, then [NOTES.md](NOTES.md) for what was built and what is next._
 
-Status: design agreed 2026-10-28; chore list approved ("I'll tell you when a chore doesn't work and we refine"). Phases 1 and 2 built. Task order changed on 2026-11-17 and again on 2026-11-26 (§3). §8 (maatjes: a second household with a rabbit, cheering, Google/Microsoft sign-in) agreed 2026-11-30; slices 1 to 4 built.
+Status: design agreed 2026-10-28; chore list approved ("I'll tell you when a chore doesn't work and we refine"). Phases 1 and 2 built. Task order changed on 2026-11-17 and again on 2026-11-26 (§3). §8 (maatjes: a second household with a rabbit, cheering, Google/Microsoft sign-in) agreed 2026-11-30; slices 1 to 4 built. §9 (the first maatjes' feedback: "Laat me kiezen", "Was al gedaan", maatjes inviting each other) agreed and built 2026-12-01.
 
 ## 1. Decisions so far
 
@@ -35,8 +35,13 @@ factor, and nothing piles up visibly.
 - **Geen zin**: another chore, any size.
 - **Geen tijd**: another chore that is *smaller* than this one. The size cap stays on until the
   skips wear off.
+- **Was al gedaan** (a small text link): done without the app, so it moves on without XP (§9).
 
-A tiny trophy icon opens the profile, and a tiny gear icon opens Beheer. There are no counters
+With **Laat me kiezen** on the profile, the screen shows up to three chores instead, each with its
+own Gedaan! and "Was al gedaan", plus **Andere klussen** (§9).
+
+The top bar holds the level badge (opens the profile), the streak and the maatjes button; the win
+screen and "Klaar voor nu" have it too. A small "beheer" link opens Beheer. There are no counters
 for what's left.
 
 **Win screen.** The cat does a happy animation with confetti, then shows:
@@ -52,7 +57,8 @@ The next chore is never shown automatically.
 the chore that is due next. If everything due was skipped, the text says the skipped ones come
 back later, with a link to see them now.
 
-**Klaar voor nu.** A sleeping cat and "Goed gedaan. Tot later!"
+**Klaar voor nu.** A sleeping cat and "Goed gedaan. Tot later!", the top bar and the beheer link,
+so the profile and the maatjes never sit behind "Toch nog eentje".
 
 **Profiel.** Level, XP, achievements (earned plus greyed-out ones), streak and freezes, and the
 cat's wardrobe (pick an accessory). Totals count only what you did.
@@ -279,7 +285,9 @@ the first draft below, the text says so.
   an open sign-up.
 - **Invites**: on your profile, "Nodig iemand uit" makes a link (random token, one use, valid for
   7 days) that you send yourself. Opening it and signing in creates her account *and* makes you
-  maatjes. Only the owner can invite (the friend cannot let a third person in).
+  maatjes. Only the owner's link makes an account: since §9 everyone can make a link, but anyone
+  else's only makes maatjes of an account Kluskat already knows (the friend cannot let a third
+  person in).
 - **Your data moves to you**: the first start of the release gives every existing chore,
   completion, the session and the profile to the owner account. Your first Google sign-in with that
   address picks it up: XP, level, the cat's wardrobe, the streak and the trophies all stay, since
@@ -422,3 +430,40 @@ the first draft below, the text says so.
    picks the coat; switching keeps a coat both animals have (grijs, zwart, wit) and otherwise takes
    the new animal's default. The home-screen icon stays one per animal._
 5. **Push notifications**, both directions.
+
+## 9. The first maatjes' feedback (2026-12-01)
+
+Two invited friends started on 2026-12-01 and reported straight away. Answered the same day:
+
+- **"Klaar voor nu" was a dead end.** After Gedaan and "Klaar voor nu" the only way on was "Toch
+  nog eentje", which felt like being sent to the next chore. The win screen and "Klaar voor nu" now
+  have the klus screen's top bar (level → profile, streak, maatjes) and "Klaar voor nu" the beheer
+  link.
+- **The two friends could not see each other.** Both were invited by the owner, so each was a
+  maatje of the owner only. Now **everyone can make a link** on the profile ("Maak een
+  maatjes-link"), but a link not made by the owner only works for an account that already exists:
+  following it makes maatjes, signing in with an unknown account through it is refused. The site
+  stays invite only, and only the owner lets new people in.
+- **"Let me pick from a few chores that suit my mood and energy."** That bends the product rule
+  ("the klus screen shows one klus"), so it is **opt-in per account**: "Laat me kiezen" on the
+  profile (stored on the household's `Profiel`). The screen then shows up to three: the most urgent
+  chore of each size, filled up with the next most urgent when a size is missing, smallest first, so
+  the choice reads as "how much energy do I have". Skips and the "Geen tijd" cap still apply.
+  "Andere klussen" skips all three (as Geen zin). Still never a count of what is left: three is the
+  most it ever shows, and fewer when fewer are due. Accounts without it keep one at a time.
+- **"Nog niet nodig"**: the chore had been done on Sunday, without the app. **"Was al gedaan"** on
+  the klus card marks it done now, like Beheer's "Gedaan op": the chore moves on, but there is no XP
+  and maatjes do not see it. It counts as a tap in the skip window.
+- **A bug: the starter list stopped after 16 of 27 chores.** Each chore is its own stream, saved one
+  by one with the request's cancellation token, so a dropped or repeated welcome request cut the seed
+  off, and "the list is not empty" kept it that way. The seed now ignores the request's token, runs
+  one at a time, and fills in what is missing: every starter chore the household never had (same
+  room and name, retired ones included) is added. It runs at the welcome and at every start until it
+  has gone through in full once (`Profiel.StarterlijstToegepast`); after that the list is left alone,
+  so a later change to `starterlijst.json` does not reach existing households and a trimmed list
+  stays trimmed. Known edge: a starter chore that was renamed before the top-up comes back under its
+  old name.
+
+Not built, noted: a **shared household** (two accounts on one list, so two people in the same house
+do not both vacuum on the same day). That changes the tenant from the account to a household and
+needs a design of its own.

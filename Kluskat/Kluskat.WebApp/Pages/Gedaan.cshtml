@@ -10,6 +10,8 @@
     var vacht = Aanmelding.Vacht(User);
 }
 
+<partial name="_Bovenbalk" model="new Bovenbalk { Spelstand = na, Maatjes = Model.Balk }" />
+
 <div class="kat-plek" data-feest>
     <p class="tekstballon">@Weergave.Juich(dier)</p>
     @DierSprite.Html(dier, KatHouding.Blij, na.Vorm, Model.Overwinning.Accessoire, vacht)

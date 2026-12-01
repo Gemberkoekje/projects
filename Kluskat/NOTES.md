@@ -571,3 +571,92 @@ Kluskonijn manifest.
 | `Kluskat.WebApp/Aanmelding.cs` | The `kluskat:vacht` claim |
 | `Kluskat.WebApp/Pages/Profiel.cshtml(.cs)` | The "Je dier" card and its handlers |
 | `mock/slice4.html` | The approved mock |
+
+## Phase 9 — the first maatjes' feedback (2026-12-01)
+
+_Start with DESIGN.md §9, then `Kluskat.application/Kiezen/KlusKiezer.cs` (the choice of three),
+`Commands/StarterlijstAanvullenHandler.cs` (the seed repair) and `Commands/AanmeldenHandler.cs` (who
+a link lets in)._
+
+### What shipped
+
+- **The top bar on the win screen and on "Klaar voor nu"** (`Pages/Shared/_Bovenbalk.cshtml`, shared
+  with the klus screen), and the beheer link on "Klaar voor nu". A screen with the bar keeps its
+  height free (`.scherm:has(> .balk)`), so a long screen no longer slides under it.
+- **Maatjes links**: everyone can make an invite link on the profile. A link not made by the owner
+  only works for an account that already exists: following it makes maatjes; an unknown sign-in
+  through it gets "Met deze link word je maatjes als je Kluskat al gebruikt…". The invite page and
+  the profile card say so.
+- **"Laat me kiezen"** (profile, "Je klussen"): the klus screen shows up to three klussen, the most
+  urgent of each size, filled up with the next most urgent, smallest first; each card has Gedaan!
+  and "Was al gedaan", and "Andere klussen" skips them all. With one klus available it falls back to
+  the normal screen (with Geen zin / Geen tijd).
+- **"Was al gedaan"** on the klus card: done now via the Beheer path (`viaBeheer: true`): no XP, no
+  log entry, nothing for maatjes; it counts as a tap and clears the klus from the skipped list.
+- **The starter list repair**: `StarterlijstAanvullenHandler` adds every starter klus the household
+  never had (room + name, case-insensitive, retired ones included), once, then marks
+  `Profiel.StarterlijstToegepast`. The welcome seeds through it with `CancellationToken.None`, and
+  start-up runs it for every invited household that has picked its animal.
+- 177 specs (14 new): maatjes links (made by anyone, refused for a new account, accepted by a known
+  one, the invite page), the choice of three (per size, filled up, skips and cap, getting ahead), "Was
+  al gedaan", the setting on the profile, and the top-up (cut-off seed, trimmed list, applied once).
+  `AlleAsync` joined the Postgres tenancy spec.
+
+### The bug
+
+Lindy's starter list held exactly the first 16 of the 27 klussen in `starterlijst.json` (Keuken,
+Badkamer, Toilet, Woonkamer: Stofzuigen); the rest was missing, not retired. The seed saves one stream
+per klus with the request's cancellation token, and a refused klus only logs and goes on, so only a
+cancellation or an exception stops it halfway. A second tap on "Beginnen" (27 saves take seconds on
+the cluster) aborts the first request in the browser, and the second one stores the animal again and
+skips the seed because the list is no longer empty. Not confirmed from the pod log; look for an
+`OperationCanceledException` around her welcome if it matters.
+
+### Verification
+
+Build clean, 177 specs (Postgres ones through Docker). End to end against a throwaway Postgres
+(Development sign-in): the owner invites Lindy and Ceri; Lindy makes a maatjes link; a stranger is
+refused through it; Ceri, signed in, takes it and now sees the owner and Lindy. "Was al gedaan" moves
+on with the message; the win screen and "Klaar voor nu" show the bar, and the maatjes button leads
+on. "Laat me kiezen" shows three cards (S, M, M when no L is due); "Andere klussen" skipped all due
+klussen and showed "Dat was het voor nu". The repair rehearsal: Lindy's household cut back to the
+first 16 (streams, events and overviews deleted, the mark cleared), her own Slaapkamer klussen added
+on Beheer (Afstoffen, Beddengoed verschonen, Stofzuigen), restart: "9 klussen toegevoegd, 18 waren er
+al"; her own two were not doubled, Matras keren came back; Ceri's complete list was untouched.
+
+### Decisions
+
+- **The choice is opt-in per household** and lives on `Profiel`, next to the outfit: the owner keeps
+  one at a time. `VolgendeKlusOphalenHandler` reads it, so the picker stays a pure function with a
+  count.
+- **A maatjes link checks the inviter at sign-in** (`IsEigenaar`) rather than storing a flag on the
+  invite: one rule, no field to get wrong.
+- **The top-up runs once per household** (the mark), so editing `starterlijst.json` later never
+  pushes klussen into existing households. On the first deploy every invited household is checked
+  once; a complete one gets "0 klussen toegevoegd" and the mark.
+- **A process-wide lock** keeps two seeds from running at once (a double tap): the app is one pod
+  (`replicas: 1`, `Recreate`).
+
+### Gotchas
+
+- `.balk` is absolutely positioned over a vertically centred `.scherm`; any screen taller than the
+  phone ran under it, which the win screen and the choice of three made visible.
+- Sonar S4457 on a page handler that checks its argument before awaiting; S3358 on a nested ternary
+  in Razor (pulled into the code block).
+
+### Not built
+
+- A shared household (two accounts, one list): DESIGN.md §9.
+
+### File map
+
+| Where | What |
+|---|---|
+| `Kluskat.application/Kiezen/KlusKiezer.cs`, `Keuze.cs` | `AantalOpties`, `Opties`, `Optie` |
+| `Kluskat.application/Commands/KlusAlGedaan*`, `ZelfKiezenInstellen*`, `StarterlijstAanvullen*` | Was al gedaan, the setting, the seed repair |
+| `Kluskat.application/Commands/AanmeldenHandler.cs`, `UitnodigingMakenHandler.cs` | Who a link lets in, everyone may invite |
+| `Kluskat.application/ReadModels/Profiel.cs`, `Maatjesoverzicht.cs`, `UitnodigingOverzicht.cs` | `ZelfKiezen`, `StarterlijstToegepast`, `KanNieuwenUitnodigen`, `AlleenVoorBestaand` |
+| `Kluskat.application/Ports/IKlusOverzichtStore.cs` | `AlleAsync` (retired included) |
+| `Kluskat.WebApp/Pages/Shared/_Bovenbalk.cshtml`, `Bovenbalk.cs` | The shared top bar |
+| `Kluskat.WebApp/Pages/Index.cshtml(.cs)`, `Gedaan.*`, `Klaar.*`, `Profiel.*`, `Uitnodiging.cshtml`, `Welkom.cshtml.cs` | The screens |
+| `Kluskat.WebApp/Program.cs` | The start-up top-up |

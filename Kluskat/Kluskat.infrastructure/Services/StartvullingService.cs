@@ -10,9 +10,12 @@ namespace Kluskat.infrastructure.Services;
 /// list agreed in DESIGN.md section 7, which started life as the "Huishoudelijke taken" sheet,
 /// applied at every start (a no-op once the list holds anything). An invited household's from
 /// <c>starterlijst.json</c>: a short generic list (DESIGN.md section 8.3), applied when it picks its
-/// animal.
+/// animal and topped up at start-up until it went through in full.
 /// </summary>
-public sealed class StartvullingService(StartvullingToepassenHandler handler, ILogger<StartvullingService> logger)
+public sealed class StartvullingService(
+    StartvullingToepassenHandler handler,
+    StarterlijstAanvullenHandler aanvullen,
+    ILogger<StartvullingService> logger)
 {
     private static readonly JsonSerializerOptions JsonOptions = new JsonSerializerOptions(JsonSerializerDefaults.Web)
     {
@@ -20,6 +23,7 @@ public sealed class StartvullingService(StartvullingToepassenHandler handler, IL
     };
 
     private readonly StartvullingToepassenHandler handler = handler ?? throw new ArgumentNullException(nameof(handler));
+    private readonly StarterlijstAanvullenHandler aanvullen = aanvullen ?? throw new ArgumentNullException(nameof(aanvullen));
     private readonly ILogger<StartvullingService> logger = logger ?? throw new ArgumentNullException(nameof(logger));
 
     /// <summary>The owner's seed file.</summary>
@@ -33,15 +37,20 @@ public sealed class StartvullingService(StartvullingToepassenHandler handler, IL
     /// <returns>A task that completes once seeded (or skipped).</returns>
     public Task ToepassenAsync(CancellationToken cancellationToken = default) => ToepassenAsync(Eigenaar, cancellationToken);
 
-    /// <summary>The starter list of an invited household, when its list is empty.</summary>
+    /// <summary>
+    /// The starter list of an invited household: seeded, or topped up with what a cut-off seed left
+    /// out, until it has gone through in full once.
+    /// </summary>
     /// <param name="cancellationToken">Cancels the work.</param>
     /// <returns>A task that completes once seeded (or skipped).</returns>
-    public Task StarterlijstAsync(CancellationToken cancellationToken = default) => ToepassenAsync(Starter, cancellationToken);
+    public async Task StarterlijstAsync(CancellationToken cancellationToken = default)
+        => Melden(await aanvullen.HandleAsync(new StarterlijstAanvullen { Klussen = Lezen(Starter) }, cancellationToken));
 
     private async Task ToepassenAsync(string bestand, CancellationToken cancellationToken)
-    {
-        var result = await handler.HandleAsync(new StartvullingToepassen { Klussen = Lezen(bestand) }, cancellationToken);
+        => Melden(await handler.HandleAsync(new StartvullingToepassen { Klussen = Lezen(bestand) }, cancellationToken));
 
+    private void Melden(Result result)
+    {
         if (!result.IsValid)
         {
             logger.LogWarning("Startvulling deels mislukt: {Reden}", string.Join("; ", result.Messages.Select(m => m.Message)));
