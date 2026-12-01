@@ -31,8 +31,8 @@ public sealed class Export_specs
 
         var uitslagen = werkboek.Worksheet("Alle uitslagen");
         (uitslagen.Cell(5, 1).IsEmpty(), uitslagen.Cell(6, 1).IsEmpty()).Should().Be((false, true));
-        (uitslagen.Cell(5, 3).GetString(), uitslagen.Cell(5, 5).GetString(), uitslagen.Cell(5, 8).GetValue<int>()).Should().Be(("Kees Bakker", "Slaper", 2));
+        (uitslagen.Cell(4, 3).GetString(), uitslagen.Cell(4, 5).GetString(), uitslagen.Cell(4, 8).GetValue<int>()).Should().Be(("Kees Bakker", "Slaper", 2));
 
-        werkboek.Worksheet("Spelers").Cell(2, 3).GetString().Should().Be("annie@voorbeeld.nl");
+        werkboek.Worksheet("Spelers").Cell(3, 3).GetString().Should().Be("annie@voorbeeld.nl");
     }
 }

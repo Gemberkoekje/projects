@@ -70,7 +70,7 @@ public sealed class Kaartjeslijst_specs
 
         var kaartjes = (await new KaartjesOphalenHandler(ophalen, new InMemoryInstellingenStore()).HandleAsync(new KaartjesOphalen { Datum = Wk48 })).Value;
 
-        kaartjes.Lijst.Select(k => k.Naam).Should().Equal("Annie", "Bert", "Kees", "Riet");
+        kaartjes.Lijst.Select(k => k.Naam).Should().Equal("Kees", "Annie", "Bert", "Riet");
         kaartjes.Lijst.Single(k => k.Naam == "Bert").Should().Be(new Kaartje { Naam = "Bert" });
     }
 

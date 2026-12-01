@@ -23,7 +23,9 @@
     var ronde = rij.querySelector('select.round').value;
 
     if (st === 'Afwezig') {
-      return { tekst: 'Afwezig: krijgt ' + afwezigScore + ' punten', soort: 'info' };
+      return rij.dataset.soort === 'invaller'
+        ? { tekst: 'Niet gekomen: staat niet op deze avond', soort: 'info' }
+        : { tekst: 'Afwezig: krijgt ' + afwezigScore + ' punten', soort: 'info' };
     }
     if (pts === '') {
       return { tekst: 'Punten nog invullen', soort: 'warn', veld: 'pts' };
@@ -68,7 +70,8 @@
     if (afwezig && !pts.disabled) {
       pts.dataset.bewaard = pts.value;
       pits.dataset.bewaard = pits.value;
-      pts.value = afwezigScore;
+      // An absent member gets the fixed points; an absent substitute gets nothing at all.
+      pts.value = rij.dataset.soort === 'invaller' ? '' : afwezigScore;
       pits.value = '';
     } else if (!afwezig && pts.disabled) {
       pts.value = pts.dataset.bewaard || '';

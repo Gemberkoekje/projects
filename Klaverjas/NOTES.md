@@ -705,3 +705,50 @@ Dad's own printed sheet; this round copies its bottom block. It took four mocks,
 **Checked:** 283 specs pass (layout only, no new specs). The 16-player sheets were printed through Chrome to A5 and
 measured at 600 dpi. It fits with about 15 mm to spare; the vertical lines of the totals meet those above.
 
+
+## Dad's third feedback: a substitute who didn't come, and surnames first (2026-12-01)
+
+_To understand this, start by reading `Klaverjas.application/Commands/UitslagOpslaanHandler.cs`,
+`Klaverjas.WebApp/Pages/Beheer/Uitslag.cshtml` and `Klaverjas.core/Standen/Achternaamvolgorde.cs`._
+
+Dad tried to save the evening of 30 November four times and it never saved; the evening before went fine.
+
+**What happened.** Found from the logs alone, without opening the live screen:
+- Loki has the old pod's log and Traefik's access log. They showed four `POST /beheer/uitslag` answered
+  **200**, not 302: the save was refused and the screen came back with a message. No error was logged.
+  A refused save logs nothing, and the app has no request log of its own.
+- The live preparation for 30 November held 19 members with a card, 1 member without one, and **1
+  substitute with a card**. Since feedback 2 (2026-11-26), such a substitute is already on the entry screen.
+- I rebuilt the evening locally, with invented names of the same lengths. Then I compared the size of the
+  page that came back. Only one message fits the live sizes, to within a few bytes: "Nog geen punten bij:
+  [the substitute]. Vul ze in, of zet de status op Afwezig".
+- That substitute didn't play. A substitute's row had only Speelt and Slaper, so Dad couldn't do what the
+  message asked. The way out was "Weghalen", which the message never mentioned.
+
+**Changes**
+- A substitute's row now has **Afwezig** too. An absent substitute is left off the evening when it's saved,
+  instead of being refused. A substitute's absence never counts anyway (feedback 1).
+  - In the browser, the points box stays empty, not 4200, and the hint reads "Niet gekomen: staat niet op deze avond".
+  - The Invallers card explains it in one line.
+  - The savebar's "afwezig" count now includes substitutes, as the script already did.
+- **Surname order**, Dad's wish: by surname without the tussenvoegsel, then first name.
+  - Dad's member list "Leden Samenspelers" is in exactly this order: all 19 neighbouring pairs agree, against
+    14 when the tussenvoegsel counts.
+  - `StandBerekening.NaamVolgorde` is now `Achternaamvolgorde`. So every list follows: players, preparation,
+    cards, entry screen, substitute picker, export, import check, and the order within a tie.
+  - A name is still one field. The last word is the surname, the lower-case words before it are the
+    tussenvoegsel, and the rest is the first name. All live names fit that shape.
+  - "Jan Willem Bakker" sorts under B. A double surname without a hyphen would sort by its last part, but
+    none exist.
+
+**Gotchas**
+- Razor drops a `false` boolean only for real attributes such as `checked` and `hidden`. A `data-*` attribute
+  is written out as `data-x="False"`. My first `data-invaller="@(!lid)"` marked every row; it is now
+  `data-soort="lid|invaller"`.
+- Six specs had first-name order baked in (ties, winners, cards, export rows); they now expect surname order.
+
+**Checked:** 296 specs pass (283 before). In the browser on the rebuilt evening:
+- The old path still shows the message.
+- With the substitute set to Afwezig, the evening saves: 20 rows, 1 of them absent, no substitute. The
+  screen goes on to "De uitslag van maandag 30 november 2026 is opgeslagen".
+- The players' list reads Bakker, van der Berg, van Dijk, de Graaf, Moéls, Vermeulen.

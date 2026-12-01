@@ -49,9 +49,45 @@ public sealed class UitslagOpslaan_specs
     }
 
     [Test]
-    public void a_substitute_cannot_be_absent()
+    public void an_absent_substitute_is_left_off_the_evening()
+    {
+        var result = Controleer(Regel(annie, Status.Speelt, "4512", "1"), Regel(bert, Status.Afwezig, string.Empty));
+
+        result.Value.Should().ContainSingle().Which.SpelerId.Should().Be(annie.Id);
+    }
+
+    [Test]
+    public void a_substitute_without_points_is_named_like_a_member()
+    {
+        var result = Controleer(Regel(annie, Status.Speelt, "4512", "1"), Regel(bert, Status.Speelt, string.Empty));
+
+        result.Messages.Should().ContainSingle().Which.Message.Should().Contain("Bert van Loon").And.Contain("Afwezig");
+    }
+
+    [Test]
+    public void only_absent_substitutes_is_nobody()
     {
         Controleer(Regel(bert, Status.Afwezig, string.Empty)).IsValid.Should().BeFalse();
+    }
+
+    /// <summary>
+    /// 30 November: Dad gave a substitute a card, so the entry screen listed that substitute, who then
+    /// did not play. Setting the substitute to Afwezig must save the evening without them.
+    /// </summary>
+    [Test]
+    public async Task an_evening_with_a_substitute_who_did_not_come_is_stored_without_them()
+    {
+        var avonden = new InMemoryAvondStore();
+        var handler = new UitslagOpslaanHandler(avonden, new InMemorySpelerStore(annie, kees, bert), new InMemoryInstellingenStore(), NullLogger<UitslagOpslaanHandler>.Instance);
+
+        var result = await handler.HandleAsync(new UitslagOpslaan
+        {
+            Datum = Wk47,
+            Regels = [Regel(annie, Status.Speelt, "4918", "1"), Regel(kees, Status.Afwezig, string.Empty), Regel(bert, Status.Afwezig, string.Empty)],
+        });
+
+        result.IsValid.Should().BeTrue();
+        avonden.Alle.Should().ContainSingle().Which.Uitslagen.Select(u => u.SpelerId).Should().BeEquivalentTo([annie.Id, kees.Id]);
     }
 
     [Test]

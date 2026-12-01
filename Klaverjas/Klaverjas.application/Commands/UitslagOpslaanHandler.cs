@@ -70,6 +70,7 @@ public sealed class UitslagOpslaanHandler(
                 case Probleem.None: uitslagen.Add(uitslag); break;
                 case Probleem.ZonderPunten: zonderPunten.Add(tekst); break;
                 case Probleem.GeenGetal: geenGetal.Add(tekst); break;
+                case Probleem.NietGekomen: break;
                 default: fouten.Add(ValidationMessage.Error(tekst)); break;
             }
         }
@@ -110,11 +111,13 @@ public sealed class UitslagOpslaanHandler(
             return (leeg, Probleem.Fout, "Er staat een speler op het scherm die niet meer bestaat. Open de avond opnieuw.");
         }
 
+        // A substitute who did not come is simply not on the evening: a substitute's absence never
+        // counts (Dad's first feedback), and Afwezig is the word Dad already uses for "was not there".
         if (regel.Status == Status.Afwezig)
         {
             return speler.IsLid
                 ? (new Uitslag { SpelerId = speler.Id, Status = Status.Afwezig }, Probleem.None, string.Empty)
-                : (leeg, Probleem.Fout, $"{speler.Naam} is invaller en kan niet afwezig zijn. Haal de invaller weg.");
+                : (leeg, Probleem.NietGekomen, string.Empty);
         }
 
         var punten = (regel.Punten ?? string.Empty).Trim();
@@ -160,5 +163,8 @@ public sealed class UitslagOpslaanHandler(
 
         /// <summary>Something else, with its own message.</summary>
         Fout = 3,
+
+        /// <summary>A substitute set to Afwezig: left off the evening, which is not a problem.</summary>
+        NietGekomen = 4,
     }
 }
