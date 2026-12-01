@@ -24,7 +24,7 @@ public sealed class StandBerekening_specs
         var stand = Bereken([annie, kees, joop, riet], Avond(Wk45, Speelt(annie, 5000), Speelt(kees, 4500), Speelt(joop, 4500), Speelt(riet, 4000)));
 
         stand.Punten.Select(r => (r.Speler.Naam, r.Plaats)).Should().Equal(
-            ("Annie de Graaf", 1), ("Joop Verhoeven", 2), ("Kees Bakker", 2), ("Riet Mulder", 4));
+            ("Annie de Graaf", 1), ("Kees Bakker", 2), ("Joop Verhoeven", 2), ("Riet Mulder", 4));
     }
 
     [Test]
@@ -160,6 +160,6 @@ public sealed class StandBerekening_specs
     {
         var stand = Bereken([annie, kees, joop, riet], Avond(Wk45, Speelt(riet, 6000)), Avond(Wk46, Speelt(annie, 5000), Speelt(kees, 5000), Speelt(joop, 4000), Speelt(riet, 3000)));
 
-        stand.Winnaars.Select(w => (w.Speler.Naam, w.Plaats)).Should().Equal(("Annie de Graaf", 1), ("Kees Bakker", 1), ("Joop Verhoeven", 3));
+        stand.Winnaars.Select(w => (w.Speler.Naam, w.Plaats)).Should().Equal(("Kees Bakker", 1), ("Annie de Graaf", 1), ("Joop Verhoeven", 3));
     }
 }

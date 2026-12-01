@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace Klaverjas.core.Standen;
 
 /// <summary>
@@ -8,8 +6,8 @@ namespace Klaverjas.core.Standen;
 /// </summary>
 public static class StandBerekening
 {
-    /// <summary>Dutch name order, for ties and lists.</summary>
-    public static StringComparer NaamVolgorde { get; } = StringComparer.Create(CultureInfo.GetCultureInfo("nl-NL"), ignoreCase: true);
+    /// <summary>The order of names in every list and within a tie: by surname, as in Dad's own member list.</summary>
+    public static IComparer<string> NaamVolgorde => Achternaamvolgorde.Instance;
 
     /// <summary>Computes a season's standings after its latest entered evening.</summary>
     /// <param name="spelers">Every player, members and substitutes.</param>

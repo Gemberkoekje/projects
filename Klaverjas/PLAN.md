@@ -128,11 +128,14 @@ everything else is formulas.
 ## Decisions
 
 - **D1** After the evening Dad types **each player's card total plus the pits**. Players are listed
-  alphabetically. Each row has a **status: Speelt / Slaper / Afwezig**, in the workbook's colours
+  alphabetically **by surname**, as in his own member list: the tussenvoegsel doesn't count, so "van
+  Dijk" is under D (Dad, 2026-12-01; every list in the app uses this order). Each row has a
+  **status: Speelt / Slaper / Afwezig**, in the workbook's colours
   (green, yellow, light red). Everyone starts as Speelt, except the slapers Dad picked when printing
   the cards (D12), who start as Slaper in their round; he clicks the absentees (and any change) as he
   goes. For a slaper he types the card total like for everyone, since it already includes the 1600
-  (R11). For someone absent, the app fills in 4200. A played total of exactly 4200 gets the note
+  (R11). For someone absent, the app fills in 4200. A substitute set to Afwezig simply isn't on the
+  evening (a substitute's absence never counts). A played total of exactly 4200 gets the note
   "wordt niet groen" (R3). Enter or Tab moves to the next box. Unusual numbers get a "Klopt dit?"
   note, but they are never blocked. _(Your call on the total, 2026-11-20; Dad's answer Q9, 2026-11-23.)_
 - **D2** **Online first.** After checking, Dad presses "Zet de stand online" and the players' page shows

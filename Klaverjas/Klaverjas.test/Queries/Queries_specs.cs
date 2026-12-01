@@ -18,7 +18,7 @@ public sealed class Queries_specs
         var formulier = (await handler.HandleAsync(new UitslagOphalen { Datum = Wk47 })).Value;
 
         formulier.IsNieuw.Should().BeTrue();
-        formulier.Leden.Select(r => (r.Speler.Naam, r.Status)).Should().Equal(("Annie de Graaf", Status.Speelt), ("Kees Bakker", Status.Speelt));
+        formulier.Leden.Select(r => (r.Speler.Naam, r.Status)).Should().Equal(("Kees Bakker", Status.Speelt), ("Annie de Graaf", Status.Speelt));
         formulier.AndereInvallers.Should().ContainSingle().Which.Id.Should().Be(bert.Id);
     }
 
@@ -31,7 +31,7 @@ public sealed class Queries_specs
         var formulier = (await handler.HandleAsync(new UitslagOphalen { Datum = Wk47 })).Value;
 
         formulier.IsNieuw.Should().BeFalse();
-        formulier.Leden.Select(r => (r.Status, r.Punten, r.Pitten)).Should().Equal((Status.Speelt, "4918", "1"), (Status.Afwezig, string.Empty, string.Empty));
+        formulier.Leden.Select(r => (r.Status, r.Punten, r.Pitten)).Should().Equal((Status.Afwezig, string.Empty, string.Empty), (Status.Speelt, "4918", "1"));
         formulier.Invallers.Should().ContainSingle().Which.Punten.Should().Be("5000");
         formulier.AndereInvallers.Should().BeEmpty();
     }
