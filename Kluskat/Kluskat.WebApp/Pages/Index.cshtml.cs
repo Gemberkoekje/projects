@@ -1,11 +1,12 @@
 namespace Kluskat.WebApp.Pages;
 
-/// <summary>The klus screen: one klus, three buttons, nothing else.</summary>
+/// <summary>The klus screen: one klus and its buttons, or with "Laat me kiezen" a few to pick from. Never a count.</summary>
 public sealed class IndexModel(
     VolgendeKlusOphalenHandler volgende,
     ProfielOphalenHandler profiel,
     KlusGedaanMeldenHandler gedaan,
     KlusOverslaanHandler overslaan,
+    KlusAlGedaanHandler alGedaan,
     OvergeslagenVrijgevenHandler vrijgeven,
     MaatjesBalkOphalenHandler balk,
     AanmoedigingenOphalenHandler aanmoedigingen,
@@ -111,6 +112,42 @@ public sealed class IndexModel(
     /// <returns>Back here, with the next klus.</returns>
     public Task<IActionResult> OnPostGeenTijdAsync(Guid id, CancellationToken cancellationToken)
         => OverslaanAsync(id, OverslaanReden.GeenTijd, cancellationToken);
+
+    /// <summary>"Was al gedaan": done without the app, so it moves on without XP.</summary>
+    /// <param name="id">The klus.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>Back here, with the next klus.</returns>
+    public async Task<IActionResult> OnPostAlGedaanAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await alGedaan.HandleAsync(new KlusAlGedaan { KlusId = KlusId.Create((Uuid)id) }, cancellationToken);
+
+        if (!result.IsValid)
+        {
+            return Terug(result);
+        }
+
+        Melding = "Genoteerd. Die komt pas weer als hij aan de beurt is.";
+        return RedirectToPage();
+    }
+
+    /// <summary>"Andere klussen" with "Laat me kiezen": none of these, so all of them are skipped.</summary>
+    /// <param name="ids">The klussen on screen.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>Back here, with others to pick from.</returns>
+    public async Task<IActionResult> OnPostAndereAsync(Guid[] ids, CancellationToken cancellationToken)
+    {
+        foreach (var id in ids ?? [])
+        {
+            var result = await overslaan.HandleAsync(new KlusOverslaan { KlusId = KlusId.Create((Uuid)id), Reden = OverslaanReden.GeenZin }, cancellationToken);
+
+            if (!result.IsValid)
+            {
+                return Terug(result);
+            }
+        }
+
+        return RedirectToPage();
+    }
 
     /// <summary>"Laat ze nu toch zien": ends the skip window.</summary>
     /// <param name="cancellationToken">Cancels the request.</param>

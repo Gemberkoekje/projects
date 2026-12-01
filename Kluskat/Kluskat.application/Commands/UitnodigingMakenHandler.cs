@@ -1,9 +1,10 @@
 namespace Kluskat.application.Commands;
 
 /// <summary>
-/// Makes an invite for the current household's account. Only the owner may invite, so nobody else
-/// can let a third person in. While an invite is still open, that one is handed out again rather than
-/// a second link.
+/// Makes an invite for the current household's account. Everyone may invite, but only the owner's
+/// links make new accounts: anyone else's link only makes maatjes of an account Kluskat already knows
+/// (see <see cref="AanmeldenHandler"/>), so nobody but the owner lets a new person in. While an
+/// invite is still open, that one is handed out again rather than a second link.
 /// </summary>
 public sealed class UitnodigingMakenHandler(
     HuidigHuishouden huishouden,
@@ -19,7 +20,7 @@ public sealed class UitnodigingMakenHandler(
     /// <summary>Handles the command.</summary>
     /// <param name="command">The command.</param>
     /// <param name="cancellationToken">Cancels the work.</param>
-    /// <returns>The open invite, or a message when this account may not invite.</returns>
+    /// <returns>The open invite, or a message when the account is gone.</returns>
     public Task<Result<Uitnodiging>> HandleAsync(UitnodigingMaken command, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(command);
@@ -30,9 +31,9 @@ public sealed class UitnodigingMakenHandler(
     private async Task<Result<Uitnodiging>> MakenAsync(CancellationToken cancellationToken)
     {
         var gebruiker = await gebruikers.LadenAsync(huishouden.Gebruiker, cancellationToken);
-        if (!gebruiker.IsValid || !gebruiker.Value.IsEigenaar)
+        if (!gebruiker.IsValid)
         {
-            return Result.WithMessages<Uitnodiging>(ValidationMessage.Error("Alleen de eigenaar kan iemand uitnodigen."));
+            return Result.WithMessages<Uitnodiging>(gebruiker.Messages);
         }
 
         var nu = Clock.UtcNow();

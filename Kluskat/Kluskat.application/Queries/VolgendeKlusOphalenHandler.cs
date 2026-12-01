@@ -1,10 +1,14 @@
 namespace Kluskat.application.Queries;
 
-/// <summary>Picks the klus to show. Looking is not a tap: it never extends the skip window.</summary>
-public sealed class VolgendeKlusOphalenHandler(IKlusOverzichtStore overzichten, ISessieStore sessies)
+/// <summary>
+/// Picks the klus to show, or the klussen to choose from when the profile says "Laat me kiezen".
+/// Looking is not a tap: it never extends the skip window.
+/// </summary>
+public sealed class VolgendeKlusOphalenHandler(IKlusOverzichtStore overzichten, ISessieStore sessies, IProfielStore profielen)
 {
     private readonly IKlusOverzichtStore overzichten = overzichten ?? throw new ArgumentNullException(nameof(overzichten));
     private readonly ISessieStore sessies = sessies ?? throw new ArgumentNullException(nameof(sessies));
+    private readonly IProfielStore profielen = profielen ?? throw new ArgumentNullException(nameof(profielen));
 
     /// <summary>Handles the query.</summary>
     /// <param name="query">The query.</param>
@@ -22,7 +26,8 @@ public sealed class VolgendeKlusOphalenHandler(IKlusOverzichtStore overzichten, 
         var nu = Clock.UtcNow();
         var klussen = await overzichten.ActieveAsync(cancellationToken);
         var sessie = (await sessies.LadenAsync(cancellationToken)).Actueel(nu);
+        var aantal = (await profielen.LadenAsync(cancellationToken)).ZelfKiezen ? KlusKiezer.AantalOpties : 1;
 
-        return Result.For(KlusKiezer.Kies(klussen, sessie, nu, query.Vooruit));
+        return Result.For(KlusKiezer.Kies(klussen, sessie, nu, query.Vooruit, aantal));
     }
 }

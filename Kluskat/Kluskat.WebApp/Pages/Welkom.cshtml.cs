@@ -50,7 +50,9 @@ public sealed class WelkomModel(
             return Page();
         }
 
-        await startvulling.StarterlijstAsync(cancellationToken);
+        // Not the request's token: a phone that drops the request (or a second tap on Beginnen) must
+        // not cut the seed off halfway. The first welcome did, and left 16 of 27 klussen.
+        await startvulling.StarterlijstAsync(CancellationToken.None);
 
         await HttpContext.SignInAsync(
             CookieAuthenticationDefaults.AuthenticationScheme,

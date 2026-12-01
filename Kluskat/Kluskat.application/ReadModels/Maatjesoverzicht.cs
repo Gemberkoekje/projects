@@ -1,12 +1,15 @@
 namespace Kluskat.application.ReadModels;
 
-/// <summary>The maatjes card on the profile: who your maatjes are, and the owner's open invite.</summary>
+/// <summary>The maatjes card on the profile: who your maatjes are, and your open invite.</summary>
 public sealed record Maatjesoverzicht
 {
-    /// <summary>Whether this account may invite: only the owner.</summary>
-    public bool MagUitnodigen { get; init; }
+    /// <summary>
+    /// Whether this account's invites can bring in someone new: only the owner's. Everyone else's
+    /// invites only make maatjes of an account Kluskat already knows.
+    /// </summary>
+    public bool KanNieuwenUitnodigen { get; init; }
 
-    /// <summary>The owner's open invite; one with an empty <see cref="Uitnodiging.Id"/> when there is none.</summary>
+    /// <summary>The open invite; one with an empty <see cref="Uitnodiging.Id"/> when there is none.</summary>
     public Uitnodiging OpenUitnodiging { get; init; } = new Uitnodiging();
 
     /// <summary>Whether there is an open invite to show.</summary>

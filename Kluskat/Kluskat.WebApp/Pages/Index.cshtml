@@ -10,33 +10,7 @@
     var vacht = Aanmelding.Vacht(User);
 }
 
-<header class="balk">
-    <a class="niveau" asp-page="/Profiel" aria-label="Je profiel: level @stand.Level">
-        <span class="niveau-getal">Lv @stand.Level</span>
-        <span class="xp-balk klein" aria-hidden="true"><span style="width: @Weergave.Procent(stand.Voortgang)"></span></span>
-    </a>
-    <div class="balk-rechts">
-        @if (stand.Reeks > 0)
-        {
-            <a class="reeks" asp-page="/Profiel" aria-label="Reeks: @Weergave.Weken(stand.Reeks)">@Pictogram.Vlam @stand.Reeks</a>
-        }
-        @if (Model.Balk.Maatjes.Count > 0)
-        {
-            var label = Model.Balk.Maatjes.Count == 1 ? Model.Balk.Maatjes[0].Naam : "Maatjes";
-            <a class="maatje-knop" asp-page="/Maatjes" aria-label="@(Model.Balk.IetsNieuws ? $"{label}: iets nieuws" : label)">
-                @foreach (var maatje in Model.Balk.Maatjes.Take(2))
-                {
-                    @DierSprite.Kopje(maatje.Dier, maatje.Vacht)
-                }
-                <span>@label</span>
-                @if (Model.Balk.IetsNieuws)
-                {
-                    <span class="stip" aria-hidden="true"></span>
-                }
-            </a>
-        }
-    </div>
-</header>
+<partial name="_Bovenbalk" model="new Bovenbalk { Spelstand = stand, Maatjes = Model.Balk }" />
 
 @if (Model.Aanmoedigingen.Nieuw.Count > 0)
 {
@@ -72,7 +46,51 @@
     <p class="melding" role="status">@Model.Melding</p>
 }
 
-@if (keuze.Uitkomst == KeuzeUitkomst.Klus)
+@if (keuze.Uitkomst == KeuzeUitkomst.Klus && keuze.IsKeuze)
+{
+    <div class="kat-plek">
+        <p class="tekstballon">Waar heb je zin in?</p>
+        @DierSprite.Html(dier, KatHouding.Zit, vorm, accessoire, vacht)
+    </div>
+
+    <div class="opties">
+        @foreach (var optie in keuze.Opties)
+        {
+            <section class="kaart klus optie">
+                <p class="ruimte">@optie.Klus.Ruimte</p>
+                <h2 class="klusnaam">@optie.Klus.Naam</h2>
+                <p class="chips">
+                    <span class="chip @Weergave.GrootteKlasse(optie.Klus.Grootte)">@Weergave.Grootte(optie.Klus.Grootte)</span>
+                    @if (optie.Vooruit)
+                    {
+                        <span class="chip chip-vooruit">vooruitwerken</span>
+                    }
+                </p>
+                <form method="post" asp-page-handler="Gedaan" asp-route-id="@optie.Klus.Id">
+                    <button type="submit" class="knop knop-hoofd">Gedaan!</button>
+                </form>
+                <form method="post" asp-page-handler="AlGedaan" asp-route-id="@optie.Klus.Id">
+                    <button type="submit" class="tekstknop">Was al gedaan</button>
+                </form>
+            </section>
+        }
+    </div>
+
+    <div class="knoppen">
+        <form method="post" asp-page-handler="Andere">
+            @foreach (var optie in keuze.Opties)
+            {
+                <input type="hidden" name="ids" value="@optie.Klus.Id" />
+            }
+            <button type="submit" class="knop knop-zacht">Andere klussen</button>
+        </form>
+        @if (keuze.KleinGehouden)
+        {
+            <p class="hint">Je had geen tijd, dus je krijgt even alleen kleinere klussen.</p>
+        }
+    </div>
+}
+else if (keuze.Uitkomst == KeuzeUitkomst.Klus)
 {
     var klus = keuze.Klus;
 
@@ -109,6 +127,9 @@
         {
             <p class="hint">Je had geen tijd, dus je krijgt even alleen kleinere klussen.</p>
         }
+        <form method="post" asp-page-handler="AlGedaan" asp-route-id="@klus.Id">
+            <button type="submit" class="tekstknop">Was al gedaan</button>
+        </form>
     </div>
 }
 else if (keuze.Uitkomst == KeuzeUitkomst.AllesOvergeslagen)

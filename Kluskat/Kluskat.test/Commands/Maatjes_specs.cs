@@ -64,12 +64,14 @@ public sealed class Maatjes_specs
     }
 
     [Test]
-    public async Task nobody_but_the_owner_can_invite()
+    public async Task a_maatje_can_invite_too()
     {
+        using var klok = Clock.SetTimeForCurrentContext(() => Nu);
+
         var result = await MakenAsync(sanne);
 
-        result.IsValid.Should().BeFalse();
-        uitnodigingen.Alle.Should().BeEmpty();
+        result.IsValid.Should().BeTrue();
+        uitnodigingen.Alle.Should().ContainSingle().Which.Van.Should().Be(sanne.Id);
     }
 
     [Test]
@@ -135,7 +137,7 @@ public sealed class Maatjes_specs
     }
 
     [Test]
-    public async Task the_maatjes_card_shows_each_side_the_other_and_only_the_owner_the_invite()
+    public async Task the_maatjes_card_shows_each_side_the_other_and_their_own_invite()
     {
         using var klok = Clock.SetTimeForCurrentContext(() => Nu);
         await gebruikers.OpslaanAsync(sanne with { Dier = Dier.Konijn });
@@ -146,11 +148,14 @@ public sealed class Maatjes_specs
         var voorSanne = (await KaartAsync(sanne)).Value;
 
         voorArie.Maatjes.Should().ContainSingle().Which.Should().Match<Maatje>(m => m.Naam == "Sanne" && m.Dier == Dier.Konijn && m.Sinds == Nu);
-        voorArie.MagUitnodigen.Should().BeTrue();
+        voorArie.KanNieuwenUitnodigen.Should().BeTrue();
         voorArie.HeeftOpenUitnodiging.Should().BeTrue();
         voorSanne.Maatjes.Should().ContainSingle().Which.Naam.Should().Be("Arie");
-        voorSanne.MagUitnodigen.Should().BeFalse();
+        voorSanne.KanNieuwenUitnodigen.Should().BeFalse();
         voorSanne.HeeftOpenUitnodiging.Should().BeFalse();
+
+        await MakenAsync(sanne);
+        (await KaartAsync(sanne)).Value.HeeftOpenUitnodiging.Should().BeTrue();
     }
 
     [Test]
@@ -166,7 +171,21 @@ public sealed class Maatjes_specs
         open.Status.Should().Be(UitnodigingStatus.Open);
         open.VanNaam.Should().Be("Arie");
         open.VanDier.Should().Be(Dier.Kat);
+        open.AlleenVoorBestaand.Should().BeFalse();
         onbekend.Status.Should().Be(UitnodigingStatus.None);
+    }
+
+    [Test]
+    public async Task the_invite_page_says_a_maatjes_link_is_for_existing_accounts()
+    {
+        using var klok = Clock.SetTimeForCurrentContext(() => Nu);
+        var uitnodiging = (await MakenAsync(sanne)).Value;
+
+        var pagina = (await new UitnodigingOphalenHandler(uitnodigingen, gebruikers).HandleAsync(new UitnodigingOphalen { Token = uitnodiging.Id })).Value;
+
+        pagina.Status.Should().Be(UitnodigingStatus.Open);
+        pagina.VanNaam.Should().Be("Sanne");
+        pagina.AlleenVoorBestaand.Should().BeTrue();
     }
 
     private static HuidigHuishouden Huishouden(Gebruiker gebruiker)

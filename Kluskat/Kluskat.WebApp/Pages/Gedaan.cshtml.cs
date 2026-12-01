@@ -7,12 +7,14 @@ namespace Kluskat.WebApp.Pages;
 public sealed class GedaanModel(
     OverwinningOphalenHandler ophalen,
     GedaanTerugdraaienHandler terugdraaien,
+    MaatjesBalkOphalenHandler balk,
     ILogger<GedaanModel> logger) : PageModel
 {
     /// <summary>What was done, and how many this week.</summary>
     public Overwinning Overwinning { get; private set; } = new Overwinning();
 
-    /// <summary>What the cat says.</summary>
+    /// <summary>The maatjes button in the top bar.</summary>
+    public Maatjesbalk Balk { get; private set; } = new Maatjesbalk();
 
     /// <summary>Shows the win.</summary>
     /// <param name="id">The klus that was just done.</param>
@@ -28,6 +30,14 @@ public sealed class GedaanModel(
         }
 
         Overwinning = result.Value;
+
+        var maatjes = await balk.HandleAsync(new MaatjesBalkOphalen(), cancellationToken);
+
+        if (maatjes.IsValid)
+        {
+            Balk = maatjes.Value;
+        }
+
         return Page();
     }
 

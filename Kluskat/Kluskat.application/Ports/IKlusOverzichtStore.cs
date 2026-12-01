@@ -8,6 +8,11 @@ public interface IKlusOverzichtStore
     /// <returns>The active klussen, in no particular order.</returns>
     Task<IReadOnlyList<KlusOverzicht>> ActieveAsync(CancellationToken cancellationToken = default);
 
+    /// <summary>Every klus ever stored, geschrapte included.</summary>
+    /// <param name="cancellationToken">Cancels the query.</param>
+    /// <returns>All klussen, in no particular order.</returns>
+    Task<IReadOnlyList<KlusOverzicht>> AlleAsync(CancellationToken cancellationToken = default);
+
     /// <summary>One klus, geschrapt or not.</summary>
     /// <param name="id">The klus.</param>
     /// <param name="cancellationToken">Cancels the load.</param>

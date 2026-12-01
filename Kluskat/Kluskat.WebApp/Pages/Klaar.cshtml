@@ -6,6 +6,8 @@
     var vacht = Aanmelding.Vacht(User);
 }
 
+<partial name="_Bovenbalk" model="new Bovenbalk { Spelstand = Model.Profiel.Spelstand, Maatjes = Model.Balk }" />
+
 <div class="kat-plek">
     <span class="zzz" aria-hidden="true">z<span>z</span><span>z</span></span>
     @DierSprite.Html(dier, KatHouding.Slaap, Model.Profiel.Vorm, Model.Profiel.Accessoire, vacht)
@@ -19,3 +21,7 @@
 <div class="knoppen">
     <a class="tekstknop" asp-page="/Index">Toch nog eentje</a>
 </div>
+
+<footer class="voet">
+    <a asp-page="/Beheer/Index">beheer</a>
+</footer>

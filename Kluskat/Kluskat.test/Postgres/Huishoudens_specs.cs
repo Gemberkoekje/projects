@@ -42,6 +42,8 @@ public sealed class Huishoudens_specs : IAsyncDisposable
 
         (await Overzichten(store, arie).ActieveAsync()).Should().ContainSingle();
         (await Overzichten(store, sanne).ActieveAsync()).Should().BeEmpty();
+        (await Overzichten(store, arie).AlleAsync()).Should().ContainSingle();
+        (await Overzichten(store, sanne).AlleAsync()).Should().BeEmpty();
         (await Repository(store, sanne).LadenAsync(id)).IsValid.Should().BeFalse();
         (await Repository(store, arie).LadenAsync(id)).IsValid.Should().BeTrue();
     }

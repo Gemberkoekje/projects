@@ -20,4 +20,10 @@ public sealed record UitnodigingOverzicht
 
     /// <summary>Its coat.</summary>
     public Vacht VanVacht { get; init; }
+
+    /// <summary>
+    /// Whether the link only works for an account Kluskat already knows: it was not made by the
+    /// owner, so it makes maatjes but no new account.
+    /// </summary>
+    public bool AlleenVoorBestaand { get; init; }
 }

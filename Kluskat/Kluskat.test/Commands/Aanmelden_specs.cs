@@ -151,6 +151,42 @@ public sealed class Aanmelden_specs
     }
 
     [Test]
+    public async Task a_maatjes_invite_lets_no_new_account_in()
+    {
+        using var klok = Clock.SetTimeForCurrentContext(() => Nu);
+        await EigenaarAsync();
+        var sanne = new Gebruiker { Id = Guid.NewGuid(), Naam = "Sanne", Logins = ["microsoft:7"], Dier = Dier.Konijn };
+        await gebruikers.OpslaanAsync(sanne);
+        var uitnodiging = await UitnodigingAsync(sanne);
+
+        var result = await AanmeldenAsync(new Aanmelden { Login = "google:9", Email = "vreemde@example.org", Uitnodiging = uitnodiging.Id });
+
+        result.IsValid.Should().BeFalse();
+        result.Messages.Should().ContainSingle().Which.Message.Should().Be(AanmeldenHandler.AlleenVoorMaatjes);
+        gebruikers.Alle.Should().HaveCount(2);
+        uitnodigingen.Alle.Single().Status(Nu).Should().Be(UitnodigingStatus.Open);
+        maatschappen.Alle.Should().BeEmpty();
+    }
+
+    [Test]
+    public async Task a_maatjes_invite_makes_maatjes_of_a_known_account()
+    {
+        using var klok = Clock.SetTimeForCurrentContext(() => Nu);
+        await EigenaarAsync();
+        var sanne = new Gebruiker { Id = Guid.NewGuid(), Naam = "Sanne", Logins = ["microsoft:7"], Dier = Dier.Konijn };
+        var ceri = new Gebruiker { Id = Guid.NewGuid(), Naam = "Ceri", Logins = ["google:9"], Dier = Dier.Kat };
+        await gebruikers.OpslaanAsync(sanne);
+        await gebruikers.OpslaanAsync(ceri);
+        var uitnodiging = await UitnodigingAsync(sanne);
+
+        var result = await AanmeldenAsync(new Aanmelden { Login = "google:9", Uitnodiging = uitnodiging.Id });
+
+        result.Value.Id.Should().Be(ceri.Id);
+        uitnodigingen.Alle.Single().Status(Nu).Should().Be(UitnodigingStatus.Gebruikt);
+        maatschappen.Alle.Should().ContainSingle().Which.Should().Match<Maatschap>(m => m.A == sanne.Id && m.B == ceri.Id);
+    }
+
+    [Test]
     public async Task the_owner_signing_in_through_their_own_link_changes_nothing()
     {
         using var klok = Clock.SetTimeForCurrentContext(() => Nu);

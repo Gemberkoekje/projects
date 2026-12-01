@@ -16,6 +16,13 @@ public sealed class MartenKlusOverzichtStore(HuishoudenSessies sessies) : IKlusO
     }
 
     /// <inheritdoc />
+    public async Task<IReadOnlyList<KlusOverzicht>> AlleAsync(CancellationToken cancellationToken = default)
+    {
+        using var session = sessies.Lezen();
+        return await session.Query<KlusOverzicht>().ToListAsync(cancellationToken);
+    }
+
+    /// <inheritdoc />
     public async Task<Result<KlusOverzicht>> LadenAsync(KlusId id, CancellationToken cancellationToken = default)
     {
         using var session = sessies.Lezen();

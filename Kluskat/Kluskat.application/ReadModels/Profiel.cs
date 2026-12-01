@@ -11,6 +11,18 @@ public sealed record Profiel
 
     /// <summary>What the cat wears; <see cref="Accessoire.None"/> for nothing.</summary>
     public Accessoire Accessoire { get; init; }
+
+    /// <summary>
+    /// "Laat me kiezen": the klus screen offers up to <see cref="Kiezen.KlusKiezer.AantalOpties"/>
+    /// klussen to pick from instead of one.
+    /// </summary>
+    public bool ZelfKiezen { get; init; }
+
+    /// <summary>
+    /// Whether an invited household's starter list was applied in full. Until then it is topped up
+    /// (see <see cref="Commands.StarterlijstAanvullenHandler"/>); after that it is left alone.
+    /// </summary>
+    public bool StarterlijstToegepast { get; init; }
 }
 
 /// <summary>The game and the profile together, as the pages show them.</summary>
@@ -24,6 +36,9 @@ public sealed record Profieloverzicht
     /// takes off what it can no longer wear rather than the page breaking.
     /// </summary>
     public Accessoire Accessoire { get; init; }
+
+    /// <summary>Whether the klus screen offers a choice of klussen (<see cref="Profiel.ZelfKiezen"/>).</summary>
+    public bool ZelfKiezen { get; init; }
 
     /// <summary>How grown-up the cat is.</summary>
     public KatVorm Vorm => Spelstand.Vorm;

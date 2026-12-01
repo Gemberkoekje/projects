@@ -68,7 +68,14 @@ else
 
     <div class="titel">
         <h1>@Model.VanNaam nodigt je uit</h1>
-        <p>Doe je klusjes met je eigen kat of konijn, en moedig elkaar aan.</p>
+        @if (Model.Uitnodiging.AlleenVoorBestaand)
+        {
+            <p>Gebruik je Kluskat al? Log in, dan worden jullie maatjes en moedigen jullie elkaar aan.</p>
+        }
+        else
+        {
+            <p>Doe je klusjes met je eigen kat of konijn, en moedig elkaar aan.</p>
+        }
     </div>
 
     <div class="knoppen">
@@ -84,7 +91,13 @@ else
                 </button>
             </form>
         }
-        <p class="hint">Jouw klusjes zijn van jou. @Model.VanNaam ziet alleen wat je gedaan hebt.</p>
+        <p class="hint">
+            Jouw klusjes zijn van jou. @Model.VanNaam ziet alleen wat je gedaan hebt.
+            @if (Model.Uitnodiging.AlleenVoorBestaand)
+            {
+                <text>Deze link maakt geen nieuw account: Kluskat is alleen op uitnodiging.</text>
+            }
+        </p>
     </div>
 
     @if (Model.Ontwikkeling)
