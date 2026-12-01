@@ -5,7 +5,7 @@ how many chores are waiting. A pixel cat cheers you on, levels up and collects h
 
 _To understand this, read this file first, then [NOTES.md](NOTES.md) for what was built and what is next._
 
-Status: design agreed 2026-10-28; chore list approved ("I'll tell you when a chore doesn't work and we refine"). Phases 1 and 2 built. Task order changed on 2026-11-17 and again on 2026-11-26 (§3). §8 (maatjes: a second household with a rabbit, cheering, Google/Microsoft sign-in) agreed 2026-11-30; slices 1 to 4 built. §9 (the first maatjes' feedback: "Laat me kiezen", "Was al gedaan", maatjes inviting each other) agreed and built 2026-12-01. §10 (huisgenoten: one list for a shared house) proposed 2026-12-01.
+Status: design agreed 2026-10-28; chore list approved ("I'll tell you when a chore doesn't work and we refine"). Phases 1 and 2 built. Task order changed on 2026-11-17 and again on 2026-11-26 (§3). §8 (maatjes: a second household with a rabbit, cheering, Google/Microsoft sign-in) agreed 2026-11-30; slices 1 to 4 built. §9 (the first maatjes' feedback: "Laat me kiezen", "Was al gedaan", maatjes inviting each other) agreed and built 2026-12-01. §10 (huisgenoten: one list for a shared house) agreed 2026-12-01; not built yet.
 
 ## 1. Decisions so far
 
@@ -467,7 +467,7 @@ Two invited friends started on 2026-12-01 and reported straight away. Answered t
 Not built, noted: a **shared household** (two accounts on one list, so two people in the same house
 do not both vacuum on the same day). Designed in §10.
 
-## 10. Huisgenoten: one list for a shared house (proposed 2026-12-01)
+## 10. Huisgenoten: one list for a shared house (agreed 2026-12-01)
 
 The ask (a maatje, 2026-12-01): a friend who lives with her partner would like Kluskat, but then
 "the app has to know those chores are in the same house, so they don't both vacuum on the same day".
@@ -507,7 +507,8 @@ Answered on 2026-12-01:
 
 - **Inviting**: a "Huisgenoten" card on the profile, below Maatjes: "Nodig een huisgenoot uit" makes
   a link (one use, 7 days, like the other invites). Anyone may make one; it only works for an
-  account Kluskat already knows.
+  account Kluskat already knows. **Two per household for now**: once someone shares your list, the
+  button goes away. The model has no limit, so it can come back.
 - **Following it**: "Noor wil haar lijst met je delen", with both animals and three lines: you do
   your klussen from one list, so what Noor does you don't have to; your XP, level and trophies stay
   yours; your own list is kept and comes back if you stop sharing. "Lijst delen" or "Nee, toch
@@ -574,16 +575,14 @@ privacy page gets a line: housemates see the whole shared list and what the othe
 - The event store stays single-tenant (§8.2); streams are stamped with the household's tenant, so a
   housemate's append goes through the same household session.
 
-### 10.6 Open points
+### 10.6 Answered after the mock (2026-12-01)
 
 - **Skips count household-wide for the bonuses.** The klus stream records a skip but not whose, so
-  the Dapperheidsbonus and "Overwinnaar" would count your housemate's skips too ("you beat what Daan
-  dodged"). Accept that, or count only your own skips (from a personal record, since events stay
-  frozen)?
-- **30 minutes** for a hold: long enough to do an M klus, short enough that a phone left open does
-  not block anything for long. Right?
-- **How many people per household?** Nothing in the model limits it; the screens are drawn for two
-  or three.
+  the Dapperheidsbonus and "Overwinnaar" also count your housemate's skips ("you beat what Daan
+  dodged"). Accepted for now; counting only your own would need a personal record of skips.
+- **A hold lasts 30 minutes**: long enough to do an M klus, short enough that a phone left open does
+  not block anything for long.
+- **Two people per household** is all that is expected for now (§10.2).
 
 ### 10.7 Slices
 
