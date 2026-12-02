@@ -773,10 +773,12 @@ access log drops the User-Agent.
   - In print, `.vel.gedraaid` is 210 × 297 mm and the lying `.a4` inside it is turned a quarter with a transform.
   - After cutting, out come the same A5 sheets. The cut line now runs across the page.
   - `@page liggend` is gone.
-- **The split strip:** it lost its "Verdeling" heading.
-  - Its 41 rows start at the top and still stretch down to the 2592 row.
-  - Unstretched, they now need about 1.15rem less than the hands. So a renderer that draws the rows a little taller
-    no longer pushes them into the totals.
+- **The split strip:** it lost its "Verdeling" heading, and after the user's second look ("still squished on the
+  bottom with the total row") it no longer stretches.
+  - Its 41 rows start at the top and take their own height, which ends about 1rem (5 mm) above the 2592 row.
+  - The real cause was the strip's height. At line height 1.1 its rows (0.67rem each, the 1px border counts) came to
+    27.52rem, taller than the hands' 27.37rem. So the strip set the height and its last row sat on the 2592 line.
+  - At line height 1.05 it comes to 26.35rem. The text size stays .56rem.
 - **The toolbar text:** it says "Alles op A4, staand".
 
 **Gotchas**
@@ -788,7 +790,7 @@ access log drops the User-Agent.
 
 **Checked:** proof prints through Chrome at 16, 20 and 28 players: 7, 9 and 12 pages, every one A4 portrait.
 - The sheets are full size, like the old landscape print.
-- At 600 dpi the label box's three lines sit on the same pixel rows as the boxes beside it (3979, 4160, 4335).
+- At 600 dpi the label box's three lines sit on the same pixel rows as the boxes beside it (3960, 4141, 4316).
 - There is one line under the 2592 row.
-- The last split row ends above the 2592 line.
+- The last split row ends 119 px (5.0 mm) above the 2592 line, level with hand 16.
 - Not tried in Firefox or on a real printer.

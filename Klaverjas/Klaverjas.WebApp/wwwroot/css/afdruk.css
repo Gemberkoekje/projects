@@ -85,14 +85,16 @@ body { margin: 0; background: #c9cfcb; color: #111; font-family: Verdana, Geneva
 .ts-pairs .prow { display: flex; align-items: flex-end; gap: .35rem; height: 1.2rem; }
 .ts-pairs .prow b { font-size: 1rem; min-width: 1.4rem; text-align: right; line-height: 1; }
 .ts-pairs .nm-line { flex: 1; border-bottom: 1.5px solid #222; }
-/* The distribution has no heading and ends at the 2592 row, like on Dad's sheet; the totals go under both. Without the
-   heading its numbers need less height than the hands, so they never run on into the totals (Dad, 2026-12-02). */
+/* The distribution has no heading and sits at the top, with its own natural height: its 41 rows end about 1rem above the
+   2592 row (26.35rem against the hands' 27.37rem), so they keep clear of the totals (Dad, 2026-12-02). At line height
+   1.1 they needed 27.52rem, stretched the hands, and ran on into the totals. */
 .ts-body { display: grid; grid-template-columns: 6.4rem minmax(0, 1fr); grid-template-rows: auto auto; gap: 0 .35rem; align-items: stretch; min-height: 0; }
 .tsheet table { border-collapse: collapse; width: 100%; }
 .tsheet th, .tsheet td { border: 1px solid #666; padding: 0 .2rem; height: 1.25rem; font-weight: 400; overflow: hidden; white-space: nowrap; }
 .tsheet th { font-size: .66rem; height: 1.15rem; }
-.tsheet table.split td { font-size: .56rem; line-height: 1.1; height: auto; padding: 0 .15rem; border-color: #c4c4c4; text-align: center; }
-.tsheet table.split, .tsheet table.hands { height: 100%; }
+.tsheet table.split { align-self: start; }
+.tsheet table.split td { font-size: .56rem; line-height: 1.05; height: auto; padding: 0 .15rem; border-color: #c4c4c4; text-align: center; }
+.tsheet table.hands { height: 100%; }
 .tsheet table.hands { table-layout: fixed; }
 .tsheet .c { text-align: center; }
 .tsheet th.spel { font-size: .58rem; padding: 0; }
