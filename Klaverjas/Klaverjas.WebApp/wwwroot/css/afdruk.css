@@ -1,9 +1,10 @@
 /* Print pages: the cards (A4 portrait, 12 per page) and the table plan with its score sheets (the
-   overview A4 portrait, the sheets two A5 per A4 landscape). Sizes are the proof prints Dad checked:
-   the card and sheet designs are in rem, so the page sets the root size (3.3 mm and 4.95 mm). */
+   overview, then two A5 sheets per A4). Every printed page is A4 portrait: a browser or printer that
+   gives a whole print job the first page's orientation cut a landscape page to one and a half sheets
+   (Dad, 2026-12-02). Sizes are the proof prints Dad checked: the card and sheet designs are in rem,
+   so the page sets the root size (3.3 mm and 4.95 mm). */
 @page { size: A4 portrait; margin: 0; }
 @page staand { size: A4 portrait; margin: 0; }
-@page liggend { size: A4 landscape; margin: 0; }
 
 * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 html.kaartjes { font-size: 3.3mm; }
@@ -58,8 +59,17 @@ body { margin: 0; background: #c9cfcb; color: #111; font-family: Verdana, Geneva
 .overzicht.veel .ronde { padding: 2mm 4mm; }
 .overzicht.veel td { padding: .7mm 2mm; }
 
-/* ---------- Table score sheets: two A5 forms per A4 landscape, cut down the middle (D18) ---------- */
-.a4 { page: liggend; width: 297mm; height: 210mm; display: grid; grid-template-columns: 1fr 1fr; position: relative; }
+/* ---------- Table score sheets: two A5 forms per A4, cut down the middle (D18) ---------- */
+/* On screen the A4 lies, the way the sheets read. In print the page is portrait like every other one,
+   and the lying A4 is turned a quarter onto it; cut across, the same two A5 sheets come out. */
+.vel.gedraaid { width: 297mm; height: 210mm; position: relative; }
+.a4 { width: 297mm; height: 210mm; display: grid; grid-template-columns: 1fr 1fr; position: relative; }
+/* contain: strict keeps the unturned 297 mm out of the page width; without it Chrome shrinks the whole print, the
+   overview too, to about 0.8. */
+@media print {
+  .vel.gedraaid { width: 210mm; height: 297mm; contain: strict; }
+  .vel.gedraaid > .a4 { position: absolute; top: 0; left: 0; transform-origin: 0 0; transform: translateX(210mm) rotate(90deg); }
+}
 .a4 .cut { position: absolute; top: 0; bottom: 0; left: 50%; border-left: 2px dashed #9a9a9a; }
 .a4 .cut span { position: absolute; top: 45%; left: -.7rem; background: #fff; font-size: 1.1rem; color: #666; line-height: 1; }
 .a5 { padding: 1.1rem 1.2rem; display: flex; min-width: 0; min-height: 0; }
@@ -75,14 +85,16 @@ body { margin: 0; background: #c9cfcb; color: #111; font-family: Verdana, Geneva
 .ts-pairs .prow { display: flex; align-items: flex-end; gap: .35rem; height: 1.2rem; }
 .ts-pairs .prow b { font-size: 1rem; min-width: 1.4rem; text-align: right; line-height: 1; }
 .ts-pairs .nm-line { flex: 1; border-bottom: 1.5px solid #222; }
-/* The distribution ends at the 2592 row, like on Dad's sheet: the hand rows stretch to it, and the totals go under both. */
+/* The distribution has no heading and sits at the top, with its own natural height: its 41 rows end about 1rem above the
+   2592 row (26.35rem against the hands' 27.37rem), so they keep clear of the totals (Dad, 2026-12-02). At line height
+   1.1 they needed 27.52rem, stretched the hands, and ran on into the totals. */
 .ts-body { display: grid; grid-template-columns: 6.4rem minmax(0, 1fr); grid-template-rows: auto auto; gap: 0 .35rem; align-items: stretch; min-height: 0; }
 .tsheet table { border-collapse: collapse; width: 100%; }
 .tsheet th, .tsheet td { border: 1px solid #666; padding: 0 .2rem; height: 1.25rem; font-weight: 400; overflow: hidden; white-space: nowrap; }
 .tsheet th { font-size: .66rem; height: 1.15rem; }
-.tsheet table.split th { font-size: .62rem; }
-.tsheet table.split td { font-size: .56rem; line-height: 1.1; height: auto; padding: 0 .15rem; border-color: #c4c4c4; text-align: center; }
-.tsheet table.split, .tsheet table.hands { height: 100%; }
+.tsheet table.split { align-self: start; }
+.tsheet table.split td { font-size: .56rem; line-height: 1.05; height: auto; padding: 0 .15rem; border-color: #c4c4c4; text-align: center; }
+.tsheet table.hands { height: 100%; }
 .tsheet table.hands { table-layout: fixed; }
 .tsheet .c { text-align: center; }
 .tsheet th.spel { font-size: .58rem; padding: 0; }
