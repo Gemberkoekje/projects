@@ -3,8 +3,9 @@ using Klaverjas.core.Tafels;
 namespace Klaverjas.WebApp.Pages.Beheer.Afdrukken;
 
 /// <summary>
-/// "Deze tafelindeling printen": the overview for the wall plus a score sheet per table per round, two
-/// A5 forms per A4 (D18). "Alle aantallen printen": the overview for every number of players (D12).
+/// "Tafelbriefjes printen": a score sheet per table per round, two A5 forms per A4 (D18); Dad doesn't
+/// use the overview above them, so it is left out. "Alle aantallen printen": the overview for every
+/// number of players (D12).
 /// </summary>
 public sealed class TafelsModel(InstellingenOphalenHandler instellingen) : PageModel
 {

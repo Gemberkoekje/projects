@@ -7,12 +7,12 @@
     var metDatum = Model.Datum != default;
     var bladen = Model.Alle ? [] : TafelsModel.Bladen(eerste).ToList();
     var vellen = bladen.Chunk(2).ToList();
-    ViewData["Title"] = Model.Alle ? "Alle tafelindelingen" : $"Tafelindeling {eerste.Aantal} spelers";
+    ViewData["Title"] = Model.Alle ? "Alle tafelindelingen" : $"Tafelbriefjes {eerste.Aantal} spelers";
     ViewData["Soort"] = "tafels";
     ViewData["Terug"] = metDatum ? Url.Page("/Beheer/Voorbereiden", new { datum = Weergave.Iso(Model.Datum), aantal = eerste.Aantal }) : Url.Page("/Beheer/Index");
     ViewData["Uitleg"] = Model.Alle
         ? $"Een overzicht voor elk aantal spelers: {Model.Schemas.Count} A4, staand."
-        : $"Alles op A4, staand: eerst het overzicht, dan {bladen.Count} tafelbriefjes, twee per A4 ({vellen.Count} A4). Die knipt u doormidden tot A5.";
+        : $"{bladen.Count} tafelbriefjes, twee per A4 ({vellen.Count} A4, staand). Die knipt u doormidden tot A5.";
     var kop = metDatum ? $"\"{Model.Club}\" · {Model.Datum.ToString("d MMMM", Weergave.Nl)} · week {Kalender.Week(Model.Datum)}" : $"\"{Model.Club}\" · datum: ____________";
 
     static string En(IReadOnlyList<int> nummers)
@@ -25,7 +25,8 @@
     const string Pijl = "<svg class=\"arr\" viewBox=\"0 0 14 40\" aria-hidden=\"true\"><path d=\"M7 4 L7 36\" stroke=\"currentColor\" stroke-width=\"2.8\"/><path d=\"M1.5 10.5 L7 3 L12.5 10.5 M1.5 29.5 L7 37 L12.5 29.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></svg>";
 }
 
-@foreach (var schema in Model.Schemas)
+@* The overview is only for "Alle aantallen printen": Dad doesn't use it above the sheets (2026-12-02). *@
+@foreach (var schema in Model.Alle ? Model.Schemas : [])
 {
     <div class="vel overzicht@(schema.Aantal >= 24 ? " veel" : string.Empty)">
         <h1>Tafelindeling voor @schema.Aantal spelers</h1>
