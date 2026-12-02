@@ -219,12 +219,13 @@ everything else is formulas.
   (Dad crossed them out). _(Dad, from his own card and his pen notes, 2026-11-23.)_
 - **D18** It also prints **the table score sheets**, like Dad's `16p4ta`-style sheets: one per table per
   round for the chosen number of players, **two A5 forms per A4, cut in half**, printed together with the overview by **"Deze
-  tafelindeling printen"** (your call, 2026-11-23). Each sheet has a header (round, club, date,
+  tafelindeling printen"** (your call, 2026-11-23). The whole print is A4 portrait; the two sheets are turned a
+  quarter on the page, so one orientation suits every browser and printer (Dad, 2026-12-02). Each sheet has a header (round, club, date,
   week, number of tables; no table number) and the pairs: Wij on the left, Zij on the right, **each player on their own row** with the seat
   number printed and a line behind it for the name, which players always write in themselves. A **big
   arrow** links each pair, because some players otherwise think they play with the person across the
   sheet. _(Dad, 2026-11-23.)_ Down the left is the
-  0 – 162 split strip. The grid has hands 1–16 with points and roem for both pairs, the **Gever** (dealer) and
+  0 – 162 split strip, without a heading (Dad, 2026-12-02). The grid has hands 1–16 with points and roem for both pairs, the **Gever** (dealer) and
   **Speler** (who must play) per hand, filled in by seat number. No suit symbols, and the Spel column
   is narrow: Punten wider, Roem narrower (Dad's pen notes, 2026-11-23). Dealing goes clockwise with partners opposite each other (first Wij, first Zij, second
   Wij, second Zij): the sheet's pairs read row by row. **The first writes, the second deals hand 1, the

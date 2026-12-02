@@ -752,3 +752,43 @@ Dad tried to save the evening of 30 November four times and it never saved; the 
 - With the substitute set to Afwezig, the evening saves: 20 rows, 1 of them absent, no substitute. The
   screen goes on to "De uitslag van maandag 30 november 2026 is opgeslagen".
 - The players' list reads Bakker, van der Berg, van Dijk, de Graaf, Moéls, Vermeulen.
+
+## The table sheets: all A4 portrait, and no "Verdeling" (2026-12-02)
+
+_To understand this, start by reading `Klaverjas.WebApp/Pages/Beheer/Afdrukken/Tafels.cshtml` and the "Table score
+sheets" block in `Klaverjas.WebApp/wwwroot/css/afdruk.css`._
+
+Dad's print came out portrait: only one and a half A5 sheets fit on a page. Also, the split numbers ran down into the
+totals.
+
+**Why:** one print job mixed a portrait page (the overview, `page: staand`) with landscape pages (the sheets,
+`page: liggend`). Chrome lays out each named page at its own size. But many browsers and printer drivers give the
+whole job the orientation of the first page. Firefox, for one, prints every page at the first page's size. The
+297 mm-wide sheet page then lands on 210 mm of paper and is cut off on the right. Dad's browser is unknown: Traefik's
+access log drops the User-Agent.
+
+**Changes**
+- **Portrait only:** every printed page is now A4 portrait, so there is nothing left to get wrong.
+  - On screen the A4 with two sheets still lies, as before.
+  - In print, `.vel.gedraaid` is 210 × 297 mm and the lying `.a4` inside it is turned a quarter with a transform.
+  - After cutting, out come the same A5 sheets. The cut line now runs across the page.
+  - `@page liggend` is gone.
+- **The split strip:** it lost its "Verdeling" heading.
+  - Its 41 rows start at the top and still stretch down to the 2592 row.
+  - Unstretched, they now need about 1.15rem less than the hands. So a renderer that draws the rows a little taller
+    no longer pushes them into the totals.
+- **The toolbar text:** it says "Alles op A4, staand".
+
+**Gotchas**
+- **`contain: strict`:** without it on the turned page, Chrome shrinks the whole print, the overview too, to about
+  0.8. It counts the unturned 297 mm of the absolute `.a4` as page width, although the `.vel` clips it with
+  `overflow: hidden`. `overflow: clip` doesn't help.
+- **Measuring a proof:** turn the 600 dpi render back (PIL `rotate(90, expand=True)`) before running
+  `meet_lijnen.py`.
+
+**Checked:** proof prints through Chrome at 16, 20 and 28 players: 7, 9 and 12 pages, every one A4 portrait.
+- The sheets are full size, like the old landscape print.
+- At 600 dpi the label box's three lines sit on the same pixel rows as the boxes beside it (3979, 4160, 4335).
+- There is one line under the 2592 row.
+- The last split row ends above the 2592 line.
+- Not tried in Firefox or on a real printer.
