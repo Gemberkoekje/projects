@@ -194,8 +194,8 @@ everything else is formulas.
     allowed (a note says so); he can write it on a card himself.
   - **Tafelindeling op nummer:** pick the number of players and print that plan (seat numbers per
     round and table, and which numbers sit out), or a booklet for every number from 4 to 28.
-  - **Deze tafelindeling printen** gives the overview plus the table score sheets for that number of
-    players (D18).
+  - **Tafelbriefjes printen** gives the table score sheets for that number of players (D18). The
+    overview isn't printed above them any more: Dad doesn't use it (2026-12-02).
   - Absence is set while entering the result (D1). The slapers come pre-set from here, and Dad can
     still change them there if the evening went differently.
 - **D13** The table plans are **Dad's own**, from the score-sheet tabs of his evening workbook (`16p4ta`
@@ -218,8 +218,8 @@ everything else is formulas.
   Name and date are printed; the number is written in after the draw (R12). **No address or QR code** on the cards
   (Dad crossed them out). _(Dad, from his own card and his pen notes, 2026-11-23.)_
 - **D18** It also prints **the table score sheets**, like Dad's `16p4ta`-style sheets: one per table per
-  round for the chosen number of players, **two A5 forms per A4, cut in half**, printed together with the overview by **"Deze
-  tafelindeling printen"** (your call, 2026-11-23). The whole print is A4 portrait; the two sheets are turned a
+  round for the chosen number of players, **two A5 forms per A4, cut in half**, printed by **"Tafelbriefjes printen"**
+  (first together with the overview, your call 2026-11-23; the overview went, Dad 2026-12-02). The whole print is A4 portrait; the two sheets are turned a
   quarter on the page, so one orientation suits every browser and printer (Dad, 2026-12-02). Each sheet has a header (round, club, date,
   week, number of tables; no table number) and the pairs: Wij on the left, Zij on the right, **each player on their own row** with the seat
   number printed and a line behind it for the name, which players always write in themselves. A **big
@@ -334,7 +334,7 @@ Follow-ups, relayed by you the same day:
 - **Kaartjes en tafelindeling:** who gets a card (all active members ticked), blank cards for
   substitutes, "Wie slaapt er?" (expected number of players, a name per slaper number, "Eerlijk voorstel"),
   "Kaartjes printen", then the plan by seat number for a chosen number of players with
-  "Deze tafelindeling printen" (overview plus table score sheets) / "Alle aantallen printen".
+  "Tafelbriefjes printen" (the table score sheets) / "Alle aantallen printen" (the overviews).
 - **Uitslag invullen:** status (slapers pre-set), points and pits per player, the substitutes, and
   the counts with "Opslaan en stand bekijken".
 - **Stand online:** the standings as players will see them, the note, "Zet de stand online",

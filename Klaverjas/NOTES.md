@@ -794,3 +794,17 @@ access log drops the User-Agent.
 - There is one line under the 2592 row.
 - The last split row ends 119 px (5.0 mm) above the 2592 line, level with hand 16.
 - Not tried in Firefox or on a real printer.
+
+## The table sheets without the overview (2026-12-02)
+
+_To understand this, start by reading `Klaverjas.WebApp/Pages/Beheer/Afdrukken/Tafels.cshtml`._
+
+Dad doesn't use the table plan overview printed above the sheets, so the print now holds only the sheets.
+- The overview is drawn only for "Alle aantallen printen", which prints the overviews and nothing else. That
+  button is unchanged.
+- "Deze tafelindeling printen" printed no table plan any more, so it is now **"Tafelbriefjes printen"**. The help
+  text above it, the page title and the toolbar text follow.
+- PLAN.md (the preparation screen, D18, Screens) says so.
+
+**Checked:** proof prints through Chrome at 16, 20 and 28 players: 6, 8 and 11 pages, sheets only, all A4 portrait.
+"Alle aantallen printen" still gives its 24 overviews.

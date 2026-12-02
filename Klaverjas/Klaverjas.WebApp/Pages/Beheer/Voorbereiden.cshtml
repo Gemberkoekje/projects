@@ -112,7 +112,7 @@
 <div class="card">
     <h2>Tafelindeling (op nummer)</h2>
     <p class="help">Welk nummer in welke ronde aan welke tafel zit, en welke nummers stil zitten. Dat hangt alleen af van het aantal spelers, niet van wie er komt.
-        <b>Deze tafelindeling printen</b> geeft het overzicht én de tafelbriefjes: per tafel per ronde, spel voor spel, met bovenaan de vier nummers van die tafel.</p>
+        <b>Tafelbriefjes printen</b> geeft per tafel per ronde een briefje, spel voor spel, met bovenaan de vier nummers van die tafel.</p>
     <form method="get" class="inline">
         <input type="hidden" name="datum" value="@datum">
         <label for="aantal" style="font-weight:700">Aantal spelers:</label>
@@ -130,7 +130,7 @@
         <partial name="_Tafelindeling" model="Model.Plan" />
     </div>
     <div class="actions" style="margin-top:1.25rem">
-        <a class="btn" asp-page="/Beheer/Afdrukken/Tafels" asp-route-aantal="@Model.Plan.Aantal" asp-route-datum="@datum">Deze tafelindeling printen</a>
+        <a class="btn" asp-page="/Beheer/Afdrukken/Tafels" asp-route-aantal="@Model.Plan.Aantal" asp-route-datum="@datum">Tafelbriefjes printen</a>
         <a class="btn secondary" asp-page="/Beheer/Afdrukken/Tafels" asp-route-alle="true">Alle aantallen printen (4 t/m 28)</a>
         <button type="submit" class="btn secondary" form="voorbereiding" asp-page-handler="Klaar">Klaar, terug naar Avonden</button>
     </div>
