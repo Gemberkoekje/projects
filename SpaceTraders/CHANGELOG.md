@@ -7,6 +7,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Code – Fixed (2026-12-02, slice 6.82)
+- B98: the probe plan clears a probe's `DeployProbe` goal that a refused jump or warp blocked (`jump_refused`,
+  `warp_refused`) and chooses again from where the probe is, as the explore plan does. On 2026-12-01 the API answered 404
+  to about 12 jumps right after a 502 outage; SPECTER-12A, refused at X1-HX84's gate, was left there to watch that system's
+  one market without a probe, but its goal stayed blocked, so `CircuitBreakerTripped` stayed raised (about 20 hours by
+  2026-12-02) and the probe showed as blocked. A goal the circuit breaker blocked (`runaway`) still stays.
+- Tests: `ProbeDeploymentPlanServiceTests`.
+
+### Plan – Changed (2026-12-02)
+- B98 (above), slice 6.82.
+
 ### Code – Changed (2026-11-24, slice 6.81)
 - D155: while the fleet has no shuttle or hauler besides the command ship, the explore plan leaves the command ship to
   the plans that earn (the contract, trades), brings it home if it is out exploring, and buys no explorer; once a cargo

@@ -2,6 +2,7 @@ using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using SpaceTraders.Application.DTOs;
 using SpaceTraders.Application.Exploring;
+using SpaceTraders.Application.Goals.Executors;
 using SpaceTraders.Application.Health;
 using SpaceTraders.Application.Interfaces.Repositories;
 using SpaceTraders.Application.Orchestration;
@@ -240,10 +241,24 @@ public sealed class ProbeDeploymentPlanService(
     /// <summary>
     /// The probe as the plan sees it: free, or holding the market it flies to, or will fly to once its goal's next step runs,
     /// in this system or another (slice 6.28); in flight without a goal, where it lands (<see cref="ProbePlanner.Whereabouts"/>).
+    /// A flight whose jump or warp the API refused is over: its blocked goal is cleared, and the plan chooses again from where
+    /// the probe is (B98), as the explore plan does. One the circuit breaker blocked stays for someone to look at it.
     /// </summary>
     private async Task<FleetProbe> ProbeAsync(ShipModel probe, CancellationToken cancellationToken)
     {
         var goal = await goals.GetActiveGoalAsync(probe.Symbol, cancellationToken);
+        if (goal is DeployProbeGoal { Status: GoalStatus.Blocked, StatusReason: GoalJumps.RefusedReason or GoalWarps.RefusedReason } refused)
+        {
+            await goals.ClearActiveGoalAsync(probe.Symbol, cancellationToken);
+            logger.LogInformation(
+                "Probe plan: probe {ShipSymbol}'s flight to {Destination} was refused ({Reason}) at {WaypointSymbol}; the plan chooses again from there.",
+                probe.Symbol,
+                refused.TargetWaypointSymbol,
+                refused.StatusReason,
+                probe.WaypointSymbol);
+            goal = null;
+        }
+
         var (waypoint, system) = ProbePlanner.Whereabouts(probe, goal);
         return new FleetProbe(
             new ProbeShip(probe.Symbol, waypoint, FleetRoles.IsFree(probe, goal, hasOpenAssignment: false), EngineSpeed(probe)),

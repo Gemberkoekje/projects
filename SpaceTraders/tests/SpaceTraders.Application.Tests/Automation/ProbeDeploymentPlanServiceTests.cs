@@ -4,6 +4,7 @@ using NSubstitute.ExceptionExtensions;
 using SpaceTraders.Application.Automation;
 using SpaceTraders.Application.DTOs;
 using SpaceTraders.Application.Exploring;
+using SpaceTraders.Application.Goals.Executors;
 using SpaceTraders.Application.Interfaces;
 using SpaceTraders.Application.Interfaces.Repositories;
 using SpaceTraders.Application.Orchestration;
@@ -12,6 +13,7 @@ using SpaceTraders.Application.Probes;
 using SpaceTraders.Application.Services;
 using SpaceTraders.Application.Trading;
 using SpaceTraders.Application.Tests.Services;
+using SpaceTraders.Domain.Enums;
 using SpaceTraders.Domain.Goals;
 
 namespace SpaceTraders.Application.Tests.Automation;
@@ -83,6 +85,8 @@ public sealed class ProbeDeploymentPlanServiceTests
             .Returns(call => _activeGoals.GetValueOrDefault(call.Arg<string>()));
         _goals.When(goals => goals.SetActiveGoalAsync(Arg.Any<string>(), Arg.Any<ShipGoal>(), Arg.Any<CancellationToken>()))
             .Do(call => _activeGoals[call.ArgAt<string>(0)] = call.ArgAt<ShipGoal>(1));
+        _goals.When(goals => goals.ClearActiveGoalAsync(Arg.Any<string>(), Arg.Any<CancellationToken>()))
+            .Do(call => _activeGoals.Remove(call.ArgAt<string>(0)));
         _plans.GetAsync(Arg.Any<CancellationToken>()).Returns(_ => _state);
         _plans.When(plans => plans.UpsertAsync(Arg.Any<ProbeDeploymentPlanState>(), Arg.Any<CancellationToken>()))
             .Do(call => _state = call.Arg<ProbeDeploymentPlanState>());
@@ -325,6 +329,45 @@ public sealed class ProbeDeploymentPlanServiceTests
         _state!.Purchase.Should().Be(ProbePurchaseStatus.EveryMarketHasOne);
         _order.Of(AutomationPlan.ProbeDeployment).Should().Be(PurchaseNeed.None, "nothing after the probes waits for them");
         _state.Systems.Should().ContainSingle().Which.Markets.Select(market => market.ProbeSymbol).Should().Equal("SPECTER-5", "SPECTER-2");
+    }
+
+    [Theory]
+    [InlineData(GoalJumps.RefusedReason)]
+    [InlineData(GoalWarps.RefusedReason)]
+    public async Task AProbeWhoseFlightWasRefused_LosesItsBlockedGoal_ThoughItStaysWhereItIs(string reason)
+    {
+        // B98 (seen on 2026-12-01): SPECTER-12A's jump on to X1-FV72 was refused at X1-HX84's gate, the one market of that
+        // system without a probe. The plan left it there to watch that market, but never touched its goal, which stayed
+        // blocked: CircuitBreakerTripped stayed raised for the rest of the run, and the probe showed as blocked. A refused
+        // flight ends it, and the plan chooses again (docs/HOW_IT_WORKS.md, "A jump"), as the explore plan does.
+        _waypoints.GetBySystemAsync(SystemSymbol, Arg.Any<CancellationToken>()).Returns(
+            [Waypoint(A2, "MOON", 21, 16, shipyard: true), Waypoint(H52, "MOON", -18, 40, shipyard: true)]);
+        LastSeen((A2, 3), (H52, 3));
+        _activeGoals["SPECTER-5"] = new DeployProbeGoal { TargetWaypointSymbol = Kr90K1, Status = GoalStatus.Blocked, StatusReason = reason };
+        Fleet(StartingProbe(), Probe("SPECTER-5", A2));
+
+        await RunAsync();
+
+        _activeGoals.Should().BeEmpty("the refused flight is over, and the probe keeps the market it stands at");
+        _state!.Systems.Should().ContainSingle().Which.Markets.Select(market => market.ProbeSymbol).Should().Equal("SPECTER-5", "SPECTER-2");
+        _log.Kept.Should().Contain($"Probe plan: probe SPECTER-5's flight to X1-KR90-K1 was refused ({reason}) at X1-DC53-A2; the plan chooses again from there.");
+    }
+
+    [Fact]
+    public async Task AProbeTheCircuitBreakerBlocked_KeepsItsBlockedGoal_WhileItStaysWhereItIs()
+    {
+        // A runaway is no refusal: its goal stays blocked for someone to look at (CircuitBreakerTrippedRule), as the explore
+        // plan leaves one.
+        _waypoints.GetBySystemAsync(SystemSymbol, Arg.Any<CancellationToken>()).Returns(
+            [Waypoint(A2, "MOON", 21, 16, shipyard: true), Waypoint(H52, "MOON", -18, 40, shipyard: true)]);
+        LastSeen((A2, 3), (H52, 3));
+        _activeGoals["SPECTER-5"] = new DeployProbeGoal { TargetWaypointSymbol = H52, Status = GoalStatus.Blocked, StatusReason = "runaway" };
+        Fleet(StartingProbe(), Probe("SPECTER-5", A2));
+
+        await RunAsync();
+
+        _activeGoals["SPECTER-5"].Status.Should().Be(GoalStatus.Blocked);
+        await _goals.DidNotReceiveWithAnyArgs().ClearActiveGoalAsync(default!, default);
     }
 
     [Fact]
