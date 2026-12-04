@@ -5,7 +5,7 @@ how many chores are waiting. A pixel cat cheers you on, levels up and collects h
 
 _To understand this, read this file first, then [NOTES.md](NOTES.md) for what was built and what is next._
 
-Status: design agreed 2026-10-28; chore list approved ("I'll tell you when a chore doesn't work and we refine"). Phases 1 and 2 built. Task order changed on 2026-11-17 and again on 2026-11-26 (§3). §8 (maatjes: a second household with a rabbit, cheering, Google/Microsoft sign-in) agreed 2026-11-30; slices 1 to 4 built. §9 (the first maatjes' feedback: "Laat me kiezen", "Was al gedaan", maatjes inviting each other) agreed and built 2026-12-01.
+Status: design agreed 2026-10-28; chore list approved ("I'll tell you when a chore doesn't work and we refine"). Phases 1 and 2 built. Task order changed on 2026-11-17 and again on 2026-11-26 (§3). §8 (maatjes: a second household with a rabbit, cheering, Google/Microsoft sign-in) agreed 2026-11-30; slices 1 to 4 built. §9 (the first maatjes' feedback: "Laat me kiezen", "Was al gedaan", maatjes inviting each other) agreed and built 2026-12-01. §10 (huisgenoten: one list for a shared house) agreed and built 2026-12-01.
 
 ## 1. Decisions so far
 
@@ -465,5 +465,136 @@ Two invited friends started on 2026-12-01 and reported straight away. Answered t
   old name.
 
 Not built, noted: a **shared household** (two accounts on one list, so two people in the same house
-do not both vacuum on the same day). That changes the tenant from the account to a household and
-needs a design of its own.
+do not both vacuum on the same day). Designed in §10.
+
+## 10. Huisgenoten: one list for a shared house (agreed and built 2026-12-01)
+
+The ask (a maatje, 2026-12-01): a friend who lives with her partner would like Kluskat, but then
+"the app has to know those chores are in the same house, so they don't both vacuum on the same day".
+Two accounts, one chore list. The mock is [mock/huishouden.html](mock/huishouden.html) (serve
+`Kluskat/` with `python -m http.server` and open `/mock/huishouden.html`; it uses the real
+`site.css`).
+
+Answered on 2026-12-01:
+
+- **Only the list is shared.** Each keeps their own animal, XP, level, trophies, streak, outfit and
+  skips; a klus counts for whoever tapped Gedaan.
+- **Two people get different klussen.** A klus on one person's screen is held for them for a while;
+  the other gets the next one, unless it is the only one left.
+- **Joining parks your own list.** It stays as it was and comes back if you stop sharing. Your XP,
+  level and trophies come along: they are yours.
+- **Only existing accounts can join.** A household link works like a maatjes link; a brand-new
+  housemate first needs the owner's invite. The owner stays the only door in.
+
+### 10.1 What is shared, what stays yours
+
+| Shared by the household | Yours |
+|---|---|
+| The klussen: list, intervals, sizes, "last done" | Your animal, coat and outfit |
+| Beheer: anyone can add, edit, retire or fix a date | Your completion log, so your XP, level, trophies and streak |
+| Which klus is held for whom (§10.3) | Your skips and "Geen tijd" cap; "Laat me kiezen" |
+| | Your maatjes and cheers |
+
+- A klus done by either of you moves on for both: that is the point.
+- The product rule holds: nobody sees what is left. A housemate sees the list on Beheer (as now)
+  and what the other *did*, never what the other skipped.
+- Housemates are maatjes automatically, so the maatje button, the maatje page and cheering work
+  between them as they do now. "Wat Daan deed" is the maatje page, not a new screen.
+- Trophies keep counting your own completions; "Elke kamer gedaan" counts the rooms of the shared
+  list.
+
+### 10.2 Joining and leaving
+
+- **Inviting**: a "Huisgenoten" card on the profile, below Maatjes: "Nodig een huisgenoot uit" makes
+  a link (one use, 7 days, like the other invites). Anyone may make one; it only works for an
+  account Kluskat already knows. **Two per household for now**: once someone shares your list, the
+  button goes away. The model has no limit, so it can come back.
+- **Following it**: "Noor wil haar lijst met je delen", with both animals and three lines: you do
+  your klussen from one list, so what Noor does you don't have to; your XP, level and trophies stay
+  yours; your own list is kept and comes back if you stop sharing. "Lijst delen" or "Nee, toch
+  niet". Signed out, you sign in first; an unknown account is refused as with a maatjes link.
+- **What joining does**: your account points at Noor's household. Your own list is parked: nothing
+  is moved or changed, it just is not the one you see. Your skips start fresh. You become maatjes if
+  you were not already.
+- **Stopping**: "Stoppen met delen" on the card, with a confirmation ("Je krijgt je eigen lijst terug,
+  zoals je hem achterliet. Wat je op de gedeelde lijst deed, blijft van jou."). The one whose list
+  it is can also say "Daan hoort er niet meer bij"; it has the same effect for Daan. Either way you
+  stay maatjes.
+- **One household at a time**: someone who shares a household (either side) must stop before joining
+  another. A link to your own household says so.
+- **The household's list is its first member's.** That person cannot leave it (they can only see the
+  others off); moving the list to the one who stays would mean moving data, and is left for when it
+  happens.
+- A new account that joins a household right after its welcome has an untouched starter list
+  parked. Harmless; it is there if they ever stop sharing.
+
+### 10.3 Two people, different klussen
+
+- When the klus screen shows a klus in a household of more than one, it is **held** for that person:
+  a small shared record (klus, who, until when). The hold lasts **30 minutes** and ends early on
+  Gedaan, Geen zin, Geen tijd or Was al gedaan.
+- The picker leaves out klussen held for someone else, before it picks. If that leaves nothing, it
+  shows a held klus anyway, with a line under the card: "Noor is hier misschien al mee bezig."
+- "Laat me kiezen" holds the three on screen; a housemate gets the next three.
+- One person alone in their household never writes a hold: the klus screen keeps writing nothing
+  when you only look.
+- Pressing Gedaan on a klus your housemate did in the meantime still counts: both of you did it.
+  Holds make that rare.
+- "Oeps, niet gedaan" only takes back your own completion, and only while nobody did the klus since.
+
+### 10.4 Screens
+
+1. Profile, "Huisgenoten" card: no one yet, with the invite button.
+2. The link made: "Stuur deze link aan wie bij je woont en Kluskat al gebruikt."
+3. The invite page for a household link.
+4. Two phones side by side: Noor and Daan each get a different klus at the same moment.
+5. The last klus left, held for the other: the line under the card.
+6. Profile after joining: the housemate, "Stoppen met delen", and its confirmation.
+
+Everything else (win screen, Klaar voor nu, Beheer, the maatje page) looks as it does now. The
+privacy page gets a line: housemates see the whole shared list and what the other did.
+
+### 10.5 Under the hood
+
+- **Two tenants instead of one.** Today the tenant is the account, for everything. The list
+  (klus streams, `KlusOverzicht`, the new hold document) moves to a **household** tenant; the
+  personal documents (`Voltooiing`, `Sessie`, `Profiel`) stay on the account. `HuidigHuishouden`
+  carries both, and `HuishoudenSessies` opens a list session or a personal session; each store
+  adapter picks one.
+- **Nothing moves.** An account's household id is its own account id until it joins another
+  (`Gebruiker.Huishouden`, empty meaning its own). Every existing row is already in the right place,
+  so slice 1 changes no behaviour and needs no migration.
+- **Invites**: `Uitnodiging` gets a kind (maatje or huisgenoot); existing ones read as maatje.
+  Joining also stores a `Maatschap` when the two are not maatjes yet.
+- **Events stay frozen.** Nothing new on the klus stream: who did a klus is in the personal log,
+  where the game already reads it.
+- **Start-up** stays one pass per account, each on its own list: every list is some account's own
+  (a shared one its first member's, a parked one its owner's), so the owner's seed, the starter
+  top-up and the overview refresh each meet every list once. _As built:_ simpler than first drawn.
+  The starter top-up also refuses to run on a list that is not the account's own, so finishing the
+  welcome after joining never tops up the shared list.
+- **The request** reads the account on every request to learn its list (`HuishoudenKeuze`), not the
+  cookie: a housemate who is seen off loses the shared list at once.
+- **Undo**: `GedaanTerugdraaien` checks that the klus's latest completion is in your own log.
+- The event store stays single-tenant (§8.2); streams are stamped with the household's tenant, so a
+  housemate's append goes through the same household session.
+
+### 10.6 Answered after the mock (2026-12-01)
+
+- **Skips count household-wide for the bonuses.** The klus stream records a skip but not whose, so
+  the Dapperheidsbonus and "Overwinnaar" also count your housemate's skips ("you beat what Daan
+  dodged"). Accepted for now; counting only your own would need a personal record of skips.
+- **A hold lasts 30 minutes**: long enough to do an M klus, short enough that a phone left open does
+  not block anything for long.
+- **Two people per household** is all that is expected for now (§10.2).
+
+### 10.7 Slices
+
+1. **Two tenants**: list and personal sessions, `Gebruiker.Huishouden`, the start-up split. No
+   visible change; the Postgres specs prove each document lands in the right tenant.
+2. **Huisgenoten**: the household link, the invite page, joining (parking the own list, automatic
+   maatjes), stopping and seeing someone off, the profile card, the privacy line.
+3. **Different klussen**: holds, the "misschien al mee bezig" line, undo of your own completion only.
+
+All three were built on 2026-12-01 (NOTES.md, phase 10). The invite page says "… wil een lijst met
+je delen" rather than "haar lijst", and a housemate link makes no account, not even the owner's.

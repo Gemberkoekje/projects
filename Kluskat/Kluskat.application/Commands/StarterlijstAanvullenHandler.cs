@@ -15,6 +15,7 @@ namespace Kluskat.application.Commands;
 /// way. Topping up is the repair, at the welcome and at every start until the list is complete.
 /// </remarks>
 public sealed class StarterlijstAanvullenHandler(
+    HuidigHuishouden huishouden,
     IKlusRepository repository,
     IKlusOverzichtStore overzichten,
     IProfielStore profielen,
@@ -26,6 +27,7 @@ public sealed class StarterlijstAanvullenHandler(
     /// </summary>
     private static readonly SemaphoreSlim EenTegelijk = new SemaphoreSlim(1, 1);
 
+    private readonly HuidigHuishouden huishouden = huishouden ?? throw new ArgumentNullException(nameof(huishouden));
     private readonly IKlusRepository repository = repository ?? throw new ArgumentNullException(nameof(repository));
     private readonly IKlusOverzichtStore overzichten = overzichten ?? throw new ArgumentNullException(nameof(overzichten));
     private readonly IProfielStore profielen = profielen ?? throw new ArgumentNullException(nameof(profielen));
@@ -57,6 +59,14 @@ public sealed class StarterlijstAanvullenHandler(
 
     private async Task<Result> OnderSlotAsync(StarterlijstAanvullen command, CancellationToken cancellationToken)
     {
+        // Only ever an account's own list: one who shares a housemate's (and finishes the welcome
+        // only then) must not top up the shared list with its own starter list.
+        if (!huishouden.IsEigenLijst)
+        {
+            logger.LogInformation("Starterlijst overgeslagen: {GebruikerId} deelt de lijst van {Lijst}.", huishouden.Gebruiker, huishouden.Lijst);
+            return Result.OK;
+        }
+
         if ((await profielen.LadenAsync(cancellationToken)).StarterlijstToegepast)
         {
             return Result.OK;

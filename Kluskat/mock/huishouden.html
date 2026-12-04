@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kluskat huisgenoten mock</title>
+<link rel="stylesheet" href="../Kluskat.WebApp/wwwroot/css/site.css">
+<style>
+    body { display: block; padding: 24px 16px 48px; }
+    .uitleg { max-width: 1520px; margin: 0 auto 20px; }
+    .uitleg h1 { font-size: 26px; font-weight: 900; }
+    .uitleg p { margin: 6px 0 0; color: var(--zacht); }
+    .telefoons { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; max-width: 1560px; margin: 0 auto; }
+    .stuk { width: 360px; max-width: 100%; }
+    .stuk.dubbel { width: 744px; }
+    .stuk.dubbel .paar { display: flex; gap: 24px; }
+    .stuk.dubbel .telefoon { flex: 1; }
+    .stuk > h2 { font-size: 15px; font-weight: 900; margin: 0 0 4px; }
+    .stuk > p { margin: 0 0 10px; font-size: 14px; color: var(--zacht); min-height: 40px; }
+    .naam-onder { text-align: center; font-size: 13px; font-weight: 800; color: var(--zacht); margin: 6px 0 0; }
+    .telefoon { border: 3px solid var(--rand); border-radius: 34px; background: var(--bg); padding: 18px 16px; height: 680px; overflow: hidden; }
+    .telefoon .scherm { min-height: 100%; max-width: none; gap: 14px; }
+    .telefoon .scherm.boven { justify-content: flex-start; }
+    .kat-plek .kat { width: 120px; }
+    .klein-profiel { display: flex; align-items: center; gap: 12px; }
+    .klein-profiel .kat { width: 78px; }
+    .klein-profiel h1 { font-size: 22px; font-weight: 900; }
+    .klein-profiel p { margin: 0; color: var(--zacht); font-size: 14px; }
+    .kaart h2 { font-size: 19px; font-weight: 900; margin-bottom: 6px; }
+    .kaart > p { margin: 0 0 12px; color: var(--zacht); font-size: 15px; }
+    .link-veld { font-size: 14px; padding: 10px 12px; margin-bottom: 10px; }
+    .kaart .knoppen-rij .knop, .kaart .knop { font-size: 16px; padding: 12px; }
+    .maatje-regel .kopje { width: 34px; }
+    .stip-regel { font-size: 14px; color: var(--zacht); margin: 8px 0 0; }
+    .titel { text-align: center; }
+    .titel h1 { font-size: 24px; font-weight: 900; }
+    .titel p { margin: 4px 0 0; color: var(--zacht); }
+    .duo { display: flex; justify-content: center; gap: 8px; }
+    .duo .kat { width: 110px; }
+    .belofte { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 15px; }
+    .belofte li { display: flex; gap: 10px; align-items: flex-start; }
+    .belofte .pictogram { width: 20px; flex: none; margin-top: 2px; }
+    .klusnaam { font-size: 24px; }
+    .bezig { margin: -4px 0 0; text-align: center; font-size: 14px; color: var(--zacht); }
+    .vraag h2 { font-size: 20px; }
+    .knop-gevaar { font-size: 16px; padding: 12px; }
+</style>
+<script src="sprites.js"></script>
+</head>
+<body>
+
+<div class="uitleg">
+    <h1>Kluskat: huisgenoten, één lijst voor een gedeeld huis</h1>
+    <p>Mock, 1 december 2026 (DESIGN.md §10). Echte Kluskat-CSS. Noor heeft een bruin konijn, Daan een grijze kat; Daan gebruikte Kluskat al met een eigen lijst. Winscherm, Klaar voor nu, Beheer en de maatjespagina blijven zoals ze zijn.</p>
+</div>
+
+<div class="telefoons">
+
+    <section class="stuk">
+        <h2>1 · Noors profiel: een huisgenoot uitnodigen</h2>
+        <p>Een nieuwe kaart onder Maatjes, voor iedereen. Nog niemand uitgenodigd.</p>
+        <div class="telefoon"><main class="scherm boven">
+            <a class="tekstknop" style="text-align:left;margin:0;padding:0">← terug naar je klus</a>
+            <section class="kaart klein-profiel">
+                <span data-dier="konijn zit volwassen strikje - bruin"></span>
+                <div><h1>Level 6</h1><p>540 XP · 31 klussen</p></div>
+            </section>
+            <section class="kaart"><h2>Maatjes</h2><p>…</p></section>
+            <section class="kaart">
+                <h2>Huisgenoten</h2>
+                <p>Woon je samen met iemand die ook Kluskat gebruikt? Deel je lijst: wat de een doet, hoeft de ander niet meer. Ieder houdt zijn eigen dier, XP en trofeeën.</p>
+                <a class="knop knop-zacht">Nodig een huisgenoot uit</a>
+            </section>
+        </main></div>
+    </section>
+
+    <section class="stuk">
+        <h2>2 · De link is gemaakt</h2>
+        <p>Zoals de andere uitnodigingen: één keer, een week. Hij werkt alleen voor wie Kluskat al gebruikt.</p>
+        <div class="telefoon"><main class="scherm boven">
+            <a class="tekstknop" style="text-align:left;margin:0;padding:0">← terug naar je klus</a>
+            <section class="kaart klein-profiel">
+                <span data-dier="konijn zit volwassen strikje - bruin"></span>
+                <div><h1>Level 6</h1><p>540 XP · 31 klussen</p></div>
+            </section>
+            <section class="kaart">
+                <h2>Huisgenoten</h2>
+                <p>Stuur deze link aan wie bij je woont en Kluskat al gebruikt. Hij werkt één keer, tot dinsdag 8 december.</p>
+                <input class="link-veld" readonly value="https://kluskat.gemberkoekje.nl/Uitnodiging/Hk3vP0aQ7m">
+                <div class="knoppen-rij"><a class="knop knop-zacht">Kopiëren</a><a class="knop knop-hoofd">Delen</a></div>
+                <p class="stip-regel">Toch niet? <a class="tekstknop inline">Intrekken</a></p>
+            </section>
+        </main></div>
+    </section>
+
+    <section class="stuk">
+        <h2>3 · Daan opent de link</h2>
+        <p>Hij is al aangemeld (anders eerst inloggen). Drie regels zeggen wat er gebeurt; niets gebeurt tot hij kiest.</p>
+        <div class="telefoon"><main class="scherm">
+            <div class="duo">
+                <span data-dier="konijn zit volwassen strikje - bruin"></span>
+                <span data-dier="kat zit volwassen bril - grijs"></span>
+            </div>
+            <div class="titel">
+                <h1>Noor wil haar lijst met je delen</h1>
+            </div>
+            <section class="kaart">
+                <ul class="belofte">
+                    <li><span data-picto="duim"></span><span>Jullie doen je klusjes van één lijst. Wat Noor doet, hoef jij niet meer.</span></li>
+                    <li><span data-picto="ster"></span><span>Je XP, level en trofeeën blijven van jou.</span></li>
+                    <li><span data-picto="hart"></span><span>Je eigen lijst bewaren we. Stop je met delen, dan krijg je hem terug.</span></li>
+                </ul>
+            </section>
+            <div class="knoppen">
+                <a class="knop knop-hoofd">Lijst delen</a>
+                <a class="tekstknop">Nee, toch niet</a>
+            </div>
+        </main></div>
+    </section>
+
+    <section class="stuk dubbel">
+        <h2>4 · Tegelijk aan de slag</h2>
+        <p>Noor en Daan openen de app op hetzelfde moment. De klus op Noors scherm wordt een half uur voor haar vastgehouden, dus Daan krijgt de volgende. Ze zien elkaar in de maatjesknop.</p>
+        <div class="paar">
+            <div>
+                <div class="telefoon"><main class="scherm">
+                    <header class="balk">
+                        <a class="niveau"><span class="niveau-getal">Lv 6</span><span class="xp-balk klein"><span style="width:40%"></span></span></a>
+                        <div class="balk-rechts"><a class="maatje-knop"><span data-dier="kat zit volwassen - kop grijs"></span><span>Daan</span></a></div>
+                    </header>
+                    <div class="kat-plek"><p class="tekstballon">Even doen, dan is het klaar.</p><span data-dier="konijn zit volwassen strikje - bruin"></span></div>
+                    <section class="kaart klus">
+                        <p class="ruimte">Woonkamer</p>
+                        <h1 class="klusnaam">Stofzuigen</h1>
+                        <p class="chips"><span class="chip chip-klein">± 5 min</span></p>
+                    </section>
+                    <div class="knoppen">
+                        <a class="knop knop-hoofd">Gedaan!</a>
+                        <div class="knoppen-rij"><a class="knop knop-zacht">Geen zin</a><a class="knop knop-zacht">Geen tijd</a></div>
+                        <a class="tekstknop">Was al gedaan</a>
+                    </div>
+                </main></div>
+                <p class="naam-onder">Noor</p>
+            </div>
+            <div>
+                <div class="telefoon"><main class="scherm">
+                    <header class="balk">
+                        <a class="niveau"><span class="niveau-getal">Lv 9</span><span class="xp-balk klein"><span style="width:70%"></span></span></a>
+                        <div class="balk-rechts"><a class="maatje-knop"><span data-dier="konijn zit volwassen - kop bruin"></span><span>Noor</span></a></div>
+                    </header>
+                    <div class="kat-plek"><p class="tekstballon">Jij kan dit.</p><span data-dier="kat zit volwassen bril - grijs"></span></div>
+                    <section class="kaart klus">
+                        <p class="ruimte">Toilet</p>
+                        <h1 class="klusnaam">WC schoonmaken</h1>
+                        <p class="chips"><span class="chip chip-klein">± 5 min</span></p>
+                    </section>
+                    <div class="knoppen">
+                        <a class="knop knop-hoofd">Gedaan!</a>
+                        <div class="knoppen-rij"><a class="knop knop-zacht">Geen zin</a><a class="knop knop-zacht">Geen tijd</a></div>
+                        <a class="tekstknop">Was al gedaan</a>
+                    </div>
+                </main></div>
+                <p class="naam-onder">Daan</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="stuk">
+        <h2>5 · De laatste klus</h2>
+        <p>Is er niets anders meer, dan krijgt Daan toch de klus die voor Noor wordt vastgehouden, met één regel eronder.</p>
+        <div class="telefoon"><main class="scherm">
+            <header class="balk">
+                <a class="niveau"><span class="niveau-getal">Lv 9</span><span class="xp-balk klein"><span style="width:70%"></span></span></a>
+                <div class="balk-rechts"><a class="maatje-knop"><span data-dier="konijn zit volwassen - kop bruin"></span><span>Noor</span></a></div>
+            </header>
+            <div class="kat-plek"><p class="tekstballon">Jij kan dit.</p><span data-dier="kat zit volwassen bril - grijs"></span></div>
+            <section class="kaart klus">
+                <p class="ruimte">Woonkamer</p>
+                <h1 class="klusnaam">Stofzuigen</h1>
+                <p class="chips"><span class="chip chip-klein">± 5 min</span></p>
+            </section>
+            <p class="bezig">Noor is hier misschien al mee bezig.</p>
+            <div class="knoppen">
+                <a class="knop knop-hoofd">Gedaan!</a>
+                <div class="knoppen-rij"><a class="knop knop-zacht">Geen zin</a><a class="knop knop-zacht">Geen tijd</a></div>
+                <a class="tekstknop">Was al gedaan</a>
+            </div>
+        </main></div>
+    </section>
+
+    <section class="stuk">
+        <h2>6 · Daans profiel na het delen</h2>
+        <p>Zijn eigen lijst staat geparkeerd. Zijn level en trofeeën zijn gewoon van hem.</p>
+        <div class="telefoon"><main class="scherm boven">
+            <a class="tekstknop" style="text-align:left;margin:0;padding:0">← terug naar je klus</a>
+            <section class="kaart klein-profiel">
+                <span data-dier="kat zit volwassen bril - grijs"></span>
+                <div><h1>Level 9</h1><p>1020 XP · 58 klussen</p></div>
+            </section>
+            <section class="kaart">
+                <h2>Huisgenoten</h2>
+                <div class="maatje-regel">
+                    <span data-dier="konijn zit volwassen - kop bruin"></span>
+                    <div><strong>Noor</strong><small>jullie delen haar lijst · sinds dinsdag 1 december</small></div>
+                </div>
+                <p class="stip-regel">Je eigen lijst bewaren we tot je stopt met delen.</p>
+                <a class="tekstknop" style="margin-top:6px">Stoppen met delen</a>
+            </section>
+        </main></div>
+    </section>
+
+    <section class="stuk">
+        <h2>7 · Stoppen met delen</h2>
+        <p>Eén bevestiging. Daarna ziet Daan zijn eigen lijst weer; Noor en hij blijven maatjes.</p>
+        <div class="telefoon"><main class="scherm">
+            <div class="kat-plek"><span data-dier="kat zit volwassen bril - grijs"></span></div>
+            <section class="kaart vraag">
+                <h2>Stoppen met delen?</h2>
+                <p>Je krijgt je eigen lijst terug, zoals je hem achterliet. Wat je op de gedeelde lijst deed, blijft van jou: je XP, level en trofeeën.</p>
+                <div class="knoppen">
+                    <a class="knop knop-gevaar">Stoppen met delen</a>
+                    <a class="knop knop-zacht">Toch niet</a>
+                </div>
+            </section>
+        </main></div>
+    </section>
+
+    <section class="stuk">
+        <h2>8 · Noors profiel met een huisgenoot</h2>
+        <p>Het is haar lijst: zij kan niet weggaan, wel iemand uitzwaaien. Twee per huis, dus geen uitnodigknop meer.</p>
+        <div class="telefoon"><main class="scherm boven">
+            <a class="tekstknop" style="text-align:left;margin:0;padding:0">← terug naar je klus</a>
+            <section class="kaart klein-profiel">
+                <span data-dier="konijn zit volwassen strikje - bruin"></span>
+                <div><h1>Level 6</h1><p>540 XP · 31 klussen</p></div>
+            </section>
+            <section class="kaart">
+                <h2>Huisgenoten</h2>
+                <div class="maatje-regel">
+                    <span data-dier="kat zit volwassen - kop grijs"></span>
+                    <div><strong>Daan</strong><small>deelt je lijst · sinds dinsdag 1 december</small></div>
+                </div>
+                <a class="tekstknop" style="margin-top:10px">Daan hoort er niet meer bij</a>
+            </section>
+        </main></div>
+    </section>
+
+</div>
+
+</body>
+</html>

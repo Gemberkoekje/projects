@@ -66,6 +66,10 @@
                         <span class="chip chip-vooruit">vooruitwerken</span>
                     }
                 </p>
+                @if (!string.IsNullOrEmpty(optie.BezigDoor))
+                {
+                    <p class="bezig">@optie.BezigDoor is hier misschien al mee bezig.</p>
+                }
                 <form method="post" asp-page-handler="Gedaan" asp-route-id="@optie.Klus.Id">
                     <button type="submit" class="knop knop-hoofd">Gedaan!</button>
                 </form>
@@ -110,6 +114,11 @@ else if (keuze.Uitkomst == KeuzeUitkomst.Klus)
             }
         </p>
     </section>
+
+    @if (!string.IsNullOrEmpty(keuze.BezigDoor))
+    {
+        <p class="bezig">@keuze.BezigDoor is hier misschien al mee bezig.</p>
+    }
 
     <div class="knoppen">
         <form method="post" asp-page-handler="Gedaan" asp-route-id="@klus.Id">

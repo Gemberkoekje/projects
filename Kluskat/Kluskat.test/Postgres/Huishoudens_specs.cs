@@ -49,6 +49,63 @@ public sealed class Huishoudens_specs : IAsyncDisposable
     }
 
     [Test]
+    public async Task a_housemate_works_on_the_shared_list_and_keeps_their_own_documents()
+    {
+        using var store = DocumentStore.For(o => MartenOpties.Instellen(o, NieuweDatabase()));
+        var noor = GebruikerId.Next();
+        var daan = GebruikerId.Next();
+        var gedeeld = await ToevoegenAsync(store, noor);
+        var geparkeerd = await ToevoegenAsync(store, daan);
+        var daanBijNoor = Sessies(store, daan, noor);
+
+        (await new MartenKlusOverzichtStore(daanBijNoor).ActieveAsync()).Select(k => k.KlusId).Should().Equal(gedeeld);
+        var klus = await Repository(daanBijNoor).LadenAsync(gedeeld);
+        (await Repository(daanBijNoor).OpslaanAsync(klus.Value.Gedaan(Nu, viaBeheer: false).Value)).IsValid.Should().BeTrue("a housemate's Gedaan lands on the shared stream");
+        await new MartenVoltooiingStore(daanBijNoor).ToevoegenAsync(Voltooid(Nu));
+        await new MartenProfielStore(daanBijNoor).OpslaanAsync(new Profiel { Accessoire = Accessoire.Bril });
+
+        (await Overzichten(store, noor).ActieveAsync()).Single().KeerGedaan.Should().Be(1, "Noor sees the klus move on");
+        (await new MartenVoltooiingStore(Sessies(store, noor)).AlleAsync()).Should().BeEmpty("the completion is Daan's");
+        (await new MartenVoltooiingStore(Sessies(store, daan)).AlleAsync()).Should().ContainSingle();
+        (await new MartenProfielStore(Sessies(store, daan)).LadenAsync()).Accessoire.Should().Be(Accessoire.Bril);
+        (await Overzichten(store, daan).ActieveAsync()).Select(k => k.KlusId).Should().Equal([geparkeerd], "Daan's own list waits, untouched");
+    }
+
+    [Test]
+    public async Task holds_live_on_the_shared_list_and_are_replaced_per_person()
+    {
+        using var store = DocumentStore.For(o => MartenOpties.Instellen(o, NieuweDatabase()));
+        var noor = GebruikerId.Next();
+        var daan = GebruikerId.Next();
+        var vanNoor = new MartenVasthoudingStore(Sessies(store, noor));
+        var vanDaan = new MartenVasthoudingStore(Sessies(store, daan, noor));
+        Vasthouding Houd(GebruikerId door) => new Vasthouding { Id = Guid.NewGuid(), Door = (Guid)(Uuid)door, Tot = Nu.AddMinutes(30) };
+
+        await vanNoor.VervangenAsync(noor, [Houd(noor)]);
+        await vanDaan.VervangenAsync(daan, [Houd(daan), Houd(daan)]);
+        await vanDaan.VervangenAsync(daan, [Houd(daan)]);
+
+        (await vanNoor.AlleAsync()).Should().HaveCount(2, "one of Noor's, and Daan's latest one");
+        await vanDaan.VervangenAsync(daan, []);
+        (await vanNoor.AlleAsync()).Should().ContainSingle().Which.Door.Should().Be((Guid)(Uuid)noor);
+        (await new MartenVasthoudingStore(Sessies(store, daan)).AlleAsync()).Should().BeEmpty("Daan's own list holds nothing");
+    }
+
+    [Test]
+    public async Task accounts_are_found_by_the_list_they_share()
+    {
+        using var store = DocumentStore.For(o => MartenOpties.Instellen(o, NieuweDatabase()));
+        var gebruikers = new MartenGebruikerStore(store);
+        var noor = new Gebruiker { Id = Guid.NewGuid(), Naam = "Noor" };
+        var daan = new Gebruiker { Id = Guid.NewGuid(), Naam = "Daan", Huishouden = noor.Id, HuishoudenSinds = Nu };
+        await gebruikers.OpslaanAsync(noor);
+        await gebruikers.OpslaanAsync(daan);
+
+        (await gebruikers.OpLijstAsync(noor.GebruikerId)).Should().ContainSingle().Which.Lijst.Should().Be(noor.GebruikerId);
+        (await gebruikers.OpLijstAsync(daan.GebruikerId)).Should().BeEmpty();
+    }
+
+    [Test]
     public async Task an_append_to_another_households_stream_is_refused()
     {
         using var store = DocumentStore.For(o => MartenOpties.Instellen(o, NieuweDatabase()));
@@ -214,9 +271,12 @@ public sealed class Huishoudens_specs : IAsyncDisposable
     }
 
     private static HuishoudenSessies Sessies(IDocumentStore store, GebruikerId gebruiker)
+        => Sessies(store, gebruiker, gebruiker);
+
+    private static HuishoudenSessies Sessies(IDocumentStore store, GebruikerId gebruiker, GebruikerId lijst)
     {
         var huishouden = new HuidigHuishouden();
-        huishouden.Kiezen(gebruiker);
+        huishouden.Kiezen(gebruiker, lijst);
         return new HuishoudenSessies(store, huishouden);
     }
 
@@ -224,10 +284,10 @@ public sealed class Huishoudens_specs : IAsyncDisposable
         => new MartenKlusOverzichtStore(Sessies(store, gebruiker));
 
     private static MartenKlusRepository Repository(IDocumentStore store, GebruikerId gebruiker)
-    {
-        var sessies = Sessies(store, gebruiker);
-        return new MartenKlusRepository(new KlusRepository(new MartenEventStore(sessies)), sessies, NullLogger<MartenKlusRepository>.Instance);
-    }
+        => Repository(Sessies(store, gebruiker));
+
+    private static MartenKlusRepository Repository(HuishoudenSessies sessies)
+        => new MartenKlusRepository(new KlusRepository(new MartenEventStore(sessies)), sessies, NullLogger<MartenKlusRepository>.Instance);
 
     private static async Task<KlusId> ToevoegenAsync(IDocumentStore store, GebruikerId gebruiker)
     {

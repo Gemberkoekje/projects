@@ -1,0 +1,34 @@
+@page "{id:guid}"
+@model DelenStoppenModel
+@{
+    ViewData["Title"] = "Stoppen met delen · Kluskat";
+    var naam = Model.Huisgenoot.Naam;
+}
+
+<div class="kat-plek">
+    @if (Model.DeeltLijstVanAnder)
+    {
+        @DierSprite.Html(Aanmelding.Dier(User), KatHouding.Zit, vacht: Aanmelding.Vacht(User))
+    }
+    else
+    {
+        @DierSprite.Html(Model.Huisgenoot.Dier, KatHouding.Zit, vacht: Model.Huisgenoot.Vacht)
+    }
+</div>
+
+<section class="kaart vraag">
+    @if (Model.DeeltLijstVanAnder)
+    {
+        <h1>Stoppen met delen?</h1>
+        <p>Je krijgt je eigen lijst terug, zoals je hem achterliet. Wat je op de lijst van @naam deed, blijft van jou: je XP, level en trofeeën. Jullie blijven maatjes.</p>
+    }
+    else
+    {
+        <h1>@naam hoort er niet meer bij?</h1>
+        <p>@naam gaat terug naar de eigen lijst, zoals die was. Wat @naam op jouw lijst deed, telt gewoon mee voor @naam. Jullie blijven maatjes.</p>
+    }
+    <form method="post" asp-route-id="@Model.Huisgenoot.Id" class="knoppen">
+        <button type="submit" class="knop knop-gevaar">@(Model.DeeltLijstVanAnder ? "Stoppen met delen" : $"{naam} hoort er niet meer bij")</button>
+        <a class="knop knop-zacht" asp-page="/Profiel">Toch niet</a>
+    </form>
+</section>

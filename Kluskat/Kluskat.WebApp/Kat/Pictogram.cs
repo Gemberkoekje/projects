@@ -65,6 +65,19 @@ internal static class Pictogram
             "..ooo..",
         ]);
 
+    /// <summary>A thumb up, for "one list, so less to do" on the housemate invite.</summary>
+    internal static IHtmlContent Duim => Html(
+        "duim",
+        [
+            "..oo...",
+            "..oyo..",
+            ".ooyooo",
+            "oyyyyyo",
+            "oyyyyyo",
+            "oyyyyyo",
+            ".ooooo.",
+        ]);
+
     /// <summary>The "Lief" sticker: a heart.</summary>
     internal static IHtmlContent Hart => Html(
         "hart",

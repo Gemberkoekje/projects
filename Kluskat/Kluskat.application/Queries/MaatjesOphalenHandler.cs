@@ -42,7 +42,7 @@ public sealed class MaatjesOphalenHandler(
         }
 
         var nu = Clock.UtcNow();
-        var open = (await uitnodigingen.VanAsync(huishouden.Gebruiker, cancellationToken)).FirstOrDefault(u => u.Status(nu) == UitnodigingStatus.Open);
+        var open = (await uitnodigingen.VanAsync(huishouden.Gebruiker, cancellationToken)).FirstOrDefault(u => !u.Huisgenoot && u.Status(nu) == UitnodigingStatus.Open);
 
         return new Maatjesoverzicht
         {

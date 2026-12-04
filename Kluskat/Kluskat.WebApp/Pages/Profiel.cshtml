@@ -91,6 +91,52 @@
     }
 </section>
 
+@{
+    var huis = Model.Huisgenoten;
+}
+<section class="kaart huisgenoten">
+    <h2>Huisgenoten</h2>
+    @foreach (var huisgenoot in huis.Huisgenoten)
+    {
+        <div class="maatje-regel">
+            @DierSprite.Kopje(huisgenoot.Dier, huisgenoot.Vacht)
+            <div>
+                <strong>@huisgenoot.Naam</strong>
+                <small>@(huis.DeeltLijstVanAnder ? $"jullie delen de lijst van {huisgenoot.Naam}" : "deelt je lijst") · sinds @Weergave.DatumLang(huisgenoot.Sinds)</small>
+            </div>
+        </div>
+        @if (huis.DeeltLijstVanAnder)
+        {
+            <p class="hint links">Je eigen lijst bewaren we tot je stopt met delen.</p>
+            <a class="tekstknop" asp-page="/DelenStoppen" asp-route-id="@huisgenoot.Id">Stoppen met delen</a>
+        }
+        else
+        {
+            <a class="tekstknop" asp-page="/DelenStoppen" asp-route-id="@huisgenoot.Id">@huisgenoot.Naam hoort er niet meer bij</a>
+        }
+    }
+    @if (huis.KanUitnodigen && huis.HeeftOpenUitnodiging)
+    {
+        <p>Stuur deze link aan wie bij je woont en Kluskat al gebruikt. Hij werkt één keer, tot @Weergave.DatumLang(huis.OpenUitnodiging.VerlooptOp).</p>
+        <input id="huisgenoot-link" class="link-veld" type="url" readonly value="@Model.HuisgenootLink" aria-label="Link voor je huisgenoot" />
+        <div class="knoppen-rij deelknoppen">
+            <button type="button" class="knop knop-zacht" data-kopieer="huisgenoot-link">Kopiëren</button>
+            <button type="button" class="knop knop-hoofd" data-deel="huisgenoot-link" hidden>Delen</button>
+        </div>
+        <form method="post" asp-page-handler="Intrekken" class="hint links">
+            <input type="hidden" name="token" value="@huis.OpenUitnodiging.Id" />
+            Toch niet? <button type="submit" class="tekstknop inline">Intrekken</button>
+        </form>
+    }
+    else if (huis.KanUitnodigen)
+    {
+        <p>Woon je samen met iemand die ook Kluskat gebruikt? Deel je lijst: wat de een doet, hoeft de ander niet meer. Ieder houdt een eigen dier, XP en trofeeën.</p>
+        <form method="post" asp-page-handler="HuisgenootUitnodigen">
+            <button type="submit" class="knop knop-zacht">Nodig een huisgenoot uit</button>
+        </form>
+    }
+</section>
+
 <section class="kaart">
     <h2>Je klussen</h2>
     <p>Kluskat geeft je één klus tegelijk. Wil je liever zelf kiezen wat bij je zin en energie past? Dan zie je er drie, van klein naar groot.</p>

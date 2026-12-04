@@ -105,7 +105,12 @@ public sealed class Maatjes_specs
     {
         using var klok = Clock.SetTimeForCurrentContext(() => Nu);
         var uitnodiging = (await MakenAsync(eigenaar)).Value;
-        var aannemen = new UitnodigingAannemenHandler(Huishouden(sanne), gebruikers, uitnodigingen, Uitnodigingen());
+        var aannemen = new UitnodigingAannemenHandler(
+            Huishouden(sanne),
+            gebruikers,
+            uitnodigingen,
+            Uitnodigingen(),
+            new Huisgenoten(Huishouden(sanne), gebruikers, uitnodigingen, maatschappen, new InMemorySessieStore(), new InMemoryVasthoudingStore(), NullLogger<Huisgenoten>.Instance));
 
         var eerste = await aannemen.HandleAsync(new UitnodigingAannemen { Token = uitnodiging.Id });
         var tweede = await aannemen.HandleAsync(new UitnodigingAannemen { Token = uitnodiging.Id });

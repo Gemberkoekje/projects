@@ -44,7 +44,9 @@ public sealed class OverwinningOphalenHandler(IKlusOverzichtStore overzichten, I
 
         return Result.For(new Overwinning
         {
-            Klus = klus.Value,
+            // "Oeps, niet gedaan" only while this Gedaan is still the klus's latest: a housemate may
+            // have done it since.
+            Klus = klus.Value with { KanTerugdraaien = klus.Value.KanTerugdraaien && klus.Value.LaatstGedaan == deze.Op },
             Beloning = beloning,
             Accessoire = gegevens.Draagt(beloning.Na),
         });

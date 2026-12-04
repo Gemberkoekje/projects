@@ -604,7 +604,7 @@ a link lets in)._
 
 ### The bug
 
-Lindy's starter list held exactly the first 16 of the 27 klussen in `starterlijst.json` (Keuken,
+The first maatje's starter list held exactly the first 16 of the 27 klussen in `starterlijst.json` (Keuken,
 Badkamer, Toilet, Woonkamer: Stofzuigen); the rest was missing, not retired. The seed saves one stream
 per klus with the request's cancellation token, and a refused klus only logs and goes on, so only a
 cancellation or an exception stops it halfway. A second tap on "Beginnen" (27 saves take seconds on
@@ -615,14 +615,14 @@ skips the seed because the list is no longer empty. Not confirmed from the pod l
 ### Verification
 
 Build clean, 177 specs (Postgres ones through Docker). End to end against a throwaway Postgres
-(Development sign-in): the owner invites Lindy and Ceri; Lindy makes a maatjes link; a stranger is
-refused through it; Ceri, signed in, takes it and now sees the owner and Lindy. "Was al gedaan" moves
+(Development sign-in): the owner invites two accounts; the first makes a maatjes link; a stranger is
+refused through it; the second, signed in, takes it and now sees the owner and the first. "Was al gedaan" moves
 on with the message; the win screen and "Klaar voor nu" show the bar, and the maatjes button leads
 on. "Laat me kiezen" shows three cards (S, M, M when no L is due); "Andere klussen" skipped all due
-klussen and showed "Dat was het voor nu". The repair rehearsal: Lindy's household cut back to the
+klussen and showed "Dat was het voor nu". The repair rehearsal: the first one's household cut back to the
 first 16 (streams, events and overviews deleted, the mark cleared), her own Slaapkamer klussen added
 on Beheer (Afstoffen, Beddengoed verschonen, Stofzuigen), restart: "9 klussen toegevoegd, 18 waren er
-al"; her own two were not doubled, Matras keren came back; Ceri's complete list was untouched.
+al"; her own two were not doubled, Matras keren came back; the second one's complete list was untouched.
 
 ### Decisions
 
@@ -660,3 +660,83 @@ al"; her own two were not doubled, Matras keren came back; Ceri's complete list 
 | `Kluskat.WebApp/Pages/Shared/_Bovenbalk.cshtml`, `Bovenbalk.cs` | The shared top bar |
 | `Kluskat.WebApp/Pages/Index.cshtml(.cs)`, `Gedaan.*`, `Klaar.*`, `Profiel.*`, `Uitnodiging.cshtml`, `Welkom.cshtml.cs` | The screens |
 | `Kluskat.WebApp/Program.cs` | The start-up top-up |
+
+## Phase 10 — huisgenoten: one list for a shared house (2026-12-01)
+
+_Start with DESIGN.md §10, then `Kluskat.infrastructure/MartenDb/HuishoudenSessies.cs` (list and
+personal tenants), `Kluskat.application/Gebruikers/Huisgenoten.cs` (joining and stopping) and
+`Kiezen/KlusKiezer.cs` (holds)._
+
+### What shipped
+
+- **Two tenants.** `HuidigHuishouden` carries the account and the list it uses
+  (`Gebruiker.Huishouden`, empty for its own). `HuishoudenSessies` opens list sessions (klus streams,
+  `KlusOverzicht`, `Vasthouding`) on the list's tenant and personal sessions (`Voltooiing`, `Sessie`,
+  `Profiel`) on the account's. For an account on its own list both are its own id, where every row
+  already was: no migration. The web app picks the list per request from the account
+  (`HuishoudenKeuze`), so seeing someone off works at once.
+- **Huisgenoten** on the profile: "Nodig een huisgenoot uit" makes a housemate link (one use, a
+  week; only for existing accounts, not even the owner's makes an account). The invite page asks
+  "… wil een lijst met je delen" with three lines and "Lijst delen" / "Nee, toch niet"; signed out,
+  you sign in through it and land back on it, and nothing is shared before the choice. Joining parks
+  your own list, makes you maatjes if you were not, and clears your skips. Two per household: the
+  invite button goes once someone shares. "Stoppen met delen" / "… hoort er niet meer bij" lead to a
+  confirmation page (`/DelenStoppen/{id}`); either way the one who shared gets their own list back
+  and the two stay maatjes.
+- **Different klussen.** What the klus screen shows on a shared list is held for 30 minutes for the
+  one looking (`Vasthouding`, one per klus, in the list's tenant); looking again replaces the holds,
+  Gedaan lets go. The picker passes over klussen held for the housemate and only offers one when
+  nothing else is left, with "Noor is hier misschien al mee bezig." Someone alone on a list writes no
+  holds. Stopping takes the leaver's holds with it.
+- **Undo of your own Gedaan only**, and only while it is still the klus's latest: the handler checks
+  your own log, and the win screen hides "Oeps, niet gedaan" otherwise.
+- The starter top-up only ever runs on an account's own list. The privacy page says what housemates
+  see. A pixel thumb (`Pictogram.Duim`) for the invite page.
+- 207 specs (29 new): the split on Postgres (a housemate writes to the shared list and keeps their
+  own log, profile and parked list; accounts found by list; holds per person on the shared list),
+  housemate links, joining and its refusals (full house, already sharing, own link, unknown account,
+  sign-in shares nothing), stopping from either side, the card, the picker around holds, two people
+  getting different klussen, a hold wearing off, nothing held when alone, a Gedaan moving the klus
+  for both, and undo of your own only.
+
+### Verification
+
+Build clean, 207 specs (Postgres through Docker). End to end against a throwaway Postgres
+(Development sign-in, phone width): the owner invites two accounts; the second adds a klus of its
+own (28); the first makes a housemate link; the second opens it signed out, signs in through it and
+lands back on it with its own 28 still; "Lijst delen" shows the first one's 27; no second housemate
+link is offered; they are maatjes. Looking at once, they got different klussen; after skipping the
+rest, the second got the first one's held klus with the "misschien al mee bezig" line, did it, the
+win screen offered the undo, and the klus moved on for the first. "Stoppen met delen" brought the
+second one's own 28 back, its own klus included, and the first could invite again.
+
+### Decisions
+
+- **Start-up did not need to walk households.** Every list is one account's own, so the existing
+  per-account pass, each on its own list, seeds, tops up and refreshes every list once (shared and
+  parked ones alike).
+- **The list is read from the account per request**, one primary-key load, rather than from a
+  cookie claim that a seen-off housemate would keep.
+- **Holds are written by the page** after the (read-only) picker query, and only for klussen not held
+  by someone else, so a fallback never steals the housemate's hold.
+- **Skips stay household-wide for the bonuses** (agreed): the stream does not say who skipped.
+
+### Gotchas
+
+- Sonar S3776 (cognitive complexity) counts the whole top-level `Program.cs`; the request middleware
+  moved into `HuishoudenKeuze`.
+- Sonar S4457 again on every public async method with an argument check: split.
+
+### File map
+
+| Where | What |
+|---|---|
+| `Kluskat.application/Gebruikers/HuidigHuishouden.cs`, `Gebruiker.cs` | `Lijst`, `Huishouden`, `HuishoudenSinds` |
+| `Kluskat.infrastructure/MartenDb/HuishoudenSessies.cs` | `LijstLezen/Schrijven`, `EigenLezen/Schrijven` |
+| `Kluskat.WebApp/HuishoudenKeuze.cs` | The household per request |
+| `Kluskat.application/Gebruikers/Huisgenoten.cs`, `Commands/DelenStoppen*`, `Queries/HuisgenotenOphalen*`, `ReadModels/Huisgenotenkaart.cs` | Joining, stopping, the card |
+| `Kluskat.application/Gebruikers/Uitnodiging.cs`, `Commands/UitnodigingMaken*`, `UitnodigingAannemenHandler.cs`, `AanmeldenHandler.cs` | Housemate links |
+| `Kluskat.application/Kiezen/Vasthouding.cs`, `Ports/IVasthoudingStore.cs`, `Commands/KlussenVasthouden*`, `Kluskat.infrastructure/Adapters/Application/MartenVasthoudingStore.cs` | Holds |
+| `Kluskat.application/Kiezen/KlusKiezer.cs`, `Keuze.cs`, `Queries/VolgendeKlusOphalenHandler.cs` | The picker around holds, `BezigDoor` |
+| `Kluskat.application/Commands/GedaanTerugdraaienHandler.cs`, `Queries/OverwinningOphalenHandler.cs` | Undo of your own only |
+| `Kluskat.WebApp/Pages/Profiel.*`, `DelenStoppen.*`, `Uitnodiging.*`, `Index.*`, `Privacy.cshtml` | The screens |

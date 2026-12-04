@@ -1,16 +1,18 @@
 namespace Kluskat.application.Commands;
 
-/// <summary>Uses an invite for the current household's account.</summary>
+/// <summary>Uses an invite for the current household's account: becomes maatjes, or shares the inviter's list.</summary>
 public sealed class UitnodigingAannemenHandler(
     HuidigHuishouden huishouden,
     IGebruikerStore gebruikers,
     IUitnodigingStore uitnodigingStore,
-    Uitnodigingen uitnodigingen)
+    Uitnodigingen uitnodigingen,
+    Huisgenoten huisgenoten)
 {
     private readonly HuidigHuishouden huishouden = huishouden ?? throw new ArgumentNullException(nameof(huishouden));
     private readonly IGebruikerStore gebruikers = gebruikers ?? throw new ArgumentNullException(nameof(gebruikers));
     private readonly IUitnodigingStore uitnodigingStore = uitnodigingStore ?? throw new ArgumentNullException(nameof(uitnodigingStore));
     private readonly Uitnodigingen uitnodigingen = uitnodigingen ?? throw new ArgumentNullException(nameof(uitnodigingen));
+    private readonly Huisgenoten huisgenoten = huisgenoten ?? throw new ArgumentNullException(nameof(huisgenoten));
 
     /// <summary>Handles the command.</summary>
     /// <param name="command">The invite.</param>
@@ -33,6 +35,8 @@ public sealed class UitnodigingAannemenHandler(
             return Result.WithMessages(ValidationMessage.Error(Uitnodigingen.WerktNietMeer));
         }
 
-        return await uitnodigingen.AannemenAsync(gebruiker.Value, uitnodiging.Value, cancellationToken);
+        return uitnodiging.Value.Huisgenoot
+            ? await huisgenoten.DelenAsync(uitnodiging.Value, cancellationToken)
+            : await uitnodigingen.AannemenAsync(gebruiker.Value, uitnodiging.Value, cancellationToken);
     }
 }

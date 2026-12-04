@@ -23,10 +23,11 @@ public enum UitnodigingStatus
 }
 
 /// <summary>
-/// A link an account sends to someone: following it makes the two of them maatjes. Signing in
-/// through the owner's link also makes an account (a household of its own); anyone else's link only
-/// works for an account Kluskat already knows. One use, valid for a week, and the inviter can take
-/// it back. Shared by all households; the token is the document identity.
+/// A link an account sends to someone. A maatjes link makes the two of them maatjes; signing in
+/// through the owner's also makes an account (a household of its own), anyone else's only works for
+/// an account Kluskat already knows. A housemate link (<see cref="Huisgenoot"/>) asks an existing
+/// account to share the inviter's list (DESIGN.md §10). One use, valid for a week, and the inviter can
+/// take it back. Shared by all households; the token is the document identity.
 /// </summary>
 public sealed record Uitnodiging
 {
@@ -38,6 +39,9 @@ public sealed record Uitnodiging
 
     /// <summary>The account that made it.</summary>
     public Guid Van { get; init; }
+
+    /// <summary>Whether it asks to share the inviter's list, rather than to become maatjes.</summary>
+    public bool Huisgenoot { get; init; }
 
     /// <summary>When it was made (UTC).</summary>
     public DateTime AangemaaktOp { get; init; }
@@ -76,10 +80,18 @@ public sealed record Uitnodiging
     /// <param name="van">The inviter.</param>
     /// <param name="nu">The moment (UTC).</param>
     /// <returns>An open invite with a new random token.</returns>
-    public static Uitnodiging Nieuw(GebruikerId van, DateTime nu) => new Uitnodiging
+public static Uitnodiging Nieuw(GebruikerId van, DateTime nu) => Nieuw(van, nu, huisgenoot: false);
+
+    /// <summary>A fresh invite of either kind.</summary>
+    /// <param name="van">The inviter.</param>
+    /// <param name="nu">The moment (UTC).</param>
+    /// <param name="huisgenoot">Whether it asks to share the inviter's list.</param>
+    /// <returns>An open invite with a new random token.</returns>
+    public static Uitnodiging Nieuw(GebruikerId van, DateTime nu, bool huisgenoot) => new Uitnodiging
     {
         Id = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(16)),
         Van = (Guid)(Uuid)van,
+        Huisgenoot = huisgenoot,
         AangemaaktOp = nu,
         VerlooptOp = nu + Geldigheid,
     };

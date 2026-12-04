@@ -30,4 +30,10 @@ public interface IGebruikerStore
     /// <param name="cancellationToken">Cancels the save.</param>
     /// <returns>A task that completes once stored.</returns>
     Task OpslaanAsync(Gebruiker gebruiker, CancellationToken cancellationToken = default);
+
+    /// <summary>The accounts that share a list, the list's own account not included.</summary>
+    /// <param name="lijst">The account whose list it is.</param>
+    /// <param name="cancellationToken">Cancels the query.</param>
+    /// <returns>The housemates using that list, in no particular order.</returns>
+    Task<IReadOnlyList<Gebruiker>> OpLijstAsync(GebruikerId lijst, CancellationToken cancellationToken = default);
 }

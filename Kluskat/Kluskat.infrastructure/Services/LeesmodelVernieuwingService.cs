@@ -25,12 +25,12 @@ public sealed class LeesmodelVernieuwingService(
     public async Task VernieuwenAsync(CancellationToken cancellationToken = default)
     {
         IReadOnlyList<KlusOverzicht> opgeslagen;
-        using (var query = sessies.Lezen())
+        using (var query = sessies.LijstLezen())
         {
             opgeslagen = await query.Query<KlusOverzicht>().ToListAsync(cancellationToken);
         }
 
-        using var session = sessies.Schrijven();
+        using var session = sessies.LijstSchrijven();
         var bijgewerkt = 0;
 
         foreach (var bestaand in opgeslagen)

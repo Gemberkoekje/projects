@@ -57,6 +57,7 @@ public static class MartenOpties
         options.Schema.For<Voltooiing>().Identity(x => x.Id).MultiTenanted();
         options.Schema.For<Sessie>().Identity(x => x.Id).MultiTenanted();
         options.Schema.For<Profiel>().Identity(x => x.Id).MultiTenanted();
+        options.Schema.For<Vasthouding>().Identity(x => x.Id).MultiTenanted();
 
         // Shared by every household.
         options.Schema.For<Gebruiker>().Identity(x => x.Id);
@@ -67,5 +68,5 @@ public static class MartenOpties
     }
 
     /// <summary>The documents that belong to a household, for the move of old single-household data.</summary>
-    internal static IReadOnlyList<Type> HuishoudenDocumenten { get; } = [typeof(KlusOverzicht), typeof(Voltooiing), typeof(Sessie), typeof(Profiel)];
+    internal static IReadOnlyList<Type> HuishoudenDocumenten { get; } = [typeof(KlusOverzicht), typeof(Voltooiing), typeof(Sessie), typeof(Profiel), typeof(Vasthouding)];
 }

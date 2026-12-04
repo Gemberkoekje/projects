@@ -16,6 +16,7 @@ public sealed class ProfielModel(
     UitnodigingIntrekkenHandler intrekken,
     UiterlijkKiezenHandler uiterlijk,
     ZelfKiezenInstellenHandler zelfKiezen,
+    HuisgenotenOphalenHandler huisgenoten,
     ILogger<ProfielModel> logger) : PageModel
 {
     /// <summary>The score and the look.</summary>
@@ -24,10 +25,14 @@ public sealed class ProfielModel(
     /// <summary>The maatjes card: the maatjes and the open invite.</summary>
     public Maatjesoverzicht Maatjes { get; private set; } = new Maatjesoverzicht();
 
+    /// <summary>The "Huisgenoten" card: who shares the list, and the open housemate link.</summary>
+    public Huisgenotenkaart Huisgenoten { get; private set; } = new Huisgenotenkaart();
+
     /// <summary>The open invite as a full link, ready to send.</summary>
-    public string UitnodigingLink => Maatjes.HeeftOpenUitnodiging
-        ? Url.Page("/Uitnodiging", pageHandler: null, values: new { token = Maatjes.OpenUitnodiging.Id }, protocol: Request.Scheme) ?? string.Empty
-        : string.Empty;
+    public string UitnodigingLink => Maatjes.HeeftOpenUitnodiging ? Link(Maatjes.OpenUitnodiging) : string.Empty;
+
+    /// <summary>The open housemate link as a full link, ready to send.</summary>
+    public string HuisgenootLink => Huisgenoten.HeeftOpenUitnodiging ? Link(Huisgenoten.OpenUitnodiging) : string.Empty;
 
     /// <summary>A one-off message after a failed choice, carried over the redirect.</summary>
     [TempData]
@@ -57,6 +62,13 @@ public sealed class ProfielModel(
         {
             Maatjes = kaart.Value;
         }
+
+        var huis = await huisgenoten.HandleAsync(new HuisgenotenOphalen(), cancellationToken);
+
+        if (huis.IsValid)
+        {
+            Huisgenoten = huis.Value;
+        }
     }
 
     /// <summary>Makes (or shows again) the invite link.</summary>
@@ -68,7 +80,16 @@ public sealed class ProfielModel(
         return Terug(result.IsValid ? Result.OK : Result.WithMessages(result.Messages), "Uitnodigen");
     }
 
-    /// <summary>Withdraws the open invite.</summary>
+    /// <summary>Makes (or shows again) the housemate link.</summary>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>This page again, with the link.</returns>
+    public async Task<IActionResult> OnPostHuisgenootUitnodigenAsync(CancellationToken cancellationToken)
+    {
+        var result = await uitnodigen.HandleAsync(new UitnodigingMaken { Huisgenoot = true }, cancellationToken);
+        return Terug(result.IsValid ? Result.OK : Result.WithMessages(result.Messages), "Huisgenoot uitnodigen");
+    }
+
+    /// <summary>Withdraws an open invite.</summary>
     /// <param name="token">The invite.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>This page again.</returns>
@@ -128,6 +149,9 @@ public sealed class ProfielModel(
 
         return RedirectToPage();
     }
+
+    private string Link(Uitnodiging uitnodiging)
+        => Url.Page("/Uitnodiging", pageHandler: null, values: new { token = uitnodiging.Id }, protocol: Request.Scheme) ?? string.Empty;
 
     private RedirectToPageResult Terug(Result result, string actie)
     {

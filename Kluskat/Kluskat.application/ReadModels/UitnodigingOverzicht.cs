@@ -26,4 +26,7 @@ public sealed record UitnodigingOverzicht
     /// owner, so it makes maatjes but no new account.
     /// </summary>
     public bool AlleenVoorBestaand { get; init; }
+
+    /// <summary>Whether the link asks to share the inviter's list (DESIGN.md §10); it then only works for an existing account.</summary>
+    public bool Huisgenoot { get; init; }
 }

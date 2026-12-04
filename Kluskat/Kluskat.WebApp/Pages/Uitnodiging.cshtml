@@ -31,12 +31,41 @@ else if (Model.IsAangemeld && Model.IsEigen)
 
     <div class="titel">
         <h1>Dit is je eigen uitnodiging</h1>
-        <p>Stuur de link door aan wie je wilt uitnodigen. Hij werkt één keer.</p>
+        <p>@(Model.Uitnodiging.Huisgenoot ? "Stuur de link aan wie bij je woont." : "Stuur de link door aan wie je wilt uitnodigen.") Hij werkt één keer.</p>
     </div>
 
     <div class="knoppen">
         <a class="knop knop-zacht" asp-page="/Profiel">Naar je profiel</a>
     </div>
+}
+else if (Model.IsAangemeld && Model.Uitnodiging.Huisgenoot)
+{
+    <div class="duo">
+        @DierSprite.Html(Model.Uitnodiging.VanDier, KatHouding.Zit, vacht: Model.Uitnodiging.VanVacht)
+        @DierSprite.Html(Aanmelding.Dier(User), KatHouding.Zit, vacht: Aanmelding.Vacht(User))
+    </div>
+
+    <div class="titel">
+        <h1>@Model.VanNaam wil een lijst met je delen</h1>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.Fout))
+    {
+        <p class="melding melding-fout" role="alert">@Model.Fout</p>
+    }
+
+    <section class="kaart">
+        <ul class="belofte">
+            <li>@Pictogram.Duim <span>Jullie doen je klusjes van één lijst. Wat @Model.VanNaam doet, hoef jij niet meer.</span></li>
+            <li>@Pictogram.Ster <span>Je XP, level en trofeeën blijven van jou.</span></li>
+            <li>@Pictogram.Hart <span>Je eigen lijst bewaren we. Stop je met delen, dan krijg je hem terug.</span></li>
+        </ul>
+    </section>
+
+    <form method="post" asp-page-handler="Aannemen" asp-route-token="@Model.Uitnodiging.Token" class="knoppen">
+        <button type="submit" class="knop knop-hoofd">Lijst delen</button>
+        <a class="tekstknop" asp-page="/Index">Nee, toch niet</a>
+    </form>
 }
 else if (Model.IsAangemeld)
 {
@@ -67,8 +96,12 @@ else
     </div>
 
     <div class="titel">
-        <h1>@Model.VanNaam nodigt je uit</h1>
-        @if (Model.Uitnodiging.AlleenVoorBestaand)
+        <h1>@(Model.Uitnodiging.Huisgenoot ? $"{Model.VanNaam} wil een lijst met je delen" : $"{Model.VanNaam} nodigt je uit")</h1>
+        @if (Model.Uitnodiging.Huisgenoot)
+        {
+            <p>Log in met je Kluskat-account. Daarna zie je wat delen betekent, en kies je zelf.</p>
+        }
+        else if (Model.Uitnodiging.AlleenVoorBestaand)
         {
             <p>Gebruik je Kluskat al? Log in, dan worden jullie maatjes en moedigen jullie elkaar aan.</p>
         }
@@ -83,7 +116,7 @@ else
         {
             <form method="post" asp-page="/Aanmelden" asp-page-handler="Extern">
                 <input type="hidden" name="aanbieder" value="@aanbieder" />
-                <input type="hidden" name="returnUrl" value="/" />
+                <input type="hidden" name="returnUrl" value="@Model.Terug" />
                 <input type="hidden" name="uitnodiging" value="@Model.Uitnodiging.Token" />
                 <button type="submit" class="knop knop-aanbieder">
                     <partial name="_AanbiederLogo" model="aanbieder" />
@@ -92,10 +125,17 @@ else
             </form>
         }
         <p class="hint">
-            Jouw klusjes zijn van jou. @Model.VanNaam ziet alleen wat je gedaan hebt.
-            @if (Model.Uitnodiging.AlleenVoorBestaand)
+            @if (Model.Uitnodiging.Huisgenoot)
             {
-                <text>Deze link maakt geen nieuw account: Kluskat is alleen op uitnodiging.</text>
+                <text>Deze link werkt alleen als je Kluskat al gebruikt. Er wordt niets gedeeld voordat je zelf kiest.</text>
+            }
+            else
+            {
+                <text>Jouw klusjes zijn van jou. @Model.VanNaam ziet alleen wat je gedaan hebt.</text>
+                @if (Model.Uitnodiging.AlleenVoorBestaand)
+                {
+                    <text>Deze link maakt geen nieuw account: Kluskat is alleen op uitnodiging.</text>
+                }
             }
         </p>
     </div>
@@ -104,6 +144,7 @@ else
     {
         <form method="post" asp-page="/Aanmelden" asp-page-handler="Ontwikkeling" class="kaart aanmelden">
             <input type="hidden" name="uitnodiging" value="@Model.Uitnodiging.Token" />
+            <input type="hidden" name="returnUrl" value="@Model.Terug" />
             <label for="email">Inloggen als <small>(alleen in ontwikkeling)</small></label>
             <input id="email" name="email" type="email" required />
             <button type="submit" class="knop knop-zacht">Inloggen</button>
