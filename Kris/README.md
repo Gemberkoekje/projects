@@ -11,8 +11,8 @@ Two parts:
   How to put it online: [INSTALLEREN.md](INSTALLEREN.md) (Dutch, for whoever installs it).
 - **[`mock/`](mock/): the approved design**, a clickable mock with stand-in pictures. Since the site went
   live (kristofferzegers.nl/photography/), changes go into `site/` only; the mock stays as the design it started from. Online as a preview at
-  <https://kris.gemberkoekje.nl> (also `gemberkoekje.nl/kris`), served by gembernodes from copies in
-  `apps/kris/` there. The site is built from it.
+  <https://mock.gemberkoekje.nl/kris/>, gembernodes' site for design mocks (kris.gemberkoekje.nl and
+  `gemberkoekje.nl/kris` redirect there). The site is built from it.
 
 ## Direction (both)
 
@@ -87,11 +87,11 @@ check, use Apache with `AllowOverride All` (as most hosts do) and a `config.php`
 - **Stand-in pictures only:** every picture is made by `tools/stand_ins.py` (grey for photos, coloured
   for AI images); `.gitignore` keeps anything else in `mock/img/` out. Titles and texts are invented
   examples, so the reviewer bar says so and the page is `noindex`.
-- **Pictures are WebP, never JPEG or PNG:** Flux's source-controller leaves `*.jpg`, `*.jpeg`, `*.gif` and
-  `*.png` out of what it fetches from Git, so gembernodes would not see them. They stay about 0.5 MB in
-  total: gembernodes serves them from one ConfigMap of at most 1 MiB.
-- To change it, edit `mock/index.html`, then copy it (and any changed `mock/img/` file) to `apps/kris/` in
-  gembernodes; the ConfigMap hash rolls the pod.
+- **Pictures are WebP.** That was needed while gembernodes kept a copy in Git (Flux leaves `*.jpg`, `*.png`
+  and the like out); on the mock site any web image format works, but WebP keeps the page light.
+- To change it, edit `mock/index.html` (or a `mock/img/` file), then copy the folder to the mock site from a
+  gembernodes checkout: `scripts/deploy-mock.sh kris <this repo>/Kris/mock`. It copies web files only, and
+  never what Git ignores, so a real photo in `mock/img/` stays off the site as well as out of Git.
 
 ## Open questions for Kristoffer
 
