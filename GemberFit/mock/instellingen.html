@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>GemberFit · Instellingen (mock)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; background: #0B0C0E; color: #F2F2F0; font-family: Inter, system-ui, sans-serif; }
+  .board { display: flex; gap: 48px; align-items: flex-start; padding: 32px; }
+  .caption { font-size: 14px; color: #A3A8AE; margin: 0 0 10px; }
+  .phone { width: 390px; box-sizing: border-box; background: #111315; display: flex; flex-direction: column; }
+  .phone.first { height: 844px; }
+  .content { flex-grow: 1; padding: 20px 20px 16px; display: flex; flex-direction: column; gap: 14px; }
+  h1 { margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; }
+  .card { background: #1C1F22; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .label { font-size: 12px; color: #A3A8AE; text-transform: uppercase; letter-spacing: 0.08em; }
+  .field-label { font-size: 13px; color: #C9CDD2; margin-bottom: -4px; }
+  .input { height: 48px; border-radius: 12px; border: 1px solid #343A40; background: #111315; color: #F2F2F0; font: 400 15px Inter, sans-serif; padding: 0 14px; display: flex; align-items: center; box-sizing: border-box; }
+  .input.empty { color: #6B7178; }
+  .primary { display: flex; align-items: center; justify-content: center; height: 52px; border-radius: 14px; background: #F08A3C; color: #111315; font-weight: 600; font-size: 16px; }
+  .outline { display: flex; align-items: center; justify-content: center; height: 44px; border-radius: 12px; border: 1px solid #343A40; color: #F2F2F0; font: 500 14px Inter, sans-serif; }
+  .status { display: flex; gap: 10px; font-size: 15px; font-weight: 600; line-height: 1.35; }
+  .ok { color: #4FC3B0; } .warn { color: #F08A3C; } .off { color: #A3A8AE; }
+  .note { font-size: 13px; color: #A3A8AE; line-height: 1.45; }
+  .note a, .link { color: #F08A3C; text-decoration: none; }
+  .link { font-size: 14px; text-align: center; padding: 4px 0; }
+  .check { display: flex; gap: 10px; font-size: 14px; line-height: 1.35; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 15px; }
+  .num { width: 72px; text-align: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px; }
+  .stepper { display: flex; align-items: center; gap: 6px; }
+  .stepper .btn { width: 44px; height: 44px; border-radius: 12px; border: 1px solid #343A40; display: flex; align-items: center; justify-content: center; font-size: 22px; color: #F2F2F0; }
+  .stepper .val { width: 36px; text-align: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px; }
+  .value { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px; }
+  .seg { display: flex; gap: 8px; }
+  .seg div { flex: 1; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font: 600 15px Inter, sans-serif; border: 1px solid #343A40; }
+  .seg .on { background: #F08A3C; color: #111315; border-color: #F08A3C; }
+  nav { display: flex; justify-content: space-around; border-top: 1px solid #23272B; padding: 8px 0 18px; background: #111315; }
+  nav div { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 64px; padding-top: 6px; font-size: 12px; color: #A3A8AE; }
+  nav .here { color: #F08A3C; }
+</style>
+</head>
+<body>
+<div class="board">
+
+  <!-- First start: nothing set up yet. Slice 1c opens the app here until it is connected. -->
+  <div>
+    <p class="caption">Eerste start</p>
+    <div class="phone first">
+      <div class="content">
+        <h1>Instellingen</h1>
+
+        <div class="card">
+          <div class="label">Verbinding</div>
+          <div class="field-label">Serveradres</div>
+          <div class="input">https://gemberfit.lan.gemberkoekje.nl</div>
+          <div class="field-label">Apparaatsleutel</div>
+          <div class="input empty">Plak de sleutel uit 1Password</div>
+          <div class="primary">Verbinden</div>
+          <div class="note">Werkt thuis, of onderweg met Tailscale aan.</div>
+        </div>
+
+        <div class="card">
+          <div class="label">Health Connect</div>
+          <div class="status"><span class="off">●</span><span>Nog geen toegang</span></div>
+          <div class="note">GemberFit leest hartslag, rusthartslag, hartslagvariatie, stappen, slaap en trainingen. Er gaat niets terug naar Health Connect.</div>
+          <div class="outline">Toegang geven</div>
+        </div>
+
+        <div class="card">
+          <div class="label">Telefoon</div>
+          <div class="status"><span class="warn">●</span><span>Android kan GemberFit laten slapen</span></div>
+          <div class="note">Dan stopt het synchroniseren op de achtergrond.</div>
+          <div class="outline">Nooit laten slapen</div>
+        </div>
+      </div>
+      <nav>
+        <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Vandaag</div>
+        <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18M6 16l4-5 4 3 5-7"></path></svg>Voortgang</div>
+        <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16M4 12h16M4 19h10"></path></svg>Oefeningen</div>
+        <div class="here"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path></svg>Instellingen</div>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Connected: the everyday state. Taller than one screen; it scrolls, the bottom bar stays put. -->
+  <div>
+    <p class="caption">Verbonden (scrollt, voorbeelddata)</p>
+    <div class="phone">
+      <div class="content">
+        <h1>Instellingen</h1>
+
+        <div class="card">
+          <div class="label">Synchroniseren</div>
+          <div class="status"><span class="ok">●</span><span>Verbonden · laatst om 10:42</span></div>
+          <div class="note">Gegevens vanaf 9 september. Hartslag tot 10:38, stappen tot 10:40, slaap tot vannacht.</div>
+          <div class="outline">Nu synchroniseren</div>
+          <div class="link">Adres of sleutel wijzigen</div>
+        </div>
+
+        <div class="card">
+          <div class="label">Health Connect</div>
+          <div class="check"><span class="ok">✓</span><span>Toegang tot alle 6 soorten gegevens</span></div>
+          <div class="check"><span class="ok">✓</span><span>Lezen op de achtergrond</span></div>
+          <div class="check"><span class="ok">✓</span><span>Gegevens ouder dan 30 dagen</span></div>
+          <div class="outline">Toegang beheren</div>
+        </div>
+
+        <div class="card">
+          <div class="label">Over jou</div>
+          <div class="row"><span>Leeftijd</span><div class="input num">40</div></div>
+          <div class="row"><span>Maximale hartslag</span><span class="value">180</span></div>
+          <div class="note">Berekend uit je leeftijd. Gaat vanzelf omhoog als je bandje een hogere hartslag meet. <a href="#">Zelf invullen</a></div>
+        </div>
+
+        <div class="card">
+          <div class="label">Trainingen</div>
+          <div class="row"><span>Krachttrainingen per week</span>
+            <div class="stepper"><div class="btn">−</div><div class="val">3</div><div class="btn">+</div></div>
+          </div>
+          <div class="note">Op droge dagen daartussen stel ik wandelen of joggen voor.</div>
+        </div>
+
+        <div class="card">
+          <div class="label">Signalen</div>
+          <div class="seg"><div>Stem</div><div>Piepjes</div><div class="on">Beide</div></div>
+          <div class="note">Voor binnen en buiten. Tijdens een training zet je de stem uit met het luidsprekertje.</div>
+          <div class="status"><span class="ok">●</span><span>Nederlandse stem gevonden</span></div>
+          <div class="outline">Geluid testen</div>
+        </div>
+
+        <div class="card">
+          <div class="label">Telefoon</div>
+          <div class="status"><span class="ok">●</span><span>GemberFit mag op de achtergrond blijven draaien</span></div>
+        </div>
+      </div>
+      <nav>
+        <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Vandaag</div>
+        <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18M6 16l4-5 4 3 5-7"></path></svg>Voortgang</div>
+        <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16M4 12h16M4 19h10"></path></svg>Oefeningen</div>
+        <div class="here"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path></svg>Instellingen</div>
+      </nav>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
