@@ -17,9 +17,14 @@ into a real site).
 - **bHosted** (cPanel with CloudLinux, LiteSpeed). Account folders: `public_html` (the site), `logs`, `stats`,
   `public_ftp`. Files outside `public_html` are not reachable from the web: the order log goes there
   (e.g. `~/geneaducatie-data/`), with a `.htaccess`-closed folder inside `public_html` as fallback.
-- **PHP 7.0.33** (2016, unsupported since 2019). The new code is written to run on 7.0 (no `match`, arrow functions,
-  typed properties, `str_contains` …), so it works today; switching the account to PHP 8 in cPanel is advised, but it
-  also affects the old site, so that is the user's call, best done at the move (P4).
+- **PHP 7.0.33** (2016, unsupported since 2019). **Decided: the user switches the account to PHP 8** (cPanel,
+  "Select PHP Version": the newest 8.x offered, at least 8.2), before /nieuw/ goes up, so the test runs on the same
+  PHP as the real site. The new code targets PHP 8.2 (what XAMPP runs here).
+  - The old site keeps working on 8 if, in the same screen's Options, **`short_open_tag` stays On**: `bestel.php`,
+    `contact.php` and `verstuurContact.php` use `<?` tags (On now on 7.0; a fresh 8.x may start with it Off, and then
+    the old order form breaks). Nothing else in the old forms is removed in PHP 8 (checked: no `mysql_*`, `each()`,
+    `create_function`, `ereg`).
+  - After switching: open the old Bestellen form once and check it still answers "Volgende stap" (no need to send).
 - Mail: PHP `mail()` through the host's sendmail (envelope sender `jhofland@geneaducatie.nl`), exactly what the old
   `bestel.php` uses (From `bestellen@geneaducatie.nl`). DNS: SPF includes bHosted (good), DMARC `p=none`, no DKIM
   key found under `default._domainkey`. Mail to Gmail may land in spam without DKIM; cPanel's "Email Deliverability"
@@ -108,5 +113,4 @@ Windows: only "Frank", a man). Options:
 - (A voice model that runs in the browser exists, but downloads tens of megabytes per visitor: too heavy here.)
 
 ## Still open
-- Switch the account to PHP 8 (cPanel, "Select PHP Version")? Not needed for the new site; advised at the move.
 - DKIM on in cPanel's Email Deliverability, if test mails land in spam.
