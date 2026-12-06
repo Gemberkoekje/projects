@@ -267,3 +267,9 @@ To understand this, read the `page-bestelling` section and the "Order form" and 
 - A Rotterdam accent from 1948 can only come from recordings (Mom reading the pages herself), not from the browser.
 - The name field is "Voornaam of voorletters" and says nothing about the password: the password is not necessarily
   the buyer's first name (the user, same evening).
+
+## Voice fix: no more broken English in Brave (2026-12-06, late)
+- In Brave the voice was English reading Dutch. Brave hands out its voices a moment after the page asks; at the click
+  there were none, so no Dutch voice was set and the browser fell back to its default (English) voice.
+- "Lees voor" now waits (up to 1.5 s) for the voices, then picks the Dutch one. If the browser has no Dutch voice at all
+  it says so ("In Google Chrome of Microsoft Edge werkt voorlezen wel") instead of reading in a foreign voice.

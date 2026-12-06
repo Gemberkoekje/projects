@@ -1068,24 +1068,46 @@
       || best(nl) || best(be) || null;
   }
   if (window.speechSynthesis) { window.speechSynthesis.getVoices(); } /* Chrome loads its voices on the first ask */
+  var readTurn = 0;
   function stopReading() {
+    readTurn++;
     if (window.speechSynthesis) { window.speechSynthesis.cancel(); }
     readLabel.textContent = "Lees voor";
   }
   if (!("speechSynthesis" in window)) {
     readBtn.hidden = true;
   } else {
+    /* Some browsers (Brave) hand out their voices a moment after the page asks. Without waiting, no Dutch voice
+       is found and the browser reads the Dutch text with its default, English voice. So: wait for the voices,
+       and with no Dutch voice at all, say so instead of reading in broken English. */
+    function withVoices(done) {
+      if (window.speechSynthesis.getVoices().length) { done(); return; }
+      var finished = false;
+      function go() { if (!finished) { finished = true; done(); } }
+      window.speechSynthesis.addEventListener("voiceschanged", go, { once: true });
+      setTimeout(go, 1500);
+    }
     readBtn.addEventListener("click", function () {
-      if (window.speechSynthesis.speaking) { stopReading(); return; }
-      var article = document.querySelector(".page.is-active .content");
-      var u = new SpeechSynthesisUtterance(article.innerText);
-      u.lang = "nl-NL";
-      var voice = pickVoice();
-      if (voice) { u.voice = voice; u.lang = voice.lang; }
-      u.rate = 0.9;
-      u.onend = function () { readLabel.textContent = "Lees voor"; };
-      readLabel.textContent = "Stop voorlezen";
-      window.speechSynthesis.speak(u);
+      if (window.speechSynthesis.speaking || readLabel.textContent !== "Lees voor") { stopReading(); return; }
+      readLabel.textContent = "Even geduld…";
+      var turn = ++readTurn;
+      withVoices(function () {
+        if (turn !== readTurn) { return; }
+        var voice = pickVoice();
+        if (!voice) {
+          readLabel.textContent = "Lees voor";
+          alert("Deze browser heeft geen Nederlandse voorleesstem. In Google Chrome of Microsoft Edge werkt voorlezen wel.");
+          return;
+        }
+        var article = document.querySelector(".page.is-active .content");
+        var u = new SpeechSynthesisUtterance(article.innerText);
+        u.voice = voice;
+        u.lang = voice.lang;
+        u.rate = 0.9;
+        u.onend = function () { readLabel.textContent = "Lees voor"; };
+        readLabel.textContent = "Stop voorlezen";
+        window.speechSynthesis.speak(u);
+      });
     });
   }
 
