@@ -16,9 +16,9 @@ says `docs/...` where this copy has `docs/design/...`).
 | Slice | What | State |
 |---|---|---|
 | 0 | This plan, the design package, the Instellingen mock | done (projects#312) |
-| 1a | Backend: ingest on Marten, device token, `/healthz`, image workflow | in review (projects#313) |
-| 1b | gembernodes: database, 1Password item, Caddy name, deployment | planned |
-| 1c | Android app: Instellingen, Health Connect access, backfill, hourly sync | planned |
+| 1a | Backend: ingest on Marten, device token, `/healthz`, image workflow | done (projects#313) |
+| 1b | gembernodes: database, 1Password item, Caddy name, deployment | done (gembernodes#342) |
+| 1c | Android app: Instellingen, Health Connect access, backfill, hourly sync | in review |
 | 2 | Model: cleaning, step-lock, load, coverage, buffer, fatigue, readiness | planned |
 | 3 | Plan and indoor player | planned |
 | 4 | Outdoor player | planned |
@@ -87,7 +87,8 @@ Decisions marked _(default)_ were not asked; say so if you want one changed.
     `GemberFit.test`. A Minimal API host, one record and one handler per command or query, inline DI
     in `Program.cs`, Qowaiv `Result` for expected failures, warnings are errors, central package
     management and lock files.
-  - `GemberFit/android/`: the Kotlin app (Gradle, Jetpack Compose, WorkManager, Room).
+  - `GemberFit/android/`: the Kotlin app (Gradle, Jetpack Compose, WorkManager; Room from
+    slice 3, D21).
 - **D11 Dutch UI, English code**, as in DatumPrikker.
 - **D12 Mocks before screens.** Instellingen is mocked in slice 0
   ([mock/instellingen.html](mock/instellingen.html)), because slice 1c needs it. Oefeningen and the
@@ -100,8 +101,9 @@ Decisions marked _(default)_ were not asked; say so if you want one changed.
   overwrites per minute.
   - In 1a the backend keeps one `StepsHour` document per UTC hour (60 minute totals), replaced as a
     whole.
-  - Proposed for 1c: a steps deletion carries only a record ID, which no hour knows. On any steps
-    deletion the app sums the last 30 days again (720 hours, about 100 KB).
+  - A steps deletion carries only a record ID, which no hour knows. On any steps deletion the app
+    sums the last 30 days again (721 whole hours, zeros included, about 100 KB). Settled in 1c
+    (D18).
 - **D14 The first backfill runs with the app open** _(default)_. Health Connect limits background
   reads more strictly. After that, the hourly sync runs in the background with
   `READ_HEALTH_DATA_IN_BACKGROUND`.
@@ -123,6 +125,41 @@ Decisions marked _(default)_ were not asked; say so if you want one changed.
     tokens. The brief's "highest accepted change position" doesn't apply: change tokens are per
     record type and opaque.
   - Values are never judged at ingest. Cleaning is the model's job in slice 2.
+- **D18 Change tokens and the backfill** _(default, slice 1c)_.
+  - Two change tokens: one for the five kinds of records, one for steps (D13). Both are taken
+    before the backfill starts, so nothing written meanwhile is missed.
+  - The backfill goes back from that moment a week at a time, newest week first. It stops after 8
+    empty weeks in a row or after 52 weeks. Its place is kept, so closing the app only pauses it.
+  - A token is stored only after the backend's 200 (D17). A failed upload is sent again whole at
+    the next run; the backend's upserts make that harmless.
+  - Changes are reduced first (the last change per ID wins). Uploads carry at most 500 records or
+    168 hours each, with the deletions in the last one.
+  - An expired records token: a new token first, then the last 30 days are read again. A record
+    deleted while the token was expired stays on the backend. An expired steps token, or any steps
+    deletion: the last 30 days of hours are summed again.
+  - Reads start a day early, so a record across a week boundary is read whichever way Health
+    Connect filters interval records.
+- **D19 The device token is encrypted with an Android Keystore key** _(default, slice 1c)_.
+  AES-GCM, the key never leaves the phone, the ciphertext sits in SharedPreferences. Jetpack's
+  security-crypto did this but is deprecated. Backups and device transfers are off, so a new phone
+  gets the key from 1Password again.
+- **D20 Current versions** _(slice 1c)_: AGP 9.5.3 with its built-in Kotlin, Gradle 9.9.3, Kotlin
+  2.5.0, Compose BOM 2026.12.00, Health Connect 1.1.0, WorkManager 2.12.0, OkHttp 5.5.1.
+  `compileSdk` 37.2 (Compose 1.13 asks for 37.1 or later), `targetSdk` 37 (Android 17, D3),
+  `minSdk` 34. AGP 9.5 needs Android Studio Rabbit 2 (2026.2.2) or newer. The ebi-cs-android
+  project was used only for its layout, since it was never tested on a phone.
+- **D21 No Room yet** _(default, slice 1c)_. Settings and the sync's place fit in SharedPreferences.
+  Room (D10) comes with the cached plan in slice 3.
+- **D22 What the Instellingen mock leaves open** _(default, slice 1c)_.
+  - The maximum heart rate is 208 − 0.7 × age (the brief), or a value filled in with "Zelf
+    invullen". The mock's "Gaat vanzelf omhoog als je bandje een hogere hartslag meet" waits for
+    slice 2, which measures it.
+  - Strength sessions per week: 0 to 7.
+  - While the backfill runs, the Synchroniseren card says how far back it is.
+  - The app opens on Instellingen until it is connected. Vandaag, Voortgang and Oefeningen are
+    placeholders until their slices.
+  - Connecting to another server address sends everything again; a new key for the same address
+    doesn't.
 
 ## Slices
 
@@ -197,6 +234,7 @@ with the points below.
       show those readings per minute rather than as daily summaries (Health Connect → Data and
       access → Heart rate)?
 - [ ] Is Tailscale on the phone set to always-on? Otherwise syncs only happen at home.
-- [ ] Is a Dutch text-to-speech voice installed? The Instellingen mock has a button to test it.
+- [ ] Is a Dutch text-to-speech voice installed? Instellingen → Signalen shows it, and "Geluid
+      testen" plays it.
 - [ ] Age, for the maximum heart rate: entered in Instellingen from slice 1c, used from slice 2.
 - [ ] The three model points above, in slice 2.

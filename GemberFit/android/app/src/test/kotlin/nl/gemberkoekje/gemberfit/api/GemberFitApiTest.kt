@@ -1,0 +1,104 @@
+package nl.gemberkoekje.gemberfit.api
+
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import mockwebserver3.MockResponse
+import mockwebserver3.MockWebServer
+import nl.gemberkoekje.gemberfit.sync.resting
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import java.time.Instant
+
+class GemberFitApiTest {
+    private val server = MockWebServer()
+
+    @Before
+    fun setUp() = server.start()
+
+    @After
+    fun tearDown() = server.close()
+
+    private fun api() = GemberFitApi(server.url("/"), "device-token")
+
+    private fun answer(code: Int, body: String) =
+        server.enqueue(MockResponse.Builder().code(code).body(body).build())
+
+    @Test
+    fun ingest_posts_the_batch_as_json_with_the_device_token() = runTest {
+        answer(200, """{"records":1,"stepHours":0,"deleted":1}""")
+
+        val result = api().ingest(
+            IngestRequest(records = listOf(resting("rest-1", Instant.parse("2026-12-05T00:00:00Z"))), deleted = listOf("gone")),
+        )
+
+        assertEquals(ApiResult.Ok(IngestReceipt(1, 0, 1)), result)
+        val request = server.takeRequest()
+        assertEquals("POST", request.method)
+        assertEquals("/api/ingest", request.url.encodedPath)
+        assertEquals("Bearer device-token", request.headers["Authorization"])
+        val json = ApiJson.parseToJsonElement(request.body!!.utf8()).jsonObject
+        val record = json["records"]!!.jsonArray.single().jsonObject
+        assertEquals("restingHeartRate", record["type"]!!.jsonPrimitive.content)
+        assertEquals("rest-1", record["id"]!!.jsonPrimitive.content)
+        assertEquals("gone", json["deleted"]!!.jsonArray.single().jsonPrimitive.content)
+    }
+
+    @Test
+    fun a_wrong_device_token_is_unauthorized() = runTest {
+        answer(401, "")
+
+        assertEquals(ApiResult.Unauthorized, api().status())
+    }
+
+    @Test
+    fun a_refused_batch_keeps_the_reason() = runTest {
+        answer(400, """{"errors":["minutes must have 60 entries"]}""")
+
+        val result = api().ingest(IngestRequest())
+
+        assertEquals(ApiResult.Refused(400, """{"errors":["minutes must have 60 entries"]}"""), result)
+    }
+
+    @Test
+    fun a_page_that_is_not_gemberfit_is_refused() = runTest {
+        answer(200, "<html>router login</html>")
+
+        assertTrue(api().status() is ApiResult.Refused)
+    }
+
+    @Test
+    fun no_server_is_unreachable() = runTest {
+        val url = server.url("/")
+        server.close()
+
+        assertTrue(GemberFitApi(url, "device-token").status() is ApiResult.Unreachable)
+    }
+
+    @Test
+    fun the_status_is_read_from_api_status() = runTest {
+        answer(200, """{"types":[{"type":"heartRate","count":3,"latest":"2026-12-05T09:01:00+01:00"}]}""")
+
+        val result = api().status()
+
+        assertEquals(ApiResult.Ok(SyncStatus(listOf(TypeStatus("heartRate", 3, "2026-12-05T09:01:00+01:00")))), result)
+        assertEquals("/api/status", server.takeRequest().url.encodedPath)
+    }
+
+    @Test
+    fun a_server_address_keeps_its_path_and_gains_a_slash() {
+        assertEquals("https://example.lan/gemberfit/", GemberFitApi.parseBaseUrl(" https://example.lan/gemberfit ").toString())
+        assertEquals("https://example.lan/", GemberFitApi.parseBaseUrl("https://example.lan").toString())
+    }
+
+    @Test
+    fun a_server_address_must_be_http() {
+        assertNull(GemberFitApi.parseBaseUrl("gemberfit.lan"))
+        assertNull(GemberFitApi.parseBaseUrl("ftp://gemberfit.lan"))
+    }
+}

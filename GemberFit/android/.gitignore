@@ -1,0 +1,11 @@
+.gradle/
+.kotlin/
+build/
+local.properties
+.idea/
+*.iml
+captures/
+# Release signing (PLAN.md D8): the keystore and its passwords live in 1Password, never here.
+keystore.properties
+*.jks
+*.keystore
