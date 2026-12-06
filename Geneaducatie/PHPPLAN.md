@@ -17,14 +17,12 @@ into a real site).
 - **bHosted** (cPanel with CloudLinux, LiteSpeed). Account folders: `public_html` (the site), `logs`, `stats`,
   `public_ftp`. Files outside `public_html` are not reachable from the web: the order log goes there
   (e.g. `~/geneaducatie-data/`), with a `.htaccess`-closed folder inside `public_html` as fallback.
-- **PHP 7.0.33** (2016, unsupported since 2019). **Decided: the user switches the account to PHP 8** (cPanel,
-  "Select PHP Version": the newest 8.x offered, at least 8.2), before /nieuw/ goes up, so the test runs on the same
-  PHP as the real site. The new code targets PHP 8.2 (what XAMPP runs here).
-  - The old site keeps working on 8 if, in the same screen's Options, **`short_open_tag` stays On**: `bestel.php`,
-    `contact.php` and `verstuurContact.php` use `<?` tags (On now on 7.0; a fresh 8.x may start with it Off, and then
-    the old order form breaks). Nothing else in the old forms is removed in PHP 8 (checked: no `mysql_*`, `each()`,
-    `create_function`, `ereg`).
-  - After switching: open the old Bestellen form once and check it still answers "Volgende stap" (no need to send).
+- **PHP 8.5.13** since 2026-12-06 (was 7.0.33; the user switched it in cPanel). The new code targets PHP 8 and is
+  tested locally on 8.2 (XAMPP); it uses only `<?php` tags.
+  - `short_open_tag` is **On for now**, only because the old `bestel.php`, `contact.php` and `verstuurContact.php` use
+    `<?` tags (with it Off, `bestel.php` returned its own source code and the old order form stopped working).
+    The new site must work with it **Off**: the user turns it off once the new site is live (P4). The old files are
+    not edited; they go away with the move.
 - Mail: PHP `mail()` through the host's sendmail (envelope sender `jhofland@geneaducatie.nl`), exactly what the old
   `bestel.php` uses (From `bestellen@geneaducatie.nl`). DNS: SPF includes bHosted (good), DMARC `p=none`, no DKIM
   key found under `default._domainkey`. Mail to Gmail may land in spam without DKIM; cPanel's "Email Deliverability"
@@ -99,7 +97,7 @@ there (above all: orders arrive), and then moved to the root of geneaducatie.nl 
 - **P3 – test locally, then on /nieuw/.** Locally with PHP 8.2 (XAMPP is on this machine) and a fake mail server that
   catches the mails, so I can see them without sending. Then one zip; you upload it to /nieuw/; you and Mom place a
   few test orders and check the mails.
-- **P4 – move to the root.** Copy /nieuw/ to /, set TEST = false, keep `/download/` where it is, keep the old
+- **P4 – move to the root.** Copy /nieuw/ to /, set TEST = false, turn `short_open_tag` Off, delete `phpinfo.php`, keep `/download/` where it is, keep the old
   `bestel.php` etc. for a few weeks and then remove the old site.
 
 ## Read-aloud voice (decided: browser voices)
