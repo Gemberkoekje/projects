@@ -1,4 +1,4 @@
-﻿package nl.gemberkoekje.gemberfit.ui
+package nl.gemberkoekje.gemberfit.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -56,7 +56,7 @@ fun Card(label: String, content: @Composable ColumnScope.() -> Unit) {
     }
 }
 
-/** A field's label with its input, closer together than the card's other lines (mock: margin âˆ’4px). */
+/** A field's label with its input, closer together than the card's other lines (mock: margin −4px). */
 @Composable
 fun Field(label: String, input: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -154,7 +154,7 @@ fun OutlineButton(text: String, enabled: Boolean = true, onClick: () -> Unit) {
 @Composable
 fun Status(dot: Color, text: String) {
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("â—", style = GfText.Status, color = dot)
+        Text("●", style = GfText.Status, color = dot)
         Text(text, style = GfText.Status)
     }
 }
@@ -162,7 +162,7 @@ fun Status(dot: Color, text: String) {
 @Composable
 fun Check(ok: Boolean, text: String) {
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(if (ok) "âœ“" else "â—‹", style = GfText.Check, color = if (ok) Gf.Ok else Gf.Muted)
+        Text(if (ok) "✓" else "○", style = GfText.Check, color = if (ok) Gf.Ok else Gf.Muted)
         Text(text, style = GfText.Check, color = if (ok) Gf.Text else Gf.Muted)
     }
 }
@@ -211,7 +211,7 @@ fun SettingRow(label: String, trailing: @Composable () -> Unit) {
 @Composable
 fun Stepper(value: Int, onMinus: () -> Unit, onPlus: () -> Unit, canMinus: Boolean, canPlus: Boolean) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        StepperButton("âˆ’", canMinus, onMinus)
+        StepperButton("−", canMinus, onMinus)
         Text(value.toString(), style = GfText.Stepper, textAlign = TextAlign.Center, modifier = Modifier.width(36.dp))
         StepperButton("+", canPlus, onPlus)
     }
