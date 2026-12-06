@@ -238,12 +238,12 @@ To understand this, read the `page-bestelling` section and the "Order form" and 
 `index.html`.
 
 ## What changed
-- "Start mijn bestelling" now opens `#bestelling`, a three-step order page: 1 Je gegevens (first name, surname, e-mail
+- "Start mijn bestelling" now opens `#bestelling`, a three-step order page: 1 Je gegevens (first name or initials, surname, e-mail
   twice, an optional remark, a summary of € 20 with no shipping), 2 Controleren, 3 Klaar (what happens next). The crumb
   reads Home › Bestellen › Je bestelling and the menu keeps Bestellen lit (`data-parent` on the page).
 - The current site's form (looked at, not submitted) asks for address, postcode, place, country, phone and gender, and
   offers the usb-stick, stick + print, a reprint by sequence number, and pick-up in Ede. With only a WeTransfer PDF left,
-  all of that went: a name (the first name becomes the password, as now) and an e-mail address are enough.
+  all of that went: a name and an e-mail address are enough.
 - "Lees voor" picks a Dutch woman's voice when the device has one (Edge: Colette or Fenna; Chrome: Google Nederlands;
   Apple: Claire), else any Dutch voice that isn't a known man's, else Flemish, else whatever there is.
 - Footer: "Deze website heeft geen cookies, koekjes delen we uit in de workshop." (Mom's words.)
@@ -265,3 +265,5 @@ To understand this, read the `page-bestelling` section and the "Order form" and 
 ## Open
 - How Mom wants to be paid (Tikkie/iDEAL link, bank transfer) and whether the site should say so on step 3.
 - A Rotterdam accent from 1948 can only come from recordings (Mom reading the pages herself), not from the browser.
+- The name field is "Voornaam of voorletters" and says nothing about the password: the password is not necessarily
+  the buyer's first name (the user, same evening).

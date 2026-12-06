@@ -499,9 +499,8 @@
           </div>
 
           <div class="field">
-            <label for="fVoornaam">Voornaam</label>
-            <p class="hint" id="fVoornaamHint">Je wachtwoord voor de Gids wordt je voornaam met drie cijfers, bijvoorbeeld Arie123. Zo is het makkelijk te onthouden.</p>
-            <input id="fVoornaam" name="voornaam" type="text" autocomplete="given-name" aria-describedby="fVoornaamHint" required>
+            <label for="fVoornaam">Voornaam of voorletters</label>
+            <input id="fVoornaam" name="voornaam" type="text" autocomplete="given-name" required>
           </div>
           <div class="field">
             <label for="fAchternaam">Achternaam</label>
@@ -544,7 +543,6 @@
           <dl class="check">
             <div><dt>Naam</dt><dd id="cNaam"></dd></div>
             <div><dt>E-mailadres</dt><dd id="cEmail"></dd></div>
-            <div><dt>Je wachtwoord begint met</dt><dd id="cWachtwoord"></dd></div>
             <div id="cOpmerkingRow"><dt>Je opmerking</dt><dd id="cOpmerking"></dd></div>
             <div><dt>Je bestelt</dt><dd>Gids GensDataPro 3 als PDF, €&nbsp;20,00</dd></div>
           </dl>
@@ -556,7 +554,7 @@
 
         <div class="step" data-step="3" hidden>
           <h2 tabindex="-1">Bedankt voor je bestelling!</h2>
-          <p class="lead">Je bestelling is bij mij binnen, <span id="dNaam"></span>.</p>
+          <p class="lead">Je bestelling is bij mij binnen.</p>
           <h3>Hoe gaat het nu verder?</h3>
           <ol class="next-steps">
             <li>Je krijgt van mij een e-mail op <strong id="dEmail"></strong> met hoe je de €&nbsp;20 betaalt.</li>
@@ -1128,7 +1126,7 @@
     e.preventDefault();
     var email = val("fEmail");
     var checks = [
-      ["fVoornaam", val("fVoornaam") ? "" : "Vul je voornaam in."],
+      ["fVoornaam", val("fVoornaam") ? "" : "Vul je voornaam of voorletters in."],
       ["fAchternaam", val("fAchternaam") ? "" : "Vul je achternaam in."],
       ["fEmail", !email ? "Vul je e-mailadres in." : (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? "" : "Dit e-mailadres klopt niet. Het ziet eruit als naam@voorbeeld.nl.")],
       ["fEmail2", !val("fEmail2") ? "Vul je e-mailadres nog een keer in." : (val("fEmail2").toLowerCase() === email.toLowerCase() ? "" : "De twee e-mailadressen zijn niet hetzelfde.")]
@@ -1153,14 +1151,12 @@
     summary.hidden = true;
     document.getElementById("cNaam").textContent = val("fVoornaam") + " " + val("fAchternaam");
     document.getElementById("cEmail").textContent = email;
-    document.getElementById("cWachtwoord").textContent = val("fVoornaam") + " (met drie cijfers erachter)";
     document.getElementById("cOpmerking").textContent = val("fOpmerking");
     document.getElementById("cOpmerkingRow").hidden = !val("fOpmerking");
     orderGoto(2);
   });
   document.querySelector("#page-bestelling [data-goto='1']").addEventListener("click", function () { orderGoto(1); });
   document.getElementById("orderSend").addEventListener("click", function () {
-    document.getElementById("dNaam").textContent = val("fVoornaam");
     document.getElementById("dEmail").textContent = val("fEmail");
     orderGoto(3);
     orderDone = true;
