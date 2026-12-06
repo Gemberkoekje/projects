@@ -161,3 +161,55 @@ To understand this, read `maak-portretten.sh`, then `NUMS`, `ROWS` and `photo()`
 - geneaducatie.gemberkoekje.nl will redirect there (slice 2 of that plan). The new photos of 14, 18 and 32 went online
   with the move, not before (the user's choice).
 - This folder is committed in projects so it isn't only on the cluster's volume.
+
+# Mom's new texts, photos and header choice (2026-12-06)
+
+To understand this, read `index.html` (the header bar's script is at the top of the `<script>`, taken from
+`bovenbalk.html`), then `maak-plaatjes.sh`.
+
+## What Mom sent (Website_tekstEnFotos.zip)
+- `Website tekst.docx`: new texts for every page, written with "je" instead of "u", and in the first person ("ik").
+- Her photo (`JacPas2.jpg`), the NGV owl (`NGV_Uil.jpg`, found by the NGV on a free site), the 3D logo, and seven
+  cartoons Bas drew years ago (he is fine with them being used again), one per workshop level plus one for the theme
+  workshops.
+- The header: idea B "Speels" from `bovenbalk.html`, photos at 70% on its size slider, the bar from green to yellow
+  (her gradient as sent, the logo "op het groen" with its yellow glow). "Gebruik de midden geel-groene kleuren voor de
+  achtergrond."
+
+## What changed
+- The white header, the drawn puzzle piece and the bookshelf banner are gone; the bar from `bovenbalk.html` is the
+  header (one bar, idea B only, photos at 70%, faces change every 6 s). The text-size and "Lees voor" buttons moved to
+  the right of the breadcrumb strip, with a new "Foto's stilzetten" button beside them (WCAG 2.2.2; on from the start
+  for "reduce motion", remembered as `geneaducatie-stil`).
+- Colours: the NGV blue is gone. The page behind the cards is #86ce68, the middle of the bar (the middle swatch on
+  `bovenbalk.html`); the cards are a pale yellow from her white-to-yellow gradient (#fcfbe6). Text and links are black
+  (links with a green underline); buttons are yellow with a green edge, like the active menu item. No blue or orange left.
+- Her texts are used word for word, except: a few paragraphs split in two, a full stop added at the end of Niveau 2,
+  e-mail addresses and the NGV address made into links, and her "[Klik hier …]" lines made into buttons with her words.
+  The subheadings on Home ("Workshops bij de NGV", "De naam en het logo"), Bestellen and Contact ("Aan de keukentafel")
+  are mine, for scanning; the sidebars (Snel naar, "De nieuwe gids gratis", "Inschrijven") summarise her text.
+- Home: "Even voorstellen" with her photo, the owl and the 3D logo beside their paragraphs. The tiles and the
+  "Over GensDataPro" facts went.
+- Bestellen: one price only, €20 from 1 January 2027, via WeTransfer; the €34,95 / €82,50 cards, the reorder callout,
+  "Oefenen" and "per brief" went (a WeTransfer download needs internet anyway).
+- Downloads: only the Basisgids and Achtergronden stay. Achtergronden is undecided: Mom has asked Marijn Pater whether
+  it should stay. Minigids, Overstappen and Usb-stick went (also from Home's sidebar).
+- New page Workshops (NGV, Bunnik, levels 1 to 6 and theme workshops), each level with its cartoon.
+- Contact: "praktijkles" went from the page and the menu; the GensDataPro helpdesk and the kitchen table in Ede came in.
+- FamilySearch: "u" became "je", nothing else.
+
+## Decisions
+- Cartoons and the 3D logo get see-through surroundings (`maak-plaatjes.sh`: flood fill from the corners), so they sit
+  on the card colour instead of in white squares. White enclosed by a drawing (the juf's face) stays white.
+- Cartoons have `alt=""`: they decorate the level texts and say nothing the text doesn't.
+- The new images are in `img/`; the zip's originals are not committed (the owl alone is 1.7 MB).
+
+## Gotchas
+- On a phone, a long unbroken word (the NGV address, the e-mail address in the big Contact button) widened the page:
+  a `1fr` grid column grows to its longest word. The page grid is `minmax(0, 1fr)` now, and links and buttons may break
+  anywhere.
+
+## Open
+- Achtergronden: waiting for Marijn Pater.
+- "Start mijn bestelling" is still not mocked (one option now: €20 via WeTransfer).
+- No photo of the guide on Bestellen; the old placeholder showed a usb-stick and a print, which are gone.
