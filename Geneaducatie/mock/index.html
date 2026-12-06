@@ -200,6 +200,43 @@
   .price-card ul { margin: 0 0 1rem; padding-left: 1.3rem; }
   .price-card .btn { margin-top: 0.25rem; }
 
+  /* ---------- Order form ---------- */
+  .order-steps { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; padding: 0; margin: 0 0 1.75rem; }
+  .order-steps li { display: flex; align-items: center; gap: 0.5rem; color: var(--ink-soft); }
+  .order-steps .num { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; border: 2px solid var(--rule); background: var(--white); font-weight: bold; }
+  .order-steps li[aria-current] { color: var(--ink); font-weight: bold; }
+  .order-steps li[aria-current] .num, .order-steps li.done .num { background: var(--green); border-color: var(--green); color: var(--white); }
+  .order .field { margin: 0 0 1.25rem; max-width: 30rem; }
+  .order label { display: block; font-weight: bold; margin-bottom: 0.3rem; }
+  .order .optional { font-weight: normal; color: var(--ink-soft); }
+  .order .hint { margin: 0 0 0.4rem; color: var(--ink-soft); font-size: 0.95rem; }
+  .order input, .order textarea { width: 100%; font: inherit; color: var(--ink); background: var(--white); border: 2px solid #8a8a5c; border-radius: 4px; padding: 0.6rem 0.75rem; min-height: 2.9rem; }
+  .order input:focus, .order textarea:focus { outline: 3px solid var(--focus); outline-offset: 2px; border-color: var(--green); }
+  .order [aria-invalid="true"] { border-color: #b00020; border-width: 3px; }
+  .order .field-error { color: #b00020; font-weight: bold; margin: 0 0 0.35rem; }
+  .error-summary { border: 3px solid #b00020; background: var(--white); padding: 1rem 1.25rem; margin: 0 0 1.5rem; }
+  .error-summary h3 { margin-top: 0; }
+  .error-summary ul { margin: 0; padding-left: 1.3rem; }
+  .error-summary a { color: #b00020; font-weight: bold; }
+  .order-sum { background: var(--white); border: 1px solid var(--line); border-radius: 6px; padding: 1rem 1.25rem; margin: 1.5rem 0 0.5rem; max-width: 30rem; }
+  .order-sum h3 { margin-top: 0; }
+  .order-sum table { width: 100%; border-collapse: collapse; }
+  .order-sum td { padding: 0.35rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .order-sum .amount { text-align: right; white-space: nowrap; padding-left: 1rem; }
+  .order-sum .total td { font-weight: bold; font-size: 1.15rem; border-bottom: 0; padding-top: 0.6rem; }
+  .order-sum p { margin: 0.75rem 0 0; }
+  .check { margin: 0 0 1rem; max-width: 34rem; }
+  .check > div { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 1rem; padding: 0.6rem 0; border-bottom: 1px solid var(--line); }
+  .check > div[hidden] { display: none; }
+  .check dt { font-weight: bold; }
+  .check dd { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
+  .link-btn { background: none; border: 0; padding: 0.4rem 0; font: inherit; color: var(--ink); text-decoration: underline; text-decoration-color: var(--green); text-decoration-thickness: 2px; text-underline-offset: 3px; cursor: pointer; min-height: 2.75rem; }
+  .next-steps li { margin-bottom: 0.6rem; }
+  .side-steps { margin: 0; padding-left: 1.3rem; }
+  .side-steps li { margin-bottom: 0.4rem; }
+  .small-note { color: var(--ink-soft); }
+  .mock-note { margin-top: 2rem; font-size: 0.9rem; color: var(--ink-soft); font-style: italic; }
+  .no-cookies { margin: 0 0 0.75rem; }
   .callout { background: var(--yellow); border-left: 6px solid var(--green); padding: 1rem 1.25rem; margin: 1rem 0; }
   .callout p:last-child { margin-bottom: 0; }
 
@@ -264,6 +301,7 @@
     h1 { font-size: 1.85rem; }
     .tools .gap { margin-left: 0; }
     .btn.big { font-size: 1.15rem; padding: 0.7rem 1.1rem; }
+    .check > div { grid-template-columns: minmax(0, 1fr); gap: 0.15rem; }
     .media, .media.wide-pic, .media.cartoon { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
     .media .photo { max-width: 14rem; }
     .media.wide-pic .photo { max-width: 100%; }
@@ -306,6 +344,8 @@
       <span>Je bent hier:</span>
       <a href="#home">Home</a>
       <span class="sep" id="crumbSep" aria-hidden="true">›</span>
+      <a id="crumbParent" href="#" hidden></a>
+      <span class="sep" id="crumbSep2" aria-hidden="true" hidden>›</span>
       <span id="crumbCurrent"></span>
     </div>
     <div class="tools" role="group" aria-label="Tekstgrootte, voorlezen en foto's">
@@ -416,7 +456,7 @@
             <li>Verstuurd via WeTransfer: na betaling krijg je een link om de Gids te downloaden</li>
             <li>De nieuwe versie 3.2 krijg je gratis</li>
           </ul>
-          <button class="btn big" type="button">Start mijn bestelling&nbsp;→</button>
+          <a class="btn big" href="#bestelling">Start mijn bestelling&nbsp;→</a>
         </div>
         <p>Vanaf 1 januari 2027 kost de Gids 20 euro en wordt deze alleen verstuurd via WeTransfer. Je krijgt na betaling een link om de Gids te downloaden. Op dit moment krijg je de gids voor versie 3 maar zodra versie 3.2 af is krijg je gratis de nieuwe versie. Deze actie geldt voor iedereen die na 1 januari 2025 de Gids heeft gekocht. Ben je al jaren in het bezit van de Gids dan kun je te zijner tijd gebruik maken van een update actie.</p>
         <div class="callout">
@@ -436,6 +476,112 @@
         </nav>
         <div class="side-box geel">
           <h2>Vragen over bestellen?</h2>
+          <p>Mail naar <a href="mailto:info@geneaducatie.nl">info@geneaducatie.nl</a></p>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ================= BESTELLING (the order form, three steps) ================= -->
+    <section class="page" id="page-bestelling" data-title="Je bestelling" data-parent="bestellen">
+      <article class="content order">
+        <h1 tabindex="-1">Gids bestellen</h1>
+        <ol class="order-steps" aria-label="Stappen">
+          <li data-for="1" aria-current="step"><span class="num">1</span> Je gegevens</li>
+          <li data-for="2"><span class="num">2</span> Controleren</li>
+          <li data-for="3"><span class="num">3</span> Klaar</li>
+        </ol>
+
+        <form class="step" data-step="1" id="orderForm" novalidate>
+          <h2 tabindex="-1">Stap 1: je gegevens</h2>
+          <div class="error-summary" id="orderErrors" role="alert" tabindex="-1" hidden>
+            <h3>Er gaat nog iets mis</h3>
+            <ul></ul>
+          </div>
+
+          <div class="field">
+            <label for="fVoornaam">Voornaam</label>
+            <p class="hint" id="fVoornaamHint">Je wachtwoord voor de Gids wordt je voornaam met drie cijfers, bijvoorbeeld Arie123. Zo is het makkelijk te onthouden.</p>
+            <input id="fVoornaam" name="voornaam" type="text" autocomplete="given-name" aria-describedby="fVoornaamHint" required>
+          </div>
+          <div class="field">
+            <label for="fAchternaam">Achternaam</label>
+            <input id="fAchternaam" name="achternaam" type="text" autocomplete="family-name" required>
+          </div>
+          <div class="field">
+            <label for="fEmail">E-mailadres</label>
+            <p class="hint" id="fEmailHint">Hier stuur ik de betaalgegevens en daarna de link om de Gids te downloaden.</p>
+            <input id="fEmail" name="email" type="email" autocomplete="email" inputmode="email" aria-describedby="fEmailHint" required>
+          </div>
+          <div class="field">
+            <label for="fEmail2">E-mailadres nog een keer</label>
+            <p class="hint" id="fEmail2Hint">Zo weten we zeker dat er geen tikfout in zit.</p>
+            <input id="fEmail2" name="email2" type="email" autocomplete="email" inputmode="email" aria-describedby="fEmail2Hint" required>
+          </div>
+          <div class="field">
+            <label for="fOpmerking">Wil je nog iets kwijt? <span class="optional">(hoeft niet)</span></label>
+            <textarea id="fOpmerking" name="opmerking" rows="3"></textarea>
+          </div>
+
+          <div class="order-sum">
+            <h3>Je bestelt</h3>
+            <table>
+              <tr><td>Gids GensDataPro 3, als PDF via WeTransfer</td><td class="amount">€&nbsp;20,00</td></tr>
+              <tr><td>Verzendkosten</td><td class="amount">geen</td></tr>
+              <tr class="total"><td>Totaal</td><td class="amount">€&nbsp;20,00</td></tr>
+            </table>
+            <p>Zodra versie 3.2 af is, krijg je die er gratis bij.</p>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn big" type="submit">Volgende stap&nbsp;→</button>
+            <a class="btn secondary" href="#bestellen">Terug</a>
+          </div>
+          <p class="small-note">Liever een usb-stick of een papieren versie? Mail naar <a href="mailto:info@geneaducatie.nl">info@geneaducatie.nl</a>.</p>
+        </form>
+
+        <div class="step" data-step="2" hidden>
+          <h2 tabindex="-1">Stap 2: klopt alles?</h2>
+          <dl class="check">
+            <div><dt>Naam</dt><dd id="cNaam"></dd></div>
+            <div><dt>E-mailadres</dt><dd id="cEmail"></dd></div>
+            <div><dt>Je wachtwoord begint met</dt><dd id="cWachtwoord"></dd></div>
+            <div id="cOpmerkingRow"><dt>Je opmerking</dt><dd id="cOpmerking"></dd></div>
+            <div><dt>Je bestelt</dt><dd>Gids GensDataPro 3 als PDF, €&nbsp;20,00</dd></div>
+          </dl>
+          <p><button class="link-btn" type="button" data-goto="1">Iets veranderen</button></p>
+          <div class="btn-row">
+            <button class="btn big" type="button" id="orderSend">Bestelling versturen&nbsp;→</button>
+          </div>
+        </div>
+
+        <div class="step" data-step="3" hidden>
+          <h2 tabindex="-1">Bedankt voor je bestelling!</h2>
+          <p class="lead">Je bestelling is bij mij binnen, <span id="dNaam"></span>.</p>
+          <h3>Hoe gaat het nu verder?</h3>
+          <ol class="next-steps">
+            <li>Je krijgt van mij een e-mail op <strong id="dEmail"></strong> met hoe je de €&nbsp;20 betaalt.</li>
+            <li>Na je betaling stuur ik de Gids met WeTransfer. Je krijgt dan een e-mail met een link om de Gids te downloaden.</li>
+            <li>Download de Gids meteen, want de link werkt maar een paar dagen. Je wachtwoord staat in de e-mail.</li>
+          </ol>
+          <div class="callout">
+            <p>Geen e-mail gekregen binnen een paar dagen? Kijk ook even bij de ongewenste e-mail (spam), of mail naar <a href="mailto:info@geneaducatie.nl">info@geneaducatie.nl</a>.</p>
+          </div>
+          <div class="btn-row"><a class="btn" href="#home">Naar de startpagina</a></div>
+        </div>
+        <p class="mock-note">Dit is een voorbeeld: er wordt nog niets verstuurd en niets bewaard.</p>
+      </article>
+
+      <aside class="side">
+        <div class="side-box geel">
+          <h2>Zo werkt bestellen</h2>
+          <ol class="side-steps">
+            <li>Je vult je naam en e-mailadres in.</li>
+            <li>Je krijgt een e-mail met hoe je betaalt.</li>
+            <li>Na betaling krijg je de Gids via WeTransfer.</li>
+          </ol>
+        </div>
+        <div class="side-box">
+          <h2>Vragen?</h2>
           <p>Mail naar <a href="mailto:info@geneaducatie.nl">info@geneaducatie.nl</a></p>
         </div>
       </aside>
@@ -686,6 +832,7 @@
         </ul>
       </div>
     </div>
+    <p class="no-cookies">Deze website heeft geen cookies, koekjes delen we uit in de workshop.</p>
     <div class="footer-bottom">© Geneaducatie · Privacy · Disclaimer</div>
   </div>
 </footer>
@@ -860,17 +1007,24 @@
 
     pages.forEach(function (p) { p.classList.toggle("is-active", p === page); });
     navLinks.forEach(function (a) {
-      if (a.getAttribute("href") === "#" + id) { a.setAttribute("aria-current", "page"); }
+      if (a.getAttribute("href") === "#" + (page.getAttribute("data-parent") || id)) { a.setAttribute("aria-current", "page"); }
       else { a.removeAttribute("aria-current"); }
     });
 
     var title = page.getAttribute("data-title");
     document.title = title + " – Geneaducatie (ontwerp)";
     var isHome = id === "home";
+    var parent = page.getAttribute("data-parent");
+    var parentPage = parent && document.getElementById("page-" + parent);
+    var crumbParent = document.getElementById("crumbParent");
     document.getElementById("crumbSep").hidden = isHome;
+    crumbParent.hidden = !parentPage;
+    document.getElementById("crumbSep2").hidden = !parentPage;
+    if (parentPage) { crumbParent.href = "#" + parent; crumbParent.textContent = parentPage.getAttribute("data-title"); }
     document.getElementById("crumbCurrent").textContent = isHome ? "" : title;
 
     stopReading();
+    if (id === "bestelling" && changed && typeof orderFresh === "function" && orderForm) { orderFresh(); }
 
     if (parts[1]) {
       var target = document.getElementById(id + "-" + parts[1]);
@@ -899,6 +1053,23 @@
   /* ---------- Read aloud (the browser's own speech) ---------- */
   var readBtn = document.getElementById("readAloud");
   var readLabel = readBtn.querySelector("span");
+  /* A Dutch woman's voice when the device has one. Browsers only offer the voices of the device itself, and
+     none of them speaks with a regional accent. Known women's voices first (Windows/Edge: Colette, Fenna;
+     Chrome: Google Nederlands; Apple: Claire), then any Dutch voice that isn't a known man's, then Flemish. */
+  var WOMEN = /colette|fenna|google nederlands|claire|ellen|dena|hanna|lotte|female|vrouw/i;
+  var MEN = /frank|maarten|xander|arnaud|male|man|guy/i;
+  function pickVoice() {
+    var all = window.speechSynthesis.getVoices();
+    var nl = all.filter(function (v) { return /^nl[-_]NL/i.test(v.lang); });
+    var be = all.filter(function (v) { return /^nl[-_]BE/i.test(v.lang); });
+    function natural(v) { return /natural|online|premium|enhanced/i.test(v.name) ? 0 : 1; }
+    function best(list) { return list.slice().sort(function (a, b) { return natural(a) - natural(b); })[0]; }
+    return best(nl.filter(function (v) { return WOMEN.test(v.name); }))
+      || best(nl.filter(function (v) { return !MEN.test(v.name); }))
+      || best(be.filter(function (v) { return WOMEN.test(v.name); }))
+      || best(nl) || best(be) || null;
+  }
+  if (window.speechSynthesis) { window.speechSynthesis.getVoices(); } /* Chrome loads its voices on the first ask */
   function stopReading() {
     if (window.speechSynthesis) { window.speechSynthesis.cancel(); }
     readLabel.textContent = "Lees voor";
@@ -911,13 +1082,94 @@
       var article = document.querySelector(".page.is-active .content");
       var u = new SpeechSynthesisUtterance(article.innerText);
       u.lang = "nl-NL";
-      var dutch = window.speechSynthesis.getVoices().filter(function (v) { return /^nl/i.test(v.lang); })[0];
-      if (dutch) { u.voice = dutch; }
+      var voice = pickVoice();
+      if (voice) { u.voice = voice; u.lang = voice.lang; }
       u.rate = 0.9;
       u.onend = function () { readLabel.textContent = "Lees voor"; };
       readLabel.textContent = "Stop voorlezen";
       window.speechSynthesis.speak(u);
     });
+  }
+
+  /* ---------- Order form (a mock: nothing is sent or kept) ---------- */
+  var orderForm = document.getElementById("orderForm");
+  var orderSteps = Array.prototype.slice.call(document.querySelectorAll("#page-bestelling .step"));
+  var orderStepMarks = Array.prototype.slice.call(document.querySelectorAll("#page-bestelling .order-steps li"));
+  function orderGoto(n, quiet) {
+    orderSteps.forEach(function (st) { st.hidden = st.getAttribute("data-step") !== String(n); });
+    orderStepMarks.forEach(function (li) {
+      var f = Number(li.getAttribute("data-for"));
+      if (f === n) { li.setAttribute("aria-current", "step"); } else { li.removeAttribute("aria-current"); }
+      li.classList.toggle("done", f < n);
+    });
+    if (quiet) { return; }
+    document.getElementById("page-bestelling").scrollIntoView();
+    var h = orderSteps[n - 1].querySelector("h2");
+    if (h) { h.focus({ preventScroll: true }); }
+  }
+  function val(id) { return document.getElementById(id).value.trim(); }
+  function setError(input, msg) {
+    var field = input.closest(".field");
+    var old = field.querySelector(".field-error");
+    if (old) { old.remove(); }
+    input.removeAttribute("aria-invalid");
+    var hintId = input.id + "Hint";
+    if (document.getElementById(hintId)) { input.setAttribute("aria-describedby", hintId); } else { input.removeAttribute("aria-describedby"); }
+    if (!msg) { return; }
+    var p = document.createElement("p");
+    p.className = "field-error";
+    p.id = input.id + "Error";
+    p.textContent = msg;
+    input.before(p);
+    input.setAttribute("aria-invalid", "true");
+    input.setAttribute("aria-describedby", ((input.getAttribute("aria-describedby") || "") + " " + p.id).trim());
+  }
+  orderForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var email = val("fEmail");
+    var checks = [
+      ["fVoornaam", val("fVoornaam") ? "" : "Vul je voornaam in."],
+      ["fAchternaam", val("fAchternaam") ? "" : "Vul je achternaam in."],
+      ["fEmail", !email ? "Vul je e-mailadres in." : (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? "" : "Dit e-mailadres klopt niet. Het ziet eruit als naam@voorbeeld.nl.")],
+      ["fEmail2", !val("fEmail2") ? "Vul je e-mailadres nog een keer in." : (val("fEmail2").toLowerCase() === email.toLowerCase() ? "" : "De twee e-mailadressen zijn niet hetzelfde.")]
+    ];
+    var summary = document.getElementById("orderErrors");
+    var list = summary.querySelector("ul");
+    list.innerHTML = "";
+    checks.forEach(function (c) {
+      var input = document.getElementById(c[0]);
+      setError(input, c[1]);
+      if (c[1]) {
+        var li = document.createElement("li");
+        var a = document.createElement("a");
+        a.href = "#" + c[0];
+        a.textContent = c[1];
+        a.addEventListener("click", function (ev) { ev.preventDefault(); input.focus(); });
+        li.appendChild(a);
+        list.appendChild(li);
+      }
+    });
+    if (list.children.length) { summary.hidden = false; summary.focus(); return; }
+    summary.hidden = true;
+    document.getElementById("cNaam").textContent = val("fVoornaam") + " " + val("fAchternaam");
+    document.getElementById("cEmail").textContent = email;
+    document.getElementById("cWachtwoord").textContent = val("fVoornaam") + " (met drie cijfers erachter)";
+    document.getElementById("cOpmerking").textContent = val("fOpmerking");
+    document.getElementById("cOpmerkingRow").hidden = !val("fOpmerking");
+    orderGoto(2);
+  });
+  document.querySelector("#page-bestelling [data-goto='1']").addEventListener("click", function () { orderGoto(1); });
+  document.getElementById("orderSend").addEventListener("click", function () {
+    document.getElementById("dNaam").textContent = val("fVoornaam");
+    document.getElementById("dEmail").textContent = val("fEmail");
+    orderGoto(3);
+    orderDone = true;
+  });
+  var orderDone = false;
+  /* Coming back to the order page after ordering starts a new, empty order */
+  function orderFresh() {
+    if (orderDone) { orderForm.reset(); orderDone = false; }
+    orderGoto(1, true);
   }
 
   /* ---------- Back to top ---------- */
