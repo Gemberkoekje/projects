@@ -37,10 +37,10 @@ dotnet test GemberFit.slnx
 ## App (`android/`)
 
 Kotlin, Jetpack Compose, WorkManager; AGP 9.5 with built-in Kotlin (D20). Build with Android
-Studio's JDK, from `android/`:
+Studio's JDK (since the Rabbit 2 update it lives in `Android Studio1`), from `android/`:
 
 ```powershell
-$env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"; .\gradlew.bat test assembleDebug lintDebug
+$env:JAVA_HOME = "C:\Program Files\Android\Android Studio1\jbr"; .\gradlew.bat test assembleDebug lintDebug
 ```
 
 - The JSON shapes are in `api/Dto.kt`; `ContractTest` reads `backend/samples/ingest.json`.

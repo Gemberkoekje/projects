@@ -176,12 +176,16 @@ Android Studio Rabbit 2 (2026.2.2) or newer opens `GemberFit/android` (AGP 9.5.3
 From the command line, with Android Studio's own JDK, from `GemberFit/android`:
 
 ```powershell
-$env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
+$env:JAVA_HOME = "C:\Program Files\Android\Android Studio1\jbr"
 ```
 
 ```powershell
 .\gradlew.bat test assembleDebug
 ```
+
+The update to Rabbit 2 installed Android Studio in `Android Studio1` and left a partial `jbr` in the
+old `Android Studio` folder ("could not open `...\jbr\lib\jvm.cfg`"). Use the `jbr` of the folder
+that has `jbr\lib\jvm.cfg`.
 
 The first build downloads Gradle 9.9.3 and installs the SDK platforms 37.0 and 37.2 by itself. It
 needs `local.properties` with `sdk.dir`; Android Studio writes it, or by hand:
@@ -255,7 +259,8 @@ settled.
   `checkDebugAarMetadata`; the build file asks for `minorApiLevel = 2`.
 - **AGP 9 has Kotlin built in:** no `org.jetbrains.kotlin.android` plugin, only the Compose and
   serialization compiler plugins.
-- **Use Android Studio's JDK (21).** The system Java (26) is newer than this Gradle supports.
+- **Use Android Studio's JDK** (21 before Rabbit 2, 25 since; both build). The system Java (26) is
+  newer than this Gradle supports.
 - **The old `BasicTextField(value, onValueChange)` is deprecated** in Compose 1.13; the inputs use
   `TextFieldState`, and the key `BasicSecureTextField`.
 - **The backend's status gives `0001-01-01` as "latest" for an empty kind:** the app goes by
