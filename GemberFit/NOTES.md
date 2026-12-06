@@ -271,7 +271,24 @@ settled.
   there, so the mapping is tested; the Keystore, WorkManager and the screens are not.
 - **The unit tests read `../../backend/samples/ingest.json`**: the contract test fails if the app
   and the backend drift apart.
-- Not tried on the phone in this PR before review; see "Checking milestone 1".
+- **Samsung's speech engine is private to Samsung apps.** The log says "not allowed to bind to
+  private engine", and Android falls back to Google's engine. That is fine, not a bug.
+- **adb reads the app's state** in a debug build without the key:
+  `adb shell run-as nl.gemberkoekje.gemberfit cat shared_prefs/gemberfit.xml` (the device token is in
+  `gemberfit-vault.xml`, encrypted). Take screenshots with `adb shell screencap -p /sdcard/x.png`
+  and `adb pull`: PowerShell's `>` breaks binary output.
+
+### Checked on the phone (2026-12-06)
+
+On the Galaxy S24 FE (SM-S721B, Android 17):
+
+- The backfill reached back to 15 October and stopped after 8 empty weeks. It brought in 321 hours
+  of steps, 4 nights of sleep (Mi Fitness), an exercise (Samsung Health) and one heart-rate record.
+- The change sync works. A 3-minute workout on the band arrived as an exercise plus a heart-rate
+  record with 174 samples, a second after "Nu synchroniseren".
+- **Mi Fitness writes heart rate only for workouts, and no resting heart rate or HRV.** This is in
+  PLAN.md under open questions and "No all-day heart rate".
+- The deletion and retry checks are still to do.
 
 ### File map
 

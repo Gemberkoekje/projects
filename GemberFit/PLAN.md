@@ -214,6 +214,23 @@ with the points below.
 
 ## To settle in slice 2, with real data
 
+- **No all-day heart rate** (found while checking 1c, 2026-12-06). Mi Fitness writes heart rate to
+  Health Connect only during workouts on the band, and no resting heart rate or HRV (open
+  questions). The brief's model leans on what's missing:
+  - Daily load (Banister TRIMP) sums all-day heart rate.
+  - Its resting value is the 14-day median of resting heart rate.
+  - Coverage counts the waking hours with heart rate.
+  - Readiness takes points off when resting heart rate is up.
+
+  Steps, sleep and workout heart rate do arrive. To decide before slice 2:
+  - Load from workouts only, with readiness from sleep, steps and session feedback. This would
+    also settle "Sitting outweighs training" below.
+  - Or replace Mi Fitness with an app that writes all-day heart rate, such as Gadgetbridge, if it
+    supports the Smart Band 11 Active. Not checked yet.
+
+  Milestone 1's "a week of real heart rate" can only be met for workouts while Mi Fitness is the
+  source.
+
 - **Skipped weeks.** The brief's rules disagree. During a week off, fatigue falls faster than the
   buffer, so readiness rises to "may progress, 1.15×". The session baseline, the median of the last 6
   completed sessions, doesn't shrink with time, although the brief says it does. Only the ramp guard
@@ -230,9 +247,12 @@ with the points below.
 
 ## Open questions
 
-- [ ] Can the Smart Band 11 Active measure heart rate every minute all day, and does Health Connect
-      show those readings per minute rather than as daily summaries (Health Connect → Data and
-      access → Heart rate)?
+- [x] Can the Smart Band 11 Active measure heart rate every minute all day, and does Health Connect
+      show those readings? The band measures it (Mi Fitness shows six days of it), but Mi Fitness
+      3.60 writes heart rate to Health Connect **only for a workout recorded on the band**: 174
+      samples for a 3-minute walk, about one a second. It doesn't ask for resting heart rate or
+      heart-rate variability at all. Checked on the phone on 2026-12-06. See "No all-day heart
+      rate" below.
 - [ ] Is Tailscale on the phone set to always-on? Otherwise syncs only happen at home.
 - [ ] Is a Dutch text-to-speech voice installed? Instellingen → Signalen shows it, and "Geluid
       testen" plays it.
