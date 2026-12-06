@@ -35,18 +35,42 @@ psql -h 192.168.1.232 -U postgres -d postgres
 kubectl -n postgresql exec -it postgres-1 -c postgres -- psql
 ```
 
+Paste the lines below **one at a time**, pressing Enter after each. Pasted as one block, psql can
+lose the line breaks, and `\password` then takes everything after it as arguments: the role gets
+its password, but the database is never made.
+
+The app's login: not a superuser, and it can't create databases or roles (the defaults).
+
 ```sql
--- The app's login: not a superuser, can't create databases or roles (the defaults).
 CREATE ROLE gemberfit LOGIN;
+```
+
+`\password` asks twice: paste the 48-character password both times.
+
+```sql
 \password gemberfit
+```
+
+```sql
 CREATE DATABASE gemberfit OWNER gemberfit;
--- Every login may connect to a new database; only gemberfit may connect to this one.
+```
+
+Every login may connect to a new database; after this, only gemberfit may connect to this one.
+
+```sql
 REVOKE CONNECT, TEMPORARY ON DATABASE gemberfit FROM PUBLIC;
 ```
 
-`\password` asks twice: paste the 48-character password. Marten creates its tables at the first
-start, which it may do as the database's owner. The nightly `pg_dumpall` backs the database up
-from then on (PLAN.md D5).
+Check: `\l gemberfit` shows owner `gemberfit` and access privileges `gemberfit=CTc/gemberfit` only.
+Then `\q`, and log in as the app to prove the password. It asks for the password, and should
+print `gemberfit`:
+
+```powershell
+kubectl -n postgresql exec -it postgres-1 -c postgres -- psql -h localhost -U gemberfit -d gemberfit -c "select current_user"
+```
+
+Marten creates its tables at the first start, which it may do as the database's owner. The nightly
+`pg_dumpall` backs the database up from then on (PLAN.md D5).
 
 ### 3. The 1Password item
 
