@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How it fits together</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#111315}
+</style>
+</helmet>
+<div style="width: 860px; height: 844px; box-sizing: border-box; background: #111315; color: #F2F2F0; font-family: Inter, system-ui, sans-serif; padding: 36px; display: flex; flex-direction: column; gap: 24px">
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 700">How it fits together</h1>
+    <p style="margin: 0; font-size: 15px; color: #C9CDD2">Proposed: one Android app does reading, playing sessions and voice; gembernodes does the thinking.</p>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; flex-grow: 1">
+    <section style="background: #171A1D; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0 0 4px; font-size: 13px; color: #F08A3C; text-transform: uppercase; letter-spacing: 0.1em">On your phone</h2>
+      <div style="background: #1C1F22; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 3px"><strong style="font-size: 15px">Mi Band</strong><span style="font-size: 13px; color: #A3A8AE; line-height: 1.4">All-day heart rate, sleep</span></div>
+      <div style="text-align: center; color: #5C636A; font-size: 18px" aria-hidden="true">↓</div>
+      <div style="background: #1C1F22; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 3px"><strong style="font-size: 15px">Mi Fitness → Health Connect</strong><span style="font-size: 13px; color: #A3A8AE; line-height: 1.4">Plus phone steps</span></div>
+      <div style="text-align: center; color: #5C636A; font-size: 18px" aria-hidden="true">↓</div>
+      <div style="background: #2B1F15; border: 1px solid #F08A3C; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 3px"><strong style="font-size: 15px">GemberFit Android app</strong><span style="font-size: 13px; color: #E6D3C4; line-height: 1.4">Reads Health Connect in the background and uploads new samples. Plays sessions with Dutch voice and beeps, screen off, offline. Too-much button, check-ins.</span></div>
+    </section>
+
+    <section style="background: #171A1D; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0 0 4px; font-size: 13px; color: #4FC3B0; text-transform: uppercase; letter-spacing: 0.1em">On gembernodes</h2>
+      <div style="background: #1C1F22; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 3px"><strong style="font-size: 15px">Ingest API</strong><span style="font-size: 13px; color: #A3A8AE; line-height: 1.4">Behind ingress, token per device</span></div>
+      <div style="text-align: center; color: #5C636A; font-size: 18px" aria-hidden="true">↓</div>
+      <div style="background: #1C1F22; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 3px"><strong style="font-size: 15px">PostgreSQL</strong><span style="font-size: 13px; color: #A3A8AE; line-height: 1.4">Raw samples, sessions, check-ins, stop events</span></div>
+      <div style="text-align: center; color: #5C636A; font-size: 18px" aria-hidden="true">↓</div>
+      <div style="background: #1C1F22; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 3px"><strong style="font-size: 15px">Daily model job</strong><span style="font-size: 13px; color: #A3A8AE; line-height: 1.4">Clean outliers and step-lock, daily load, fitness, fatigue, readiness, coverage</span></div>
+      <div style="text-align: center; color: #5C636A; font-size: 18px" aria-hidden="true">↓</div>
+      <div style="background: #1C1F22; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 3px"><strong style="font-size: 15px">Session planner</strong><span style="font-size: 13px; color: #A3A8AE; line-height: 1.4">Rules pick size and exercises from the library</span></div>
+    </section>
+
+    <section style="background: #171A1D; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0 0 4px; font-size: 13px; color: #C9CDD2; text-transform: uppercase; letter-spacing: 0.1em">Back to you</h2>
+      <div style="background: #1C1F22; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 3px"><strong style="font-size: 15px">Claude writes the why</strong><span style="font-size: 13px; color: #A3A8AE; line-height: 1.4">Turns the numbers into today's short message. Never sets the numbers.</span></div>
+      <div style="text-align: center; color: #5C636A; font-size: 18px" aria-hidden="true">↓</div>
+      <div style="background: #1C1F22; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 3px"><strong style="font-size: 15px">Weather check</strong><span style="font-size: 13px; color: #A3A8AE; line-height: 1.4">Offers outside walk/run when it's dry</span></div>
+      <div style="text-align: center; color: #5C636A; font-size: 18px" aria-hidden="true">↓</div>
+      <div style="background: #1C1F22; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 3px"><strong style="font-size: 15px">Today's plan on the phone</strong><span style="font-size: 13px; color: #A3A8AE; line-height: 1.4">Synced in the morning, cached so sessions work offline</span></div>
+      <div style="text-align: center; color: #5C636A; font-size: 18px" aria-hidden="true">↓</div>
+      <div style="background: #1C1F22; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 3px"><strong style="font-size: 15px">Feedback loop</strong><span style="font-size: 13px; color: #A3A8AE; line-height: 1.4">Stops, easier swaps and check-ins go back to the model</span></div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":860,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

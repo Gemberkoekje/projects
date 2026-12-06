@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Training binnen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#111315}
+a{color:#F08A3C}a:hover{color:#FFB27A}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #111315; color: #F2F2F0; font-family: Inter, system-ui, sans-serif; padding: 20px; display: flex; flex-direction: column; gap: 18px">
+  <div style="display: flex; justify-content: space-between; align-items: center">
+    <a href="Main.dc.html" aria-label="Terug naar vandaag" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; color: #F2F2F0; text-decoration: none">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"></path></svg>
+    </a>
+    <div style="font-size: 14px; color: #A3A8AE">Oefening {{ stepLabel }} van 5 · nog 7:40</div>
+    <button aria-label="Stem aan" style="width: 44px; height: 44px; border: none; background: transparent; color: #4FC3B0; display: flex; align-items: center; justify-content: center">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"></path><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"></path></svg>
+    </button>
+  </div>
+
+  <div style="display: flex; gap: 6px">
+    <sc-for list="{{ bars }}" as="b" hint-placeholder-count="5">
+      <div style="{{ b.style }}"></div>
+    </sc-for>
+  </div>
+
+  <div style="background: #1C1F22; border-radius: 24px; padding: 24px 20px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center">
+    <div style="font-size: 12px; color: #4FC3B0; text-transform: uppercase; letter-spacing: 0.1em">{{ ex.where }}</div>
+    <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; line-height: 1.1">{{ ex.name }}</h1>
+    <p style="margin: 0; font-size: 15px; line-height: 1.45; color: #C9CDD2">{{ ex.how }}</p>
+    <div style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 72px; line-height: 1; color: #F08A3C; margin-top: 6px">{{ ex.target }}</div>
+    <div style="font-size: 14px; color: #A3A8AE">{{ ex.unit }} · set 2 van 2</div>  </div>
+
+  <div style="display: flex; gap: 10px">
+    <button onClick="{{ easier }}" style="flex: 1; height: 48px; border-radius: 14px; border: 1px solid #343A40; background: transparent; color: #F2F2F0; font: 500 15px Inter, sans-serif">{{ easierLabel }}</button>
+    <button onClick="{{ next }}" style="flex: 1; height: 48px; border-radius: 14px; border: none; background: #F08A3C; color: #111315; font: 600 15px Inter, sans-serif">Klaar, volgende</button>
+  </div>
+
+  <div style="font-size: 14px; color: #A3A8AE; text-align: center">Hierna: {{ nextName }}</div>
+
+  <div style="flex-grow: 1"></div>
+
+  <a href="TooMuch.dc.html" style="display: flex; align-items: center; justify-content: center; gap: 10px; height: 64px; border-radius: 18px; background: #C9353A; color: #FFFFFF; font-weight: 700; font-size: 19px; text-decoration: none">
+    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="6" y="6" width="12" height="12" rx="2"></rect></svg>
+    Te veel, ik kan niet meer
+  </a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { i: 0, easy: false }; }
+  renderVals() {
+    const list = [
+      { name: 'Push-ups tegen het aanrecht', where: 'Staand', how: 'Handen op het aanrecht, lichaam in één rechte lijn. Borst naar de rand, terug duwen.', target: '8', unit: 'herhalingen',
+        easy: { name: 'Push-ups tegen de muur', how: 'Handen op schouderhoogte tegen de muur, voeten iets naar achteren, leun in.', target: '10' } },
+      { name: 'Opstaan uit stoel', where: 'Stoel', how: 'Zit op het voorste deel van een stoel, sta op zonder handen, ga langzaam zitten.', target: '10', unit: 'herhalingen',
+        easy: { name: 'Opstaan met handen', how: 'Zelfde beweging, duw af op je knieën of de armleuningen.', target: '8' } },
+      { name: 'Plank tegen het aanrecht', where: 'Staand', how: 'Handen op het aanrecht, armen gestrekt, lichaam recht. Rustig ademen en vasthouden.', target: '0:25', unit: 'seconden',
+        easy: { name: 'Plank tegen de muur', how: 'Handen tegen de muur, armen gestrekt, voeten naar achteren. Leun in en houd vast.', target: '0:20' } },
+      { name: 'Roeien met elastiek', where: 'Elastiek · deuranker', how: 'Trek je ellebogen langs je lichaam naar achteren en knijp je schouderbladen samen.', target: '12', unit: 'herhalingen',
+        easy: { name: 'Roeien, minder spanning', how: 'Stap dichter naar de deur zodat het elastiek minder trekt.', target: '10' } },
+      { name: 'Bruggetje', where: 'Op bed', how: 'Op je rug, knieën gebogen. Til je heupen tot je lichaam recht is, zak langzaam.', target: '12', unit: 'herhalingen',
+        easy: { name: 'Half bruggetje', how: 'Heupen maar half omhoog, even pauzeren bovenin.', target: '10' } }
+    ];
+    const i = this.state.i;
+    const cur = list[i];
+    const ex = this.state.easy ? { ...cur, ...cur.easy } : cur;
+    return {
+      ex: ex,
+      stepLabel: i + 1,
+      nextName: i < list.length - 1 ? list[i + 1].name : 'afkoelen, dan klaar',
+      easierLabel: this.state.easy ? 'Normale versie' : 'Makkelijker',
+      easier: () => this.setState({ easy: !this.state.easy }),
+      next: () => this.setState({ i: (i + 1) % list.length, easy: false }),
+      bars: list.map((x, k) => ({ style: 'flex: 1; height: 6px; border-radius: 3px; background: ' + (k < i ? '#4FC3B0' : k === i ? '#F08A3C' : '#2A2E32') + ';' }))
+    };
+  }
+}
+</script>
+</body>
+</html>
