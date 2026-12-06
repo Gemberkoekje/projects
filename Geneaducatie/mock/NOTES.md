@@ -213,3 +213,21 @@ To understand this, read `index.html` (the header bar's script is at the top of 
 - Achtergronden: waiting for Marijn Pater.
 - "Start mijn bestelling" is still not mocked (one option now: €20 via WeTransfer).
 - No photo of the guide on Bestellen; the old placeholder showed a usb-stick and a print, which are gone.
+
+# A new owl from the NGV (2026-12-06, evening)
+
+To understand this, read the Workshops page in `index.html` and the `photo "$uil"` line in `maak-plaatjes.sh`.
+
+## What changed
+- The NGV contact found the first owl (`NGV_Uil.jpg`) old-fashioned and made a new one the same afternoon, which we may
+  use too: a "GensDataPro Workshops 2027" banner (1376 × 768) with the owl on a pile of books. Mom sent it in a second
+  mail; it is not in the zip, so `maak-plaatjes.sh` now takes it as a second argument.
+- `img/ngv-uil.webp` is gone; `img/uil-2027.webp` replaces it, at its own size (it carries text, so no shrinking).
+- Home: the banner sits where the old owl sat, beside "Workshops bij de NGV".
+- Workshops: the banner is full width under the heading, with the intro below it. It names the page itself, so it reads
+  as the page's title picture there.
+
+## Decisions
+- A new file name rather than overwriting `ngv-uil.webp`, so no browser shows the old owl from its cache.
+- The alt text gives the banner's words ("GensDataPro Workshops 2027") and what is on it, since the picture carries text.
+- The "2027" in the banner will need a new banner (or a crop) when the year turns; that is the NGV's picture to change.
