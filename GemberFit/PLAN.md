@@ -15,8 +15,8 @@ says `docs/...` where this copy has `docs/design/...`).
 
 | Slice | What | State |
 |---|---|---|
-| 0 | This plan, the design package, the Instellingen mock | waiting for review |
-| 1a | Backend: ingest on Marten, device token, `/healthz`, image workflow | planned |
+| 0 | This plan, the design package, the Instellingen mock | done (projects#312) |
+| 1a | Backend: ingest on Marten, device token, `/healthz`, image workflow | in review (projects#313) |
 | 1b | gembernodes: database, 1Password item, Caddy name, deployment | planned |
 | 1c | Android app: Instellingen, Health Connect access, backfill, hourly sync | planned |
 | 2 | Model: cleaning, step-lock, load, coverage, buffer, fatigue, readiness | planned |
@@ -43,7 +43,8 @@ Decisions marked _(default)_ were not asked; say so if you want one changed.
   store only, no event store, behind Marten-free ports. Marten creates its schema at startup, so
   there are no migrations. The brief's tables become documents:
   - Each Health Connect record is one document keyed by its Health Connect ID. A retried upload
-    overwrites it; a deletion marks it deleted. A heart-rate record keeps its samples as an array.
+    overwrites it; a deletion marks it deleted (Marten's soft delete: queries leave it out, and a
+    later upload of the same ID brings it back). A heart-rate record keeps its samples as an array.
   - Steps per minute: see D13.
   - `daily_metrics`, `plan`, `session_log`, `stop_event`, `checkin`, `exercise` and
     `exercise_state` become one document type each, with the brief's fields.
@@ -97,13 +98,31 @@ Decisions marked _(default)_ were not asked; say so if you want one changed.
   record IDs, so the brief's "upsert on the Health Connect ID" can't cover them. When the Changes API
   reports a steps change, the app sums the hours it touches again and uploads them; the backend
   overwrites per minute.
+  - In 1a the backend keeps one `StepsHour` document per UTC hour (60 minute totals), replaced as a
+    whole.
+  - Proposed for 1c: a steps deletion carries only a record ID, which no hour knows. On any steps
+    deletion the app sums the last 30 days again (720 hours, about 100 KB).
 - **D14 The first backfill runs with the app open** _(default)_. Health Connect limits background
   reads more strictly. After that, the hourly sync runs in the background with
   `READ_HEALTH_DATA_IN_BACKGROUND`.
 - **D15 "Er doet iets pijn" loses "volgende keer vraag ik waar"** _(default)_. The Te veel mock
   promises a question the brief doesn't have in v1.
-- **D16 Local ports** _(default)_: PostgreSQL on **5438**, the API on **8090** (Kluskat uses
-  5434/8082, CharacterCreator 5435/8084, DatumPrikker 5436/8086, Klaverjas 5437/8088).
+- **D16 Local ports** _(default)_: PostgreSQL on **5438**, the API on **8089** (Kluskat uses
+  5434/8082, CharacterCreator 5435/8084, DatumPrikker 5436/8086, Klaverjas 5437/8088). 8090 was
+  the first pick, but another container on the dev machine holds it.
+- **D17 The ingest contract is typed per kind** _(default, slice 1a)_. Replaces the brief's
+  `{type, hcId, origin, start, end, zoneOffset, payload}`; the example is
+  [backend/samples/ingest.json](backend/samples/ingest.json).
+  - Each record has its own fields by `type` (`heartRate`, `restingHeartRate`,
+    `heartRateVariability`, `sleep`, `exercise`) instead of a free `payload`.
+  - Times are ISO 8601 with the record's own offset, so no separate `zoneOffset`. The phone's
+    offset is used when Health Connect has none.
+  - One bad part refuses the whole batch: a 400 with every reason, and nothing is saved.
+  - Within a batch, upserts go before deletions, and the last copy of an ID wins.
+  - The 200 with its counts is the confirmation the app waits for before it stores its change
+    tokens. The brief's "highest accepted change position" doesn't apply: change tokens are per
+    record type and opaque.
+  - Values are never judged at ingest. Cleaning is the model's job in slice 2.
 
 ## Slices
 
@@ -118,9 +137,9 @@ Done when the mock and the decisions are approved.
 ### 1a. Backend: ingest
 
 - The solution as in D10, Marten, and a `docker-compose.yml` for local PostgreSQL (D16).
-- `POST /api/ingest` with the brief's batch (`type`, `hcId`, `origin`, `start`, `end`,
-  `zoneOffset`, `payload`, plus deleted IDs): upserts by Health Connect ID, marks deletions, and
-  confirms the batch so the app may store its new change token. Steps arrive per minute (D13).
+- `POST /api/ingest` with a batch of records, hours of steps and deleted IDs (D17): upserts by
+  Health Connect ID, marks deletions, and confirms the batch so the app may store its new change
+  token. Steps arrive per minute, an hour at a time (D13).
 - `GET /api/status`: per record type, the count and the latest time. Instellingen shows it, and it
   is how milestone 1 gets checked.
 - Every `/api` call needs the device token as a bearer header, compared in fixed time. `/healthz`

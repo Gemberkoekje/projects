@@ -1,0 +1,37 @@
+{
+  "records": [
+    {
+      "type": "heartRate", "id": "sample-hr-1", "origin": "com.mi.health",
+      "start": "2026-12-05T09:00:00+01:00", "end": "2026-12-05T09:02:00+01:00",
+      "samples": [
+        { "time": "2026-12-05T09:00:00+01:00", "bpm": 72 },
+        { "time": "2026-12-05T09:01:00+01:00", "bpm": 131 }
+      ]
+    },
+    { "type": "restingHeartRate", "id": "sample-rest-1", "origin": "com.mi.health", "time": "2026-12-05T00:00:00+01:00", "bpm": 66 },
+    { "type": "heartRateVariability", "id": "sample-hrv-1", "origin": "com.mi.health", "time": "2026-12-05T07:00:00+01:00", "rmssdMillis": 41.5 },
+    {
+      "type": "sleep", "id": "sample-sleep-1", "origin": "com.mi.health",
+      "start": "2026-12-04T23:30:00+01:00", "end": "2026-12-05T07:10:00+01:00",
+      "stages": [
+        { "start": "2026-12-04T23:30:00+01:00", "end": "2026-12-05T01:00:00+01:00", "stage": 5 },
+        { "start": "2026-12-05T01:00:00+01:00", "end": "2026-12-05T07:10:00+01:00", "stage": 4 }
+      ]
+    },
+    {
+      "type": "exercise", "id": "sample-ex-1", "origin": "com.mi.health",
+      "start": "2026-12-05T10:00:00+01:00", "end": "2026-12-05T10:20:00+01:00", "exerciseType": 79, "title": "Wandelen"
+    }
+  ],
+  "stepHours": [
+    {
+      "start": "2026-12-05T08:00:00Z",
+      "minutes": [
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        95, 102, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+      ]
+    }
+  ],
+  "deleted": [ "sample-gone-1" ]
+}
