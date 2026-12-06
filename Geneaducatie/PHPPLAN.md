@@ -60,10 +60,10 @@ there (above all: orders arrive), and then moved to the root of geneaducatie.nl 
 ## Phases
 - **P0 – answers and a host check.** The questions below, plus one small `check.php` uploaded to /nieuw/ that shows
   the PHP version and whether `mail()` works (deleted right after).
-- **P1 – pages in PHP.** The mock split into page files with shared header/footer; relative links; old hash links
+- **P1 – pages in PHP.** Done 2026-12-06 (`site/`, see `site/NOTES.md`). The mock split into page files with shared header/footer; relative links; old hash links
   (`#/boeken` → `bestellen.php`) caught by a few lines of JS on `index.php`.
-- **P2 – orders.** The flow above, both mails, log, spam guard, error pages.
-- **P3 – test locally, then on /nieuw/.** Locally with PHP 8.2 (XAMPP is on this machine) and a fake mail server that
+- **P2 – orders.** Done 2026-12-06. The flow above, both mails, log, spam guard, error pages.
+- **P3 – test locally, then on /nieuw/.** Locally done (22 checks pass); /nieuw/ is next, by the user. Locally with PHP 8.2 (XAMPP is on this machine) and a fake mail server that
   catches the mails, so I can see them without sending. Then one zip; you upload it to /nieuw/; you and Mom place a
   few test orders and check the mails.
 - **P4 – move to the root.** Copy /nieuw/ to /, set TEST = false, keep `/download/` where it is, keep the old
