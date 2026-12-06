@@ -16,7 +16,7 @@ says `docs/...` where this copy has `docs/design/...`).
 | Slice | What | State |
 |---|---|---|
 | 0 | This plan, the design package, the Instellingen mock | done (projects#312) |
-| 1a | Backend: ingest on Marten, device token, `/healthz`, image workflow | in review |
+| 1a | Backend: ingest on Marten, device token, `/healthz`, image workflow | in review (projects#313) |
 | 1b | gembernodes: database, 1Password item, Caddy name, deployment | planned |
 | 1c | Android app: Instellingen, Health Connect access, backfill, hourly sync | planned |
 | 2 | Model: cleaning, step-lock, load, coverage, buffer, fatigue, readiness | planned |
