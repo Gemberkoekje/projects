@@ -7,21 +7,20 @@
 <title>Geneaducatie – ontwerp</title>
 <style>
   :root {
-    /* Colours taken from the NGV Academie page */
-    --page-bg: #b3c7e0;
-    --card: #e1edf2;
-    --line: #c2d1d8;
-    --strip: #f5f7f8;
+    /* Mom's colours: the bar runs from green #009933 to yellow #ffff99. The page behind the cards is the
+       middle of that bar, the cards come from her white-to-yellow gradient. Text is always black. */
+    --page-bg: #86ce68;
+    --card: #fcfbe6;
+    --strip: #fdfdf2;
     --white: #ffffff;
-    --ink: #111111;
-    --ink-soft: #33424b;
-    /* Darker blue for links and buttons: strong contrast on white and on --card */
-    --accent: #1d4f7c;
-    --accent-dark: #123a5e;
-    /* Geneaducatie's own yellow, kept as a small accent */
-    --gold: #f0b323;
-    --gold-soft: #fff6dd;
-    --focus: #f0b323;
+    --line: #dedca2;
+    --rule: #c3dc8c;
+    --ink: #000000;
+    --ink-soft: #333333;
+    --green: #009933;
+    --yellow: #ffff99;
+    --yellow-mid: #eeec9a;
+    --focus: #009933;
   }
 
   * { box-sizing: border-box; }
@@ -38,176 +37,178 @@
   img, svg { display: block; max-width: 100%; }
   .wrap { max-width: 76rem; margin: 0 auto; padding: 0 1.25rem; }
 
-  a { color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 0.18em; }
-  a:hover { color: var(--accent-dark); text-decoration-thickness: 3px; }
+  /* Links stay black, as Mom asked, with a green underline */
+  a { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--green);
+      text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+  a:hover { color: var(--ink); text-decoration-thickness: 4px; }
   :focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
 
   .skip { position: absolute; left: -999px; top: 0; background: var(--white); padding: 1rem; z-index: 10; }
   .skip:focus { left: 1rem; }
 
-  /* Mock label */
   .mock-label {
-    background: var(--ink); color: var(--white);
+    background: #222; color: var(--white);
     font-size: 0.95rem; text-align: center; padding: 0.35rem 1rem;
   }
 
-  /* ---------- Header ---------- */
-  .site-header { background: var(--white); }
-  .header-top {
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 1rem 2rem; flex-wrap: wrap; padding-top: 1rem; padding-bottom: 0.5rem;
+  /* ---------- Header: the bar with puzzle pieces and portraits (idea B, "Speels", from bovenbalk.html) ---------- */
+  .site-header { container-type: inline-size; background: var(--white); }
+  .bar { position: relative; display: flex; background: linear-gradient(90deg, #009933, #ffff99); }
+  .bar > svg { position: absolute; left: 0; top: 0; display: block; }
+  .brand {
+    position: relative; flex: none; width: 29rem; display: flex; align-items: center; gap: 0.9rem;
+    padding: 0.75rem 1.25rem; color: var(--ink); text-decoration: none;
   }
-  .brand { display: flex; align-items: center; gap: 0.85rem; text-decoration: none; color: var(--ink); }
   .brand:hover { color: var(--ink); }
-  .brand svg { width: 3.4rem; height: 3.4rem; flex: none; }
-  .brand-name {
-    display: block; font-weight: 700; font-size: 1.7rem;
-    line-height: 1.15; text-transform: uppercase;
+  .brand .logo { width: 8.5rem; height: auto; flex: none; }
+  /* A thin yellow glow keeps the logo's green circle from melting into the green end of the bar */
+  .brand .logo { filter: drop-shadow(0 0 2px #ffff99) drop-shadow(0 0 5px #ffff99); }
+  .brand-name { display: block; font-weight: 700; font-size: 1.45rem; line-height: 1.2; }
+  .brand-tag { display: block; font-size: 0.95rem; font-weight: 400; }
+  .art { position: relative; flex: 1; min-width: 0; min-height: 190px; }
+  .bar .fade { transition: opacity 1.6s ease-in-out; }
+
+  .menu { background: linear-gradient(90deg, #ffffff, #eeec9a); }
+  .menu ul { list-style: none; margin: 0; padding: 0 1rem; display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; }
+  .menu a {
+    display: block; padding: 0.8rem 0.9rem 0.65rem;
+    font-size: 1.2rem; font-weight: 700; color: var(--ink); text-decoration: none;
+    border-bottom: 5px solid transparent;
   }
-  .brand-tag { display: block; font-size: 1.05rem; font-weight: 400; color: var(--ink-soft); }
+  .menu a:hover { border-bottom-color: rgba(0, 153, 51, 0.4); color: var(--ink); }
+  .menu a[aria-current="page"] { border-bottom-color: var(--green); }
+
+  @container (max-width: 640px) {
+    .bar { flex-direction: column; }
+    .brand { width: auto; padding: 0.8rem 1rem 0.4rem; }
+    .brand .logo { width: 4.5rem; }
+    .brand-name { font-size: 1.2rem; }
+    .art { flex: none; min-height: 0; height: 110px; }
+    .menu ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; padding: 0.6rem 0.75rem 0.75rem; }
+    .menu a {
+      background: var(--white); border: 2px solid var(--line); border-radius: 8px;
+      padding: 0.45rem 0.5rem; text-align: center; font-size: 1.05rem;
+    }
+    .menu a[aria-current="page"] { background: var(--yellow); border-color: var(--green); }
+    .menu li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  }
+
+  /* ---------- Breadcrumb, with the reading tools on the right ---------- */
+  .crumbs { background: var(--strip); border-top: 1px solid var(--line); font-size: 1.05rem; padding: 0.5rem 0; }
+  .crumbs .wrap { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem 2rem; flex-wrap: wrap; }
+  .trail { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+  .trail .sep { color: var(--ink-soft); }
 
   .tools { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
-  .tools-label { font-size: 1rem; color: var(--ink-soft); margin-right: 0.25rem; }
+  .tools-label { font-size: 1rem; margin-right: 0.25rem; }
   .tool-btn {
-    font: inherit; font-size: 1rem; font-weight: 700; color: var(--accent);
-    background: var(--white); border: 2px solid var(--accent); border-radius: 6px;
+    font: inherit; font-size: 1rem; font-weight: 700; color: var(--ink);
+    background: var(--white); border: 2px solid var(--green); border-radius: 6px;
     min-width: 3rem; min-height: 2.75rem; padding: 0.25rem 0.7rem; cursor: pointer;
   }
   .tool-btn[data-size="2"] { font-size: 1.15rem; }
   .tool-btn[data-size="3"] { font-size: 1.3rem; }
-  .tool-btn[aria-pressed="true"] { background: var(--accent); color: var(--white); }
-  .tool-btn.read { display: inline-flex; align-items: center; gap: 0.4rem; margin-left: 0.75rem; }
-  .tool-btn.read svg { width: 1.25rem; height: 1.25rem; }
-
-  .main-nav ul {
-    list-style: none; margin: 0; padding: 0;
-    display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem;
-  }
-  .main-nav a {
-    display: block; padding: 0.9rem 1.2rem 0.8rem;
-    font-size: 1.2rem; font-weight: 600; color: var(--ink); text-decoration: none;
-    border-bottom: 5px solid transparent;
-  }
-  .main-nav a:hover { border-bottom-color: var(--line); color: var(--ink); }
-  .main-nav a[aria-current="page"] { border-bottom-color: var(--accent); color: var(--accent); }
-
-  /* ---------- Banner + breadcrumb ---------- */
-  .banner { height: 110px; overflow: hidden; background: #2b1d14; }
-  .banner svg { width: 100%; height: 100%; }
-  .crumbs { background: var(--strip); font-size: 1.05rem; padding: 0.7rem 0; border-bottom: 1px solid var(--line); }
-  .crumbs .wrap { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
-  .crumbs .sep { color: var(--ink-soft); }
+  .tool-btn[aria-pressed="true"] { background: var(--yellow); }
+  .tool-btn.icon { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .tool-btn.icon svg { width: 1.25rem; height: 1.25rem; }
+  .tools .gap { margin-left: 0.75rem; }
 
   /* ---------- Main stage ---------- */
-  .stage { padding: 2rem 0 3rem; border-top: 14px solid var(--page-bg); }
+  .stage { padding: 1.5rem 0 3rem; }
   .page { display: none; }
   .page.is-active { display: grid; grid-template-columns: 19rem minmax(0, 1fr); gap: 1rem; align-items: start; }
   /* Sidebar on the left like NGV; it comes after the article in the HTML so it is read last */
   .page .side { grid-column: 1; grid-row: 1; }
   .page .content { grid-column: 2; grid-row: 1; }
 
-  .content { background: var(--card); padding: 2rem 2.5rem 2.5rem; }
+  .content { background: var(--card); padding: 2rem 2.5rem 2.5rem; border-radius: 4px; }
   .content > * { max-width: 46rem; }
-  .content > .wide, .content > h2 { max-width: none; }
+  .content > .media, .content > h2, .content > .wide, .content > .sign-off { max-width: none; }
+  /* A long address or e-mail address may break rather than widen a phone screen */
+  .content a, .btn { overflow-wrap: anywhere; }
 
   h1, h2, h3 { font-weight: 600; line-height: 1.3; color: var(--ink); }
   h1 { font-size: 2.25rem; font-weight: 400; margin: 0 0 1.25rem; }
   h1:focus { outline: none; }
-  h2 { font-size: 1.6rem; margin: 2.5rem 0 0.75rem; padding-top: 1.5rem; border-top: 2px solid #9fb0b8; }
+  h2 { font-size: 1.6rem; margin: 2.5rem 0 0.75rem; padding-top: 1.5rem; border-top: 2px solid var(--rule); }
   h3 { font-size: 1.3rem; margin: 0 0 0.4rem; }
   p { margin: 0 0 1rem; }
   .lead { font-size: 1.35rem; }
   ul.plain { padding-left: 1.4rem; margin: 0 0 1rem; }
   ul.plain li { margin-bottom: 0.35rem; }
 
+  /* A picture beside its text: Mom put each picture in front of its paragraph */
+  .media { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 1.5rem; align-items: start; margin: 0 0 1rem; }
+  .media.wide-pic { grid-template-columns: 17rem minmax(0, 1fr); }
+  .media.cartoon { grid-template-columns: 11rem minmax(0, 1fr); }
+  .media > div > :last-child { margin-bottom: 0; }
+  .media .photo { width: 100%; height: auto; border-radius: 8px; box-shadow: 0 1px 5px rgba(0, 0, 0, 0.3); }
+  .media .cutout { width: 100%; height: auto; }
+  .media.cartoon img { width: auto; max-width: 100%; max-height: 10rem; margin: 0.25rem auto 0; }
+  .sign-off { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 2px solid var(--rule); }
+  .signature { font-style: italic; margin-top: 1rem; }
+
   /* Sidebar (NGV style: list with lines between the items) */
   .side { display: grid; gap: 1rem; }
-  .side-nav { background: var(--card); }
+  .side-nav { background: var(--card); border-radius: 4px; }
   .side-nav h2 {
     font-size: 1.1rem; margin: 0; padding: 1rem 1.25rem 0.6rem; border: 0;
     color: var(--ink-soft); font-weight: 700;
   }
   .side-nav ul { list-style: none; margin: 0; padding: 0; }
-  .side-nav li { border-top: 2px solid var(--white); }
+  .side-nav li { border-top: 2px solid var(--line); }
   .side-nav a {
     display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;
     padding: 0.85rem 1.25rem; color: var(--ink); font-weight: 600; text-decoration: none; font-size: 1.1rem;
   }
-  .side-nav a::after { content: "›"; font-size: 1.5rem; line-height: 1; color: var(--accent); }
-  .side-nav a:hover { background: var(--white); color: var(--accent); }
+  .side-nav a::after { content: "›"; font-size: 1.5rem; line-height: 1; color: var(--green); }
+  .side-nav a:hover { background: var(--white); }
 
-  .side-box { background: var(--card); padding: 1.25rem; font-size: 1.1rem; }
+  .side-box { background: var(--card); padding: 1.25rem; font-size: 1.1rem; border-radius: 4px; }
   .side-box h2 { font-size: 1.25rem; margin: 0 0 0.5rem; padding: 0; border: 0; }
-  .side-box p:last-child { margin-bottom: 0; }
-  .side-box.gold { background: var(--gold-soft); border-left: 6px solid var(--gold); }
+  .side-box p:last-child, .side-box ul:last-child { margin-bottom: 0; }
+  .side-box .btn { margin-top: 0.25rem; }
+  .side-box.geel { background: var(--yellow); border-left: 6px solid var(--green); }
 
   address { font-style: normal; }
   .address { font-weight: 600; line-height: 1.5; }
 
-  /* Buttons */
+  /* Buttons: yellow with a green edge and black words, like the active menu item */
   .btn {
     display: inline-flex; align-items: center; gap: 0.6rem;
     min-height: 3.25rem; padding: 0.7rem 1.5rem;
-    background: var(--accent); color: var(--white); border: 2px solid var(--accent);
+    background: var(--yellow); color: var(--ink); border: 3px solid var(--green);
     border-radius: 8px; font: inherit; font-size: 1.15rem; font-weight: 700;
     text-decoration: none; cursor: pointer; line-height: 1.3;
   }
-  .btn:hover { background: var(--accent-dark); border-color: var(--accent-dark); color: var(--white); text-decoration: none; }
+  .btn:hover { background: var(--yellow-mid); color: var(--ink); text-decoration: none; }
   .btn svg { width: 1.4rem; height: 1.4rem; flex: none; }
-  .btn.secondary { background: var(--white); color: var(--accent); }
-  .btn.secondary:hover { background: var(--strip); color: var(--accent-dark); }
+  .btn.secondary { background: var(--white); }
+  .btn.secondary:hover { background: var(--yellow); }
   .btn.big { font-size: 1.3rem; min-height: 3.75rem; padding: 0.8rem 2rem; }
-  .btn-row { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin: 1.5rem 0 1rem; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin: 1.25rem 0 1rem; }
 
-  /* Photo placeholders */
-  .ph {
-    display: grid; place-items: center; text-align: center;
-    background: repeating-linear-gradient(135deg, #cfdde4 0 14px, #c6d6de 14px 28px);
-    border: 2px dashed #8ea3ad; color: var(--ink-soft); font-size: 1rem; padding: 1rem;
+  /* The one price */
+  .price-card {
+    background: var(--white); border-radius: 10px; padding: 1.5rem; border: 2px solid var(--line);
+    max-width: 28rem; margin: 0.5rem 0 1.5rem;
   }
-  .intro { display: grid; grid-template-columns: 15rem 1fr; gap: 1.5rem; align-items: start; max-width: 50rem; }
-  .intro .ph { aspect-ratio: 4 / 3; }
-  .signature { font-style: italic; margin-top: 0.5rem; }
-
-  /* "What do you want to do?" tiles */
-  .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; max-width: none; }
-  .tile {
-    display: flex; flex-direction: column; gap: 0.5rem;
-    background: var(--white); border: 3px solid var(--white); border-radius: 10px;
-    padding: 1.25rem 1.25rem 1rem; color: var(--ink); text-decoration: none; font-weight: 400;
-  }
-  .tile:hover { border-color: var(--accent); color: var(--ink); }
-  .tile svg { width: 2.75rem; height: 2.75rem; color: var(--accent); }
-  .tile strong { font-size: 1.3rem; color: var(--accent); }
-  .tile .go { margin-top: auto; font-weight: 700; color: var(--accent); }
-
-  /* Fact list (NGV's "Label: value" lines, as a tidy table) */
-  .facts { display: grid; grid-template-columns: 12rem 1fr; margin: 0 0 1rem; }
-  .facts dt, .facts dd { padding: 0.6rem 0; border-bottom: 1px solid var(--line); margin: 0; }
-  .facts dt { font-weight: 700; padding-right: 1rem; }
-
-  /* Price cards */
-  .prices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; max-width: none; margin-bottom: 1rem; }
-  .price-card { background: var(--white); border-radius: 10px; padding: 1.5rem; border: 2px solid var(--line); display: flex; flex-direction: column; }
   .price-card h3 { font-size: 1.35rem; }
-  .price { font-size: 2.4rem; font-weight: 700; line-height: 1.1; margin: 0.25rem 0; color: var(--accent); }
+  .price { font-size: 2.4rem; font-weight: 700; line-height: 1.1; margin: 0.25rem 0; }
   .price-note { font-size: 1.05rem; color: var(--ink-soft); margin-bottom: 0.75rem; }
   .price-card ul { margin: 0 0 1rem; padding-left: 1.3rem; }
-  .price-card .tag {
-    align-self: flex-start; background: var(--gold-soft); border: 1px solid var(--gold);
-    font-size: 0.95rem; font-weight: 700; padding: 0.1rem 0.6rem; border-radius: 999px; margin-bottom: 0.5rem;
-  }
+  .price-card .btn { margin-top: 0.25rem; }
 
-  .callout { background: var(--gold-soft); border-left: 6px solid var(--gold); padding: 1rem 1.25rem; margin: 1rem 0; }
+  .callout { background: var(--yellow); border-left: 6px solid var(--green); padding: 1rem 1.25rem; margin: 1rem 0; }
   .callout p:last-child { margin-bottom: 0; }
 
   /* Downloads list */
   .downloads { list-style: none; margin: 0; padding: 0; max-width: none; }
   .downloads li {
     display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem 2rem; align-items: center;
-    padding: 1.5rem 0; border-top: 2px solid #9fb0b8;
+    padding: 1.5rem 0; border-top: 2px solid var(--rule);
   }
-  .downloads li:last-child { border-bottom: 2px solid #9fb0b8; }
+  .downloads li:last-child { border-bottom: 2px solid var(--rule); }
   .downloads p { margin: 0; }
   .file-type { display: inline-block; font-size: 0.9rem; font-weight: 700; background: var(--white); border: 1px solid var(--line); padding: 0 0.5rem; border-radius: 4px; margin-left: 0.4rem; vertical-align: middle; }
 
@@ -217,7 +218,7 @@
   .steps li::before {
     content: counter(step); position: absolute; left: 0; top: 0;
     width: 2.3rem; height: 2.3rem; border-radius: 50%;
-    background: var(--accent); color: var(--white); font-weight: 700;
+    background: var(--yellow); border: 2px solid var(--green); color: var(--ink); font-weight: 700;
     display: grid; place-items: center; font-size: 1.15rem;
   }
 
@@ -225,15 +226,15 @@
   .link-grid { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 0.6rem; max-width: none; }
   .link-grid a {
     display: flex; justify-content: space-between; align-items: center;
-    background: var(--white); border: 2px solid var(--white); border-radius: 8px;
+    background: var(--white); border: 2px solid var(--line); border-radius: 8px;
     padding: 0.75rem 1rem; color: var(--ink); text-decoration: none;
   }
-  .link-grid a::after { content: "›"; font-size: 1.5rem; line-height: 1; color: var(--accent); }
-  .link-grid a:hover { border-color: var(--accent); color: var(--accent); }
+  .link-grid a::after { content: "›"; font-size: 1.5rem; line-height: 1; color: var(--green); }
+  .link-grid a:hover { border-color: var(--green); }
   .sub { font-size: 1.15rem; margin: 1.5rem 0 0.6rem; }
 
   /* ---------- Footer ---------- */
-  .site-footer { background: var(--card); border-top: 14px solid var(--page-bg); padding: 2rem 0 1.5rem; font-size: 1.1rem; }
+  .site-footer { background: var(--card); padding: 2rem 0 1.5rem; font-size: 1.1rem; }
   .footer-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem 2rem; }
   .site-footer h2 { font-size: 1.2rem; margin: 0 0 0.5rem; padding: 0; border: 0; }
   .site-footer ul { list-style: none; margin: 0; padding: 0; }
@@ -243,7 +244,7 @@
   .to-top {
     position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 5;
     display: none; align-items: center; gap: 0.4rem;
-    background: var(--white); color: var(--accent); border: 2px solid var(--accent); border-radius: 8px;
+    background: var(--white); color: var(--ink); border: 3px solid var(--green); border-radius: 8px;
     font: inherit; font-size: 1.05rem; font-weight: 700; padding: 0.55rem 1rem; cursor: pointer;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
   }
@@ -251,30 +252,23 @@
 
   /* ---------- Narrow screens ---------- */
   @media (max-width: 960px) {
-    .page.is-active { grid-template-columns: 1fr; }
+    .page.is-active { grid-template-columns: minmax(0, 1fr); }
     .page .content { grid-column: 1; grid-row: 1; }
     .page .side { grid-column: 1; grid-row: 2; }
-    .tiles { grid-template-columns: 1fr; }
-    .prices { grid-template-columns: 1fr; }
     .footer-cols { grid-template-columns: 1fr; }
   }
   @media (max-width: 640px) {
     body { font-size: 1.15rem; }
     .content { padding: 1.5rem 1.1rem 2rem; }
     h1 { font-size: 1.85rem; }
-    .brand-name { font-size: 1.3rem; }
-    .brand svg { width: 2.8rem; height: 2.8rem; }
-    .main-nav ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; padding-bottom: 0.75rem; }
-    .main-nav a { border: 2px solid var(--line); border-radius: 8px; padding: 0.6rem 0.8rem; text-align: center; font-size: 1.05rem; }
-    .main-nav li:last-child:nth-child(odd) { grid-column: 1 / -1; }
-    .main-nav a[aria-current="page"] { border-color: var(--accent); background: var(--accent); color: var(--white); }
-    .tool-btn.read { margin-left: 0; }
-    .intro { grid-template-columns: 1fr; }
-    .intro .ph { max-width: 14rem; }
-    .facts { grid-template-columns: 1fr; }
-    .facts dt { border-bottom: 0; padding-bottom: 0; }
+    .tools .gap { margin-left: 0; }
+    .btn.big { font-size: 1.15rem; padding: 0.7rem 1.1rem; }
+    .media, .media.wide-pic, .media.cartoon { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+    .media .photo { max-width: 14rem; }
+    .media.wide-pic .photo { max-width: 100%; }
+    .media .cutout { max-width: 12rem; }
+    .media.cartoon img { max-height: 7rem; margin: 0; }
     .downloads li { grid-template-columns: 1fr; }
-    .banner { height: 70px; }
   }
 </style>
 </head>
@@ -283,49 +277,50 @@
 <div class="mock-label">Ontwerp – voorbeeld van een vernieuwde website, nog niet echt</div>
 
 <header class="site-header">
-  <div class="wrap header-top">
+  <div class="bar" id="bar">
     <a class="brand" href="#home" aria-label="Geneaducatie.nl, naar de startpagina">
-      <svg viewBox="4 10 56 54" aria-hidden="true">
-        <path fill="#f0b323" stroke="#c98c00" stroke-width="1.5"
-              d="M8 20 h14 a6 6 0 1 1 12 0 h14 v14 a6 6 0 1 1 0 12 v14 h-14 a6 6 0 1 0 -12 0 h-14 v-14 a6 6 0 1 0 0 -12 z"/>
-      </svg>
+      <img class="logo" src="logo.webp" width="360" height="329" alt="">
       <span>
         <span class="brand-name">Geneaducatie.nl</span>
         <span class="brand-tag">Genealogie en computereducatie</span>
       </span>
     </a>
-    <div class="tools" role="group" aria-label="Tekstgrootte en voorlezen">
-      <span class="tools-label">Tekstgrootte:</span>
-      <button class="tool-btn" data-size="1" aria-pressed="true" aria-label="Normale letters">A</button>
-      <button class="tool-btn" data-size="2" aria-pressed="false" aria-label="Grotere letters">A+</button>
-      <button class="tool-btn" data-size="3" aria-pressed="false" aria-label="Grootste letters">A++</button>
-      <button class="tool-btn read" id="readAloud" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>
-        <span>Lees voor</span>
-      </button>
-    </div>
+    <div class="art"></div>
   </div>
-  <nav class="main-nav wrap" aria-label="Hoofdmenu">
+  <nav class="menu" aria-label="Hoofdmenu">
     <ul>
       <li><a href="#home">Home</a></li>
       <li><a href="#bestellen">Bestellen</a></li>
       <li><a href="#downloads">Downloads</a></li>
+      <li><a href="#workshops">Workshops</a></li>
       <li><a href="#familysearch">FamilySearch</a></li>
-      <li><a href="#contact">Contact &amp; praktijkles</a></li>
+      <li><a href="#contact">Contact</a></li>
     </ul>
   </nav>
 </header>
 
-<div class="banner" aria-hidden="true">
-  <svg id="shelf" viewBox="0 0 1600 120" preserveAspectRatio="xMidYMid slice"></svg>
-</div>
-
 <div class="crumbs">
   <div class="wrap">
-    <span>U bent hier:</span>
-    <a href="#home">Home</a>
-    <span class="sep" id="crumbSep" aria-hidden="true">›</span>
-    <span id="crumbCurrent"></span>
+    <div class="trail">
+      <span>Je bent hier:</span>
+      <a href="#home">Home</a>
+      <span class="sep" id="crumbSep" aria-hidden="true">›</span>
+      <span id="crumbCurrent"></span>
+    </div>
+    <div class="tools" role="group" aria-label="Tekstgrootte, voorlezen en foto's">
+      <span class="tools-label">Tekstgrootte:</span>
+      <button class="tool-btn" type="button" data-size="1" aria-pressed="true" aria-label="Normale letters">A</button>
+      <button class="tool-btn" type="button" data-size="2" aria-pressed="false" aria-label="Grotere letters">A+</button>
+      <button class="tool-btn" type="button" data-size="3" aria-pressed="false" aria-label="Grootste letters">A++</button>
+      <button class="tool-btn icon gap" id="readAloud" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>
+        <span>Lees voor</span>
+      </button>
+      <button class="tool-btn icon" id="photoPause" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
+        <span>Foto's stilzetten</span>
+      </button>
+    </div>
   </div>
 </div>
 
@@ -335,58 +330,39 @@
     <!-- ================= HOME ================= -->
     <section class="page" id="page-home" data-title="Home">
       <article class="content">
-        <h1 tabindex="-1">Wat is Geneaducatie?</h1>
-        <div class="intro">
-          <div class="ph">Foto van<br>Jacqueline</div>
+        <h1 tabindex="-1">Even voorstellen</h1>
+        <div class="media">
+          <img class="photo" src="img/jacqueline.webp" width="480" height="617" alt="Jacqueline Hofland-Poot">
           <div>
-            <p class="lead">Geneaducatie maakt cursusboeken voor het stamboomprogramma GensDataPro.</p>
-            <p>Wij hebben ervaring met het maken en geven van cursussen, en zijn enthousiaste gebruikers van GensDataPro. Veel basisvaardigheden leert u met onze gidsen.</p>
-            <p>Komt u er toch niet uit? Dan kunt u een persoonlijke praktijkles aanvragen.</p>
-            <p class="signature">Jacqueline Hofland-Poot</p>
+            <p>Mijn naam is Jacqueline Hofland-Poot en ik help mensen al 30 jaar met het gebruik van hun computer. Eerst was dat Windows, Word en Excel maar de afgelopen 20 jaar is dat het genealogieprogramma GensDataPro. Het begon met lezingen en korte cursussen, in 2009 kwam er een Gids over Uitvoer die heel snel werd opgevolgd door nog drie gidsen. Die waren gericht op versie 2.7 tot 2.9 maar in 2020 kwam versie 3.0. Eind 2021 had ik hiervoor een digitale handleiding klaar met de naam: Gids GensDataPro 3. Op veler verzoek is hier ook een papieren versie van gemaakt.</p>
+            <p>Inmiddels ben ik begonnen met het herschrijven van de gehele gids en wie nu bestelt, krijgt de garantie dat je de nieuwe gids gratis verkrijgt.</p>
+            <div class="btn-row"><a class="btn" href="#bestellen">Klik hier voor meer informatie en bestellen van de gids&nbsp;→</a></div>
           </div>
         </div>
 
-        <h2>Wat wilt u doen?</h2>
-        <div class="tiles">
-          <a class="tile" href="#bestellen">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6.5A2.5 2.5 0 0 0 4 21.5"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M9 7h7M9 11h5"/></svg>
-            <strong>De gids bestellen</strong>
-            <span>Gids GensDataPro 3, vanaf € 34,95</span>
-            <span class="go">Naar bestellen&nbsp;→</span>
-          </a>
-          <a class="tile" href="#downloads">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>
-            <strong>Gratis downloaden</strong>
-            <span>De basisgids en handige boekjes</span>
-            <span class="go">Naar downloads&nbsp;→</span>
-          </a>
-          <a class="tile" href="#contact">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9 10h6M9 13.5h4"/></svg>
-            <strong>Hulp vragen</strong>
-            <span>Mail ons of vraag een praktijkles aan</span>
-            <span class="go">Naar contact&nbsp;→</span>
-          </a>
+        <h2>Workshops bij de NGV</h2>
+        <div class="media wide-pic">
+          <img class="photo" src="img/ngv-uil.webp" width="720" height="407" alt="Een uil met een bril op een stapel boeken">
+          <div>
+            <p>Vanaf 2025 ben ik betrokken bij de NGV academie. In 2025 en 2026 zijn er Workshops voor GensDataPro ontwikkeld. Op dit moment zijn er 6 niveaus die je kunt volgen op zaterdagen in Bunnik. Het zijn intensieve lessen waarbij je zelf met het onderwerp aan de slag gaat.</p>
+            <div class="btn-row"><a class="btn" href="#workshops">Klik hier voor meer informatie over de Workshops&nbsp;→</a></div>
+          </div>
         </div>
 
-        <h2>Over GensDataPro</h2>
-        <dl class="facts">
-          <dt>Versie 2.9</dt>
-          <dd>Uitgegeven door de NGV. Meer informatie op <a href="#">www.gensdatapro.nl</a></dd>
-          <dt>Versie 3.0 bestellen</dt>
-          <dd>Via de <a href="#">ledenservice van de NGV</a></dd>
-          <dt>Vragen over 3.0</dt>
-          <dd>Stel ze op het <a href="#">GensDataPro-forum</a></dd>
-          <dt>Boekhandel</dt>
-          <dd>Onze boeken zijn niet meer te koop in de boekhandel. U bestelt ze via deze website of per brief.</dd>
-        </dl>
+        <h2>De naam en het logo</h2>
+        <div class="media">
+          <img class="cutout" src="img/logo-3d.webp" width="399" height="366" alt="Het logo van Geneaducatie: gele puzzelstukjes op een groene cirkel">
+          <div>
+            <p>De naam Geneaducatie is opgebouwd uit twee woorden: genealogie en computereducatie. Wanneer je werkt met GensDataPro dan heb je een computer nodig. Wil je iets kopiëren of opzoeken dan heb je Windows nodig. Bij een uitvoer van een genealogie of parenteel krijg je te maken met Word. En sommige lijstjes zijn uit te voeren naar Excel.</p>
+            <p>De puzzelstukjes in het logo staan voor de eindeloze puzzel die een stamboom is. Je hebt geen randstukjes en de puzzel is nooit af. Elk stukje begint met een naam en een paar gegevens maar het stukje krijgt pas kleur als je foto’s en aktes gaat toevoegen. Met het vastleggen van verhalen en opmerkelijke feiten gaat het stukje glanzen.</p>
+            <p>De website Family Search kan je mogelijk helpen aan aktes. Om je een beetje te helpen heb ik een pagina met linken naar de diverse provincies in Nederland en België gemaakt.</p>
+            <div class="btn-row"><a class="btn" href="#familysearch">Klik hier voor Family Search&nbsp;→</a></div>
+          </div>
+        </div>
 
-        <h2>Een vraag?</h2>
-        <p>Stuur ons een e-mail. Dat kan altijd.</p>
-        <div class="btn-row">
-          <a class="btn" href="mailto:info@geneaducatie.nl">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
-            Mail naar info@geneaducatie.nl
-          </a>
+        <div class="sign-off">
+          <p>Heb je hulp of informatie nodig mail dan naar: <a href="mailto:info@geneaducatie.nl">info@geneaducatie.nl</a></p>
+          <p class="signature">Jacqueline Hofland-Poot</p>
         </div>
       </article>
 
@@ -395,22 +371,21 @@
           <h2>Snel naar</h2>
           <ul>
             <li><a href="#bestellen">Gids bestellen</a></li>
+            <li><a href="#workshops">Workshops</a></li>
             <li><a href="#downloads">Gratis basisgids</a></li>
-            <li><a href="#downloads">Minigids Foto's</a></li>
             <li><a href="#familysearch">Links naar FamilySearch</a></li>
-            <li><a href="#contact/praktijkles">Praktijkles aanvragen</a></li>
             <li><a href="#contact">Contact</a></li>
           </ul>
         </nav>
-        <div class="side-box">
-          <h2>Minigids Foto's</h2>
-          <p>Deze gids is uitgedeeld bij een lezing in Utrecht. U kunt hem gratis downloaden.</p>
-          <a class="btn secondary" href="https://www.geneaducatie.nl/download/MinigidsFotos.pdf">Download (PDF)</a>
+        <div class="side-box geel">
+          <h2>De nieuwe gids gratis</h2>
+          <p>Wie nu bestelt, krijgt de nieuwe gids gratis zodra die af is.</p>
+          <a class="btn secondary" href="#bestellen">Naar bestellen</a>
         </div>
-        <div class="side-box gold">
-          <h2>Geen internet?</h2>
-          <p>Bestel dan per brief bij:</p>
-          <address class="address">Geneaducatie<br>Binnenhof 50<br>6715 DP Ede</address>
+        <div class="side-box">
+          <h2>Eerst proberen?</h2>
+          <p>De eerste drie hoofdstukken van de gids zijn gratis.</p>
+          <a class="btn secondary" href="https://geneaducatie.nl/download/BasisgidsGDP3.pdf">Download (PDF)</a>
         </div>
       </aside>
     </section>
@@ -419,85 +394,46 @@
     <section class="page" id="page-bestellen" data-title="Bestellen">
       <article class="content">
         <h1 tabindex="-1">Gids GensDataPro 3</h1>
-        <p class="lead">GensDataPro 3 is een uitgebreid stamboomprogramma. Elk venster heeft een Helpknop, maar om echt goed met het programma te werken heeft u een gids nodig.</p>
-        <div class="ph wide" style="aspect-ratio: 16 / 6; max-width: 46rem;">Foto van de gids:<br>de usb-stick en de kleurenafdruk in twee delen</div>
+        <p class="lead">GensDataPro 3 is een bijzonder uitgebreid genealogieprogramma waarin je vrijwel elk denkbaar genealogisch gegeven kunt bewaren. Elk venster heeft een Helpknop waar je kunt lezen wat je met de diverse invoervelden kunt doen, maar om echt goed met het programma te werken heb je een gids nodig.</p>
 
-        <h2 id="bestellen-kies">Kies uw gids</h2>
-        <div class="prices">
-          <div class="price-card">
-            <h3>Digitale gids op usb-stick</h3>
-            <p class="price">€ 34,95</p>
-            <p class="price-note">inclusief verzending in Nederland en Europa</p>
-            <ul>
-              <li>Bijna 500 pagina's</li>
-              <li>Als PDF-bestand, met uw eigen wachtwoord</li>
-              <li>Met oefenmateriaal op de stick</li>
-            </ul>
-          </div>
-          <div class="price-card">
-            <h3>Digitale gids + kleurenafdruk</h3>
-            <p class="price">€ 82,50</p>
-            <p class="price-note">inclusief verzending in Nederland</p>
-            <ul>
-              <li>Alles van de digitale gids</li>
-              <li>Gedrukt in kleur, in 2 delen met ringband</li>
-              <li>Het boek klapt plat open</li>
-            </ul>
-            <span class="tag">Beperkte oplage: op = op</span>
-          </div>
-        </div>
-        <div class="callout">
-          <p><strong>Heeft u de usb-stick al?</strong> Dan kunt u de afdruk nabestellen voor € 49,90. Geef daarbij het nummer van uw bestand op.</p>
-          <p><strong>Woont u buiten Nederland?</strong> Buiten Europa krijgt u de inhoud van de stick via WeTransfer. Voor de afdruk naar het buitenland nemen wij contact met u op.</p>
-        </div>
-        <div class="btn-row">
-          <button class="btn big" type="button">Start mijn bestelling →</button>
-          <a class="btn secondary" href="#bestellen/brief">Liever per brief?</a>
-        </div>
+        <h2 id="bestellen-proberen">Eerst gratis proberen</h2>
+        <p>De eerste drie hoofdstukken zijn gratis te downloaden via de <a href="#downloads">download pagina</a>. Je krijgt daarin hulp bij het bestellen, downloaden en installeren van het programma. Tevens lees je hoe je een bestand start en hoe je de eerste personen invoert; Je geeft de eerste persoon een partner, kinderen en ouders. Het zijn de basishandelingen die je nog vele malen zult herhalen.</p>
 
         <h2 id="bestellen-inhoud">Wat staat er in de gids?</h2>
-        <dl class="facts">
-          <dt>Omvang</dt>
-          <dd>40 hoofdstukken en een bijlage, bijna 500 pagina's</dd>
-          <dt>Inhoud</dt>
-          <dd>Vrijwel elke functie en knop van het programma. Met tips om uw foto's, akten en documenten netjes op te bergen.</dd>
-          <dt>Vorm</dt>
-          <dd>Een digitaal boek (liggend A4). U leest het met een PDF-lezer, bijvoorbeeld Adobe Acrobat Reader.</dd>
-          <dt>Wachtwoord</dt>
-          <dd>Een voornaam met drie cijfers, bijvoorbeeld Arie123. Zo is het goed te onthouden.</dd>
-          <dt>Eerst proberen?</dt>
-          <dd>Hoofdstuk 1 tot en met 3 zijn gratis. <a href="#downloads">Download de basisgids</a></dd>
-        </dl>
+        <p>De gids GensDataPro 3 heeft 40 hoofdstukken en een bijlage. In bijna 500 pagina’s kun je vrijwel elke denkbare functie en knop terugvinden die op het moment van schrijven aanwezig was in het programma. Ook worden er tips gegeven voor het opzetten van een dossierindeling voor het opslaan van foto’s, akten, documenten en alles wat je bij de personen wilt bewaren.</p>
 
-        <h2 id="bestellen-oefenen">Oefenen zonder uw eigen stamboom</h2>
-        <p>Op de usb-stick staat oefenmateriaal. In het mapje van hoofdstuk 12 vindt u een backup met alle personen en foto's uit de voorbeelden. Zet die backup terug, en u kunt alles oefenen zonder uw eigen bestand te gebruiken.</p>
-        <p>Heet uw eigen bestand 'Stamboom'? Zet de backup dan op een andere plek terug.</p>
-        <ul class="plain">
-          <li><strong>Hoofdstuk 31:</strong> een macro voor Word (staat op de stick)</li>
-          <li><strong>Hoofdstuk 32:</strong> extra sjablonen voor kwartierbladen</li>
-        </ul>
+        <h2 id="bestellen-vorm">Een digitaal boek</h2>
+        <p>De gids is gemaakt als digitaal boek. Het is liggend A4 dat je bekijkt in een PDF reader, bijvoorbeeld Adobe Acrobat Reader DC. Om illegale verspreiding tegen te gaan is het bestand voorzien van een persoonlijk wachtwoord en een volgnummer. Elk wachtwoord is een voornaam gevolgd door drie cijfers bijvoorbeeld Arie123. Een wachtwoord wat goed te onthouden is want je bent altijd met namen bezig.</p>
 
-        <h2 id="bestellen-brief">Bestellen per brief</h2>
-        <p>Heeft u geen internet? Stuur dan een brief met uw naam, adres en de gids die u wilt hebben naar:</p>
-        <address class="address">Geneaducatie<br>Binnenhof 50<br>6715 DP Ede</address>
+        <h2 id="bestellen-prijs">Prijs en bestellen</h2>
+        <div class="price-card">
+          <h3>Gids GensDataPro 3</h3>
+          <p class="price">€ 20</p>
+          <p class="price-note">vanaf 1 januari 2027</p>
+          <ul>
+            <li>Bijna 500 pagina's, als PDF</li>
+            <li>Verstuurd via WeTransfer: na betaling krijg je een link om de Gids te downloaden</li>
+            <li>De nieuwe versie 3.2 krijg je gratis</li>
+          </ul>
+          <button class="btn big" type="button">Start mijn bestelling&nbsp;→</button>
+        </div>
+        <p>Vanaf 1 januari 2027 kost de Gids 20 euro en wordt deze alleen verstuurd via WeTransfer. Je krijgt na betaling een link om de Gids te downloaden. Op dit moment krijg je de gids voor versie 3 maar zodra versie 3.2 af is krijg je gratis de nieuwe versie. Deze actie geldt voor iedereen die na 1 januari 2025 de Gids heeft gekocht. Ben je al jaren in het bezit van de Gids dan kun je te zijner tijd gebruik maken van een update actie.</p>
+        <div class="callout">
+          <p>Stuur een e-mail als je de Gids toch op een usb-stick wilt of wil informeren of er nog papieren versies zijn: <a href="mailto:info@geneaducatie.nl">info@geneaducatie.nl</a></p>
+        </div>
       </article>
 
       <aside class="side">
         <nav class="side-nav" aria-label="Op deze pagina">
           <h2>Op deze pagina</h2>
           <ul>
-            <li><a href="#bestellen/kies">Kies uw gids</a></li>
+            <li><a href="#bestellen/proberen">Eerst gratis proberen</a></li>
             <li><a href="#bestellen/inhoud">Wat staat erin?</a></li>
-            <li><a href="#bestellen/oefenen">Oefenen</a></li>
-            <li><a href="#bestellen/brief">Per brief bestellen</a></li>
+            <li><a href="#bestellen/vorm">Een digitaal boek</a></li>
+            <li><a href="#bestellen/prijs">Prijs en bestellen</a></li>
           </ul>
         </nav>
-        <div class="side-box">
-          <h2>Eerst proberen?</h2>
-          <p>Hoofdstuk 1 tot en met 3 kunt u gratis downloaden.</p>
-          <a class="btn secondary" href="#downloads">Naar downloads</a>
-        </div>
-        <div class="side-box gold">
+        <div class="side-box geel">
           <h2>Vragen over bestellen?</h2>
           <p>Mail naar <a href="mailto:info@geneaducatie.nl">info@geneaducatie.nl</a></p>
         </div>
@@ -508,16 +444,16 @@
     <section class="page" id="page-downloads" data-title="Downloads">
       <article class="content">
         <h1 tabindex="-1">Gratis downloads</h1>
-        <p class="lead">Deze boekjes kunt u gratis downloaden.</p>
+        <p class="lead">Deze boekjes kun je gratis downloaden.</p>
         <div class="callout">
-          <p><strong>Zo werkt het:</strong> klik op de blauwe knop. Het boekje opent op uw scherm, of komt in de map <em>Downloads</em> op uw computer.</p>
+          <p><strong>Zo werkt het:</strong> klik op de knop <em>Download</em>. Het boekje opent op je scherm, of komt in de map <em>Downloads</em> op je computer.</p>
         </div>
 
         <ul class="downloads wide">
           <li>
             <div>
               <h3>Basisgids GensDataPro 3 <span class="file-type">PDF</span></h3>
-              <p>Hoofdstuk 1 tot en met 3 van de gids: aanschaffen, installeren en registreren, een bestand starten en de eerste personen invoeren. Onmisbaar als u net begint.</p>
+              <p>Hoofdstuk 1 tot en met 3 van de gids: aanschaffen, installeren en registreren, een bestand starten en de eerste personen invoeren. Onmisbaar als je net begint.</p>
             </div>
             <a class="btn" href="https://geneaducatie.nl/download/BasisgidsGDP3.pdf">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>
@@ -526,38 +462,8 @@
           </li>
           <li>
             <div>
-              <h3>Overstappen van versie 2.9 naar 3.0 <span class="file-type">PDF</span></h3>
-              <p>Wat is er anders in versie 3.0, en wat blijft hetzelfde?</p>
-            </div>
-            <a class="btn" href="https://geneaducatie.nl/download/GDP2en3.pdf">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>
-              Download
-            </a>
-          </li>
-          <li>
-            <div>
-              <h3>Minigids Foto's <span class="file-type">PDF</span></h3>
-              <p>Een samenvatting van de functies voor foto's. Handig als u wilt beginnen met foto's en documenten.</p>
-            </div>
-            <a class="btn" href="https://geneaducatie.nl/download/MinigidsFotos.pdf">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>
-              Download
-            </a>
-          </li>
-          <li>
-            <div>
-              <h3>GensDataPro op een usb-stick zetten <span class="file-type">PDF</span></h3>
-              <p>Zo zet u uw bestanden op een usb-stick. Geschreven voor versie 2.9, maar ook bij versie 3 helpt het u op weg.</p>
-            </div>
-            <a class="btn" href="https://geneaducatie.nl/download/Usbstick.pdf">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>
-              Download
-            </a>
-          </li>
-          <li>
-            <div>
               <h3>Achtergronden voor cirkeldiagrammen <span class="file-type">PDF</span></h3>
-              <p>20 foto's van een jonge fotograaf, om te gebruiken als achtergrond voor uw waaier, cirkel of geneagram.</p>
+              <p>20 foto's van een jonge fotograaf, om te gebruiken als achtergrond voor je waaier, cirkel of geneagram.</p>
             </div>
             <a class="btn" href="https://geneaducatie.nl/download/AchtergrondenGensDataPro.pdf">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>
@@ -573,9 +479,92 @@
           <p>Alle 40 hoofdstukken, bijna 500 pagina's.</p>
           <a class="btn secondary" href="#bestellen">Naar bestellen</a>
         </div>
-        <div class="side-box gold">
+        <div class="side-box geel">
           <h2>Lukt downloaden niet?</h2>
-          <p>Mail naar <a href="mailto:info@geneaducatie.nl">info@geneaducatie.nl</a>. Wij helpen u graag.</p>
+          <p>Mail naar <a href="mailto:info@geneaducatie.nl">info@geneaducatie.nl</a>. Ik help je graag.</p>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ================= WORKSHOPS ================= -->
+    <section class="page" id="page-workshops" data-title="Workshops">
+      <article class="content">
+        <h1 tabindex="-1">Workshops</h1>
+        <div class="media wide-pic">
+          <img class="photo" src="img/ngv-uil.webp" width="720" height="407" alt="Een uil met een bril op een stapel boeken">
+          <div>
+            <p>Voor de Nederlandse Genealogie Vereniging (NGV) geef ik Workshops in het Verenigingsgebouw in Bunnik. Je kunt de data van deze cursussen vinden op hun website: <a href="https://www.ngv.nl/academie/">https://www.ngv.nl/academie/</a>. Je vindt daar allerlei cursussen die je helpen met het uitzoeken van je geschiedenis. Klik in de linker marge op Computerprogramma’s. Je vindt daar alle Workshops die gepland staan voor GensDataPro. Bij de Workshops krijg je een werkboek dat net zo helder is als de digitale Gids. De NGV regelt de inschrijving en betaling.</p>
+          </div>
+        </div>
+
+        <h2 id="workshops-alle">Voor alle Workshops</h2>
+        <p>Voor alle Workshops geldt: Je kunt instromen op het niveau dat het meest bij je past en doorstromen op het moment dat je eraan toe bent. Inschrijven voor alle 6 de niveaus is niet verstandig want je hebt tijd nodig om ervaring op te doen. Twijfel je over je niveau stap dan iets lager in, er zijn altijd functies die je nog niet wist en erg handig zijn.</p>
+        <p>Heb je thuis alleen een vaste pc dan kun je dat laten weten aan de NGV bij het inschrijven of bij mij <a href="mailto:info@geneaducatie.nl">info@geneaducatie.nl</a> want voor één persoon kan ik wel een laptop regelen. Verder moet je ervoor zorgen dat je de laatste update op je computer hebt staan. Aan het begin van de Workshop moet je een back-up terug zetten waarmee we gaan werken. Die back-up staat op een USB-stick die je te leen krijgt. Bij sommige Workshops staan er ook foto’s of aktes op. Is GensDataPro langere tijd niet ge-updatet dan werkt die back-up niet. Wil je eerst kennis maken met GensDataPro? Niveau 1 mag je ook doen met de demo.</p>
+
+        <h2 id="workshops-1">Niveau 1</h2>
+        <div class="media cartoon">
+          <img src="img/niveau-1.webp" width="189" height="320" alt="">
+          <p>Je hebt GensDataPro net aangeschaft of de demo gedownload. We kijken naar de werking van het programma en daarna leer je hoe je een bestand aanmaakt. Je voert een eerste persoon in, geeft hem een partner, ouders en kinderen. Je leert hoe je een nieuwe plaatsnaam toevoegt, hoe je een doodgeboren kind invoert en hoe je de volgorde van kinderen en relaties corrigeert. Je bent ook welkom als je GensDataPro al wat langer hebt maar er weinig mee hebt gewerkt.</p>
+        </div>
+
+        <h2 id="workshops-2">Niveau 2</h2>
+        <div class="media cartoon">
+          <img src="img/niveau-2.webp" width="320" height="260" alt="">
+          <p>Je hebt minimaal 50 personen ingevoerd en/of de cursus Niveau 1 gedaan. In de eerste opdracht leer je om een back-up terug te zetten. Je leert te ordenen, sorteren, zoeken en selecties maken. Je leert gebruik te maken van het spiekscherm … nooit van gehoord? Een reden om mee te doen. Ook leer je om fouten op te sporen en te corrigeren. Allerlei handelingen die handig zijn als je bestand groeit.</p>
+        </div>
+
+        <h2 id="workshops-3">Niveau 3</h2>
+        <div class="media cartoon">
+          <img src="img/niveau-3.webp" width="320" height="313" alt="">
+          <p>In deze Workshops staan foto’s centraal. Hoe leg je een mappenstructuur aan en welke benamingen geef je aan foto’s. Cursisten zijn vaak al begonnen met een dossier en menigeen verzuchtte ‘als ik dit eerder had geweten….’. Wacht even met het toevoegen van foto’s aan je eigen bestand en doe eerst deze Workshop. En voor wie het toch anders wil gaan doen in het eigen bestand bevat het werkboek enkele bruikbare tips.</p>
+        </div>
+
+        <h2 id="workshops-4">Niveau 4</h2>
+        <div class="media cartoon">
+          <img src="img/niveau-4.webp" width="278" height="320" alt="">
+          <p>Een stamboom zonder bronvermeldingen wordt niet al te serieus genomen. En bronnen hebben vaak scans dus moet je de vaardigheden van Niveau 3 goed beheersen. GensDataPro werkt met meerdere tabellen en je leert eerst hoe die tabellen samenwerken. Dan gaan we stap-voor-stap een geboorteakte invoeren. Er is ook een huwelijksakte en, voor wie extra wil oefenen, een overlijdensakte. Alle basisvaardigheden voor het invoeren van bronnen komen aan bod en we kijken even naar de uitvoer.</p>
+        </div>
+
+        <h2 id="workshops-5">Niveau 5</h2>
+        <div class="media cartoon">
+          <img src="img/niveau-5.webp" width="317" height="320" alt="">
+          <p>In aktes staan getuigen en dat feit valt onder activiteiten. Er zijn verschillende manieren om getuigen in te voeren en te koppelen aan bronnen en personen. Ze worden allemaal besproken en er wordt gekeken hoe die gegevens uitgevoerd worden. Andere activiteiten zijn o.a. kopen en wonen. Deze Workshop staat bol van de activiteiten!</p>
+        </div>
+
+        <h2 id="workshops-6">Niveau 6</h2>
+        <div class="media cartoon">
+          <img src="img/niveau-6.webp" width="279" height="320" alt="">
+          <p>Van wonen naar adres is een kleine stap. In de Workshop maak je kennis met de laatste tabel: Objecten. Een object kan van alles zijn: een huis, een fotoalbum, een begraafplaats. Een van de kenmerken is dat je er een dossier aan kunt koppelen met foto’s en andere documenten. Objecten worden gekoppeld met activiteiten het is dus belangrijk dat je de kennis hebt die in Niveau 5 aangeboden wordt.</p>
+        </div>
+
+        <h2 id="workshops-thema">Thema Workshops</h2>
+        <div class="media cartoon">
+          <img src="img/thema.webp" width="275" height="274" alt="">
+          <p>Mogelijk worden de Workshops uitgebreid met Thema Workshops die aansluiten op een specifiek niveau. Denk hierbij aan het thema ‘Uitvoer zonder foto’s’ dat aansluit op Niveau 2. Of ‘DTB bronnen’ als extra leerstof voor Niveau 4. Heb je een goed idee, laat het dan weten.</p>
+        </div>
+      </article>
+
+      <aside class="side">
+        <nav class="side-nav" aria-label="Op deze pagina">
+          <h2>Op deze pagina</h2>
+          <ul>
+            <li><a href="#workshops/alle">Voor alle Workshops</a></li>
+            <li><a href="#workshops/1">Niveau 1</a></li>
+            <li><a href="#workshops/2">Niveau 2</a></li>
+            <li><a href="#workshops/3">Niveau 3</a></li>
+            <li><a href="#workshops/4">Niveau 4</a></li>
+            <li><a href="#workshops/5">Niveau 5</a></li>
+            <li><a href="#workshops/6">Niveau 6</a></li>
+            <li><a href="#workshops/thema">Thema Workshops</a></li>
+          </ul>
+        </nav>
+        <div class="side-box geel">
+          <h2>Inschrijven</h2>
+          <ul class="plain">
+            <li>Op zaterdagen in Bunnik</li>
+            <li>De NGV regelt de inschrijving en betaling</li>
+          </ul>
+          <a class="btn secondary" href="https://www.ngv.nl/academie/">Naar de NGV Academie</a>
         </div>
       </aside>
     </section>
@@ -584,13 +573,13 @@
     <section class="page" id="page-familysearch" data-title="FamilySearch">
       <article class="content">
         <h1 tabindex="-1">Zoeken in FamilySearch</h1>
-        <p class="lead">In FamilySearch vindt u veel scans van akten en kerkboeken. Zoeken is daar lastig. Daarom staan hieronder snelkoppelingen per provincie en per land.</p>
+        <p class="lead">In FamilySearch vind je veel scans van akten en kerkboeken. Zoeken is daar lastig. Daarom staan hieronder snelkoppelingen per provincie en per land.</p>
 
-        <h2 id="familysearch-begin">Voordat u begint</h2>
+        <h2 id="familysearch-begin">Voordat je begint</h2>
         <ol class="steps">
           <li>Maak een gratis account bij FamilySearch, met een inlognaam en wachtwoord.</li>
           <li>Kies hieronder een provincie of een land.</li>
-          <li>Bij <strong>DTB</strong> kiest u eerst de gezindte (de kerk), daarna de plaats. Bij de <strong>Burgerlijke Stand</strong> komt u meteen bij de plaatsnamen.</li>
+          <li>Bij <strong>DTB</strong> kies je eerst de gezindte (de kerk), daarna de plaats. Bij de <strong>Burgerlijke Stand</strong> kom je meteen bij de plaatsnamen.</li>
         </ol>
 
         <h2 id="familysearch-nl">Nederland</h2>
@@ -617,7 +606,7 @@
         </ul>
 
         <h2 id="familysearch-wereld">Europa en de wereld</h2>
-        <p>Deze links brengen u naar het overzicht van een land. Kies in het volgende scherm <em>'Browse all … images'</em>. U ziet dan een lijst met plaatsnamen. Met het filter rechts in beeld maakt u een keuze.</p>
+        <p>Deze links brengen je naar het overzicht van een land. Kies in het volgende scherm <em>'Browse all … images'</em>. Je ziet dan een lijst met plaatsnamen. Met het filter rechts in beeld maak je een keuze.</p>
         <ul class="link-grid">
           <li><a href="#">Nederland</a></li><li><a href="#">België</a></li><li><a href="#">Luxemburg</a></li>
           <li><a href="#">Frankrijk</a></li><li><a href="#">Duitsland</a></li><li><a href="#">Oostenrijk</a></li>
@@ -629,25 +618,24 @@
         <nav class="side-nav" aria-label="Op deze pagina">
           <h2>Op deze pagina</h2>
           <ul>
-            <li><a href="#familysearch/begin">Voordat u begint</a></li>
+            <li><a href="#familysearch/begin">Voordat je begint</a></li>
             <li><a href="#familysearch/nl">Nederland</a></li>
             <li><a href="#familysearch/be">België</a></li>
             <li><a href="#familysearch/wereld">Europa en de wereld</a></li>
           </ul>
         </nav>
-        <div class="side-box gold">
+        <div class="side-box geel">
           <h2>Goed om te weten</h2>
-          <p>Deze links gaan naar de website van FamilySearch. Met de knop <strong>Vorige</strong> van uw browser komt u hier terug.</p>
+          <p>Deze links gaan naar de website van FamilySearch. Met de knop <strong>Vorige</strong> van je browser kom je hier terug.</p>
         </div>
       </aside>
     </section>
 
     <!-- ================= CONTACT ================= -->
-    <section class="page" id="page-contact" data-title="Contact &amp; praktijkles">
+    <section class="page" id="page-contact" data-title="Contact">
       <article class="content">
-        <h1 tabindex="-1">Contact en praktijkles</h1>
-
-        <p class="lead">Heeft u een vraag? Stuur ons een e-mail.</p>
+        <h1 tabindex="-1">Contact</h1>
+        <p class="lead">Als je vragen hebt mag je een mailtje sturen. Doe dit naar <a href="mailto:info@geneaducatie.nl">info@geneaducatie.nl</a></p>
         <div class="btn-row">
           <a class="btn big" href="mailto:info@geneaducatie.nl">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
@@ -655,18 +643,12 @@
           </a>
         </div>
 
-        <h2>Problemen met GensDataPro?</h2>
-        <p>Lukt het, zelfs na het lezen van de boeken, nog niet om uw stamboom te printen? Raken uw bronnen steeds zoek? Of komt u ergens anders niet uit? Wij helpen u graag.</p>
+        <h2 id="contact-problemen">Problemen met GensDataPro</h2>
+        <p>Voor technische problemen neem je contact op met de helpdesk van GensDataPro. Dat kan met de knop in het menu Help of via de mail: <a href="mailto:helpdesk@gensdatapro.nl">helpdesk@gensdatapro.nl</a>.</p>
+        <p>Heb je vragen over de Gids of de werking stuur mij dan een e-mail.</p>
 
-        <h2 id="contact-praktijkles">Praktijkles</h2>
-        <p>U kunt ook langskomen voor een praktijkles. Voor een bescheiden bedrag legt u al uw vragen en problemen persoonlijk aan ons voor. Wij doen ons uiterste best om ze op te lossen.</p>
-        <h3 class="sub">Zo vraagt u een praktijkles aan</h3>
-        <ol class="steps">
-          <li>Stuur een e-mail naar <a href="mailto:info@geneaducatie.nl">info@geneaducatie.nl</a> en vertel waar u hulp bij wilt.</li>
-          <li>We spreken samen een moment af.</li>
-        </ol>
-
-        <h2>Ons adres</h2>
+        <h2 id="contact-ede">Aan de keukentafel</h2>
+        <p>Lukt het niet via e-mail, en je bent in staat om naar Ede te komen, dan help ik je aan mijn keukentafel.</p>
         <address class="address">Geneaducatie<br>Binnenhof 50<br>6715 DP Ede</address>
       </article>
 
@@ -674,16 +656,11 @@
         <nav class="side-nav" aria-label="Snel naar">
           <h2>Snel naar</h2>
           <ul>
-            <li><a href="#contact/praktijkles">Praktijkles</a></li>
             <li><a href="#bestellen">Gids bestellen</a></li>
+            <li><a href="#workshops">Workshops</a></li>
             <li><a href="#downloads">Gratis downloads</a></li>
           </ul>
         </nav>
-        <div class="side-box gold">
-          <h2>Geen internet?</h2>
-          <p>Schrijf ons een brief:</p>
-          <address class="address">Geneaducatie<br>Binnenhof 50<br>6715 DP Ede</address>
-        </div>
       </aside>
     </section>
 
@@ -706,8 +683,9 @@
         <ul>
           <li><a href="#bestellen">Bestellen</a></li>
           <li><a href="#downloads">Downloads</a></li>
+          <li><a href="#workshops">Workshops</a></li>
           <li><a href="#familysearch">FamilySearch</a></li>
-          <li><a href="#contact">Contact &amp; praktijkles</a></li>
+          <li><a href="#contact">Contact</a></li>
         </ul>
       </div>
     </div>
@@ -721,35 +699,158 @@
 (function () {
   "use strict";
 
-  /* ---- Bookshelf banner (stands in for a photo) ---- */
-  function drawShelf() {
-    var svg = document.getElementById("shelf");
-    var colours = ["#6b3e2e", "#2f4858", "#8a6d3b", "#3d5a40", "#7a2e2e", "#c9b18a",
-                   "#4a4e69", "#9a8c98", "#22333b", "#a3826c", "#5e6472", "#b56b45", "#d8cfc0"];
-    var seed = 11;
-    function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
-    var out = '<rect width="1600" height="120" fill="#2b1d14"/>';
-    var x = 0;
-    while (x < 1600) {
-      var w = 14 + Math.floor(rnd() * 22);
-      var h = 70 + Math.floor(rnd() * 34);
-      var c = colours[Math.floor(rnd() * colours.length)];
-      var y = 108 - h;
-      out += '<rect x="' + x + '" y="' + y + '" width="' + (w - 2) + '" height="' + h + '" fill="' + c + '"/>';
-      out += '<rect x="' + x + '" y="' + (y + 10) + '" width="' + (w - 2) + '" height="5" fill="rgba(255,255,255,0.18)"/>';
-      if (rnd() < 0.5) {
-        out += '<rect x="' + x + '" y="' + (y + h - 18) + '" width="' + (w - 2) + '" height="4" fill="rgba(0,0,0,0.2)"/>';
-      }
-      x += w;
-      if (rnd() < 0.05) { x += 24; }
+  /* ---------- The header bar: Mom's choice from bovenbalk.html (2026-12-06): idea B "Speels", her gradient
+     as sent (green left, yellow right) and the photos at 70% on that page's size slider. ---------- */
+
+  /* One puzzle piece in a 40x40 cell: knobs on top and right, sockets on bottom and left.
+     Its outline spans x 0..46, y -6..40. */
+  var PZ = "M0 0h14a6 6 0 1 1 12 0h14v14a6 6 0 1 1 0 12v14h-14a6 6 0 1 0-12 0h-14v-14a6 6 0 1 0 0-12z";
+
+  /* portretten.webp: 42 sepia portraits of 200x200, six to a row. */
+  var COUNT = 42, COLS = 6, ROWS = Math.ceil(COUNT / COLS), TILE = 200;
+  /* How wide a photo is drawn behind its piece, in the piece's own units: 68 at 100% on the slider, so 70% is
+     47.6, just over the piece (46). The paper colour behind it fills any edge. */
+  var PHOTO = 68 * 0.70, PAPER = "#efd8a8";
+  var EVERY = 6000, FADE = 1600;            // a face changes every 6 s ("rustig") and fades over 1.6 s
+
+  var bar = document.getElementById("bar");
+  var order = [], holes = [], st = null, onScreen = true, still = false, nextAt = 0;
+
+  function shuffle() {
+    order = [];
+    for (var n = 0; n < COUNT; n++) { order.push(n); }
+    for (var i = order.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1)), t = order[i];
+      order[i] = order[j]; order[j] = t;
     }
-    out += '<rect y="108" width="1600" height="12" fill="#5a3d27"/>';
-    svg.innerHTML = out;
   }
 
-  /* ---- Pages (one file, switched by the address bar: #bestellen, #bestellen/brief) ---- */
+  function rng(seed) {
+    return function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+  }
+
+  /* Tile t of portretten.webp, as a square of the given size centred on (cx, cy). */
+  function photo(t, cx, cy, size) {
+    var c = t % COLS, r = Math.floor(t / COLS);
+    return '<svg x="' + (cx - size / 2) + '" y="' + (cy - size / 2) + '" width="' + size + '" height="' + size + '"' +
+      ' viewBox="' + (c * TILE + 2) + ' ' + (r * TILE + 2) + ' ' + (TILE - 4) + ' ' + (TILE - 4) + '">' +
+      '<image href="portretten.webp" width="' + COLS * TILE + '" height="' + ROWS * TILE + '"/></svg>';
+  }
+
+  /* Pieces in different sizes, a little askew, as if just tipped onto the table. A piece turns by rot; its photo
+     follows only the small tilt, so a face is never sideways or upside down. */
+  function layout(AW, AH) {
+    var out = [], r = rng(7), x = AH * 0.2;
+    for (;;) {
+      var s = AH * (0.5 + 0.22 * r()), k = s / 46;
+      var reach = 0.63 * s;                     // half the size of a turned piece
+      var cx = x + reach;
+      if (cx + reach > AW - AH * 0.15) { break; }
+      var cy = AH / 2 + (r() - 0.5) * 2 * Math.max(0, AH / 2 - reach);
+      var tilt = Math.round(r() * 36 - 18);
+      var rot = tilt + 90 * Math.floor(r() * 4);
+      out.push({
+        piece: "translate(" + cx + " " + cy + ") rotate(" + rot + ") scale(" + k + ") translate(-23 -17)",
+        cx: cx, cy: cy, size: PHOTO * k, cover: 48 * k, tilt: tilt
+      });
+      x = cx + reach + s * (0.25 + 0.35 * r());
+    }
+    return out;
+  }
+
+  /* Which portraits show (shown[i] is hole i's tile) and which wait their turn (queue, longest-waiting first). */
+  function fill(count) {
+    if (!st) { st = { shown: [], queue: order.slice(), last: -1 }; }
+    while (st.shown.length < count && st.queue.length) { st.shown.push(st.queue.shift()); }
+    while (st.shown.length > count) { st.queue.unshift(st.shown.pop()); }
+  }
+
+  /* One hole (not the one changed last) fades over to the portrait that has waited longest. */
+  function swap() {
+    if (!st || !holes.length || !st.queue.length) { return; }
+    var i;
+    do { i = Math.floor(Math.random() * holes.length); } while (holes.length > 1 && i === st.last);
+    st.last = i;
+    var h = holes[i], next = st.queue.shift();
+    st.queue.push(st.shown[i]);
+    st.shown[i] = next;
+    var box = bar.querySelector('.face[data-i="' + i + '"]');
+    if (!box) { return; }
+    box.insertAdjacentHTML("beforeend", '<g class="fade" style="opacity:0">' + photo(next, h.cx, h.cy, h.size) + '</g>');
+    var g = box.lastElementChild;
+    requestAnimationFrame(function () { requestAnimationFrame(function () { g.style.opacity = "1"; }); });
+    setTimeout(function () { while (box.firstElementChild && box.firstElementChild !== g) { box.firstElementChild.remove(); } }, FADE + 200);
+  }
+
+  /* Draws the bar: the gradient across its whole width (behind the name too), with the photos in the .art part. */
+  function build() {
+    var art = bar.querySelector(".art");
+    var W = bar.clientWidth, H = bar.clientHeight;
+    var ax = art.offsetLeft, ay = art.offsetTop, AW = art.clientWidth, AH = art.clientHeight;
+    if (!W || !H || !AW || !AH) { return; }
+    holes = layout(AW, AH);
+    fill(holes.length);
+    var at = "translate(" + ax + " " + ay + ")";
+    var pic = function (h, i) {
+      var turn = ' transform="rotate(' + h.tilt + ' ' + h.cx + ' ' + h.cy + ')"';
+      return '<rect x="' + (h.cx - h.cover / 2) + '" y="' + (h.cy - h.cover / 2) + '" width="' + h.cover + '" height="' + h.cover + '" fill="' + PAPER + '"' + turn + '/>' +
+        '<g class="face" data-i="' + i + '"' + turn + '>' + photo(st.shown[i], h.cx, h.cy, h.size) + '</g>';
+    };
+    var defs = '<defs><linearGradient id="barg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="' + W + '" y2="0">' +
+      '<stop offset="0" stop-color="#009933"/><stop offset="1" stop-color="#ffff99"/></linearGradient>' +
+      '<filter id="bars" x="-5%" y="-5%" width="110%" height="110%"><feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#1c1307" flood-opacity="0.6"/></filter>' +
+      '<mask id="barm" maskUnits="userSpaceOnUse" x="0" y="0" width="' + W + '" height="' + H + '">' +
+      '<rect width="' + W + '" height="' + H + '" fill="#fff"/><g transform="' + at + '">' +
+      holes.map(function (h) { return '<path d="' + PZ + '" transform="' + h.piece + '" fill="#000"/>'; }).join("") +
+      '</g></mask></defs>';
+    var rims = holes.map(function (h) {
+      return '<path d="' + PZ + '" transform="' + h.piece + '" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="1.2" vector-effect="non-scaling-stroke"/>';
+    }).join("");
+    var body = '<g transform="' + at + '">' + holes.map(pic).join("") + '</g>' +
+      '<g filter="url(#bars)"><rect width="' + W + '" height="' + H + '" fill="url(#barg)" mask="url(#barm)"/></g>' +
+      '<g transform="' + at + '">' + rims + '</g>';
+    var old = bar.querySelector(":scope > svg");
+    if (old) { old.remove(); }
+    bar.insertAdjacentHTML("afterbegin", '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">' + defs + body + '</svg>');
+  }
+
+  shuffle();
+  new ResizeObserver(function () { build(); }).observe(bar);
+  new IntersectionObserver(function (entries) { onScreen = entries[0].isIntersecting; }).observe(bar);
+
+  /* Twice a second: when it is time, one face changes, on a slightly uneven beat. Not while stopped,
+     scrolled away or in a hidden tab. */
+  setInterval(function () {
+    var now = Date.now();
+    if (still || document.hidden || !onScreen || !st) { return; }
+    if (!nextAt) { nextAt = now + EVERY * (0.3 + 0.7 * Math.random()); return; }
+    if (now >= nextAt) { swap(); nextAt = now + EVERY * (0.85 + 0.3 * Math.random()); }
+  }, 500);
+
+  /* "Foto's stilzetten" (WCAG 2.2.2: moving content longer than 5 s can be stopped). Stopped from the start for
+     whoever set "reduce motion" on their computer; the choice is remembered. */
+  var pauseBtn = document.getElementById("photoPause");
+  function setStill(v) {
+    still = v;
+    pauseBtn.setAttribute("aria-pressed", String(v));
+    try { localStorage.setItem("geneaducatie-stil", v ? "1" : "0"); } catch (e) { /* storage may be blocked */ }
+  }
+  pauseBtn.addEventListener("click", function () { setStill(!still); });
+  var calm = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  try { var savedStill = localStorage.getItem("geneaducatie-stil"); if (savedStill) { calm = savedStill === "1"; } } catch (e) { /* keep it */ }
+  setStill(calm);
+
+  /* Draw once more when the photo sheet has loaded and decoded, or some holes stay empty or faint. */
+  var sheet = new Image();
+  sheet.onload = function () {
+    var again = function () { build(); };
+    if (sheet.decode) { sheet.decode().then(again, again); } else { again(); }
+  };
+  sheet.src = "portretten.webp";
+
+  /* ---------- Pages (one file, switched by the address bar: #bestellen, #workshops/3) ---------- */
   var pages = Array.prototype.slice.call(document.querySelectorAll(".page"));
-  var navLinks = Array.prototype.slice.call(document.querySelectorAll(".main-nav a"));
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll(".menu a"));
   var current = null;
 
   function show(route, first) {
@@ -785,7 +886,7 @@
     }
   }
 
-  /* ---- Text size ---- */
+  /* ---------- Text size ---------- */
   var sizes = { "1": "100%", "2": "112.5%", "3": "125%" };
   var sizeButtons = Array.prototype.slice.call(document.querySelectorAll(".tool-btn[data-size]"));
   function setSize(n) {
@@ -798,7 +899,7 @@
   });
   try { var saved = localStorage.getItem("geneaducatie-size"); if (saved) { setSize(saved); } } catch (e) { /* ignore */ }
 
-  /* ---- Read aloud (browser's own speech) ---- */
+  /* ---------- Read aloud (the browser's own speech) ---------- */
   var readBtn = document.getElementById("readAloud");
   var readLabel = readBtn.querySelector("span");
   function stopReading() {
@@ -822,7 +923,7 @@
     });
   }
 
-  /* ---- Back to top ---- */
+  /* ---------- Back to top ---------- */
   var toTop = document.getElementById("toTop");
   window.addEventListener("scroll", function () { toTop.classList.toggle("show", window.scrollY > 600); });
   toTop.addEventListener("click", function () { window.scrollTo(0, 0); });
@@ -846,7 +947,6 @@
   });
   window.addEventListener("popstate", function () { show(location.hash.slice(1), false); });
 
-  drawShelf();
   show(location.hash.slice(1), true);
 })();
 </script>
