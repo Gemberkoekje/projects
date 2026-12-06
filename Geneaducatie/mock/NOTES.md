@@ -213,3 +213,63 @@ To understand this, read `index.html` (the header bar's script is at the top of 
 - Achtergronden: waiting for Marijn Pater.
 - "Start mijn bestelling" is still not mocked (one option now: €20 via WeTransfer).
 - No photo of the guide on Bestellen; the old placeholder showed a usb-stick and a print, which are gone.
+
+# A new owl from the NGV (2026-12-06, evening)
+
+To understand this, read the Workshops page in `index.html` and the `photo "$uil"` line in `maak-plaatjes.sh`.
+
+## What changed
+- The NGV contact found the first owl (`NGV_Uil.jpg`) old-fashioned and made a new one the same afternoon, which we may
+  use too: a "GensDataPro Workshops 2027" banner (1376 × 768) with the owl on a pile of books. Mom sent it in a second
+  mail; it is not in the zip, so `maak-plaatjes.sh` now takes it as a second argument.
+- `img/ngv-uil.webp` is gone; `img/uil-2027.webp` replaces it, at its own size (it carries text, so no shrinking).
+- Home: the banner sits where the old owl sat, beside "Workshops bij de NGV".
+- Workshops: the banner is full width under the heading, with the intro below it. It names the page itself, so it reads
+  as the page's title picture there.
+
+## Decisions
+- A new file name rather than overwriting `ngv-uil.webp`, so no browser shows the old owl from its cache.
+- The alt text gives the banner's words ("GensDataPro Workshops 2027") and what is on it, since the picture carries text.
+- The "2027" in the banner will need a new banner (or a crop) when the year turns; that is the NGV's picture to change.
+
+# Order page, a woman's voice, and no cookies (2026-12-06, evening)
+
+To understand this, read the `page-bestelling` section and the "Order form" and "Read aloud" parts of the script in
+`index.html`.
+
+## What changed
+- "Start mijn bestelling" now opens `#bestelling`, a three-step order page: 1 Je gegevens (first name or initials, surname, e-mail
+  twice, an optional remark, a summary of € 20 with no shipping), 2 Controleren, 3 Klaar (what happens next). The crumb
+  reads Home › Bestellen › Je bestelling and the menu keeps Bestellen lit (`data-parent` on the page).
+- The current site's form (looked at, not submitted) asks for address, postcode, place, country, phone and gender, and
+  offers the usb-stick, stick + print, a reprint by sequence number, and pick-up in Ede. With only a WeTransfer PDF left,
+  all of that went: a name and an e-mail address are enough.
+- "Lees voor" picks a Dutch woman's voice when the device has one (Edge: Colette or Fenna; Chrome: Google Nederlands;
+  Apple: Claire), else any Dutch voice that isn't a known man's, else Flemish, else whatever there is.
+- Footer: "Deze website heeft geen cookies, koekjes delen we uit in de workshop." (Mom's words.)
+
+## Decisions
+- How to pay is left to Mom's e-mail after the order ("Je krijgt van mij een e-mail met hoe je de € 20 betaalt"), so the
+  mock doesn't promise iDEAL or a bank account she hasn't chosen.
+- The e-mail address is asked twice: a typo means the WeTransfer link never arrives.
+- Errors are listed at the top (focused, each a link to its field) and next to the field, in plain Dutch.
+- Coming back to the order page after step 3 starts a new, empty order. Nothing is stored or sent (said on the page).
+
+## Gotchas
+- `.steps` was already the FamilySearch how-to list (numbered circles via `::before`); the order stepper is
+  `.order-steps`.
+- A browser can only use the voices of the device. Windows without Edge's online voices has only "Microsoft Frank", a
+  man, so there it stays a man's voice. No browser voice has a Rotterdam (or any regional) accent.
+- `.check > div { display: grid }` beats the `hidden` attribute; `[hidden]` needs its own rule.
+
+## Open
+- How Mom wants to be paid (Tikkie/iDEAL link, bank transfer) and whether the site should say so on step 3.
+- A Rotterdam accent from 1948 can only come from recordings (Mom reading the pages herself), not from the browser.
+- The name field is "Voornaam of voorletters" and says nothing about the password: the password is not necessarily
+  the buyer's first name (the user, same evening).
+
+## Voice fix: no more broken English in Brave (2026-12-06, late)
+- In Brave the voice was English reading Dutch. Brave hands out its voices a moment after the page asks; at the click
+  there were none, so no Dutch voice was set and the browser fell back to its default (English) voice.
+- "Lees voor" now waits (up to 1.5 s) for the voices, then picks the Dutch one. If the browser has no Dutch voice at all
+  it says so ("In Google Chrome of Microsoft Edge werkt voorlezen wel") instead of reading in a foreign voice.
