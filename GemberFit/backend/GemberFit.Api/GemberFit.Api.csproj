@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>GemberFit.Api</RootNamespace>
+    <OutputType>exe</OutputType>
+    <IsPublishable>true</IsPublishable>
+    <PublishSingleFile>false</PublishSingleFile>
+    <PublishTrimmed>false</PublishTrimmed>
+    <PublishReadyToRun>false</PublishReadyToRun>
+    <SelfContained>false</SelfContained>
+    <CopyOutputSymbolsToPublishDirectory>false</CopyOutputSymbolsToPublishDirectory>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <InformationalVersion>1.0.0</InformationalVersion>
+    <UserSecretsId>gemberfit-api-3f6b2c9e-8d41-4a7e-b5f0-2e9c7d1a6b84</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="GemberFit.test" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../GemberFit.infrastructure/GemberFit.infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

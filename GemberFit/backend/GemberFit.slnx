@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".globalconfig" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="Dockerfile" />
+    <File Path="docker-compose.yml" />
+  </Folder>
+  <Project Path="GemberFit.core/GemberFit.core.csproj" />
+  <Project Path="GemberFit.application/GemberFit.application.csproj" />
+  <Project Path="GemberFit.infrastructure/GemberFit.infrastructure.csproj" />
+  <Project Path="GemberFit.Api/GemberFit.Api.csproj" />
+  <Project Path="GemberFit.test/GemberFit.test.csproj" />
+</Solution>
