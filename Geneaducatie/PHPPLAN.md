@@ -7,7 +7,36 @@ into a real site).
 - Orders go to **mail + a log file** on the host.
 - Payment: **Mom mails a payment link** after the order (as in the mock); the confirmation mail says so, no IBAN.
 - "Lees voor" **keeps the browser voices** (Dutch woman where the device has one, else a man's voice).
-- Upload by **FTP**; the user has access.
+- Upload by **FTP**; the user has access. A local copy of the account lives at `F:\Websites\geneaducatie.nl`.
+- Downloads: keep linking to the existing `/download/*.pdf` (steady addresses).
+- Order log: AVG-minimal. It is only a safety net for a lost mail, so entries older than **3 months** are removed
+  automatically (each new order prunes the file). Mom's own mails/invoices are her sales administration, not the log.
+- Privacy and Disclaimer: standard texts for a one-woman business (written in P1, for Mom to read).
+
+## The host (found 2026-12-06)
+- **bHosted** (cPanel with CloudLinux, LiteSpeed). Account folders: `public_html` (the site), `logs`, `stats`,
+  `public_ftp`. Files outside `public_html` are not reachable from the web: the order log goes there
+  (e.g. `~/geneaducatie-data/`), with a `.htaccess`-closed folder inside `public_html` as fallback.
+- **PHP 7.0.33** (2016, unsupported since 2019). The new code is written to run on 7.0 (no `match`, arrow functions,
+  typed properties, `str_contains` …), so it works today; switching the account to PHP 8 in cPanel is advised, but it
+  also affects the old site, so that is the user's call, best done at the move (P4).
+- Mail: PHP `mail()` through the host's sendmail (envelope sender `jhofland@geneaducatie.nl`), exactly what the old
+  `bestel.php` uses (From `bestellen@geneaducatie.nl`). DNS: SPF includes bHosted (good), DMARC `p=none`, no DKIM
+  key found under `default._domainkey`. Mail to Gmail may land in spam without DKIM; cPanel's "Email Deliverability"
+  can switch DKIM on. The test orders in P3 will show it.
+- `public_html/nieuw/` already exists: a 2021 copy of the old Angular site, publicly reachable. The new upload
+  replaces it.
+
+## Found in the old site (to clean up)
+- The old `bestel.php` puts whatever is typed into an HTML mail without escaping, and sends it to the e-mail field as
+  typed, which may hold several addresses. Anyone can make the server mail any text to any address from
+  `bestellen@geneaducatie.nl`: a spam relay. `verstuurContact.php` and `voorinschrijving.php` likely work the same.
+  Remove the old forms at the move (P4) at the latest; sooner is better.
+- `phpinfo.php` is public in `/` and `/nieuw/` (shows the server's whole setup): delete both.
+- `localhost.sql` (a database dump with personal data) is in the local copy's `public_html`, but returns 404 online.
+  Keep it that way: never upload it.
+- The new code escapes everything it puts into a page or mail, accepts exactly one address, and builds the mail
+  headers itself (no user text in headers).
 
 ## Goal
 Turn the approved mock into a real PHP site that can be uploaded as one folder to **geneaducatie.nl/nieuw/**, tested
@@ -58,8 +87,7 @@ there (above all: orders arrive), and then moved to the root of geneaducatie.nl 
 "[TEST]" in the subject.
 
 ## Phases
-- **P0 – answers and a host check.** The questions below, plus one small `check.php` uploaded to /nieuw/ that shows
-  the PHP version and whether `mail()` works (deleted right after).
+- **P0 – answers and a host check.** Done: see "The host" above.
 - **P1 – pages in PHP.** The mock split into page files with shared header/footer; relative links; old hash links
   (`#/boeken` → `bestellen.php`) caught by a few lines of JS on `index.php`.
 - **P2 – orders.** The flow above, both mails, log, spam guard, error pages.
@@ -80,8 +108,5 @@ Windows: only "Frank", a man). Options:
 - (A voice model that runs in the browser exists, but downloads tens of megabytes per visitor: too heavy here.)
 
 ## Still open
-- Who hosts geneaducatie.nl, and how do files get there (FTP, a control panel's file manager)? Can you see the
-  current `bestel.php`? It may show which mail settings work on this host.
-- Should the site link to the free PDFs at `/download/` (as now) or carry its own copies?
-- Privacy: the order log holds names and e-mail addresses. How long should orders be kept (e.g. delete after a year)?
-  The footer links "Privacy" and "Disclaimer" need texts.
+- Switch the account to PHP 8 (cPanel, "Select PHP Version")? Not needed for the new site; advised at the move.
+- DKIM on in cPanel's Email Deliverability, if test mails land in spam.
