@@ -225,19 +225,26 @@ with the points below.
   Steps, sleep and workout heart rate do arrive. To decide before slice 2:
   - Load from workouts only, with readiness from sleep, steps and session feedback. This would
     also settle "Sitting outweighs training" below.
-  - Or replace Mi Fitness with Gadgetbridge. Checked on 2026-12-06 from its docs and source; not
-    tried on the band yet:
+  - Or replace Mi Fitness with Gadgetbridge. Paired with the band on 2026-12-06 and synced through
+    GemberFit to the backend:
     - It supports the Smart Band 11 Active since release 2026.11.0, as "mostly supported" but
       experimental and not heavily tested.
-    - Its Health Connect export writes the band's all-day heart rate and resting heart rate. A
-      heart-rate record breaks at any gap over 15 minutes. It writes no HRV for Xiaomi bands, which
-      the brief already treats as optional.
-    - Pairing needs the band's auth key from Xiaomi's server. Pair in Mi Fitness first, then read
-      the key from Mi Fitness's log or with the Xiaomi Cloud Tokens Extractor, then stop Mi Fitness
-      from connecting. Unpairing in Mi Fitness or a factory reset makes the key invalid.
-    - Still open: setting the band to measure every minute from Gadgetbridge, sleep stages on this
-      band, and whether workouts write a second heart-rate series over the all-day one. If they do,
-      slice 2 must not count those minutes twice.
+    - Pairing needs the band's key from Xiaomi's server, which Mi Fitness logs as `encryptKey` (32
+      hex digits; `authKey` is null for this band). Mi Fitness then loses its Nearby devices
+      permission so it can't connect. Unpairing in Mi Fitness or a factory reset makes the key
+      invalid.
+    - All-day heart rate arrives, with the band's history back to 2026-12-01, on the same clock as
+      Mi Fitness's workout. The band measured every 10 minutes at rest and every minute when moving:
+      about 220–360 samples a day. A record breaks at local midnight, at gaps over 15 minutes and
+      at Gadgetbridge's sync slices.
+    - Resting heart rate arrives only as today's value, stamped with the time of each Gadgetbridge
+      sync: two syncs gave two records of 69. Slice 2 takes one value per day, or works resting
+      heart rate out from the night's heart rate.
+    - No HRV for Xiaomi bands, which the brief already treats as optional.
+    - Still open: sleep (Gadgetbridge wrote no sleep session for the past nights; check after a
+      night), measuring every minute, and whether workouts write a second heart-rate series. Mi
+      Fitness's workout already overlaps Gadgetbridge's samples, so slice 2 must count each minute
+      once across records and apps.
 
   Milestone 1's "a week of real heart rate" can only be met for workouts while Mi Fitness is the
   source.
