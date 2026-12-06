@@ -225,8 +225,19 @@ with the points below.
   Steps, sleep and workout heart rate do arrive. To decide before slice 2:
   - Load from workouts only, with readiness from sleep, steps and session feedback. This would
     also settle "Sitting outweighs training" below.
-  - Or replace Mi Fitness with an app that writes all-day heart rate, such as Gadgetbridge, if it
-    supports the Smart Band 11 Active. Not checked yet.
+  - Or replace Mi Fitness with Gadgetbridge. Checked on 2026-12-06 from its docs and source; not
+    tried on the band yet:
+    - It supports the Smart Band 11 Active since release 2026.11.0, as "mostly supported" but
+      experimental and not heavily tested.
+    - Its Health Connect export writes the band's all-day heart rate and resting heart rate. A
+      heart-rate record breaks at any gap over 15 minutes. It writes no HRV for Xiaomi bands, which
+      the brief already treats as optional.
+    - Pairing needs the band's auth key from Xiaomi's server. Pair in Mi Fitness first, then read
+      the key from Mi Fitness's log or with the Xiaomi Cloud Tokens Extractor, then stop Mi Fitness
+      from connecting. Unpairing in Mi Fitness or a factory reset makes the key invalid.
+    - Still open: setting the band to measure every minute from Gadgetbridge, sleep stages on this
+      band, and whether workouts write a second heart-rate series over the all-day one. If they do,
+      slice 2 must not count those minutes twice.
 
   Milestone 1's "a week of real heart rate" can only be met for workouts while Mi Fitness is the
   source.
