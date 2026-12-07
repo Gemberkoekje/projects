@@ -985,6 +985,10 @@ To check on the phone:
   - `TodayTextsTest`: which card shows, the date, the list texts and why there is no plan;
   - `ContractTest`: the plan sample reads, writes back unchanged, and an unknown kind reads as none;
   - `GemberFitApiTest`: `GET api/plan`, and the profile with the equipment flags.
+- On the phone (2026-12-07): with Fitnessring on, today's plan came back with "Fitnessring uit
+  elkaar trekken". The proposal, lighter, "Rustdag gekozen" and Materiaal looked as mocked.
+  [docs/screenshots/slice-3b.png](docs/screenshots/slice-3b.png) shows those cards only: the repo is
+  public, so the readiness card with real readings stays out.
 
 ### Decisions made in this slice
 
