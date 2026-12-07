@@ -48,6 +48,15 @@ object Gf {
     /** The border of the summary's "makkelijker" tag. */
     val TagBorder = Color(0xFF5A3A20)
 
+    // The explanations (mock/oefeningen.html).
+
+    /** The "Let op" box (`.watch`). */
+    val WatchBox = Color(0xFF2A2116)
+    val WatchText = Color(0xFFF2E2D2)
+
+    /** The › after a row that opens something (`.chev`). */
+    val Chevron = Color(0xFF5C636A)
+
     /** The `.dim` behind the pause sheet: #0B0C0E at 78%. */
     val Dim = Color(0xC70B0C0E)
     val White = Color(0xFFFFFFFF)
@@ -104,6 +113,14 @@ object GfText {
     val Tick = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Bold, fontSize = 38.sp, color = Gf.Ok)
     val Tag = TextStyle(fontFamily = Inter, fontSize = 12.sp, color = Gf.Ginger)
     val CalmBox = TextStyle(fontFamily = Inter, fontSize = 14.sp, lineHeight = 20.3.sp, color = Gf.CalmText)
+
+    // The explanations and the rest (mock/oefeningen.html).
+    val StageExercise = Exercise.copy(fontSize = 26.sp, lineHeight = 28.6.sp)
+    val Uitleg = TextStyle(fontFamily = Inter, fontSize = 13.sp, color = Gf.Ginger)
+    val Watch = TextStyle(fontFamily = Inter, fontSize = 14.sp, lineHeight = 20.3.sp, color = Gf.WatchText)
+    val RestTitle = TextStyle(fontFamily = SpaceGrotesk, fontWeight = FontWeight.SemiBold, fontSize = 20.sp, color = Gf.CalmText)
+    val RestClock = TextStyle(fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = 56.sp, lineHeight = 56.sp, color = Gf.Ok)
+    val Back = TextStyle(fontFamily = Inter, fontSize = 14.sp, color = Gf.Muted)
 
     // The stop screen (TooMuch).
     val StopTitle = TextStyle(fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = 28.sp, lineHeight = 32.2.sp, color = Gf.Text)

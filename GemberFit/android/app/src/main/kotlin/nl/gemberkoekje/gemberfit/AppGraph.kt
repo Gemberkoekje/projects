@@ -30,6 +30,7 @@ import nl.gemberkoekje.gemberfit.settings.DeviceTokenVault
 import nl.gemberkoekje.gemberfit.settings.Settings
 import nl.gemberkoekje.gemberfit.settings.SyncFailure
 import nl.gemberkoekje.gemberfit.sync.SyncEngine
+import nl.gemberkoekje.gemberfit.ui.figure.Figures
 import nl.gemberkoekje.gemberfit.util.Times
 import java.time.Duration
 import java.time.Instant
@@ -48,6 +49,9 @@ class AppGraph(private val context: Context) {
 
     /** Session logs and "Ik voel me weer goed", on their way to the backend (D43). */
     val events by lazy { EventQueue(database.events()) }
+
+    /** The moving figure of every exercise (D48), read from assets/figures.json on first use. */
+    val figures: Figures by lazy { Figures.parse(context.assets.open("figures.json").bufferedReader().use { it.readText() }) }
 
     /** Runs started from the screen outlive it; the backfill is the exception (see [runWhileOpen]). */
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)

@@ -192,6 +192,45 @@ class SessionPlayerTest {
     }
 
     @Test
+    fun a_rest_shows_the_next_exercise_and_where_it_is_done() {
+        val player = player()
+        player.skipTo("push-wall")
+        player.next()
+
+        val view = player.view()
+
+        assertEquals(PlanStepKind.Rest, view.kind)
+        assertEquals("legs-sit-stand-hands", view.upcoming.id)
+        assertEquals("Hierna · Stoel", view.upcomingLabel)
+        assertFalse(view.upcomingCalm)
+        assertTrue(view.upcoming.steps.isNotEmpty())
+    }
+
+    @Test
+    fun a_rest_before_a_second_set_says_which_set() {
+        val player = player()
+        player.skipTo("core-wall-plank")
+        player.startTimed()
+        player.next()
+
+        val view = player.view()
+
+        assertEquals("push-wall", view.upcoming.id)
+        assertEquals("Hierna · Staand · set 2 van 2", view.upcomingLabel)
+    }
+
+    @Test
+    fun outside_a_rest_nothing_is_upcoming() {
+        val player = player()
+
+        val view = player.view()
+
+        assertEquals(PlanStepKind.WarmUp, view.kind)
+        assertEquals("", view.upcoming.id)
+        assertEquals("", view.upcomingLabel)
+    }
+
+    @Test
     fun the_voice_explains_each_exercise_the_first_time_only() {
         val player = SessionPlayer(plan, SessionVariant.Proposal, clock = { now })
 

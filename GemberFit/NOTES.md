@@ -1433,3 +1433,133 @@ The app needs no new install: nothing on screen changes until 3d2.
 - Read the 32 texts in the PR and say which read wrong.
 - After the merge: the image bump in gembernodes.
 - Then **3d2**: the figures and the explanations in the app.
+
+## Slice 3d2: the moving figures and the explanations (2026-12-07)
+
+_To understand this, read PLAN.md D48 and D49 and look at `mock/oefeningen.html`. Then in
+`android/app/src/main` read `assets/figures.json` (the poses), `ui/figure/Figure.kt` (the geometry),
+`ui/figure/FigureCanvas.kt` (the drawing) and `ui/exercise/Explanation.kt` (the texts, the sheet
+and the screen). `mock/figuren.html` draws the same `figures.json` in a browser._
+
+### What it does
+
+- **Every exercise has a moving line figure** (D48). `assets/figures.json` holds a few key poses
+  for each of the 32. The app eases between them in a loop and draws it with Compose's Canvas:
+  - ginger for an exercise, teal for the cool-down;
+  - one loop is the exercise's `secondsPerRep`, or the figure's own `cycle`. A hold breathes in 4 s,
+    marching steps take 1.2 s.
+- **In the player** (D49):
+  - The figure (230 dp) takes the place of the `how` text in the stage for a set, the warm-up and
+    the cool-down. The voice still reads `how`.
+  - A tap on the figure or on "Uitleg" opens the explanation as a sheet: figure, "Uitgangshouding",
+    "Zo doe je het", "Let op". The clock runs on under it. Back or "Sluiten" closes it, and pausing
+    closes it too.
+  - **A rest** is a narrow teal bar with its clock. Under it is a "Hierna · Op bed" card with the
+    next exercise's figure (140 dp), starting position and steps; "Let op" is under its "Uitleg".
+    The label names the set when the exercise has more ("Hierna · Staand · set 2 van 2"). The
+    "Hierna:" line under the buttons goes while the card shows it.
+- **On Vandaag** every row of the proposal and of the lighter session, warm-up and cool-down
+  included, has a ›. A tap opens the explanation as a screen with "‹ Vandaag" and back. The tabs
+  stay.
+
+### Decisions
+
+- **`figures.json` is the mock's format**, as D48 says: hip, torso angle, head tilt, hands, feet,
+  optional toes and arm scale; two-bone IK for elbows and knees.
+  - New since the mock: `cycle` for exercises on time, `band` (a line from an anchor to the hands)
+    and the props `door`, `counter`, `counterBeside`, `table` and `mat`.
+  - `jacks`, `step-touch`, the ring and the pull-apart row are drawn from the front.
+- **The figure follows the words above it.** The five exercises on the bed move to the mat when the
+  user has one (3d1), and their `where` then says "Op de mat". In that case the figure lies 13 units
+  lower and the bed becomes a mat. `FigureTest` checks that all five have exactly that `whereOnMat`.
+- **The "Hierna" card shows the planned exercise.** "Makkelijker" is chosen once the set is on
+  screen, as before.
+- **The sheet's dim doesn't close it**, like the pause sheet: only "Sluiten" and back do, so a
+  stray tap mid-set doesn't throw the explanation away.
+- **Older plans still work.** A plan cached before 3d1 has no `setup`, `steps` or `watch`: the
+  explanation then shows `how` under "Zo doe je het". An exercise the app has no figure for (a newer
+  backend) shows its `how` in the stage, as before 3d2.
+- **`figures.json` is read strictly**: an unknown key or value fails, unlike the API's JSON, because
+  the file ships with the app and `FigureTest` parses it.
+- **The stage's name is 26 sp** (the 3d mock), not 28, to make room for the figure.
+- **Only the drawing reads the loop's phase**, so every frame redraws the Canvas without
+  recomposing the screen.
+
+### Running it
+
+No backend change, so **no gembernodes bump** and **no new 1Password fields or secrets**. The app
+already holds the device token (the `Auth__DeviceToken` field of the `gemberfit-secrets` item).
+
+Build and install from `android/`, with the phone on USB:
+
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Android\Android Studio1\jbr"; .\gradlew.bat test assembleDebug lintDebug
+```
+
+```powershell
+.\gradlew.bat installDebug
+```
+
+To check on the phone:
+
+1. Vandaag: tap each row of the proposal. Each opens its explanation with a moving figure; the
+   cool-down's is teal. Back returns to Vandaag.
+2. "Start training": the warm-up shows the marching figure. Tap it: the sheet opens and the clock
+   runs on under it. Back closes the sheet; back again pauses.
+3. Skip to the first rest: the teal bar and the "Hierna" card with the next exercise.
+4. Ending a session from the pause sheet logs it. To only look, force-stop the app instead
+   (Settings → Apps → GemberFit → Force stop); a session stopped that way logs nothing.
+
+To look at all figures in a browser, open `mock/figuren.html` and pick `figures.json` and the
+backend's `exercises.json` when it asks. Or render a still sheet, four points of each loop, with
+headless Edge (from `GemberFit`):
+
+```powershell
+Start-Process -Wait -FilePath "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" -ArgumentList @("--headless=new","--hide-scrollbars","--allow-file-access-from-files","--window-size=1400,4960","--virtual-time-budget=3000","--screenshot=$PWD\figuren.png","file:///$($PWD -replace '\\','/')/mock/figuren.html?still")
+```
+
+`?id=push-wall` shows one exercise large.
+
+### Gotchas
+
+- **The drawing exists twice**: `FigureCanvas.kt` and `mock/figuren.html` (props, ring, draw
+  order), and the pose maths in `Figure.kt` and the page. Change both, or the preview lies.
+- **Headless Edge needs `Start-Process -Wait`**: started with `&` it returns before the screenshot
+  is written. Without `--allow-file-access-from-files` the page can't read the two files and asks
+  for them.
+- **A frame's `at` must rise and stay below 1**: two frames at the same point divide by zero.
+  `FigureTest` checks it.
+- **Toes set in only one of two frames** stay as the first frame has them through the ease, as in
+  the page. Set `toes` in `base` or in every frame.
+- **A target out of reach straightens the limb** towards it. That is how the planks get straight
+  arms; it also hides a typo that puts a hand too far away. Look at the sheet.
+- **Back handlers**: the one composed last wins, so the sheet's comes after the player's.
+
+### File map
+
+`android/app/src/main/`:
+
+- `assets/figures.json` (new): the poses of all 32 exercises.
+- `kotlin/.../ui/figure/Figure.kt` (new): the file's shape, merging frames with `base`, easing, IK
+  and the skeleton; `onMat()`.
+- `kotlin/.../ui/figure/FigureCanvas.kt` (new): `MovingFigure`, the props and the draw order;
+  `rememberFigure` swaps in the mat.
+- `kotlin/.../ui/exercise/Explanation.kt` (new): `ExerciseFigure`, `FigureWithUitleg`,
+  `ExplanationTexts`, `Steps`, `ExplanationSheet` and `ExplanationScreen`.
+- `kotlin/.../AppGraph.kt`: `figures`, read once.
+- `kotlin/.../player/SessionPlayer.kt`: `upcoming`, `upcomingLabel` and `upcomingCalm` on
+  `PlayerView`.
+- `kotlin/.../ui/player/PlayerScreen.kt`: the figure in the stage, the rest bar, the "Hierna" card
+  and the sheet.
+- `kotlin/.../ui/today/TodayScreen.kt`: the rows with › and the explanation screen.
+- `kotlin/.../ui/theme/Theme.kt`: the "Let op" and chevron colours and the new text styles.
+
+Tests (149, 23 new): `ui/figure/FigureTest.kt` (20), and three in `player/SessionPlayerTest.kt`.
+
+Elsewhere: `mock/figuren.html` (new, the preview) and `docs/screenshots/slice-3d2-figures.png`.
+
+### Next
+
+- Check it on the phone (the steps above). The phone wasn't connected while this was built, so the
+  screens are checked by the tests and the preview only.
+- Then **3d3**: Oefeningen, with the library kept in Room version 3.
