@@ -15,8 +15,17 @@ public sealed record PlanExercise
     /// <summary>The Dutch name.</summary>
     public string Name { get; init; } = string.Empty;
 
-    /// <summary>The Dutch instruction.</summary>
+    /// <summary>The Dutch instruction in short: what the voice reads before the exercise.</summary>
     public string How { get; init; } = string.Empty;
+
+    /// <summary>The starting position (PLAN.md D47, D51).</summary>
+    public string Setup { get; init; } = string.Empty;
+
+    /// <summary>The movement in 2 to 4 steps, in order.</summary>
+    public IReadOnlyList<string> Steps { get; init; } = [];
+
+    /// <summary>"Let op": 1 or 2 common mistakes to watch for.</summary>
+    public IReadOnlyList<string> Watch { get; init; } = [];
 
     /// <summary>The Dutch label of where it is done.</summary>
     public string Where { get; init; } = string.Empty;
@@ -48,7 +57,10 @@ public sealed record PlanExercise
             Id = exercise.Id,
             Name = exercise.Name,
             How = exercise.How,
-            Where = gear.Mat && exercise.WhereOnMat.Length > 0 ? exercise.WhereOnMat : exercise.Where,
+            Setup = exercise.Setup,
+            Steps = exercise.Steps,
+            Watch = exercise.Watch,
+            Where = exercise.WhereWith(gear),
             Metric = exercise.Metric,
             Target = target,
             PerSide = exercise.PerSide,

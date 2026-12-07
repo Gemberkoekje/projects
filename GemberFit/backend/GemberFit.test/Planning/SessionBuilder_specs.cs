@@ -95,4 +95,17 @@ public sealed class SessionBuilder_specs
 
         session.Steps.First(step => step.ExerciseId == "legs-split-squat").Seconds.Should().Be(46);
     }
+
+    [Test]
+    public void every_exercise_of_the_session_carries_the_library_s_texts()
+    {
+        var session = Proposal(20);
+        var exercises = session.Items.SelectMany(item => new[] { item.Exercise, item.Easier }).Append(session.WarmUp).Append(session.CoolDown);
+
+        foreach (var exercise in exercises)
+        {
+            Library.TryGet(exercise.Id, out var source).Should().BeTrue();
+            exercise.Should().BeEquivalentTo(new { source.How, source.Setup, source.Steps, source.Watch }, $"the player shows {exercise.Id} from the cached plan (D51)");
+        }
+    }
 }

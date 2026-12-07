@@ -90,6 +90,45 @@ public sealed class ExerciseLibrary_specs
     }
 
     [Test]
+    public void every_exercise_has_a_starting_position_2_to_4_steps_and_1_or_2_things_to_watch()
+    {
+        Library.All.Should().HaveCount(32);
+        foreach (var exercise in Library.All)
+        {
+            exercise.Setup.Should().NotBeNullOrWhiteSpace($"{exercise.Id} says how to start (D47)");
+            exercise.Steps.Should().HaveCountGreaterThanOrEqualTo(2).And.HaveCountLessThanOrEqualTo(4, $"{exercise.Id} has 2 to 4 steps");
+            exercise.Watch.Should().HaveCountGreaterThanOrEqualTo(1).And.HaveCountLessThanOrEqualTo(2, $"{exercise.Id} has 1 or 2 things to watch");
+        }
+    }
+
+    [Test]
+    public void every_text_is_a_sentence_the_voice_can_read()
+    {
+        var texts = Library.All.SelectMany(exercise => new[] { exercise.How, exercise.Setup }.Concat(exercise.Steps).Concat(exercise.Watch));
+
+        texts.Should().OnlyContain(text => text.Length > 0 && char.IsUpper(text[0]) && text.EndsWith('.') && text == text.Trim());
+    }
+
+    [Test]
+    public void an_exercise_lying_down_names_no_bed_in_its_texts_because_it_moves_to_the_mat()
+    {
+        foreach (var exercise in Library.All.Where(exercise => exercise.Position == Position.Bed))
+        {
+            new[] { exercise.How, exercise.Setup }.Concat(exercise.Steps).Concat(exercise.Watch)
+                .Should().NotContain(text => text.Contains("bed", StringComparison.OrdinalIgnoreCase), $"{exercise.Id} is done on the mat when there is one (D46)");
+        }
+    }
+
+    [Test]
+    public void with_a_mat_an_exercise_lying_down_is_done_on_it()
+    {
+        Library.TryGet("hinge-bridge", out var bridge).Should().BeTrue();
+
+        bridge.WhereWith(Gear.Nothing).Should().Be("Op bed");
+        bridge.WhereWith(Gear.Nothing with { Mat = true }).Should().Be("Op de mat");
+    }
+
+    [Test]
     public void the_easier_version_is_one_rung_down()
     {
         Library.TryGet("push-table", out var table).Should().BeTrue();
@@ -133,6 +172,9 @@ public sealed class ExerciseLibrary_specs
         library.IsValid.Should().BeFalse();
         library.Errors.Select(error => error.Message).Should().Contain(message => message.Contains("not lower-case words", StringComparison.Ordinal))
             .And.Contain(message => message.Contains("needs a name", StringComparison.Ordinal))
+            .And.Contain(message => message.Contains("needs a starting position", StringComparison.Ordinal))
+            .And.Contain(message => message.Contains("it needs 2 to 4", StringComparison.Ordinal))
+            .And.Contain(message => message.Contains("it needs 1 or 2", StringComparison.Ordinal))
             .And.Contain(message => message.Contains("1 ≤ min ≤ max", StringComparison.Ordinal))
             .And.Contain(message => message.Contains("seconds per repetition", StringComparison.Ordinal))
             .And.Contain(message => message.Contains("place on the mat", StringComparison.Ordinal))

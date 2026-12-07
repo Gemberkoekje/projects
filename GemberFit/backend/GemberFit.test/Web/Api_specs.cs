@@ -31,6 +31,9 @@ public sealed class Api_specs
     /// <summary>A first plan with the fitness ring: the example in samples/plan.json, which the app's ContractTest reads.</summary>
     private static readonly string SamplePlan = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "samples", "plan.json"));
 
+    /// <summary>The library with only the fitness ring switched on: the example in samples/exercises.json, which the app's ContractTest reads.</summary>
+    private static readonly string SampleExercises = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "samples", "exercises.json"));
+
     [Test]
     public async Task healthz_answers_without_a_token()
     {
@@ -294,6 +297,10 @@ public sealed class Api_specs
         session.GetProperty("minutes").GetInt32().Should().Be(10);
         session.GetProperty("warmUp").GetProperty("name").GetString().Should().Be("Marcheren op de plaats");
         session.GetProperty("items")[0].GetProperty("exercise").GetProperty("metric").GetString().Should().Be("reps");
+        var wall = session.GetProperty("items")[0].GetProperty("exercise");
+        wall.GetProperty("setup").GetString().Should().NotBeNullOrWhiteSpace();
+        wall.GetProperty("steps").GetArrayLength().Should().Be(2);
+        wall.GetProperty("watch").GetArrayLength().Should().Be(2);
         session.GetProperty("steps")[0].GetProperty("kind").GetString().Should().Be("warmUp");
         root.GetProperty("lighter").GetProperty("variant").GetString().Should().Be("lighter");
     }
@@ -308,6 +315,31 @@ public sealed class Api_specs
 
         JsonNode.DeepEquals(JsonSerializer.SerializeToNode(plan, options), JsonNode.Parse(SamplePlan)).Should().BeTrue(
             "read and written again, the sample must come out the same, so it can't drift from the contract");
+    }
+
+    [Test]
+    public async Task the_exercises_need_the_device_token()
+    {
+        using var api = new ApiFactory();
+        using var client = api.CreateClient();
+
+        using var response = await client.GetAsync(new Uri("/api/exercises", UriKind.Relative));
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Test]
+    public async Task the_exercises_sample_is_what_the_api_answers_with_the_fitness_ring()
+    {
+        using var api = new ApiFactory();
+        using var client = Authorized(api);
+        using var saved = await PutProfileAsync(client, """{ "age": 40, "hasRing": true }""");
+
+        using var response = await client.GetAsync(new Uri("/api/exercises", UriKind.Relative));
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        JsonNode.DeepEquals(JsonNode.Parse(await response.Content.ReadAsStringAsync()), JsonNode.Parse(SampleExercises)).Should().BeTrue(
+            "samples/exercises.json is the API's answer, so the app's ContractTest reads the real contract");
     }
 
     [Test]

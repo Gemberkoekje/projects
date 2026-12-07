@@ -1300,3 +1300,136 @@ script at the bottom of the mock._
 
 - Review the plan and the mock. After the merge: **3d1**, the written explanations and
   `GET /api/exercises` in the backend.
+
+## Slice 3d1: the written explanations and the library (2026-12-07)
+
+_To understand this, read PLAN.md D47, D50 and D51. Then in the backend read
+`GemberFit.core/Planning/exercises.json` (the texts), `ExerciseLibrary.CheckTexts` (their rules) and
+`GemberFit.application/Queries/GetExercisesHandler.cs` (the list for Oefeningen). The contract is
+`backend/samples/exercises.json`._
+
+### What it does
+
+- **Every exercise says how it is done** (D47), in Dutch:
+  - `setup`: the starting position;
+  - `steps`: 2 to 4 steps;
+  - `watch`: "Let op", 1 or 2 common mistakes.
+
+  The library refuses to load when one is missing, so the specs catch it first.
+- **The plan's exercises carry the three texts** (D51), so the player has them from the cached
+  plan. Nothing on the phone shows them yet; 3d2 does.
+- **`GET /api/exercises`** lists all 32 exercises by ladder, from easy to hard. Each one has:
+  - its texts and its rung;
+  - what a set counts, the seconds per repetition, and what it needs;
+  - `available`: the equipment is switched on;
+  - `current`: "In je training" (D50).
+
+  Nothing in the app calls it yet; 3d3 does.
+- **Seven `how` texts changed.** The voice reads them, so they now match the steps:
+  - `push-counter-slow` and `pull-band-row-single` no longer lean on the exercise before them;
+  - `legs-sit-stand` now has the arms crossed;
+  - `legs-sit-stand-slow`: touch the chair and stand up again (it used to say both "ga weer zitten"
+    and "tik de stoel aan");
+  - `hinge-bridge-pause` and `hinge-bridge-single` start from lying on your back;
+  - `pull-row-pull-apart`: see the decisions.
+
+### Decisions
+
+- **"In je training" is the rung the planner starts from**: `ExerciseLibrary.StartOf` with the
+  user's equipment, which `SessionBuilder` calls the current rung.
+  - On a third day in a row the session takes the rung below (D38), but the mark stays put.
+  - It doesn't read today's plan, so it doesn't change on a rest day or when calves are left out
+    under 20 minutes.
+  - The mock said "de trede die het voorstel nu kiest"; this differs only on that third day.
+- **`pull-row-pull-apart` changed its movement.** A band in a door anchor can't be pulled apart,
+  and the old text needed a second, loose band. Now it is one row, then the straight arms go out to
+  the sides. The id and the name stay.
+- **Texts for lying down name no bed**, because with a mat the exercise moves to it (D46). A spec
+  checks that.
+- **Every text is a sentence**: a capital first and a full stop last, so 3d2 can have them read out.
+  A spec checks that too.
+- **The list is an object**, `{ "exercises": [...] }`, so fields can join it later without breaking
+  the app.
+- **`Planner.Version` stays 1.** The texts are library data, not planner rules. A stored plan still
+  gets a new version when it is made again with the texts (`Plan.SameContentAs`).
+- **The app only gained the shapes**: `PlanExerciseDto` has the texts, and there are the list's
+  DTOs. The contract tests read both samples. Room needs no new version, because the plan is
+  cached as JSON text.
+
+### Running it
+
+Locally, from `GemberFit/backend`, start PostgreSQL and the API as in slice 3a:
+
+```powershell
+docker compose up -d postgres
+```
+
+```powershell
+dotnet run --project GemberFit.Api
+```
+
+In a second PowerShell window, list the library:
+
+```powershell
+(Invoke-RestMethod http://localhost:8089/api/exercises -Headers @{ Authorization = "Bearer dev-token-only-for-local-runs-0123456789" }).exercises | ForEach-Object { "{0} {1} {2} available={3} current={4}" -f $_.pattern, $_.level, $_.name, $_.available, $_.current }
+```
+
+On the cluster, **no new 1Password fields or secrets**:
+
+1. Merge the PR, then bump the image tag in gembernodes (DEPLOY.md, "Every deploy").
+2. After the pod restarts, the next model run makes today's plan again, now with the texts. That is
+   30 seconds after the next sync, or at 00:01. A plan that is done today keeps its old shape until
+   tomorrow; 3d2 must cope with empty texts.
+3. Check by hand. Put the `Auth__DeviceToken` field of the `gemberfit-secrets` item in 1Password in
+   place of `<Auth__DeviceToken>`:
+
+   ```powershell
+   curl.exe -s https://gemberfit.lan.gemberkoekje.nl/api/exercises -H "Authorization: Bearer <Auth__DeviceToken>"
+   ```
+
+   With the fitness ring on, `pull-ring-apart` has `"current": true`.
+
+The app needs no new install: nothing on screen changes until 3d2.
+
+### Gotchas
+
+- **The samples repeat the texts.** `samples/plan.json` holds each exercise once or more, and
+  `samples/exercises.json` holds the library with only the fitness ring on. They were written with
+  a script from `exercises.json`. When a text changes, change both samples too. The specs fail
+  otherwise:
+  - `Api_specs.the_plan_sample_has_every_field_the_api_sends_and_no_other`;
+  - `Api_specs.the_exercises_sample_is_what_the_api_answers_with_the_fitness_ring`.
+- **`exercises.json` is read with unknown fields refused**, so a new field needs its property on
+  `Exercise` first. Otherwise the library throws at start-up and every spec that touches it fails.
+
+### File map
+
+`backend/`:
+
+- `GemberFit.core/Planning/exercises.json`: `setup`, `steps` and `watch` for all 32 exercises, and
+  the seven `how` texts.
+- `GemberFit.core/Planning/Exercise.cs`: `Setup`, `Steps`, `Watch`, and `WhereWith(gear)`, shared by
+  the plan and the list.
+- `GemberFit.core/Planning/ExerciseLibrary.cs`: `CheckTexts`.
+- `GemberFit.core/Planning/PlanExercise.cs`: the texts.
+- `GemberFit.application/Queries/GetExercises.cs` and `GetExercisesHandler.cs`.
+- `GemberFit.application/ReadModels/ExerciseList.cs` and `LibraryExercise.cs`.
+- `GemberFit.Api/Endpoints/ExercisesEndpoint.cs`, and its line in `Program.cs`.
+- `samples/exercises.json` (new) and `samples/plan.json`.
+- Tests (265 specs, 13 new):
+  - `Planning/ExerciseLibrary_specs.cs`: the text rules;
+  - `Queries/GetExercises_specs.cs`: the list;
+  - `Planning/SessionBuilder_specs.cs`: the plan carries the texts;
+  - `Web/Api_specs.cs`: the token, and the sample against the API.
+
+`android/`:
+
+- `api/Dto.kt`: the texts on `PlanExerciseDto`; `ExercisePattern`, `Equipment`, `ExerciseListDto`
+  and `LibraryExerciseDto`.
+- `api/ContractTest.kt`: three new tests (126 in all).
+
+### Next
+
+- Read the 32 texts in the PR and say which read wrong.
+- After the merge: the image bump in gembernodes.
+- Then **3d2**: the figures and the explanations in the app.
