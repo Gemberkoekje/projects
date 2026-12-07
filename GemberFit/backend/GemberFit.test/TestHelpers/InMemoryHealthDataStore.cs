@@ -50,6 +50,14 @@ internal sealed class InMemoryHealthDataStore : IHealthDataStore
         return Task.FromResult<IReadOnlyList<RecordTypeStatus>>(status);
     }
 
+    public Task<HealthHistory> HistoryAsync(CancellationToken cancellationToken = default)
+        => Task.FromResult(new HealthHistory
+        {
+            HeartRates = records.Values.OfType<HeartRate>().ToArray(),
+            SleepSessions = records.Values.OfType<SleepSession>().ToArray(),
+            StepHours = hours.Values.ToArray(),
+        });
+
     private RecordTypeStatus StatusOf(RecordType type)
     {
         var ofType = records.Values.Where(record => record.Type == type).ToArray();

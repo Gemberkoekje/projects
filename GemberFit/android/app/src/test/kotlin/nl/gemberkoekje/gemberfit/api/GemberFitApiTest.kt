@@ -91,6 +91,43 @@ class GemberFitApiTest {
     }
 
     @Test
+    fun the_status_carries_the_maximum_heart_rate_in_use() = runTest {
+        answer(200, """{"types":[],"maxHeartRate":{"value":186,"source":"measured"}}""")
+
+        val result = api().status()
+
+        assertEquals(ApiResult.Ok(SyncStatus(emptyList(), MaxHeartRateDto(186, "measured"))), result)
+        assertEquals(186, MaxHeartRateDto(186, "measured").measured)
+    }
+
+    @Test
+    fun a_status_without_a_maximum_is_read_as_none() = runTest {
+        answer(200, """{"types":[]}""")
+
+        val result = api().status()
+
+        assertEquals(ApiResult.Ok(SyncStatus(emptyList(), MaxHeartRateDto())), result)
+        assertEquals(0, MaxHeartRateDto().measured)
+        assertEquals(0, MaxHeartRateDto(185, "default").measured)
+    }
+
+    @Test
+    fun the_profile_is_put_to_api_profile() = runTest {
+        answer(200, """{"age":40,"maxHeartRateOverride":0,"strengthPerWeek":3}""")
+
+        val result = api().putProfile(ProfileDto(age = 40, maxHeartRateOverride = 0, strengthPerWeek = 3))
+
+        assertEquals(ApiResult.Ok(ProfileDto(40, 0, 3)), result)
+        val request = server.takeRequest()
+        assertEquals("PUT", request.method)
+        assertEquals("/api/profile", request.url.encodedPath)
+        val json = ApiJson.parseToJsonElement(request.body!!.utf8()).jsonObject
+        assertEquals("40", json["age"]!!.jsonPrimitive.content)
+        assertEquals("0", json["maxHeartRateOverride"]!!.jsonPrimitive.content)
+        assertEquals("3", json["strengthPerWeek"]!!.jsonPrimitive.content)
+    }
+
+    @Test
     fun a_server_address_keeps_its_path_and_gains_a_slash() {
         assertEquals("https://example.lan/gemberfit/", GemberFitApi.parseBaseUrl(" https://example.lan/gemberfit ").toString())
         assertEquals("https://example.lan/", GemberFitApi.parseBaseUrl("https://example.lan").toString())

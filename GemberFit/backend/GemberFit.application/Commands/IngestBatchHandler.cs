@@ -2,11 +2,13 @@ namespace GemberFit.application.Commands;
 
 /// <summary>
 /// Stores an upload from the phone, all of it or nothing. Uploading the same batch again changes
-/// nothing but the received time, so the phone can retry freely.
+/// nothing but the received time, so the phone can retry freely. A batch that stored anything asks
+/// for a recompute (PLAN.md D31).
 /// </summary>
-public sealed class IngestBatchHandler(IHealthDataStore store, ILogger<IngestBatchHandler> logger)
+public sealed class IngestBatchHandler(IHealthDataStore store, IModelTrigger trigger, ILogger<IngestBatchHandler> logger)
 {
     private readonly IHealthDataStore store = store ?? throw new ArgumentNullException(nameof(store));
+    private readonly IModelTrigger trigger = trigger ?? throw new ArgumentNullException(nameof(trigger));
     private readonly ILogger<IngestBatchHandler> logger = logger ?? throw new ArgumentNullException(nameof(logger));
 
     /// <summary>Handles the command.</summary>
@@ -72,6 +74,11 @@ public sealed class IngestBatchHandler(IHealthDataStore store, ILogger<IngestBat
             batch.Records.Count,
             batch.StepHours.Count,
             batch.DeletedIds.Count);
+
+        if (batch.Records.Count + batch.StepHours.Count + batch.DeletedIds.Count > 0)
+        {
+            trigger.Request();
+        }
 
         return new IngestReceipt
         {

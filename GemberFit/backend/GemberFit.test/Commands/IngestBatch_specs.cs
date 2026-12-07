@@ -30,6 +30,26 @@ public sealed class IngestBatch_specs
     }
 
     [Test]
+    public async Task a_stored_batch_asks_for_a_recompute()
+    {
+        var trigger = new CountingTrigger();
+
+        await Fixtures.Handler(store, trigger).HandleAsync(new IngestBatch { StepHours = [Fixtures.Hour(Fixtures.Morning)] });
+
+        trigger.Requests.Should().Be(1);
+    }
+
+    [Test]
+    public async Task an_empty_batch_does_not_ask_for_a_recompute()
+    {
+        var trigger = new CountingTrigger();
+
+        await Fixtures.Handler(store, trigger).HandleAsync(new IngestBatch());
+
+        trigger.Requests.Should().Be(0);
+    }
+
+    [Test]
     public async Task a_record_changed_and_then_deleted_in_one_batch_is_gone()
     {
         await Fixtures.Handler(store).HandleAsync(new IngestBatch { Records = [Fixtures.HeartRate()], Deleted = ["hr-1"] });

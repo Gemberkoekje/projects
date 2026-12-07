@@ -47,6 +47,11 @@ class GemberFitApi(
     suspend fun status(): ApiResult<SyncStatus> =
         call(Request.Builder().url(url("api/status")).get(), SyncStatus.serializer())
 
+    suspend fun putProfile(profile: ProfileDto): ApiResult<ProfileDto> {
+        val body = ApiJson.encodeToString(ProfileDto.serializer(), profile).toRequestBody(JsonType)
+        return call(Request.Builder().url(url("api/profile")).put(body), ProfileDto.serializer())
+    }
+
     private fun url(path: String): HttpUrl = baseUrl.newBuilder().addPathSegments(path).build()
 
     private suspend fun <T> call(builder: Request.Builder, serializer: KSerializer<T>): ApiResult<T> =

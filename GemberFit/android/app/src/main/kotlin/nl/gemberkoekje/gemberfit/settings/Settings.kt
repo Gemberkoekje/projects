@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import nl.gemberkoekje.gemberfit.api.ApiJson
+import nl.gemberkoekje.gemberfit.api.ProfileDto
 import nl.gemberkoekje.gemberfit.api.SyncStatus
 import nl.gemberkoekje.gemberfit.sync.SyncState
 import java.time.Instant
@@ -40,6 +41,14 @@ class Settings(context: Context) : SyncState {
     var strengthPerWeek: Int
         get() = prefs.getInt("strengthPerWeek", DEFAULT_STRENGTH_PER_WEEK)
         set(value) = prefs.edit { putInt("strengthPerWeek", value.coerceIn(0, MAX_STRENGTH_PER_WEEK)) }
+
+    /** Age, maximum and strength sessions as the backend wants them (PLAN.md D30). */
+    fun profile() = ProfileDto(age = age, maxHeartRateOverride = maxHrOverride, strengthPerWeek = strengthPerWeek)
+
+    /** The profile the backend last accepted; a different [profile] still has to be sent. */
+    var sentProfile: ProfileDto?
+        get() = prefs.getString("sentProfile", null)?.let { runCatching { ApiJson.decodeFromString(ProfileDto.serializer(), it) }.getOrNull() }
+        set(value) = prefs.edit { putString("sentProfile", value?.let { ApiJson.encodeToString(ProfileDto.serializer(), it) }) }
 
     var cueMode: CueMode
         get() = prefs.getString("cueMode", null)?.let { runCatching { CueMode.valueOf(it) }.getOrNull() } ?: CueMode.Both
@@ -103,6 +112,7 @@ class Settings(context: Context) : SyncState {
         remove("lastSyncAt")
         remove("lastFailure")
         remove("status")
+        remove("sentProfile")
     }
 
     private fun instant(key: String): Instant? =

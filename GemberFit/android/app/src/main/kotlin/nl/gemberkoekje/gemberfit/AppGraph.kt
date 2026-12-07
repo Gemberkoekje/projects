@@ -3,8 +3,10 @@ package nl.gemberkoekje.gemberfit
 import android.content.Context
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -21,6 +23,7 @@ import nl.gemberkoekje.gemberfit.settings.SyncFailure
 import nl.gemberkoekje.gemberfit.sync.SyncEngine
 import java.time.Instant
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 /** The app's few long-lived objects, made once in [GemberFitApp]. */
 class AppGraph(private val context: Context) {
@@ -57,6 +60,7 @@ class AppGraph(private val context: Context) {
 
     /** The hourly sync, and Nu synchroniseren. Null when there is nothing to sync with yet. */
     suspend fun syncChanges(): SyncEngine.Outcome? {
+        pushProfile()
         val engine = engine() ?: return null
         return counted {
             val outcome = engine.syncChanges()
@@ -83,6 +87,7 @@ class AppGraph(private val context: Context) {
      */
     suspend fun whileOpen() {
         while (true) {
+            pushProfile()
             runWhileOpen()
             withTimeoutOrNull(AGAIN_WHILE_OPEN) { kicks.receive() }
         }
@@ -117,6 +122,32 @@ class AppGraph(private val context: Context) {
         if (result is ApiResult.Ok) settings.status = result.value
     }
 
+    private var profileJob: Job? = null
+
+    /** Instellingen changed the profile: send it once the typing has stopped for a moment. */
+    fun profileChanged() {
+        profileJob?.cancel()
+        profileJob = scope.launch {
+            delay(PROFILE_DELAY)
+            pushProfile()
+        }
+    }
+
+    /**
+     * Sends the profile when it differs from what the backend last accepted (D30): on every run of
+     * [whileOpen], every hourly sync and after a change, so a failed send is retried.
+     */
+    private suspend fun pushProfile() {
+        if (!settings.connected) return
+        val api = api() ?: return
+        val profile = settings.profile()
+        if (profile == settings.sentProfile) return
+        if (api.putProfile(profile) is ApiResult.Ok) {
+            settings.sentProfile = profile
+            refreshStatus()
+        }
+    }
+
     private suspend fun <T> counted(block: suspend () -> T): T {
         running.update { it + 1 }
         try {
@@ -145,5 +176,8 @@ class AppGraph(private val context: Context) {
 
     private companion object {
         val AGAIN_WHILE_OPEN = 15.minutes
+
+        /** Typing 40 passes 4 on the way: wait for the whole number. */
+        val PROFILE_DELAY = 2.seconds
     }
 }

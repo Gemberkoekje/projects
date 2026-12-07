@@ -35,5 +35,12 @@ public static class MartenSetup
             .Index(x => x.End);
 
         options.Schema.For<StepsHour>().Identity(x => x.Id).Index(x => x.Start);
+
+        // The model's output (PLAN.md D31): one row per local day, keyed by the date as text, and
+        // replaced as a whole at every run, so never soft-deleted.
+        options.Schema.For<DailyMetrics>().Identity(x => x.Id).DocumentAlias("daily_metrics");
+
+        // The one profile the app sends (PLAN.md D30).
+        options.Schema.For<ProfileDocument>().Identity(x => x.Id).DocumentAlias("profile");
     }
 }

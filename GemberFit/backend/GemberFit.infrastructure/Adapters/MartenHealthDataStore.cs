@@ -30,6 +30,19 @@ public sealed class MartenHealthDataStore(IDocumentStore store) : IHealthDataSto
         ];
     }
 
+    /// <inheritdoc />
+    public async Task<HealthHistory> HistoryAsync(CancellationToken cancellationToken = default)
+    {
+        // Marten leaves out the records deleted in Health Connect (soft deletes).
+        await using var session = store.QuerySession();
+        return new HealthHistory
+        {
+            HeartRates = await session.Query<HeartRate>().ToListAsync(cancellationToken),
+            SleepSessions = await session.Query<SleepSession>().ToListAsync(cancellationToken),
+            StepHours = await session.Query<StepsHour>().ToListAsync(cancellationToken),
+        };
+    }
+
     private async Task<Result> StoreAsync(HealthDataBatch batch, CancellationToken cancellationToken)
     {
         await using var session = store.LightweightSession();
