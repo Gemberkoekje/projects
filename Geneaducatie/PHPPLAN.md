@@ -63,7 +63,7 @@ there (above all: orders arrive), and then moved to the root of geneaducatie.nl 
 - **P1 – pages in PHP.** Done 2026-12-06 (`site/`, see `site/NOTES.md`). The mock split into page files with shared header/footer; relative links; old hash links
   (`#/boeken` → `bestellen.php`) caught by a few lines of JS on `index.php`.
 - **P2 – orders.** Done 2026-12-06. The flow above, both mails, log, spam guard, error pages.
-- **P3 – test locally, then on /nieuw/.** Locally done (22 checks pass). Live on https://geneaducatie.nl/nieuw/ since 2026-12-06: all pages fine on desktop and phone, no cookies, `inc/` 403, the old 2021 files gone; the confirmation of the user's test order reached the user's inbox (not spam). Still to see: how the mail to bestellen@ looks on Mom's end. Locally with PHP 8.2 (XAMPP is on this machine) and a fake mail server that
+- **P3 – test locally, then on /nieuw/.** Locally done (22 checks pass). Live on https://geneaducatie.nl/nieuw/ since 2026-12-06: all pages fine on desktop and phone, no cookies, `inc/` 403, the old 2021 files gone; the confirmation of the user's test order reached the user's inbox (not spam). 2026-12-07: Mom confirmed both test orders (the user's and hers) reached bestellen@; her mail program keeps order mail on the server for at most 14 days. Her first round of feedback is in (phone field, privacy text, eettafel); she is fine with the 90-day log. Locally with PHP 8.2 (XAMPP is on this machine) and a fake mail server that
   catches the mails, so I can see them without sending. Then one zip; you upload it to /nieuw/; you and Mom place a
   few test orders and check the mails.
 - **P4 – move to the root.** Copy /nieuw/ to /, set TEST = false, keep `/download/` where it is, keep the old
