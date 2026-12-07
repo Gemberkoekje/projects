@@ -1,7 +1,7 @@
 # GemberFit: repo conventions
 
 A personal Android app plus a .NET backend on gembernodes that suggests a daily session from Health
-Connect data. Read [PLAN.md](PLAN.md) first (decisions D1–D46 and the slices), then
+Connect data. Read [PLAN.md](PLAN.md) first (decisions D1–D60 and the slices), then
 [NOTES.md](NOTES.md) for where the last phase stopped. [DEPLOY.md](DEPLOY.md) covers the cluster;
 [docs/design/](docs/design/) is the original design package (PLAN.md wins where they differ).
 
