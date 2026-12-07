@@ -25,7 +25,7 @@ says `docs/...` where this copy has `docs/design/...`).
 | 3b | App: Vandaag and the cached plan | done (projects#322) |
 | 3c | App: indoor player, stop and the offline queue | done (projects#323) |
 | 3c+ | App: the voice explains each exercise; the clock waits for it | done (projects#324) |
-| 3d | The plan for slice 3d (how each exercise is done) and its mock | in review |
+| 3d | The plan for slice 3d (how each exercise is done) and its mock | in review (projects#325) |
 | 3d1 | Backend: the written explanations and the library | planned |
 | 3d2 | App: the moving figures and the explanations | planned |
 | 3d3 | App: Oefeningen | planned |
