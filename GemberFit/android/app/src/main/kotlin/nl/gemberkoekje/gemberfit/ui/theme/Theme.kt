@@ -35,6 +35,22 @@ object Gf {
     /** The card after an unwell stop, and its safety box (`.card.alert`, `.safety`). */
     val AlertCard = Color(0xFF2A1517)
     val Safety = Color(0xFF3A1416)
+
+    // The player (mock/training.html states 7-12, the design's TooMuch screen).
+
+    /** The `.done` box, the adjust box on the stop screen and the summary's tick. */
+    val CalmBox = Color(0xFF13262A)
+    val CalmText = Color(0xFFD7F2EE)
+
+    /** A chosen reason on the stop screen. */
+    val Chosen = Color(0xFF2B1F15)
+
+    /** The border of the summary's "makkelijker" tag. */
+    val TagBorder = Color(0xFF5A3A20)
+
+    /** The `.dim` behind the pause sheet: #0B0C0E at 78%. */
+    val Dim = Color(0xC70B0C0E)
+    val White = Color(0xFFFFFFFF)
 }
 
 // Both fonts are variable: one file each, the weight picked by its axis.
@@ -74,6 +90,27 @@ object GfText {
     val Paragraph = TextStyle(fontFamily = Inter, fontSize = 14.sp, lineHeight = 20.3.sp, color = Gf.FieldLabel)
     val Reason = TextStyle(fontFamily = Inter, fontSize = 14.sp, lineHeight = 18.9.sp, color = Gf.Text)
     val Line = TextStyle(fontFamily = Inter, fontSize = 14.sp, color = Gf.Text)
+
+    // The player.
+    val Where = TextStyle(fontFamily = Inter, fontSize = 12.sp, letterSpacing = 0.1.em, color = Gf.Ok)
+    val Exercise = TextStyle(fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = 28.sp, lineHeight = 30.8.sp, color = Gf.Text)
+    val Instruction = TextStyle(fontFamily = Inter, fontSize = 15.sp, lineHeight = 21.75.sp, color = Gf.FieldLabel)
+    val Big = TextStyle(fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = 72.sp, lineHeight = 72.sp)
+    val Round = TextStyle(fontFamily = Inter, fontSize = 26.sp, color = Gf.Text)
+    val Unit = TextStyle(fontFamily = Inter, fontSize = 14.sp, color = Gf.Muted)
+    val Was = TextStyle(fontFamily = Inter, fontSize = 13.sp, color = Gf.Ginger)
+    val PlayerButton = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Medium, fontSize = 15.sp)
+    val StopButton = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Bold, fontSize = 19.sp, color = Gf.White)
+    val Tick = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Bold, fontSize = 38.sp, color = Gf.Ok)
+    val Tag = TextStyle(fontFamily = Inter, fontSize = 12.sp, color = Gf.Ginger)
+    val CalmBox = TextStyle(fontFamily = Inter, fontSize = 14.sp, lineHeight = 20.3.sp, color = Gf.CalmText)
+
+    // The stop screen (TooMuch).
+    val StopTitle = TextStyle(fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = 28.sp, lineHeight = 32.2.sp, color = Gf.Text)
+    val StopIntro = TextStyle(fontFamily = Inter, fontSize = 15.sp, lineHeight = 21.sp, color = Gf.FieldLabel)
+    val ReasonLabel = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, color = Gf.Text)
+    val ReasonEffect = TextStyle(fontFamily = Inter, fontSize = 13.sp, color = Gf.Muted)
+    val StopBox = TextStyle(fontFamily = Inter, fontSize = 15.sp, lineHeight = 21.75.sp, color = Gf.Text)
 }
 
 @Composable

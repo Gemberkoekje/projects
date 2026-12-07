@@ -146,6 +146,29 @@ class GemberFitApiTest {
     }
 
     @Test
+    fun events_are_posted_to_api_events_with_the_device_token() = runTest {
+        answer(200, """{"sessions":1,"feelFines":1,"planVersion":4}""")
+
+        val result = api().postEvents(
+            EventsRequest(
+                sessions = listOf(SessionLogDto(id = "s-1", outcome = SessionOutcome.Stopped, stop = SessionStopDto(StopReason.Unwell, 61, "push-wall"))),
+                feelFines = listOf(FeelFineDto("f-1", "2026-12-07T12:00:00+01:00")),
+            ),
+        )
+
+        assertEquals(ApiResult.Ok(EventsReceipt(1, 1, 4)), result)
+        val request = server.takeRequest()
+        assertEquals("POST", request.method)
+        assertEquals("/api/events", request.url.encodedPath)
+        assertEquals("Bearer device-token", request.headers["Authorization"])
+        val json = ApiJson.parseToJsonElement(request.body!!.utf8()).jsonObject
+        val session = json["sessions"]!!.jsonArray.single().jsonObject
+        assertEquals("stopped", session["outcome"]!!.jsonPrimitive.content)
+        assertEquals("unwell", session["stop"]!!.jsonObject["reason"]!!.jsonPrimitive.content)
+        assertEquals("f-1", json["feelFines"]!!.jsonArray.single().jsonObject["id"]!!.jsonPrimitive.content)
+    }
+
+    @Test
     fun a_server_address_keeps_its_path_and_gains_a_slash() {
         assertEquals("https://example.lan/gemberfit/", GemberFitApi.parseBaseUrl(" https://example.lan/gemberfit ").toString())
         assertEquals("https://example.lan/", GemberFitApi.parseBaseUrl("https://example.lan").toString())

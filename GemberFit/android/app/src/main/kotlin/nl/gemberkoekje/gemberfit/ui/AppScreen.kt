@@ -31,7 +31,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import nl.gemberkoekje.gemberfit.ui.player.PlayerScreen
+import nl.gemberkoekje.gemberfit.ui.player.PlayerViewModel
 import nl.gemberkoekje.gemberfit.ui.settings.SettingsScreen
 import nl.gemberkoekje.gemberfit.ui.settings.SettingsViewModel
 import nl.gemberkoekje.gemberfit.ui.theme.Gf
@@ -55,13 +58,19 @@ enum class Tab(val label: String, val path: String) {
 }
 
 @Composable
-fun AppScreen(settings: SettingsViewModel = viewModel()) {
+fun AppScreen(settings: SettingsViewModel = viewModel(), player: PlayerViewModel = viewModel()) {
     // The app opens on Instellingen until it is connected (mock: "Eerste start").
     var tab by rememberSaveable { mutableStateOf(if (settings.ui.value.connected) Tab.Today else Tab.Settings) }
+    // A session takes the whole screen, without the tabs, until "Naar vandaag".
+    val session by player.view.collectAsStateWithLifecycle()
+    if (session != null) {
+        PlayerScreen(player)
+        return
+    }
     Scaffold(containerColor = Gf.Screen, bottomBar = { BottomNav(tab) { tab = it } }) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (tab) {
-                Tab.Today -> TodayScreen()
+                Tab.Today -> TodayScreen(onStart = player::start)
                 Tab.Settings -> SettingsScreen(settings)
                 else -> Placeholder(tab)
             }

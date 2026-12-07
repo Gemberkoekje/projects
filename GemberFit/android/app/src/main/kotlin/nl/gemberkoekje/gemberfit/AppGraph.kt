@@ -16,10 +16,13 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 import nl.gemberkoekje.gemberfit.api.ApiResult
+import nl.gemberkoekje.gemberfit.api.FeelFineDto
 import nl.gemberkoekje.gemberfit.api.GemberFitApi
 import nl.gemberkoekje.gemberfit.api.IngestApi
+import nl.gemberkoekje.gemberfit.api.SessionLogDto
 import nl.gemberkoekje.gemberfit.health.HealthAccess
 import nl.gemberkoekje.gemberfit.health.HealthConnectSource
+import nl.gemberkoekje.gemberfit.plan.EventQueue
 import nl.gemberkoekje.gemberfit.plan.GemberFitDatabase
 import nl.gemberkoekje.gemberfit.plan.PlanCache
 import nl.gemberkoekje.gemberfit.plan.PlanFetch
@@ -27,8 +30,10 @@ import nl.gemberkoekje.gemberfit.settings.DeviceTokenVault
 import nl.gemberkoekje.gemberfit.settings.Settings
 import nl.gemberkoekje.gemberfit.settings.SyncFailure
 import nl.gemberkoekje.gemberfit.sync.SyncEngine
+import nl.gemberkoekje.gemberfit.util.Times
 import java.time.Duration
 import java.time.Instant
+import java.util.UUID
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
@@ -40,6 +45,9 @@ class AppGraph(private val context: Context) {
 
     /** Today's plan and the day's choice, kept on the phone (D43). */
     val plans by lazy { PlanCache(database.plans()) }
+
+    /** Session logs and "Ik voel me weer goed", on their way to the backend (D43). */
+    val events by lazy { EventQueue(database.events()) }
 
     /** Runs started from the screen outlive it; the backfill is the exception (see [runWhileOpen]). */
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -83,6 +91,7 @@ class AppGraph(private val context: Context) {
     /** The hourly sync, and Nu synchroniseren. Null when there is nothing to sync with yet. */
     suspend fun syncChanges(): SyncEngine.Outcome? {
         pushProfile()
+        sendEvents()
         val engine = engine() ?: return null
         return counted {
             val outcome = engine.syncChanges()
@@ -110,6 +119,7 @@ class AppGraph(private val context: Context) {
     suspend fun whileOpen() {
         while (true) {
             pushProfile()
+            sendEvents()
             runWhileOpen()
             withTimeoutOrNull(AGAIN_WHILE_OPEN) { kicks.receive() }
         }
@@ -169,6 +179,38 @@ class AppGraph(private val context: Context) {
             refreshStatus()
             // A new profile, such as equipment switched on, makes the plan again.
             modelWillRun()
+        }
+    }
+
+    private val eventLock = Mutex()
+
+    /** A session ended: keep its log and send it (D43). Outlives the player screen. */
+    fun sessionEnded(log: SessionLogDto) {
+        scope.launch {
+            events.add(log, Instant.now())
+            sendEvents()
+        }
+    }
+
+    /** "Ik voel me weer goed" (D41): the backend proposes training again once it has this. */
+    fun feelFine() {
+        scope.launch {
+            val now = Instant.now()
+            events.add(FeelFineDto(UUID.randomUUID().toString(), Times.iso(now, null)), now)
+            sendEvents()
+        }
+    }
+
+    /**
+     * Sends the queue: after a session, with every sync and when the app opens (D43). Events leave
+     * the queue only after the 200. The backend makes today's plan again before it answers, so the
+     * plan is fetched at once.
+     */
+    suspend fun sendEvents() {
+        eventLock.withLock {
+            if (!settings.connected) return
+            val api = api() ?: return
+            if (events.send(api::postEvents, Instant::now) > 0) refreshPlan()
         }
     }
 
