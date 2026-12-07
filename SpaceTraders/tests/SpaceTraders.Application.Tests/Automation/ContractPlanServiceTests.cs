@@ -1875,13 +1875,197 @@ public sealed class ContractPlanServiceTests
         await assignments.DidNotReceive().UpsertAsync(Arg.Any<ShipAssignmentDto>(), Arg.Any<CancellationToken>());
     }
 
+    [Fact]
+    public async Task TheContractsSource_IsTheNearestAsteroidWhoseDepositsYieldTheGood()
+    {
+        // B100, seen on 2026-12-07: the command ship's scout trip ended at X1-RT29-B7, an asteroid base, and the plan chose
+        // X1-RT29-B12, the nearest asteroid, as the IRON_ORE source. Its precious metal deposits yield no iron: 713
+        // extractions in 17 hours, not one IRON_ORE, and the run earned nothing. X1-RT29-B13, a little further, has common
+        // metal deposits. The coordinates are the live ones.
+        var (sut, plans, assignments) = NewIronOrePlanFrom(
+            Waypoint("X1-CJ53-B7", "ASTEROID_BASE", 337, -74),
+            Waypoint("X1-CJ53-B12", "ASTEROID", 363, -78, PreciousMetalDeposits),
+            Waypoint("X1-CJ53-B13", "ASTEROID", 387, -40, CommonMetalDeposits),
+            Waypoint("X1-CJ53-B42", "ASTEROID", 366, -26, PreciousMetalDeposits),
+            Waypoint("X1-CJ53-H62", "PLANET", 0, 0, Marketplace));
+
+        await sut.EnsureBootstrappedAsync(CancellationToken.None);
+
+        await plans.Received(1).UpsertAsync(
+            Arg.Is<ContractMineralPlanState>(p => p.Status == ContractMineralPlanStatus.Active && p.SourceWaypoint == "X1-CJ53-B13"),
+            Arg.Any<CancellationToken>());
+        await assignments.Received(1).UpsertAsync(
+            Arg.Is<ShipAssignmentDto>(a => a.ShipSymbol == "SPECTER-1" && a.OriginWaypoint == "X1-CJ53-B13"),
+            Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task TheContractsSource_IsAnAsteroidWhoseDepositsAreNotKnown_WhenNoneKnownYieldsTheGood()
+    {
+        // An asteroid without cached deposits may yield the good; one whose deposits don't name it never does.
+        var (sut, plans, _) = NewIronOrePlanFrom(
+            Waypoint("X1-CJ53-B7", "ASTEROID_BASE", 337, -74),
+            Waypoint("X1-CJ53-B12", "ASTEROID", 363, -78, PreciousMetalDeposits),
+            Waypoint("X1-CJ53-B30", "ASTEROID", -329, 122),
+            Waypoint("X1-CJ53-H62", "PLANET", 0, 0, Marketplace));
+
+        await sut.EnsureBootstrappedAsync(CancellationToken.None);
+
+        await plans.Received(1).UpsertAsync(
+            Arg.Is<ContractMineralPlanState>(p => p.Status == ContractMineralPlanStatus.Active && p.SourceWaypoint == "X1-CJ53-B30"),
+            Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task TheContractsPlan_IsDeferred_WhenNoAsteroidCanYieldTheGood()
+    {
+        // As with no asteroid at all (D1: one contract per reset): mining there would never deliver.
+        var (sut, plans, assignments) = NewIronOrePlanFrom(
+            Waypoint("X1-CJ53-B7", "ASTEROID_BASE", 337, -74),
+            Waypoint("X1-CJ53-B12", "ASTEROID", 363, -78, PreciousMetalDeposits),
+            Waypoint("X1-CJ53-B42", "ASTEROID", 366, -26, PreciousMetalDeposits),
+            Waypoint("X1-CJ53-H62", "PLANET", 0, 0, Marketplace));
+
+        await sut.EnsureBootstrappedAsync(CancellationToken.None);
+
+        await plans.Received(1).UpsertAsync(
+            Arg.Is<ContractMineralPlanState>(p => p.Status == ContractMineralPlanStatus.DeferredUnsupported && p.SourceWaypoint == string.Empty),
+            Arg.Any<CancellationToken>());
+        await assignments.DidNotReceive().UpsertAsync(Arg.Any<ShipAssignmentDto>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task AnActivePlanWhoseAsteroidCannotYieldTheGood_MinesAtTheNearestOneThatCan_AndItsShipsGoThere()
+    {
+        // B100: the plan stores its source, so the live plan of 2026-12-06 stays at X1-RT29-B12 after the deploy unless the
+        // tick moves it, as B97's moves a plan off an asteroid base.
+        var (sut, plans, assignments, waypoints) = ActivePlanAtAnAsteroidBase(sourceType: "ASTEROID", sourceTraits: PreciousMetalDeposits);
+        waypoints.GetBySystemAsync("X1-CJ53", Arg.Any<CancellationToken>()).Returns([
+            Waypoint("X1-CJ53-J61", "ASTEROID", 300, 300, PreciousMetalDeposits),
+            Waypoint("X1-CJ53-J62", "ASTEROID", 305, 300, PreciousMetalDeposits),
+            Waypoint("X1-CJ53-B6", "ASTEROID", 340, 300, CommonMetalDeposits),
+            Waypoint("X1-CJ53-B7", "ASTEROID", -400, -400, MineralDeposits),
+            Waypoint("X1-CJ53-H54", "PLANET", 0, 0, Marketplace),
+        ]);
+
+        await sut.EnsureBootstrappedAsync(CancellationToken.None);
+
+        await plans.Received(1).UpsertAsync(
+            Arg.Is<ContractMineralPlanState>(p =>
+                p.Status == ContractMineralPlanStatus.Active
+                && p.ContractId == "C-B97"
+                && p.SourceWaypoint == "X1-CJ53-B6"),
+            Arg.Any<CancellationToken>());
+        await assignments.Received(1).UpsertAsync(
+            Arg.Is<ShipAssignmentDto>(a =>
+                a.ShipSymbol == "SPECTER-1"
+                && a.OriginWaypoint == "X1-CJ53-B6"
+                && !a.CompletedAt.HasValue),
+            Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task AnActivePlanWhoseAsteroidCannotYieldTheGood_WithNoAsteroidThatCan_IsDeferred_AndReleasesItsShips()
+    {
+        var (sut, plans, assignments, waypoints) = ActivePlanAtAnAsteroidBase(sourceType: "ASTEROID", sourceTraits: PreciousMetalDeposits);
+        waypoints.GetBySystemAsync("X1-CJ53", Arg.Any<CancellationToken>()).Returns([
+            Waypoint("X1-CJ53-J61", "ASTEROID", 300, 300, PreciousMetalDeposits),
+            Waypoint("X1-CJ53-B21", "ASTEROID", 241, 254, """[{"symbol":"RARE_METAL_DEPOSITS"}]"""),
+            Waypoint("X1-CJ53-H54", "PLANET", 0, 0, Marketplace),
+        ]);
+
+        await sut.EnsureBootstrappedAsync(CancellationToken.None);
+
+        await plans.Received(1).UpsertAsync(
+            Arg.Is<ContractMineralPlanState>(p => p.Status == ContractMineralPlanStatus.DeferredUnsupported && p.ContractId == "C-B97"),
+            Arg.Any<CancellationToken>());
+        await assignments.Received(1).UpsertAsync(
+            Arg.Is<ShipAssignmentDto>(a => a.ShipSymbol == "SPECTER-1" && a.CompletedAt.HasValue),
+            Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task AnActivePlanWhoseAsteroidYieldsTheGood_KeepsIt()
+    {
+        var (sut, plans, assignments, waypoints) = ActivePlanAtAnAsteroidBase(sourceType: "ASTEROID", sourceTraits: CommonMetalDeposits);
+
+        await sut.EnsureBootstrappedAsync(CancellationToken.None);
+
+        await waypoints.DidNotReceive().GetBySystemAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
+        await plans.DidNotReceive().UpsertAsync(Arg.Any<ContractMineralPlanState>(), Arg.Any<CancellationToken>());
+        await assignments.DidNotReceive().UpsertAsync(Arg.Any<ShipAssignmentDto>(), Arg.Any<CancellationToken>());
+    }
+
+    private const string PreciousMetalDeposits = """[{"symbol":"PRECIOUS_METAL_DEPOSITS"}]""";
+    private const string CommonMetalDeposits = """[{"symbol":"COMMON_METAL_DEPOSITS"}]""";
+    private const string MineralDeposits = """[{"symbol":"MINERAL_DEPOSITS"}]""";
+    private const string Marketplace = """[{"symbol":"MARKETPLACE"}]""";
+
+    // A new plan for 58 IRON_ORE to X1-CJ53-H62, as the contract of 2026-12-06, for SPECTER-1 at the first waypoint given.
+    private static (ContractPlanService Sut, IContractMineralPlanRepository Plans, IShipAssignmentRepository Assignments) NewIronOrePlanFrom(
+        params WaypointCacheModel[] system)
+    {
+        var plans = Substitute.For<IContractMineralPlanRepository>();
+        var contracts = Substitute.For<IContractRepository>();
+        var ships = Substitute.For<IShipRepository>();
+        var assignments = Substitute.For<IShipAssignmentRepository>();
+        var waypoints = Substitute.For<IWaypointRepository>();
+        plans.GetAsync(Arg.Any<CancellationToken>()).Returns((ContractMineralPlanState?)null);
+        contracts.GetActiveAsync(Arg.Any<CancellationToken>()).Returns([
+            new ContractDto(
+                Id: "C-B100",
+                FactionSymbol: "COSMIC",
+                Type: "PROCUREMENT",
+                IsAccepted: true,
+                IsFulfilled: false,
+                Expiration: DateTimeOffset.UtcNow.AddDays(3),
+                DeadlineToAccept: DateTimeOffset.UtcNow.AddHours(1),
+                TermsDeadline: DateTimeOffset.UtcNow.AddDays(1),
+                DeliverablesJson: JsonSerializer.Serialize(new List<ContractDeliverableDto> { new("IRON_ORE", "X1-CJ53-H62", 58, 0) }))
+        ]);
+        ships.GetAllAsync(Arg.Any<CancellationToken>()).Returns([
+            new ShipModel(
+                Symbol: "SPECTER-1",
+                SystemSymbol: "X1-CJ53",
+                WaypointSymbol: system[0].Symbol,
+                Status: "IN_ORBIT",
+                FlightMode: "BURN",
+                FuelCurrent: 400,
+                FuelCapacity: 400,
+                CargoCurrent: 0,
+                CargoCapacity: 40,
+                ShipType: "SHIP_COMMAND_FRIGATE",
+                MountSymbols: ["MOUNT_SENSOR_ARRAY_II", "MOUNT_GAS_SIPHON_II", "MOUNT_MINING_LASER_II", "MOUNT_SURVEYOR_II"]),
+        ]);
+        assignments.GetAllActiveAsync(Arg.Any<CancellationToken>()).Returns([]);
+        waypoints.GetBySystemAsync("X1-CJ53", Arg.Any<CancellationToken>()).Returns(system);
+        var sut = new ContractPlanService(
+            plans,
+            contracts,
+            ships,
+            assignments,
+            Substitute.For<IShipyardRepository>(),
+            waypoints,
+            Substitute.For<ISpaceTradersPort>(),
+            Substitute.For<IShipPurchaseService>(),
+            Substitute.For<IAgentRepository>(),
+            Substitute.For<IMessageBus>(),
+            Substitute.For<IShipGoalRepository>(),
+            Substitute.For<ISettingsRepository>(),
+            Substitute.For<IPlanRepository>(),
+            new OpenPurchaseOrder(),
+            NullLogger<ContractPlanService>.Instance);
+        return (sut, plans, assignments);
+    }
+
     private static WaypointCacheModel Waypoint(string symbol, string type, int x, int y, string? traitsJson = null)
         => new(symbol, "X1-CJ53", type, x, y, traitsJson?.Contains("MARKETPLACE", StringComparison.Ordinal) == true, false, DateTimeOffset.UtcNow, TraitsJson: traitsJson);
 
     // The live plan of 2026-11-22: SPECTER-1 to mine IRON_ORE at X1-CJ53-J61 (an asteroid base unless said otherwise) for
     // X1-CJ53-H54, nothing delivered.
     private static (ContractPlanService Sut, IContractMineralPlanRepository Plans, IShipAssignmentRepository Assignments, IWaypointRepository Waypoints) ActivePlanAtAnAsteroidBase(
-        string sourceType = "ASTEROID_BASE")
+        string sourceType = "ASTEROID_BASE",
+        string? sourceTraits = null)
     {
         var plans = Substitute.For<IContractMineralPlanRepository>();
         var contracts = Substitute.For<IContractRepository>();
@@ -1925,7 +2109,7 @@ public sealed class ContractPlanServiceTests
             RequiredUnits: 64,
             SupplyCompleted: false);
         assignments.GetAllActiveAsync(Arg.Any<CancellationToken>()).Returns([assignment]);
-        waypoints.FindAsync("X1-CJ53-J61", Arg.Any<CancellationToken>()).Returns(Waypoint("X1-CJ53-J61", sourceType, 300, 300));
+        waypoints.FindAsync("X1-CJ53-J61", Arg.Any<CancellationToken>()).Returns(Waypoint("X1-CJ53-J61", sourceType, 300, 300, sourceTraits));
         var sut = new ContractPlanService(
             plans,
             contracts,

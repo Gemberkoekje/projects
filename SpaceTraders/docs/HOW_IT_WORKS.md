@@ -642,6 +642,9 @@ goals: it decides which plan each ship works for, and the plans read that (`Flee
   contract still needs; the mining plan sells what is left over. It writes only what changed. A plan
   in any other status except PendingBudget makes bootstrap return immediately: one contract per
   reset (D1).
+- **Before that, the source:** a plan whose source no ship can mine at (an asteroid base, B97) or whose deposits don't
+  yield the plan's good (B100) moves to the asteroid step 7 below picks from there, and its ships' assignments with it;
+  with none, the plan is deferred and its ships are released. A source whose deposits aren't known is kept.
 - **Otherwise it:**
   1. refreshes contracts from the API, ignoring errors, but only while there is no plan yet;
   2. negotiates a contract if none is open, using the first ship that has a waypoint;
@@ -655,7 +658,8 @@ goals: it decides which plan each ship works for, and the plans read that (`Flee
      PendingBudget and is retried every tick. A retry works from the cached contract and only
      tries the ship again: it calls the API only to buy, and stores nothing while the plan keeps
      waiting (B27, fixed);
-  7. picks the nearest asteroid;
+  7. picks the nearest asteroid a mining laser works at whose deposits yield the good (`AsteroidDeposits.CanYield`),
+     or, with none, the nearest whose deposits aren't known; with neither the plan is deferred (`no_asteroid`, B100);
   8. saves an Active plan and a `Contract` assignment.
 - **The work itself is step 2 of the step round:**
   - **Mining:** `MineResourceVolumeCommand` travels to the asteroid as a goal's flight does (`CommandFlight`, D84: in
@@ -2128,6 +2132,10 @@ happens instead (B7, fixed).
 - The database keeps one agent: at startup, agent bootstrap deletes every other agent's rows,
   except their `runs` (`AgentDataCleanup`). Pruning then only has the active agent's rows to deal
   with. `next_run_settings` has no agent, so the cleanup leaves it (D69).
+- PostgreSQL keeps a deleted row's space for the table's next rows, so the cleanup compacts each table
+  it deleted rows from, `VACUUM (FULL, ANALYZE)`, right after the delete (B99). It logs the size on disk
+  before and after, summed over the tables; a start that deletes nothing rewrites nothing. The
+  database's size then follows the rows the run keeps, and the size guard with it.
 
 ### Retention
 
@@ -2157,6 +2165,10 @@ other app (D8):
 - Above the hard limit it also switches `Automation.Enabled` off, and again at every check while
   the database stays above it (with an Error line each time it has to), so switching it back on
   only lasts once the database is smaller.
+- `pg_database_size` counts the space PostgreSQL keeps for a table's next rows too. Within a run
+  that space is reused; at a reset the cleanup gives the earlier agent's back (Agent scoping, B99).
+- The guard remembers a raised limit in memory only, so every start logs `AnomalyRaised` again
+  while the database is above it.
 
 ### Tables
 
