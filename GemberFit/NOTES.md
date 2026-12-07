@@ -1650,7 +1650,8 @@ To check on the phone:
    - "Mat nodig" on the knee push-ups and the bird dog.
 2. Tap a row: its explanation, with "Trekken · trede 2 van 6" and the chip. Back returns to the same
    place in the list.
-3. Airplane mode on, then open Oefeningen: the same list.
+3. Airplane mode on (check that Wi-Fi went off too), force-stop GemberFit, open Oefeningen: the same
+   list.
 
 ### Gotchas
 
@@ -1668,6 +1669,9 @@ To check on the phone:
   ```
 
   The file lags behind the WAL until a checkpoint, so read it before the new build opens the database.
+- **Airplane mode from adb**: `adb shell cmd connectivity airplane-mode enable` (and `disable`).
+  Check `dumpsys wifi` says "Wi-Fi is disabled": a Samsung keeps Wi-Fi on in airplane mode if it was
+  switched on there before. The server doesn't answer ping, so a failed ping proves nothing.
 
 ### Checked on the phone (2026-12-07)
 
@@ -1685,8 +1689,10 @@ screens are in `docs/screenshots/slice-3d3.png`.
   - The texts now come from the server, since 3d1 is deployed.
 - **Fixed during the check:** back from a rung went to the top of the list. After the fix (the scroll
   position) it returns to the same place.
-- **Not checked with the phone offline.** The screen draws only from the copy in Room. A failed fetch
-  changes nothing on screen while a copy exists.
+- **Offline:** with airplane mode on (Wi-Fi off, no network), GemberFit force-stopped and started
+  again, Oefeningen showed the whole list down to Afkoelen. "Push-ups tegen de muur" opened with its
+  figure and texts. Airplane mode went off again afterwards. Bluetooth stayed on throughout, so the
+  band kept its connection.
 
 ### File map
 
