@@ -28,8 +28,11 @@ says `docs/...` where this copy has `docs/design/...`).
 | 3d | The plan for slice 3d (how each exercise is done) and its mock | done (projects#325) |
 | 3d1 | Backend: the written explanations and the library | done (projects#326) |
 | 3d2 | App: the moving figures and the explanations | done (projects#327) |
-| 3d3 | App: Oefeningen | in review |
-| 4 | Outdoor player, weather and the week balance | planned |
+| 3d3 | App: Oefeningen | done (projects#329) |
+| 4 | The plan for slice 4 (outdoors, weather, the week balance) and its mock | in review |
+| 4a | Backend: the forecast, the week balance and the walk | planned |
+| 4b | App: the player in a foreground service | planned |
+| 4c | App: the walk on Vandaag and the walk player | planned |
 | 5 | Feedback and progression | planned |
 | 6 | Voortgang and the daily message | planned |
 
@@ -457,6 +460,81 @@ Decisions marked _(default)_ were not asked; say so if you want one changed.
     again with the plan.
 - **D52 Slice 3d comes before slice 4** (2026-12-07, the user's choice), because the user trains
   indoors now. Slice 4 itself doesn't change.
+- **D53 The walk: easy, with brisk stretches** (2026-12-07, the user's choice). The outdoor session
+  starts as a walk, not the brief's walk/jog. Jogging comes when slice 5 moves the walk up its
+  ladder (walking with brisk stretches → 30 s jog / 2:30 walk → 1:00 / 2:00 → onward).
+  - 3 minutes easy, then 2 minutes brisk and 3 easy, repeated. The last easy stretch takes what is
+    left over and is at least 3 minutes. 20 minutes: 3 easy, then three times 2 brisk and 3 easy,
+    with the last easy stretch 5 minutes.
+  - A walk under 11 minutes has no brisk stretch.
+  - "Lichter maken" is 10 minutes easy. "Makkelijker" doesn't exist outdoors; "Verder rustig"
+    (the brief's "Rest wandelen") turns the brisk stretches still to come into easy ones.
+  - No GPS, route or pace (the brief). The band's heart rate and steps count the walk's load
+    afterwards, as for every day.
+- **D54 A walk's length** (2026-12-07, the user's choice). Walks get their own baseline: the
+  median planned length of the last 6 completed walks, 20 minutes until there are any. Readiness
+  scales it as for indoor (D34): 1.15, 0.9 or 0.6 ×, whole minutes, at least 10 and at most 60.
+  - _Default:_ D35 applies per kind. The week cap compares walk minutes with the walk minutes of the
+    last week that had walks, and strength minutes likewise, so 20-minute walks don't use up the
+    indoor sessions' cap. The first week of walks has no cap.
+  - _Default:_ a break is days without any completed session, indoor or outdoor, and it shrinks both
+    baselines.
+- **D55 Dry is dry between 08:00 and 20:00** (2026-12-07, the user's choice). The brief's window:
+  walking in the dark is fine. A day suits a walk when the forecast has a dry stretch at least as long
+  as the walk between 08:00 and 20:00, and not yet over when the plan is made.
+  - _Default:_ an hour is dry when it has under 0.1 mm of rain and a rain chance under 40%.
+  - _Default:_ no limits on cold or wind.
+  - The forecast is Open-Meteo's `knmi_seamless` (D7): hourly rain, rain chance and temperature for
+    7 days. On 2026-12-07 every field was filled for all 168 hours. The backend fetches it every
+    hour and keeps the latest. Without `Weather__Latitude` and `Weather__Longitude`, or without a
+    forecast younger than 6 hours, no day counts as dry: the planner proposes indoor as now.
+- **D56 The week balance** (2026-12-07; settles D4 with the user's choice for wet days). The strength
+  target (Instellingen, 3 by default) is a minimum. Wet days are strength days, also once the target
+  is met, as in slice 3. Dry days are walks, as long as the strength sessions still fit.
+  - Each time the plan is made, the planner lays out the rest of the week (today to Sunday):
+    1. Wet days are strength.
+    2. When the wet days hold fewer strength sessions than are still to do, some dry days become
+       strength as well. Of the possible layouts it takes the one with the fewest strength days in a
+       row, and of those the one with the walks earliest, because the forecast is surest early.
+    3. The other dry days are walks.
+  - Today's kind is the first day of that layout. Readiness still makes a day light or rest (D34),
+    and the cap still applies (D54).
+  - _Default:_ a strength session done this week is any logged indoor session, finished or not.
+  - Example, the forecast for De Bilt on 2026-12-07 with nothing done yet: Monday, Tuesday, Friday and
+    Saturday are dry, Wednesday, Thursday and Sunday wet. Three wet days hold the three strength
+    sessions, so all four dry days are walks. A dry week would get strength on Wednesday, Friday and
+    Sunday.
+  - The layout changes with the forecast and with what was done. Vandaag shows it as the week
+    (D58), with the days still to come marked as expected.
+- **D57 Every plan offers both kinds** (_default_, the brief: "the other kind is always offered").
+  - An outdoor day shows the weather under the walk: "Droog de hele dag · 6°C" or "Droog van 12:00
+    tot 16:00 · 7°C". Under it is "Of binnen: krachttraining" with its minutes.
+  - An indoor day shows the walk as "Of naar buiten" with the weather, also when it rains: "Regen de
+    hele dag · 9°C" or "Regen vanaf 11:00 · 8°C".
+  - The rest day keeps its 10 indoor minutes (D38), and the unwell rest offers nothing (D41).
+  - The plan carries both sessions, the lighter version of each, the weather line and the week's
+    layout, so the phone can switch without the network.
+- **D58 The week on Vandaag** (_default_, mock state 1). A row of seven days under the proposal:
+  a done day has a tick, today is outlined, and the days still to come show what the layout expects
+  (kracht, buiten) with a drop on wet days. A tap does nothing.
+- **D59 The player runs in a foreground service** (_default_; D42 said so for slice 4).
+  - Both players, indoor and the walk, so cues go on with the screen off and the phone in a pocket.
+    A notification shows the phase and the clock, with "Pauze".
+  - Type `mediaPlayback`, because the service plays the cues. Unlike `health` it needs no new
+    permission. Android asks once for notifications when the first session starts.
+  - A partial wake lock keeps the clock exact with the screen off. Voice and beeps duck other
+    audio (music, podcasts) instead of pausing it.
+  - The indoor player keeps the screen on as now. The walk lets it go off.
+- **D60 The walk player** (mock states 3–6). As the design package's Wandelen/joggen screen, with
+  "STEVIG" and "RUSTIG" for "JOGGEN" and "WANDELEN":
+  - the stretch ("Stuk 2 van 3"), the phase word, the clock and what comes next;
+  - the bar of stretches, and the cue mode buttons, which change the setting in Instellingen;
+  - "Pauze", "Verder rustig" and the stop button, with the same stop screen as indoors.
+  - Three short beeps before each change; one long beep is brisk, two long are easy. Voice: "Stevig
+    wandelen, twee minuten." / "Rustig wandelen, drie minuten." / "Je bent halverwege." / "Nog
+    één minuut." / "Klaar. Goed gedaan."
+  - The log records each stretch done, "Verder rustig" and when, and a stop, like an indoor log
+    (D43), as variant `walk` or `lighterWalk`.
 
 ## Slices
 
@@ -609,10 +687,50 @@ D47–D52: this plan with its mock ([mock/oefeningen.html](mock/oefeningen.html)
 Done when every exercise in a session shows its figure and its explanation, in the player and from
 Vandaag, and Oefeningen lists all 32 with the phone offline.
 
-### 4–6
+### 4. Outdoors, the weather and the week balance
 
-As in the brief's milestones 4–6. The weather and the week balance come in slice 4 (D4, D33), and
-every new screen gets a mock first (D44).
+The brief's milestone 4 with D53–D60: this plan with its mock ([mock/buiten.html](mock/buiten.html),
+[picture](mock/buiten.png)), then three PRs.
+
+#### 4a. Backend: the forecast, the week balance and the walk
+
+- **`GemberFit.core`**, pure and unit-tested:
+  - the dry stretches of a day from a forecast (D55);
+  - the week's layout (D56), tested on the De Bilt example, a dry week, a wet week, a week where
+    the strength sessions only just fit, and a forecast that is missing or old;
+  - the walk's stretches and baseline (D53, D54), and the per-kind cap and the shared break;
+  - the plan with both kinds, the weather line and the week (D57, D58).
+- **`.application`**: a `FetchForecast` command and the port `IForecastStore`; `MakePlan` reads the
+  forecast. A changed forecast remakes the plan, as new data does (D40).
+- **`.infrastructure`**: an Open-Meteo client (`AddHttpClient`) and a Marten document `Forecast`
+  (the latest only). A hosted service fetches every hour, only when the coordinates are set.
+- **`.Api`**: the plan's JSON gains `kind: outdoor`, the walk and the lighter walk, the weather line
+  and the week; `POST /api/events` takes walk logs. `samples/plan.json` and `samples/events.json`
+  change with it, and the app's `ContractTest` reads them.
+- **gembernodes**: the image bump, and two new fields in the `gemberfit-secrets` item,
+  `Weather__Latitude` and `Weather__Longitude` (D9), rounded to two decimals (about a kilometre).
+- Checked on a copy of the real data: today's plan and the week's layout.
+
+#### 4b. App: the player in a foreground service
+
+- The indoor player moves into a foreground service (D59), with its notification, the wake lock
+  and ducking. The notification permission is asked at the first start.
+- Checked on the phone: an indoor session's cues come on time with the screen off and music
+  playing.
+
+#### 4c. App: the walk on Vandaag and the walk player
+
+- Vandaag as mocked: the walk as proposal or as "Of naar buiten", "Of binnen", the weather line and
+  the week (D57, D58). Room keeps the new plan fields; the plan JSON only grows, so no new database
+  version unless a column is needed.
+- The walk player (D60) on the service from 4b, the stop screen, and the walk log in the queue.
+
+Done when (the brief's milestone 4, with D53's walk): a 20-minute walk runs with the screen off and
+music playing, with every cue on time, and its log syncs afterwards.
+
+### 5–6
+
+As in the brief's milestones 5 and 6. Every new screen gets a mock first (D44).
 
 ## Open questions
 

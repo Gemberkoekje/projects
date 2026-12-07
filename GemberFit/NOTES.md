@@ -1727,3 +1727,93 @@ Elsewhere: `docs/screenshots/slice-3d3.png`.
 
 - With this, slice 3d is done. Next is **slice 4**: the outdoor player, the weather and the week
   balance. It starts with its plan and mocks (D44).
+
+## Slice 4 planned: outdoors, the weather and the week balance (2026-12-07)
+
+_To understand this, read PLAN.md D53–D60 and the slice 4 section, then look at
+[mock/buiten.html](mock/buiten.html) or its picture `mock/buiten.png`. The design package's
+`docs/design/mockups/OutdoorRunWalk.dc.html` is the walk player's starting point._
+
+### What was decided
+
+The user chose four things on 2026-12-07:
+
+- **The walk starts easy, with brisk stretches** (D53): 3 minutes easy, then 2 brisk and 3 easy,
+  repeated. Jogging comes when slice 5 moves the walk up its ladder.
+- **Walks get their own length** (D54): a baseline of their own, 20 minutes until there are walks,
+  scaled by readiness as indoor.
+- **Dry between 08:00 and 20:00 is enough** (D55): walking in the dark is fine.
+- **Wet days stay strength days** (D56): the strength target is a minimum, and dry days go
+  outdoors as long as the strength sessions still fit.
+
+The rest are defaults, marked so in PLAN.md:
+
+- the rain thresholds (under 0.1 mm and a rain chance under 40% per hour);
+- the cap per kind and the break shared;
+- both kinds on every plan;
+- the week on Vandaag;
+- the foreground service of type `mediaPlayback`;
+- the walk player's texts.
+
+The mock has two Vandaag states and four of the walk:
+
+1. a dry day with the walk as proposal and the week;
+2. a wet day with strength and "Of naar buiten";
+3. a brisk stretch;
+4. the last easy stretch;
+5. the lock screen with the notification;
+6. done.
+
+The readings in it are made up, because the repo is public.
+
+### The forecast, checked
+
+Open-Meteo's forecast for De Bilt (KNMI's site, not the user's home) on 2026-12-07, with
+`models=knmi_seamless`:
+
+- 168 hours of rain, rain chance, temperature, wind and `is_day`, none of them empty;
+- daylight 08:33–16:27;
+- `best_match` gave the same numbers.
+
+The week: Monday, Tuesday and Friday dry all day, Saturday dry for 6 of the 12 hours from 08:00 to
+20:00, and Wednesday, Thursday and Sunday wet. That is D56's example: the three wet days take the
+three strength sessions and the four dry days are walks.
+
+### What 4a will need from the user
+
+Two new fields in the 1Password item `gemberfit-secrets`: `Weather__Latitude` and
+`Weather__Longitude`.
+- The home coordinates rounded to two decimals, such as `52.10` and `5.18`. That is about a
+  kilometre, enough for a forecast.
+- A new field gets the label `text`: rename it to the exact name, or the pod won't start (D9).
+- Until both fields are set, the backend fetches no forecast, and the planner keeps proposing
+  indoor as now.
+
+The 4a PR will say when to add them, with the gembernodes bump.
+
+### Gotchas
+
+- **Python's `urllib` refused Open-Meteo's certificate** ("certificate has expired") on this
+  machine; PowerShell's `Invoke-WebRequest` (Windows' certificate store) fetched it fine. Probably
+  Python's own CA bundle. 4a should check that the backend's container reaches Open-Meteo before
+  relying on it.
+- **In December the 08:00–20:00 window is mostly dark** (sunset 16:27). The user chose that on
+  purpose (D55); a walk after dark is up to them.
+- **The mock's week uses emoji** (☀, 💧) for the weather. The app draws them as icons, in the style
+  of the sun on the "Of naar buiten" card.
+
+### File map
+
+- `PLAN.md`: the status rows for 4, 4a–4c and 3d3 done; D53–D60; the slice 4 section.
+- `mock/buiten.html` (new) and `mock/buiten.png` (new, rendered with headless Edge from `GemberFit/`):
+
+  ```powershell
+  Start-Process -Wait -FilePath "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" -ArgumentList @("--headless=new","--hide-scrollbars","--window-size=1800,2130","--virtual-time-budget=3000","--screenshot=$PWD\mock\buiten.png","file:///$($PWD -replace '\\','/')/mock/buiten.html")
+  ```
+
+- `CLAUDE.md`: the decisions now run to D60.
+
+### Next
+
+- The user reviews the decisions and the mock. Then **4a**: the backend's forecast, the week balance
+  and the walk, with the gembernodes bump and the two 1Password fields.
