@@ -24,14 +24,19 @@ says `docs/...` where this copy has `docs/design/...`).
 | 3a | Backend: exercise library, planner, plan and events | done (projects#320) |
 | 3b | App: Vandaag and the cached plan | done (projects#322) |
 | 3c | App: indoor player, stop and the offline queue | done (projects#323) |
-| 3c+ | App: the voice explains each exercise; the clock waits for it | in review (projects#324) |
+| 3c+ | App: the voice explains each exercise; the clock waits for it | done (projects#324) |
+| 3d | The plan for slice 3d (how each exercise is done) and its mock | in review |
+| 3d1 | Backend: the written explanations and the library | planned |
+| 3d2 | App: the moving figures and the explanations | planned |
+| 3d3 | App: Oefeningen | planned |
 | 4 | Outdoor player, weather and the week balance | planned |
 | 5 | Feedback and progression | planned |
 | 6 | Voortgang and the daily message | planned |
 
 Each slice is one PR (1b in gembernodes). Work stops after each one for review. Slices 1a–1c
 together are the brief's milestone 1; its "Done when" was met on 2026-12-07 (NOTES.md). Slice 2 is
-milestone 2, slices 3a–3c are milestone 3, and slices 4–6 are milestones 4–6.
+milestone 2, slices 3a–3c are milestone 3, and slices 4–6 are milestones 4–6. Slice 3d isn't in
+the brief: the user asked for it on 2026-12-07, to come before slice 4 (D52).
 
 ## Decisions
 
@@ -364,7 +369,7 @@ Decisions marked _(default)_ were not asked; say so if you want one changed.
 - **D44 Mocks per slice** (2026-12-07; changes D12). The slice 3 mocks are
   [mock/training.html](mock/training.html) ([picture](mock/training.png)): the states of Vandaag and
   of the indoor player that the design package doesn't show. Oefeningen moves to slice 5, where
-  exercises are paused and re-enabled; its mock comes before that slice.
+  exercises are paused and re-enabled; its mock comes before that slice. Changed by D50.
 - **D45 What you did, not what was asked** (2026-12-07, the user's wish). The user often holds a
   plank for a few seconds where an app asks for half a minute, and wants the app to know that, so
   the next session asks for what works instead of a struggle every time.
@@ -401,6 +406,57 @@ Decisions marked _(default)_ were not asked; say so if you want one changed.
       (core, between the dead bug and the Pallof press). They sit high, so they matter once slice 5
       moves up a ladder.
   - The app's switches come in 3b. Until then the backend has no equipment, which is the user's case.
+- **D47 How an exercise is explained** (2026-12-07, the user's wish: "so I know what to do"). Every
+  exercise in the library gets a written explanation in three parts, in Dutch:
+  - `setup`, the starting position in one sentence ("Uitgangshouding");
+  - `steps`, the movement in 2 to 4 short steps ("Zo doe je het");
+  - `watch`, 1 or 2 things to watch ("Let op"), such as a straight back or knees above the feet.
+  - No breathing or tempo part: the user left it out, and the figure shows the tempo (D48).
+  - The existing `how` stays: the voice reads it out the first time an exercise comes up (3c+).
+    Where it no longer matches the steps, it is rewritten to match.
+- **D48 A moving line figure per exercise** (2026-12-07, the user's choice of three). A simple side
+  view of a person, in lines and a round head, does the movement in a loop
+  ([mock](mock/oefeningen.html), [picture](mock/oefeningen.png)).
+  - We draw it ourselves, so no copied pictures or videos, and the app needs no download and
+    works offline.
+  - A figure is a few key poses: where the hip is, the angle of the trunk and head, and where the
+    hands and feet are. Elbows and knees follow (two-bone IK), so hands stay on the wall and feet
+    on the floor. Between the poses it eases, and the last pose runs back into the first.
+  - One loop takes the exercise's `secondsPerRep`. A hold such as the plank stands in its position
+    and only breathes, and cardio steps take about a second.
+  - Side view by default. The far arm and leg are darker. A movement that goes sideways is drawn
+    from the front: the fitness ring, stepping to the side, jumping jacks without the jump.
+  - The chair, wall, counter, table, bed, mat and ring are plain shapes. Exercises use ginger, the
+    cool-down teal, as in the player.
+  - The poses for all 32 exercises are one JSON file in the app (`assets/figures.json`), drawn
+    with Compose's Canvas. The format is the mock's script, so the mock page previews it. A test
+    checks that every exercise in the library has a figure.
+- **D49 Where the explanation shows** (2026-12-07, the user picked all four):
+  - **In the player**, during a set, the warm-up and the cool-down: the figure takes the place of
+    the `how` text in the stage. A tap on it, or on "Uitleg", opens the explanation as a sheet.
+    The sheet doesn't stop the clock; the pause button does.
+  - **During a rest**: the rest becomes a narrow bar with the clock. Under it, the next exercise
+    shows with its figure, starting position and steps, so you can see what comes while you catch
+    your breath.
+  - **On Vandaag**: every row of the proposal opens the same explanation, as a screen with back.
+  - **In Oefeningen** (D50).
+- **D50 Oefeningen, read-only, now** (2026-12-07; changes D44). The tab shows all 32 exercises.
+  - They are grouped by ladder (Duwen, Benen, Trekken, Heupen, Romp, Kuiten, Cardio, Afkoelen) and
+    ordered from easy to hard.
+  - "In je training" marks the rung the planner picks today for that ladder (D45, D46).
+  - An exercise whose equipment is off is grey, with what it needs ("Elastiek nodig"). Its
+    explanation still opens.
+  - A tap opens the explanation, with "Trekken · trede 2 van 6".
+  - Pausing and re-enabling exercises stays in slice 5.
+- **D51 The library over the API** _(default, slice 3d)_.
+  - The plan's exercises carry `setup`, `steps` and `watch`, so the player has them from the
+    cached plan.
+  - `GET /api/exercises` gives every exercise with its texts, ladder, level and equipment, whether
+    it is available with the user's equipment, and whether it is the current rung. The app keeps
+    the answer in Room (version 3, migrated from 2), so Oefeningen works offline, and fetches it
+    again with the plan.
+- **D52 Slice 3d comes before slice 4** (2026-12-07, the user's choice), because the user trains
+  indoors now. Slice 4 itself doesn't change.
 
 ## Slices
 
@@ -518,6 +574,40 @@ The brief's milestone 3 with D33–D44: this plan with its mocks, then three PRs
 
 Done when (the brief's milestone 3) a full indoor session runs in airplane mode and its log syncs
 afterwards, and so does a second, stopped session with its reason.
+
+### 3d. How each exercise is done
+
+D47–D52: this plan with its mock ([mock/oefeningen.html](mock/oefeningen.html)), then three PRs.
+
+#### 3d1. Backend: the written explanations and the library
+
+- **`GemberFit.core`**: `setup`, `steps` and `watch` for all 32 exercises in `exercises.json`
+  (D47). `ExerciseLibrary_specs` checks that each one has a starting position, 2 to 4 steps and 1
+  or 2 things to watch.
+- **`.application`**: a `GetExercises` query that uses the planner's rung choice per ladder (D50).
+- **`.Api`**: the plan's exercises carry the three texts; `GET /api/exercises` (D51).
+- `samples/plan.json` gains the texts, and `samples/exercises.json` is new; both are read by the
+  app's `ContractTest`.
+- The gembernodes image bump.
+- The user reads the 32 texts in the PR: that answers the open question about Dutch texts that
+  read wrong.
+
+#### 3d2. App: the moving figures and the explanations
+
+- The figure: drawn with Compose's Canvas from `assets/figures.json`, poses for all 32 (D48). A
+  test checks that every id in the backend's `exercises.json` has a figure.
+- The explanation as a sheet in the player and as a screen from Vandaag (D49).
+- The player: the figure in the stage for a set, the warm-up and the cool-down, and the rest with
+  the next exercise.
+- Vandaag: the rows of the proposal open the explanation.
+
+#### 3d3. App: Oefeningen
+
+- The library from `GET /api/exercises`, kept in Room version 3 (D51).
+- The Oefeningen tab, and the exercise screen with its rung (D50).
+
+Done when every exercise in a session shows its figure and its explanation, in the player and from
+Vandaag, and Oefeningen lists all 32 with the phone offline.
 
 ### 4–6
 

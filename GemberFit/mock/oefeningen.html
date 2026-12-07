@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>GemberFit · Uitleg per oefening en Oefeningen (mock, slice 3d)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; background: #0B0C0E; color: #F2F2F0; font-family: Inter, system-ui, sans-serif; }
+  .section { padding: 32px 32px 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700; color: #A3A8AE; }
+  .board { display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-start; padding: 20px 32px 32px; }
+  .caption { font-size: 14px; color: #A3A8AE; margin: 0 0 10px; width: 390px; line-height: 1.4; min-height: 80px; }
+  .caption b { color: #F2F2F0; font-weight: 600; }
+  .phone { width: 390px; height: 844px; box-sizing: border-box; background: #111315; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+  .content { flex-grow: 1; padding: 20px 20px 0; display: flex; flex-direction: column; gap: 14px; overflow: hidden; }
+  .player { flex-grow: 1; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .date { font-size: 14px; color: #A3A8AE; }
+  .brand { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 15px; color: #F08A3C; letter-spacing: 0.02em; }
+  .card { background: #1C1F22; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+  .label { font-size: 12px; color: #A3A8AE; text-transform: uppercase; letter-spacing: 0.08em; }
+  .teal { color: #4FC3B0; } .ginger { color: #F08A3C; } .grey { color: #A3A8AE; }
+  h1 { margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700; line-height: 1.1; }
+  h2 { margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600; }
+  p { margin: 0; font-size: 14px; line-height: 1.45; color: #C9CDD2; }
+  .list { display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+  .list div { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 30px; }
+  .list .soft { color: #A3A8AE; }
+  .list .chev { color: #5C636A; margin-left: 8px; }
+  .primary { display: flex; align-items: center; justify-content: center; height: 52px; border-radius: 14px; background: #F08A3C; color: #111315; font-weight: 600; font-size: 16px; }
+  .outline { flex: 1; display: flex; align-items: center; justify-content: center; height: 46px; border-radius: 12px; border: 1px solid #343A40; color: #F2F2F0; font: 500 14px Inter, sans-serif; }
+  .pair { display: flex; gap: 8px; }
+  .note { font-size: 13px; color: #A3A8AE; line-height: 1.45; }
+  nav { display: flex; justify-content: space-around; border-top: 1px solid #23272B; padding: 8px 0 18px; background: #111315; }
+  nav div { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 64px; padding-top: 6px; font-size: 12px; color: #A3A8AE; }
+  nav .here { color: #F08A3C; }
+  /* Player, as in training.html */
+  .icon { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #F2F2F0; }
+  .bars { display: flex; gap: 6px; }
+  .bars div { flex: 1; height: 6px; border-radius: 3px; background: #2A2E32; }
+  .bars .did { background: #4FC3B0; } .bars .now { background: #F08A3C; }
+  .stage { background: #1C1F22; border-radius: 24px; padding: 16px 20px 20px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+  .where { font-size: 12px; color: #4FC3B0; text-transform: uppercase; letter-spacing: 0.1em; }
+  .stage h1 { font-size: 26px; }
+  .big { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 72px; line-height: 1; color: #F08A3C; }
+  .big.calm { color: #4FC3B0; }
+  .big.small { font-size: 56px; }
+  .adjust { display: flex; align-items: center; gap: 22px; }
+  .adjust .round { width: 52px; height: 52px; border-radius: 50%; border: 1px solid #343A40; display: flex; align-items: center; justify-content: center; font-size: 26px; color: #F2F2F0; }
+  .adjust .big { min-width: 96px; }
+  .unit { font-size: 14px; color: #A3A8AE; }
+  .buttons { display: flex; gap: 10px; }
+  .buttons div { flex: 1; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font: 500 15px Inter, sans-serif; border: 1px solid #343A40; }
+  .buttons .go { background: #F08A3C; color: #111315; border-color: #F08A3C; font-weight: 600; }
+  .next { font-size: 14px; color: #A3A8AE; text-align: center; }
+  .grow { flex-grow: 1; }
+  .stop { display: flex; align-items: center; justify-content: center; gap: 10px; height: 64px; border-radius: 18px; background: #C9353A; color: #FFFFFF; font-weight: 700; font-size: 19px; flex-shrink: 0; }
+  .dim { position: absolute; inset: 0; background: rgba(11, 12, 14, 0.78); display: flex; align-items: flex-end; }
+  /* New in slice 3d */
+  .figbox { position: relative; width: 100%; }
+  .fig { display: block; width: 100%; }
+  .uitleg { position: absolute; top: 0; right: 0; display: flex; align-items: center; gap: 5px; font-size: 13px; color: #F08A3C; border: 1px solid #5A3A20; border-radius: 10px; padding: 4px 9px; background: #1C1F22; }
+  .restbar { display: flex; align-items: center; justify-content: space-between; background: #13262A; border-radius: 20px; padding: 14px 20px; }
+  .restbar h2 { font-size: 20px; color: #D7F2EE; }
+  .restbar .where { margin-bottom: 4px; }
+  .sub { font-size: 12px; color: #A3A8AE; text-transform: uppercase; letter-spacing: 0.08em; margin-top: 4px; }
+  .steps { margin: 0; padding-left: 22px; font-size: 14px; line-height: 1.45; color: #C9CDD2; display: flex; flex-direction: column; gap: 6px; }
+  .steps li::marker { color: #F08A3C; font-weight: 600; }
+  .watch { background: #2A2116; border: 1px solid #5A3A20; border-radius: 14px; padding: 12px 14px; font-size: 14px; line-height: 1.45; color: #F2E2D2; display: flex; flex-direction: column; gap: 4px; }
+  .watch b { color: #F08A3C; font-weight: 600; }
+  .sheet { width: 100%; max-height: 92%; background: #1C1F22; border-radius: 24px 24px 0 0; padding: 18px 20px 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+  .handle { width: 40px; height: 4px; border-radius: 2px; background: #343A40; align-self: center; }
+  .back { display: flex; align-items: center; gap: 6px; font-size: 14px; color: #A3A8AE; }
+  .chip { font-size: 12px; border-radius: 8px; padding: 2px 8px; white-space: nowrap; }
+  .chip.in { color: #4FC3B0; border: 1px solid #2B5A52; }
+  .chip.need { color: #A3A8AE; border: 1px solid #343A40; }
+  .group { font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 600; margin-top: 4px; }
+  .rows { display: flex; flex-direction: column; }
+  .lib { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid #23272B; }
+  .lib .num { width: 24px; height: 24px; border-radius: 50%; border: 1px solid #343A40; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #A3A8AE; flex-shrink: 0; }
+  .lib .name { flex-grow: 1; font-size: 14px; line-height: 1.3; }
+  .lib .name span { display: block; font-size: 12px; color: #A3A8AE; }
+  .lib .chev { color: #5C636A; }
+  .lib.off .num, .lib.off .name { opacity: 0.45; }
+  .tile { width: 300px; background: #1C1F22; border-radius: 20px; padding: 14px; box-sizing: border-box; }
+  .tile p { margin-top: 6px; font-size: 13px; color: #A3A8AE; }
+  .tile .fig { height: 230px; }
+  .tile b { color: #F2F2F0; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<!-- Slice 3d mocks: a moving line figure per exercise and its written explanation, in the player,
+     on Vandaag and in the Oefeningen tab. The figures are drawn by the script at the bottom from a
+     few poses per exercise; the app draws the same poses with Compose. Example data: the user's
+     equipment (only the fitness ring) and made-up numbers; no readings. -->
+
+<div class="section">De figuren</div>
+<div class="board" style="gap: 24px">
+  <div class="tile"><svg class="fig" viewBox="0 0 160 120" data-fig="march" data-phase="0.02"></svg><p><b>Marcheren op de plaats</b> · opwarmen</p></div>
+  <div class="tile"><svg class="fig" viewBox="0 0 160 120" data-fig="pushWall" data-phase="0.5"></svg><p><b>Push-ups tegen de muur</b> · 3 tellen per keer</p></div>
+  <div class="tile"><svg class="fig" viewBox="0 0 160 120" data-fig="sitStand" data-phase="0.3"></svg><p><b>Opstaan uit stoel met handen</b></p></div>
+  <div class="tile"><svg class="fig" viewBox="0 0 160 120" data-fig="ringApart" data-phase="0.5"></svg><p><b>Fitnessring uit elkaar trekken</b> · van voren</p></div>
+  <div class="tile"><svg class="fig" viewBox="0 0 160 120" data-fig="proneY" data-phase="0.45"></svg><p><b>Armen heffen op je buik</b> · op bed</p></div>
+  <div class="tile"><svg class="fig" viewBox="0 0 160 120" data-fig="bridge" data-phase="0.45"></svg><p><b>Bruggetje</b> · op bed</p></div>
+  <div class="tile"><svg class="fig" viewBox="0 0 160 120" data-fig="wallPlank"></svg><p><b>Plank tegen de muur</b> · vasthouden, rustig ademen</p></div>
+  <div class="tile"><svg class="fig" viewBox="0 0 160 120" data-fig="coolMarch" data-color="teal" data-phase="0.02"></svg><p><b>Rustig marcheren</b> · afkoelen, in teal</p></div>
+</div>
+
+<div class="section">In de training</div>
+<div class="board">
+
+  <!-- 1. A set with repetitions: the figure takes the place of the text. -->
+  <div>
+    <p class="caption"><b>Oefening met herhalingen.</b> De figuur doet de beweging in het tempo van de oefening, steeds opnieuw. De tekst staat nu onder "Uitleg"; tik op de figuur of op "Uitleg". De stem leest de korte uitleg zoals nu.</p>
+    <div class="phone">
+      <div class="player">
+        <div class="top">
+          <div class="icon" aria-label="Pauze"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6v12M15 6v12"></path></svg></div>
+          <div class="date">Oefening 2 van 5 · nog 7:40</div>
+          <div class="icon teal" aria-label="Stem aan"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"></path><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"></path></svg></div>
+        </div>
+        <div class="bars"><div class="did"></div><div class="now"></div><div></div><div></div><div></div></div>
+        <div class="stage">
+          <div class="figbox">
+            <svg class="fig" viewBox="0 0 160 120" style="height: 230px" data-fig="sitStand" data-phase="0.32"></svg>
+            <div class="uitleg"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7.5v.5"></path></svg>Uitleg</div>
+          </div>
+          <div class="where">Stoel</div>
+          <h1>Opstaan uit stoel met handen</h1>
+          <div class="adjust"><div class="round">−</div><div class="big">8</div><div class="round">+</div></div>
+          <div class="unit">herhalingen · set 1 van 1</div>
+        </div>
+        <div class="buttons"><div>Makkelijker</div><div class="go">Klaar, volgende</div></div>
+        <div class="next">Hierna: Fitnessring uit elkaar trekken</div>
+        <div class="grow"></div>
+        <div class="stop"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="6" y="6" width="12" height="12" rx="2"></rect></svg>Te veel, ik kan niet meer</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Warm-up: the same, with the clock. -->
+  <div>
+    <p class="caption"><b>Opwarmen en afkoelen.</b> Ook met de figuur; bij afkoelen in teal. Bij een oefening op tijd (de plank) staat de figuur stil in de houding en ademt alleen mee.</p>
+    <div class="phone">
+      <div class="player">
+        <div class="top">
+          <div class="icon" aria-label="Pauze"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6v12M15 6v12"></path></svg></div>
+          <div class="date">Opwarmen · nog 9:42</div>
+          <div class="icon teal" aria-label="Stem aan"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"></path><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"></path></svg></div>
+        </div>
+        <div class="bars"><div></div><div></div><div></div><div></div><div></div></div>
+        <div class="stage">
+          <div class="figbox">
+            <svg class="fig" viewBox="0 0 160 120" style="height: 230px" data-fig="march" data-phase="0.05"></svg>
+            <div class="uitleg"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7.5v.5"></path></svg>Uitleg</div>
+          </div>
+          <div class="where">Staand</div>
+          <h1>Marcheren op de plaats</h1>
+          <div class="big">1:42</div>
+          <div class="unit">opwarmen · 2 minuten</div>
+        </div>
+        <div class="buttons"><div>Overslaan</div></div>
+        <div class="next">Hierna: Push-ups tegen de muur</div>
+        <div class="grow"></div>
+        <div class="stop"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="6" y="6" width="12" height="12" rx="2"></rect></svg>Te veel, ik kan niet meer</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Rest: what comes next. -->
+  <div>
+    <p class="caption"><b>Rust: wat komt er.</b> De rust wordt een smalle balk; daaronder de volgende oefening met figuur, uitgangshouding en stappen. Zo weet je wat je gaat doen terwijl je uitblaast. "Let op" staat onder "Uitleg".</p>
+    <div class="phone">
+      <div class="player">
+        <div class="top">
+          <div class="icon" aria-label="Pauze"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6v12M15 6v12"></path></svg></div>
+          <div class="date">Oefening 3 van 5 · nog 5:40</div>
+          <div class="icon teal" aria-label="Stem aan"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"></path><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"></path></svg></div>
+        </div>
+        <div class="bars"><div class="did"></div><div class="did"></div><div class="now"></div><div></div><div></div></div>
+        <div class="restbar">
+          <div><div class="where">Rust</div><h2>Even uitblazen</h2></div>
+          <div class="big calm small">0:24</div>
+        </div>
+        <div class="card" style="gap: 8px; padding: 16px 20px">
+          <div class="label">Hierna · Op bed</div>
+          <h2>Bruggetje</h2>
+          <div class="figbox">
+            <svg class="fig" viewBox="0 0 160 120" style="height: 140px" data-fig="bridge" data-phase="0.42"></svg>
+            <div class="uitleg"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7.5v.5"></path></svg>Uitleg</div>
+          </div>
+          <p>Lig op je rug, knieën gebogen, voeten plat op heupbreedte, armen naast je lichaam.</p>
+          <ol class="steps">
+            <li>Span je billen aan en til je heupen op tot je lichaam recht is van knieën tot schouders.</li>
+            <li>Laat je heupen langzaam zakken.</li>
+          </ol>
+        </div>
+        <div class="buttons"><div>Overslaan</div></div>
+        <div class="grow"></div>
+        <div class="stop"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="6" y="6" width="12" height="12" rx="2"></rect></svg>Te veel, ik kan niet meer</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. The explanation over the player. -->
+  <div>
+    <p class="caption"><b>Uitleg.</b> Na een tik op de figuur of "Uitleg": groot, met uitgangshouding, stappen en "Let op". De klok loopt door (een oefening op tijd wacht nog op Start); terug of "Sluiten" brengt je terug.</p>
+    <div class="phone">
+      <div class="player" style="opacity: 0.5">
+        <div class="top"><div class="icon"></div><div class="date">Oefening 2 van 5 · nog 7:40</div><div class="icon"></div></div>
+        <div class="bars"><div class="did"></div><div class="now"></div><div></div><div></div><div></div></div>
+        <div class="stage"><div class="where">Stoel</div><h1>Opstaan uit stoel met handen</h1><div class="big">8</div></div>
+      </div>
+      <div class="dim">
+        <div class="sheet">
+          <div class="handle"></div>
+          <div class="where" style="text-align: center">Stoel</div>
+          <h2 style="text-align: center">Opstaan uit stoel met handen</h2>
+          <svg class="fig" viewBox="0 0 160 120" style="height: 190px" data-fig="sitStand" data-phase="0.15"></svg>
+          <div class="sub">Uitgangshouding</div>
+          <p>Zit op het voorste deel van een stevige stoel die niet kan schuiven, voeten plat op de grond op heupbreedte.</p>
+          <div class="sub">Zo doe je het</div>
+          <ol class="steps">
+            <li>Leg je handen op je knieën en leun naar voren, neus boven je tenen.</li>
+            <li>Duw jezelf omhoog tot je rechtop staat.</li>
+            <li>Ga langzaam weer zitten: billen eerst naar achteren.</li>
+          </ol>
+          <div class="watch"><b>Let op</b><span>Houd je knieën boven je voeten; laat ze niet naar binnen zakken.</span></div>
+          <div class="pair" style="margin-top: 4px"><div class="outline">Sluiten</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="section">Vandaag en Oefeningen</div>
+<div class="board">
+
+  <!-- 5. Vandaag: every exercise opens its explanation. -->
+  <div>
+    <p class="caption"><b>Vandaag.</b> Elke oefening in het voorstel heeft een pijltje; een tik opent dezelfde uitleg als in de training, als eigen scherm met terug. (De kaart met belastbaarheid staat erboven, zoals nu.)</p>
+    <div class="phone">
+      <div class="content">
+        <div class="top"><div class="date">Dinsdag 8 december</div><div class="brand">GemberFit</div></div>
+        <div class="card">
+          <div class="label">Voorstel · Binnen · 12 min</div>
+          <h2>Hele lichaam</h2>
+          <div class="list">
+            <div><span class="soft">Opwarmen: marcheren op de plaats</span><span class="soft">2 min<span class="chev">›</span></span></div>
+            <div><span>Push-ups tegen de muur</span><span class="soft">staand<span class="chev">›</span></span></div>
+            <div><span>Opstaan uit stoel met handen</span><span class="soft">stoel<span class="chev">›</span></span></div>
+            <div><span>Fitnessring uit elkaar trekken</span><span class="soft">fitnessring<span class="chev">›</span></span></div>
+            <div><span>Bruggetje</span><span class="soft">op bed<span class="chev">›</span></span></div>
+            <div><span>Plank tegen de muur</span><span class="soft">staand<span class="chev">›</span></span></div>
+            <div><span class="soft">Afkoelen: rustig marcheren</span><span class="soft">2 min<span class="chev">›</span></span></div>
+          </div>
+          <div class="primary">Start training</div>
+          <div class="pair"><div class="outline">Lichter maken</div><div class="outline">Rustdag</div></div>
+        </div>
+      </div>
+      <nav>
+        <div class="here"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Vandaag</div>
+        <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18M6 16l4-5 4 3 5-7"></path></svg>Voortgang</div>
+        <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16M4 12h16M4 19h10"></path></svg>Oefeningen</div>
+        <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path></svg>Instellingen</div>
+      </nav>
+    </div>
+  </div>
+
+  <!-- 6. Oefeningen: the library, ladder by ladder. -->
+  <div>
+    <p class="caption"><b>Oefeningen.</b> Alle 32, per ladder van makkelijk naar zwaar. "In je training" is de trede die het voorstel nu kiest. Zonder het materiaal staat een oefening grijs, met wat er nodig is; uitleg kan altijd. Pauzeren van oefeningen komt in slice 5.</p>
+    <div class="phone">
+      <div class="content" style="gap: 6px">
+        <div class="top"><h1>Oefeningen</h1><div class="brand">GemberFit</div></div>
+        <p class="note" style="margin-bottom: 4px">Per ladder kiest je training de trede die bij je past.</p>
+        <div class="group">Duwen</div>
+        <div class="rows">
+          <div class="lib"><div class="num">1</div><div class="name">Push-ups tegen de muur<span>Staand</span></div><span class="chip in">In je training</span><span class="chev">›</span></div>
+          <div class="lib"><div class="num">2</div><div class="name">Push-ups tegen het aanrecht<span>Staand</span></div><span class="chev">›</span></div>
+          <div class="lib"><div class="num">3</div><div class="name">Push-ups tegen een stevige tafel<span>Staand</span></div><span class="chev">›</span></div>
+          <div class="lib"><div class="num">4</div><div class="name">Langzame push-ups tegen het aanrecht<span>Staand</span></div><span class="chev">›</span></div>
+          <div class="lib off"><div class="num">5</div><div class="name">Push-ups vanaf je knieën<span>Op de mat</span></div><span class="chip need">Mat nodig</span><span class="chev">›</span></div>
+        </div>
+        <div class="group">Trekken</div>
+        <div class="rows">
+          <div class="lib"><div class="num">1</div><div class="name">Armen heffen op je buik<span>Op bed</span></div><span class="chev">›</span></div>
+          <div class="lib"><div class="num">2</div><div class="name">Fitnessring uit elkaar trekken<span>Staand · fitnessring</span></div><span class="chip in">In je training</span><span class="chev">›</span></div>
+          <div class="lib off"><div class="num">3</div><div class="name">Roeien met elastiek, licht<span>Elastiek · deuranker</span></div><span class="chip need">Elastiek nodig</span><span class="chev">›</span></div>
+          <div class="lib off"><div class="num">4</div><div class="name">Roeien met elastiek<span>Elastiek · deuranker</span></div><span class="chip need">Elastiek nodig</span><span class="chev">›</span></div>
+        </div>
+        <div class="group">Benen</div>
+        <div class="rows">
+          <div class="lib"><div class="num">1</div><div class="name">Opstaan uit stoel met handen<span>Stoel</span></div><span class="chip in">In je training</span><span class="chev">›</span></div>
+        </div>
+      </div>
+      <nav>
+        <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Vandaag</div>
+        <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18M6 16l4-5 4 3 5-7"></path></svg>Voortgang</div>
+        <div class="here"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16M4 12h16M4 19h10"></path></svg>Oefeningen</div>
+        <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path></svg>Instellingen</div>
+      </nav>
+    </div>
+  </div>
+
+  <!-- 7. One exercise from Oefeningen. -->
+  <div>
+    <p class="caption"><b>Eén oefening.</b> Dezelfde uitleg als in de training, met de ladder erbij: welke trede, en of hij nu in je training zit.</p>
+    <div class="phone">
+      <div class="content" style="gap: 10px">
+        <div class="back"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"></path></svg>Oefeningen</div>
+        <div class="where">Staand · fitnessring</div>
+        <h1>Fitnessring uit elkaar trekken</h1>
+        <div style="display: flex; gap: 8px; align-items: center"><span class="note">Trekken · trede 2 van 6</span><span class="chip in">In je training</span></div>
+        <div class="card" style="padding: 12px"><svg class="fig" viewBox="0 0 160 120" style="height: 200px" data-fig="ringApart" data-phase="0.45"></svg></div>
+        <div class="sub">Uitgangshouding</div>
+        <p>Sta rechtop en houd de ring aan de handvatten voor je borst, armen bijna gestrekt.</p>
+        <div class="sub">Zo doe je het</div>
+        <ol class="steps">
+          <li>Trek de ring langzaam uit elkaar.</li>
+          <li>Knijp je schouderbladen naar elkaar toe.</li>
+          <li>Laat de ring rustig terugveren.</li>
+        </ol>
+        <div class="watch"><b>Let op</b><span>Houd je schouders laag, weg van je oren.</span><span>Laat de ring niet terugschieten.</span></div>
+      </div>
+      <nav>
+        <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Vandaag</div>
+        <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18M6 16l4-5 4 3 5-7"></path></svg>Voortgang</div>
+        <div class="here"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16M4 12h16M4 19h10"></path></svg>Oefeningen</div>
+        <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path></svg>Instellingen</div>
+      </nav>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// The line figure. A pose gives the hip, the torso's angle, the head's tilt, and where the hands
+// and feet are; elbows and knees follow (two-bone IK), so hands stay on the wall and feet on the
+// floor. Angles are in degrees from straight down, positive towards the front (+x): 180 is up.
+// Lengths: torso 28 to the shoulders, head 8.5 past the neck, arm 15 + 14, leg 22 + 21, foot 7.
+// The drawing is 160 x 120 with the floor at y = 112; box is the part each figure shows.
+const FIGURES = {
+  march: { view: 'side', prop: 'none', cycle: 1.2, box: [48, 14, 64, 100], bend: { arms: [1, 1], legs: [-1, -1] },
+    base: { hip: [80, 67], torso: 180, tilt: 0 },
+    frames: [
+      { at: 0, hands: [[72, 64], [90, 62]], feet: [[94, 98], [80, 109]] },
+      { at: 0.25, hands: [[80, 66], [80, 66]], feet: [[80, 109], [81, 109]] },
+      { at: 0.5, hands: [[90, 62], [72, 64]], feet: [[80, 109], [94, 98]] },
+      { at: 0.75, hands: [[80, 66], [80, 66]], feet: [[80, 109], [81, 109]] },
+    ] },
+  coolMarch: { view: 'side', prop: 'none', cycle: 1.8, box: [48, 14, 64, 100], bend: { arms: [1, 1], legs: [-1, -1] },
+    base: { hip: [80, 67], torso: 180, tilt: 0 },
+    frames: [
+      { at: 0, hands: [[76, 66], [85, 65]], feet: [[89, 102], [80, 109]] },
+      { at: 0.25, hands: [[80, 67], [80, 67]], feet: [[80, 109], [81, 109]] },
+      { at: 0.5, hands: [[85, 65], [76, 66]], feet: [[80, 109], [89, 102]] },
+      { at: 0.75, hands: [[80, 67], [80, 67]], feet: [[80, 109], [81, 109]] },
+    ] },
+  pushWall: { view: 'side', prop: 'wall', cycle: 3, box: [68, 14, 74, 100], bend: { arms: [1, 1], legs: [-1, -1] },
+    base: { hands: [[127, 40], [127, 42]], feet: [[82, 109], [84, 109]] },
+    frames: [
+      { at: 0, hip: [92.1, 67.2], torso: 166.4, tilt: 8 },
+      { at: 0.45, hip: [101.4, 70.6], torso: 153.2, tilt: 12 },
+      { at: 0.55, hip: [101.4, 70.6], torso: 153.2, tilt: 12 },
+    ] },
+  wallPlank: { view: 'side', prop: 'wall', cycle: 4, box: [68, 14, 74, 100], bend: { arms: [1, 1], legs: [-1, -1] },
+    base: { hands: [[127, 40], [127, 42]], feet: [[82, 109], [84, 109]], tilt: 8 },
+    frames: [
+      { at: 0, hip: [92.1, 67.2], torso: 166.4 },
+      { at: 0.5, hip: [92.3, 67.9], torso: 166.0 },
+    ] },
+  sitStand: { view: 'side', prop: 'chair', cycle: 3, box: [42, 14, 72, 100], bend: { arms: [1, 1], legs: [-1, -1] },
+    base: { feet: [[90, 109], [92, 109]] },
+    frames: [
+      { at: 0, hip: [72, 84], torso: 155, tilt: 18, hands: [[92, 86], [93, 87]] },
+      { at: 0.3, hip: [80, 76], torso: 135, tilt: 30, hands: [[96, 84], [97, 85]] },
+      { at: 0.45, hip: [88, 67], torso: 177, tilt: 0, hands: [[91, 67], [90, 68]] },
+      { at: 0.55, hip: [88, 67], torso: 177, tilt: 0, hands: [[91, 67], [90, 68]] },
+      { at: 0.78, hip: [80, 76], torso: 140, tilt: 28, hands: [[96, 84], [97, 85]] },
+    ] },
+  ringApart: { view: 'front', prop: 'ring', cycle: 3, box: [48, 14, 64, 100], bend: { arms: [1, -1], legs: [1, -1] },
+    base: { hip: [80, 67], torso: 180, tilt: 0, feet: [[75, 109], [85, 109]] },
+    frames: [
+      { at: 0, armScale: 0.56, hands: [[73, 54], [87, 54]] },
+      { at: 0.45, armScale: 0.66, hands: [[63, 54], [97, 54]] },
+      { at: 0.55, armScale: 0.66, hands: [[63, 54], [97, 54]] },
+    ] },
+  proneY: { view: 'side', prop: 'bed', cycle: 3, box: [10, 62, 140, 52], bend: { arms: [-1, -1], legs: [-1, -1] },
+    base: { hip: [70, 92], tilt: 15, feet: [[28, 93], [30, 93]], toes: [-80, -80] },
+    frames: [
+      { at: 0, torso: 90, hands: [[124, 94], [125, 95]] },
+      { at: 0.35, torso: 92, hands: [[123, 86], [124, 87]] },
+      { at: 0.6, torso: 92, hands: [[123, 86], [124, 87]] },
+    ] },
+  bridge: { view: 'side', prop: 'bed', cycle: 3, box: [10, 54, 140, 60], bend: { arms: [-1, -1], legs: [-1, -1] },
+    base: { hands: [[77, 94], [79, 95]], feet: [[100, 93], [102, 93]] },
+    frames: [
+      { at: 0, hip: [78, 91], torso: -90, tilt: -10 },
+      { at: 0.4, hip: [76.3, 81.4], torso: -70, tilt: -31 },
+      { at: 0.55, hip: [76.3, 81.4], torso: -70, tilt: -31 },
+    ] },
+};
+
+const COLOURS = {
+  ginger: ['#F08A3C', '#8C5226'], teal: ['#4FC3B0', '#2B6E64'],
+  prop: '#3A4046', floor: '#343A40', ring: '#A3A8AE', head: '#1C1F22',
+};
+
+function dir(degrees) {
+  const r = degrees * Math.PI / 180;
+  return [Math.sin(r), Math.cos(r)];
+}
+
+function add(p, d, length) { return [p[0] + d[0] * length, p[1] + d[1] * length]; }
+
+// The middle joint of a limb from its root to a target; out of reach, the limb points at it.
+function ik(root, target, a, b, sign) {
+  let dx = target[0] - root[0], dy = target[1] - root[1];
+  let d = Math.hypot(dx, dy) || 0.001;
+  const max = a + b - 0.01, min = Math.abs(a - b) + 0.01;
+  const k = d > max ? max / d : d < min ? min / d : 1;
+  dx *= k; dy *= k; d *= k;
+  const along = (a * a - b * b + d * d) / (2 * d);
+  const side = Math.sqrt(Math.max(0, a * a - along * along));
+  const ux = dx / d, uy = dy / d;
+  const joint = [root[0] + ux * along - uy * side * sign, root[1] + uy * along + ux * side * sign];
+  return [joint, [root[0] + dx, root[1] + dy]];
+}
+
+function lerp(a, b, e) {
+  if (typeof a === 'number') return a + (b - a) * e;
+  if (Array.isArray(a)) return a.map((v, i) => lerp(v, b[i], e));
+  const o = {};
+  for (const k in a) o[k] = k in b ? lerp(a[k], b[k], e) : a[k];
+  return o;
+}
+
+// The pose at a point of the cycle: eased between key poses, the last back to the first.
+function poseAt(def, phase) {
+  const frames = def.frames.map(f => Object.assign({ armScale: 1 }, def.base, f));
+  let i = 0;
+  for (let k = 0; k < frames.length; k++) if (frames[k].at <= phase) i = k;
+  const a = frames[i], b = frames[(i + 1) % frames.length];
+  const end = i + 1 < frames.length ? b.at : 1;
+  const t = Math.min(1, Math.max(0, (phase - a.at) / (end - a.at)));
+  return lerp(a, b, (1 - Math.cos(Math.PI * t)) / 2);
+}
+
+function line(points, colour) {
+  const pts = points.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ');
+  return `<polyline points="${pts}" fill="none" stroke="${colour}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
+
+function props(prop) {
+  let s = `<line x1="6" y1="112" x2="154" y2="112" stroke="${COLOURS.floor}" stroke-width="2"/>`;
+  if (prop === 'wall') s += `<rect x="128" y="14" width="8" height="98" fill="${COLOURS.prop}"/>`;
+  if (prop === 'chair') s += `<rect x="52" y="88" width="27" height="4" rx="1.5" fill="${COLOURS.prop}"/>`
+    + `<rect x="52" y="56" width="4" height="56" rx="1.5" fill="${COLOURS.prop}"/><rect x="74" y="92" width="4" height="20" fill="${COLOURS.prop}"/>`;
+  if (prop === 'bed') s += `<rect x="14" y="96" width="132" height="8" rx="3" fill="${COLOURS.prop}"/>`
+    + `<rect x="18" y="104" width="4" height="8" fill="${COLOURS.prop}"/><rect x="138" y="104" width="4" height="8" fill="${COLOURS.prop}"/>`;
+  return s;
+}
+
+function ring(h1, h2) {
+  const rx = Math.max(6, Math.abs(h2[0] - h1[0]) / 2 + 1);
+  const ry = Math.min(8, Math.max(4, 8 - (rx - 8) * 0.4));
+  return `<ellipse cx="${((h1[0] + h2[0]) / 2).toFixed(1)}" cy="${((h1[1] + h2[1]) / 2).toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="rgba(163, 168, 174, 0.14)" stroke="${COLOURS.ring}" stroke-width="3"/>`;
+}
+
+function draw(svg, def, phase, colour) {
+  const p = poseAt(def, phase);
+  const [near, far] = COLOURS[colour];
+  const front = def.view === 'front';
+  const td = dir(p.torso);
+  const shoulder = add(p.hip, td, 28), neck = add(p.hip, td, 31);
+  const head = add(neck, dir(p.torso + p.tilt), 8.5);
+  const shoulders = front ? [[shoulder[0] - 7, shoulder[1]], [shoulder[0] + 7, shoulder[1]]] : [shoulder, shoulder];
+  const hips = front ? [[p.hip[0] - 4, p.hip[1]], [p.hip[0] + 4, p.hip[1]]] : [p.hip, p.hip];
+  const limbs = [0, 1].map(i => {
+    const [knee, ankle] = ik(hips[i], p.feet[i], 22, 21, def.bend.legs[i]);
+    const toe = p.toes ? p.toes[i] : front ? (i === 0 ? -90 : 90) : 90;
+    const [elbow, hand] = ik(shoulders[i], p.hands[i], 15 * p.armScale, 14 * p.armScale, def.bend.arms[i]);
+    return { leg: [hips[i], knee, ankle, add(ankle, dir(toe), front ? 4 : 7)], arm: [shoulders[i], elbow, hand] };
+  });
+  let s = props(def.prop);
+  if (!front) s += line(limbs[1].leg, far) + line(limbs[1].arm, far);
+  s += line([p.hip, neck], near);
+  if (front) s += line(shoulders, near) + line(hips, near);
+  s += `<circle cx="${head[0].toFixed(1)}" cy="${head[1].toFixed(1)}" r="6.5" fill="${COLOURS.head}" stroke="${near}" stroke-width="4"/>`;
+  if (def.prop === 'ring') s += ring(limbs[0].arm[2], limbs[1].arm[2]);
+  if (front) s += line(limbs[1].leg, near) + line(limbs[1].arm, near);
+  s += line(limbs[0].leg, near) + line(limbs[0].arm, near);
+  svg.setAttribute('viewBox', def.box.join(' '));
+  svg.innerHTML = s;
+}
+
+const svgs = [...document.querySelectorAll('svg[data-fig]')];
+function frame(now) {
+  for (const svg of svgs) {
+    const def = FIGURES[svg.dataset.fig];
+    const offset = parseFloat(svg.dataset.phase || '0');
+    const phase = ((now / 1000 / def.cycle) + offset) % 1;
+    draw(svg, def, phase, svg.dataset.color || 'ginger');
+  }
+  requestAnimationFrame(frame);
+}
+// ?still shows each figure at its data-phase, for the picture.
+if (location.search.includes('still')) svgs.forEach(svg => draw(svg, FIGURES[svg.dataset.fig], parseFloat(svg.dataset.phase || '0'), svg.dataset.color || 'ginger'));
+else requestAnimationFrame(frame);
+</script>
+</body>
+</html>

@@ -1249,3 +1249,54 @@ Cues need a Dutch voice: Instellingen → Signalen → "Test geluid" says whethe
   (D44).
 - Asked for on 2026-12-07: a proper explanation per exercise on screen, maybe with a small
   animation. That is the exercise screens' work (slice 5, D44) and needs a plan and a mock first.
+  Planned the same day as slice 3d, below.
+
+## Slice 3d planned: how each exercise is done (2026-12-07)
+
+_To understand this, read PLAN.md D47–D52 and "3d. How each exercise is done", then open
+[mock/oefeningen.html](mock/oefeningen.html) in a browser: the figures move there.
+[mock/oefeningen.png](mock/oefeningen.png) is a still of the same page. The figure's code is the
+script at the bottom of the mock._
+
+- **The user chose** (2026-12-07):
+  - the explanation shows in all four places offered: in the player during the exercise, during
+    the rest before it, from Vandaag, and in the Oefeningen tab (D49, D50);
+  - a moving line figure, rather than two still pictures or text only (D48);
+  - the text holds a starting position, 2 to 4 steps and "Let op", without breathing and tempo
+    (D47);
+  - the slice comes next, before slice 4 (D52).
+- **Defaults to look at:**
+  - The explanation sheet doesn't stop the clock (D49). A set with repetitions has no clock, and a
+    set on time waits for "Start".
+  - The library comes from the backend (`GET /api/exercises`) and is kept on the phone, rather than
+    copied into the app (D51), so availability and "In je training" come from the planner itself.
+  - The poses live in the app (D48), not in the backend's library, because only the app draws
+    them. A test ties the two together.
+- **Mock**: the eight figures of the user's current sessions (a few key poses each), the player
+  with a figure, the rest with the next exercise, the explanation sheet, Vandaag with tappable
+  rows, Oefeningen and one exercise. The texts in it are drafts for 3d1.
+- **The picture** is rendered with headless Edge, from `GemberFit/`. `?still` draws each figure
+  once at its `data-phase`, because a headless screenshot doesn't wait for the animation:
+
+  ```powershell
+  & "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --headless=new --hide-scrollbars --window-size=1800,2900 --screenshot="$PWD\mock\oefeningen.png" "file:///$($PWD -replace '\\','/')/mock/oefeningen.html?still"
+  ```
+
+### Gotchas
+
+- **Front-view arms point at the viewer**, so at full length they bow out like wings. A pose can
+  set `armScale` to shorten them; the ring figure uses 0.56 to 0.66.
+- **An SVG draws outside its `viewBox`** when the element is wider than the box, so a figure's crop
+  (`box`) can't hide parts of the drawing; the floor line runs on, which is fine.
+- **Arms out of reach point at their target**: the IK clamps instead of failing, so a wrong
+  coordinate shows as a straight limb rather than a crash. Check the hands still touch the wall.
+
+### File map
+
+- `mock/oefeningen.html` and `mock/oefeningen.png`: the mock and its picture.
+- `PLAN.md`: D47–D52, the status rows and "3d. How each exercise is done"; D44 now points at D50.
+
+### Next
+
+- Review the plan and the mock. After the merge: **3d1**, the written explanations and
+  `GET /api/exercises` in the backend.
