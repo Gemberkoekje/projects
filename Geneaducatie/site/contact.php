@@ -17,8 +17,8 @@ page_start('contact', 'Contact');
     <p>Voor technische problemen neem je contact op met de helpdesk van GensDataPro. Dat kan met de knop in het menu Help of via de mail: <a href="mailto:helpdesk@gensdatapro.nl">helpdesk@gensdatapro.nl</a>.</p>
     <p>Heb je vragen over de Gids of de werking stuur mij dan een e-mail.</p>
 
-    <h2 id="contact-ede">Aan de keukentafel</h2>
-    <p>Lukt het niet via e-mail, en je bent in staat om naar Ede te komen, dan help ik je aan mijn keukentafel.</p>
+    <h2 id="contact-ede">Aan de eettafel</h2>
+    <p>Lukt het niet via e-mail, en je bent in staat om naar Ede te komen, dan help ik je aan mijn eettafel.</p>
     <address class="address">Geneaducatie<br>Binnenhof 50<br>6715 DP Ede</address>
   </article>
 

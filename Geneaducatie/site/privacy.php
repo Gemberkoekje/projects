@@ -10,23 +10,20 @@ page_start('privacy', 'Privacy');
       gebruik ze alleen waarvoor je ze aan mij geeft.</p>
 
     <h2>Welke gegevens en waarvoor?</h2>
-    <p>Als je de Gids bestelt, vraag ik je voornaam of voorletters, je achternaam en je e-mailadres, en wat je eventueel
-      zelf als opmerking schrijft. Die gebruik ik alleen om je bestelling af te handelen: je een bevestiging en de
-      betaalgegevens te sturen, de Gids te versturen en je vragen te beantwoorden. Mail je mij, dan gebruik ik je
-      e-mailadres om je te antwoorden.</p>
+    <p>Als je de Gids bestelt, vraag ik je voornaam of voorletters, je achternaam en je e-mailadres. Je telefoonnummer
+      en een opmerking mag je invullen, maar dat hoeft niet. Die gegevens gebruik ik alleen om je bestelling af te
+      handelen: je een bevestiging en de betaalgegevens te sturen, de Gids te versturen en je vragen te beantwoorden.
+      Mail je mij, dan gebruik ik je e-mailadres om je te antwoorden.</p>
     <p>Ik stuur geen nieuwsbrieven of reclame en ik verkoop of verhuur je gegevens nooit.</p>
 
     <h2>Hoe lang bewaar ik ze?</h2>
+    <p>De gegevens van je bestelling bewaar ik op een vaste pc, zeven jaar lang, omdat de Belastingdienst dat van een
+      bedrijf vraagt. Vergeet je je wachtwoord, dan kun je het in die tijd opnieuw bij mij opvragen.</p>
+    <p>Ik bewaar je gegevens niet in de cloud. Wel komen ze langs twee bedrijven die ik nodig heb:</p>
     <ul>
-      <li>De website houdt een lijst bij van binnengekomen bestellingen, voor het geval een e-mail zoekraakt. Bestellingen
-        in die lijst worden na drie maanden vanzelf gewist.</li>
-      <li>Mijn e-mail over je bestelling en de betaling bewaar ik zeven jaar, omdat de belastingwet dat van een bedrijf
-        vraagt.</li>
-    </ul>
-
-    <h2>Wie krijgt je gegevens nog meer?</h2>
-    <ul>
-      <li>Mijn hostingbedrijf, waar de website en de e-mail staan. Die bewaart de gegevens alleen voor mij.</li>
+      <li>Mijn hostingbedrijf, waar de website en mijn e-mail staan. De e-mails over je bestelling komen daar binnen,
+        en de website houdt daar een lijst van bestellingen bij, voor het geval een e-mail zoekraakt. Bestellingen in
+        die lijst worden na drie maanden vanzelf gewist.</li>
       <li>WeTransfer, waarmee ik de Gids verstuur: daarvoor vul ik je e-mailadres in bij WeTransfer.</li>
     </ul>
 

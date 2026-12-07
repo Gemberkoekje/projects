@@ -28,6 +28,7 @@ function order_fields(array $in): array
         'achternaam' => $line('achternaam', 120),
         'email' => $line('email', 254),
         'email2' => $line('email2', 254),
+        'telefoon' => $line('telefoon', 30),
         'opmerking' => mb_substr(trim($remark), 0, 2000),
     ];
 }
@@ -51,6 +52,9 @@ function order_errors(array $f): array
         $errors['email2'] = 'Vul je e-mailadres nog een keer in.';
     } elseif (mb_strtolower($f['email2']) !== mb_strtolower($f['email'])) {
         $errors['email2'] = 'De twee e-mailadressen zijn niet hetzelfde.';
+    }
+    if ($f['telefoon'] !== '' && !preg_match('/^\+?[0-9 ()\-.]{6,25}$/', $f['telefoon'])) {
+        $errors['telefoon'] = 'Dit telefoonnummer klopt niet. Gebruik alleen cijfers, bijvoorbeeld 0318 123456.';
     }
     return $errors;
 }
@@ -257,6 +261,9 @@ function order_summary(array $f, string $number): string
         'Naam:          ' . $f['voornaam'] . ' ' . $f['achternaam'],
         'E-mailadres:   ' . $f['email'],
     ];
+    if ($f['telefoon'] !== '') {
+        $lines[] = 'Telefoon:      ' . $f['telefoon'];
+    }
     if ($f['opmerking'] !== '') {
         $lines[] = 'Opmerking:     ' . str_replace("\n", "\n               ", $f['opmerking']);
     }

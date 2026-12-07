@@ -252,7 +252,8 @@ if (orderForm) {
       ["fVoornaam", val("fVoornaam") ? "" : "Vul je voornaam of voorletters in."],
       ["fAchternaam", val("fAchternaam") ? "" : "Vul je achternaam in."],
       ["fEmail", !email ? "Vul je e-mailadres in." : (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? "" : "Dit e-mailadres klopt niet. Het ziet eruit als naam@voorbeeld.nl.")],
-      ["fEmail2", !val("fEmail2") ? "Vul je e-mailadres nog een keer in." : (val("fEmail2").toLowerCase() === email.toLowerCase() ? "" : "De twee e-mailadressen zijn niet hetzelfde.")]
+      ["fEmail2", !val("fEmail2") ? "Vul je e-mailadres nog een keer in." : (val("fEmail2").toLowerCase() === email.toLowerCase() ? "" : "De twee e-mailadressen zijn niet hetzelfde.")],
+      ["fTelefoon", !val("fTelefoon") || /^\+?[0-9 ()\-.]{6,25}$/.test(val("fTelefoon")) ? "" : "Dit telefoonnummer klopt niet. Gebruik alleen cijfers, bijvoorbeeld 0318 123456."]
     ];
     var summary = document.getElementById("orderErrors");
     var list = summary.querySelector("ul");

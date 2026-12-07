@@ -19,7 +19,8 @@ page, all links relative, so the same folder works in `geneaducatie.nl/nieuw/` a
 - `inc/config.example.php`: the settings, explained. `inc/config.php` is not in Git (it holds the secret).
 - `css/site.css`, `js/site.js`: from the mock. The JS adds the header faces, text size, reading aloud and the order
   form's checks; the site works without it.
-- `maak-zip.sh [test|echt]`: builds `dist/geneaducatie-site-<mode>.zip` with a fresh `inc/config.php` inside.
+- `maak-zip.sh [test|echt|update]`: builds `dist/geneaducatie-site-<mode>.zip`; test/echt with a fresh
+  `inc/config.php` inside, update without one (to upload over a copy that is already online).
   `dist/` and `data/` are not in Git.
 
 ## Decisions
@@ -43,6 +44,13 @@ page, all links relative, so the same folder works in `geneaducatie.nl/nieuw/` a
 - Old links (`geneaducatie.nl/#/boeken` etc.) are sent to the new pages by `js/site.js`.
 - The test copy (`'test' => true`): a "Testversie" bar, `noindex`, `[TEST]` in every mail subject.
 
+## Mom's first round on /nieuw/ (2026-12-07)
+- Optional phone number on the order form (checked loosely: digits, spaces, `+ ( ) - .`; shown in step 2 and Mom's mail).
+- E-mail hint reworded; "Keukentafel" → "Eettafel" on Contact.
+- Privacy "Hoe lang bewaar ik ze?" in her words (7 years on a fixed pc for the tax office, password can be asked again),
+  but NOT her "nothing in the cloud or at external companies": the mailboxes and the 90-day order list are at bHosted,
+  and WeTransfer gets the e-mail address, so the text names both.
+
 ## Gotchas
 - `.htaccess` is ignored by PHP's own test server, so the "no access to inc/ and *.md" rules can only be checked on
   the host (checklist below).
@@ -52,11 +60,11 @@ page, all links relative, so the same folder works in `geneaducatie.nl/nieuw/` a
   `data/outbox/` instead, which is how the local test reads them. The real sending is first tried on /nieuw/.
 - Test orders on /nieuw/ use up order numbers and land in the log: clear `~/geneaducatie-data/` at the move.
 
-## Tested locally (PHP 8.2, headless Edge, 22 checks, all passing)
+## Tested locally (PHP 8.2, headless Edge, 23 checks, all passing)
 Every page on desktop and phone (no errors, nothing wider than the screen); ordering with and without JavaScript;
 errors shown by the browser and by the server; "Iets veranderen" keeps the values; both mails' contents, reply
 addresses and [TEST]; the log; send twice → one order; too fast, forged stamp, trap field, a second address smuggled
-into the e-mail field, `<script>` typed as a name (shown as text), the hourly limit; `#/boeken` → `bestellen.php`.
+into the e-mail field, `<script>` typed as a name (shown as text), a bad phone number, the hourly limit; `#/boeken` → `bestellen.php`.
 The script is in the session scratchpad (`php-test.js`), not in Git.
 
 ## Putting it on /nieuw/ (the user, by FTP)
@@ -70,6 +78,9 @@ The script is in the session scratchpad (`php-test.js`), not in Git.
    - place a test order with your own address: you get "[TEST] Je bestelling …", and bestellen@ gets
      "[TEST] Bestelling …". Look in the spam folder too (no DKIM on the domain yet);
    - on the host, `~/geneaducatie-data/` (next to `public_html`) now holds `bestellingen.log` and `teller.json`.
+
+Later rounds: `sh maak-zip.sh update` and upload over `public_html/nieuw/`; the online `inc/config.php` (its secret)
+stays as it is.
 
 ## Moving to the root (P4, later)
 `sh maak-zip.sh echt`, upload to `public_html/` (the new `.htaccess` puts `index.php` first; remove the old `index.html`

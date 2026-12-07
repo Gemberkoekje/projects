@@ -1,7 +1,8 @@
 #!/bin/sh
-# maak-zip.sh [test|echt] — makes dist/geneaducatie-site-<mode>.zip, ready to upload with FTP.
+# maak-zip.sh [test|echt|update] — makes dist/geneaducatie-site-<mode>.zip, ready to upload with FTP.
 #   test (default): for geneaducatie.nl/nieuw/   echt: for the real site.
-# The zip holds an inc/config.php with a fresh secret. It is made from the files in this folder, without data/,
+#   update: the same files WITHOUT inc/config.php, to upload over a copy that is already online (keeps its settings).
+# test and echt hold an inc/config.php with a fresh secret. It is made from the files in this folder, without data/,
 # the notes and this script.
 set -e
 mode="${1:-test}"

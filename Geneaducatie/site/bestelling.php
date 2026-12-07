@@ -97,7 +97,7 @@ function field(string $name, string $label, string $type, string $value, array $
 <?php if ($type === 'textarea'): ?>
             <textarea id="<?= $id ?>" name="<?= $name ?>" rows="3"<?= $described ? ' aria-describedby="' . $described . '"' : '' ?>><?= h($value) ?></textarea>
 <?php else: ?>
-            <input id="<?= $id ?>" name="<?= $name ?>" type="<?= $type ?>" value="<?= h($value) ?>"<?= $auto ? ' autocomplete="' . $auto . '"' : '' ?><?= $type === 'email' ? ' inputmode="email"' : '' ?><?= $described ? ' aria-describedby="' . $described . '"' : '' ?><?= isset($errors[$name]) ? ' aria-invalid="true"' : '' ?> required>
+            <input id="<?= $id ?>" name="<?= $name ?>" type="<?= $type ?>" value="<?= h($value) ?>"<?= $auto ? ' autocomplete="' . $auto . '"' : '' ?><?= $type === 'email' ? ' inputmode="email"' : '' ?><?= $described ? ' aria-describedby="' . $described . '"' : '' ?><?= isset($errors[$name]) ? ' aria-invalid="true"' : '' ?><?= $name === 'telefoon' ? '' : ' required' ?>>
 <?php endif; ?>
           </div>
 <?php
@@ -144,8 +144,9 @@ page_start('bestelling', 'Je bestelling', 'bestellen');
 <?php
 field('voornaam', 'Voornaam of voorletters', 'text', $fields['voornaam'], $errors, '', 'given-name');
 field('achternaam', 'Achternaam', 'text', $fields['achternaam'], $errors, '', 'family-name');
-field('email', 'E-mailadres', 'email', $fields['email'], $errors, 'Hier stuur ik de betaalgegevens en daarna de link om de Gids te downloaden.', 'email');
+field('email', 'E-mailadres', 'email', $fields['email'], $errors, 'Op dit adres krijg je van mij de betaalgegevens, en daarna de link om de Gids te downloaden.', 'email');
 field('email2', 'E-mailadres nog een keer', 'email', $fields['email2'], $errors, 'Zo weten we zeker dat er geen tikfout in zit.', 'email');
+field('telefoon', 'Telefoonnummer <span class="optional">(hoeft niet)</span>', 'tel', $fields['telefoon'], $errors, 'Handig als ik je even wil bellen over je bestelling.', 'tel');
 field('opmerking', 'Wil je nog iets kwijt? <span class="optional">(hoeft niet)</span>', 'textarea', $fields['opmerking'], $errors);
 ?>
       <div class="hp" aria-hidden="true">
@@ -176,6 +177,9 @@ field('opmerking', 'Wil je nog iets kwijt? <span class="optional">(hoeft niet)</
       <dl class="check">
         <div><dt>Naam</dt><dd><?= h($fields['voornaam'] . ' ' . $fields['achternaam']) ?></dd></div>
         <div><dt>E-mailadres</dt><dd><?= h($fields['email']) ?></dd></div>
+<?php if ($fields['telefoon'] !== ''): ?>
+        <div><dt>Telefoonnummer</dt><dd><?= h($fields['telefoon']) ?></dd></div>
+<?php endif; ?>
 <?php if ($fields['opmerking'] !== ''): ?>
         <div><dt>Je opmerking</dt><dd><?= h($fields['opmerking']) ?></dd></div>
 <?php endif; ?>
