@@ -244,6 +244,7 @@ class SessionPlayer(
         }
         val isSet = current.kind == PlanStepKind.Set
         val reps = isSet && exercise.metric != Metric.Seconds
+        val following = if (current.kind == PlanStepKind.Rest) following() else null
         return PlayerView(
             phase = phase,
             kind = current.kind,
@@ -263,6 +264,9 @@ class SessionPlayer(
             canEasier = isSet && canEasier(),
             easier = easier,
             next = "Hierna: ${nextName()}",
+            upcoming = following?.let(::exerciseOf) ?: PlanExerciseDto(),
+            upcomingLabel = following?.let(::upcomingLabel) ?: "",
+            upcomingCalm = following?.kind == PlanStepKind.CoolDown,
             showStop = !afterStop,
             stopReason = stopReason,
             canCoolDownAfterStop = canCoolDownAfterStop,
@@ -456,9 +460,32 @@ class SessionPlayer(
         PlanStepKind.None -> ""
     }
 
+    /** The next step that isn't a rest; null at the end, and in the cool-down after a stop. */
+    private fun following(): PlanStepDto? =
+        if (afterStop) null else steps.drop(index + 1).firstOrNull { it.kind != PlanStepKind.Rest }
+
+    /** The planned exercise of a step to come: "Makkelijker" is chosen once it's on screen. */
+    private fun exerciseOf(step: PlanStepDto): PlanExerciseDto = when (step.kind) {
+        PlanStepKind.Set -> items.getOrNull(itemOf(step))?.exercise ?: PlanExerciseDto(id = step.exerciseId)
+        PlanStepKind.WarmUp -> session.warmUp
+        PlanStepKind.CoolDown -> session.coolDown
+        PlanStepKind.Rest, PlanStepKind.None -> PlanExerciseDto()
+    }
+
+    /** "Hierna · Op bed" over the next exercise during a rest, with the set when it has more. */
+    private fun upcomingLabel(step: PlanStepDto): String {
+        if (step.kind == PlanStepKind.CoolDown) return "Hierna · afkoelen"
+        val exercise = exerciseOf(step)
+        val sets = items.getOrNull(itemOf(step))?.sets ?: 1
+        return listOfNotNull(
+            "Hierna",
+            exercise.where.ifEmpty { null },
+            if (step.kind == PlanStepKind.Set && sets > 1) "set ${step.set} van $sets" else null,
+        ).joinToString(" · ")
+    }
+
     private fun nextName(): String {
-        if (afterStop) return "klaar"
-        val following = steps.drop(index + 1).firstOrNull { it.kind != PlanStepKind.Rest } ?: return "klaar"
+        val following = following() ?: return "klaar"
         return when (following.kind) {
             PlanStepKind.CoolDown -> "afkoelen, dan klaar"
             PlanStepKind.Set -> {
@@ -566,6 +593,12 @@ data class PlayerView(
     val canEasier: Boolean,
     val easier: Boolean,
     val next: String,
+    /** During a rest, the exercise that comes next, for the "Hierna" card; empty otherwise. */
+    val upcoming: PlanExerciseDto,
+    /** "Hierna · Op bed", with the set when the exercise has more. */
+    val upcomingLabel: String,
+    /** The cool-down comes next: its figure is teal. */
+    val upcomingCalm: Boolean,
     val showStop: Boolean,
     val stopReason: StopReason,
     val canCoolDownAfterStop: Boolean,

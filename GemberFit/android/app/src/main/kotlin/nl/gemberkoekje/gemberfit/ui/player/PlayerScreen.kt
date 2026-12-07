@@ -30,8 +30,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -61,6 +64,12 @@ import nl.gemberkoekje.gemberfit.player.PlayerView
 import nl.gemberkoekje.gemberfit.player.StopTexts
 import nl.gemberkoekje.gemberfit.player.SummaryRow
 import nl.gemberkoekje.gemberfit.ui.PrimaryButton
+import nl.gemberkoekje.gemberfit.ui.exercise.Explained
+import nl.gemberkoekje.gemberfit.ui.exercise.ExplanationSheet
+import nl.gemberkoekje.gemberfit.ui.exercise.FigureWithUitleg
+import nl.gemberkoekje.gemberfit.ui.exercise.Steps
+import nl.gemberkoekje.gemberfit.ui.exercise.hasFigure
+import nl.gemberkoekje.gemberfit.ui.figure.FigureInk
 import nl.gemberkoekje.gemberfit.ui.theme.Gf
 import nl.gemberkoekje.gemberfit.ui.theme.GfText
 
@@ -74,6 +83,12 @@ fun PlayerScreen(vm: PlayerViewModel) {
     val sent by vm.sent.collectAsStateWithLifecycle()
     val ui = view ?: return
 
+    // The explanation over the player (D49): the clock runs on under it; pausing closes it.
+    var explained by remember { mutableStateOf<Explained?>(null) }
+    LaunchedEffect(ui.phase) {
+        if (ui.phase != Phase.Playing) explained = null
+    }
+
     KeepScreenOn()
     // Leaving the app pauses the clock (D42: the screen stays on, no service until slice 4).
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { vm.pause() }
@@ -86,13 +101,17 @@ fun PlayerScreen(vm: PlayerViewModel) {
             Phase.None -> Unit
         }
     }
+    // Composed after the one above, so back closes the explanation first.
+    BackHandler(enabled = explained != null) { explained = null }
 
     Box(Modifier.fillMaxSize().background(Gf.Screen).windowInsetsPadding(WindowInsets.safeDrawing)) {
         when (ui.phase) {
             Phase.Stopping -> StopScreen(ui, vm)
             Phase.Finished -> SummaryScreen(ui, sent, vm::close)
             else -> {
-                Player(ui, mute, vm)
+                Player(ui, mute, vm) { explained = it }
+                val shown = explained
+                if (shown != null && ui.phase == Phase.Playing) ExplanationSheet(shown) { explained = null }
                 if (ui.phase == Phase.Paused) PausedSheet(vm)
             }
         }
@@ -109,19 +128,22 @@ private fun KeepScreenOn() {
 }
 
 @Composable
-private fun Player(ui: PlayerView, mute: Boolean, vm: PlayerViewModel) {
+private fun Player(ui: PlayerView, mute: Boolean, vm: PlayerViewModel, explain: (Explained) -> Unit) {
     val paused = ui.phase == Phase.Paused
-    Column(Modifier.fillMaxSize().alpha(if (paused) PAUSED_ALPHA else 1f).padding(20.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+    // A rest shows what comes next (D49); the "Hierna" card then says what the line below would.
+    val upcoming = ui.kind == PlanStepKind.Rest && ui.upcoming.id.isNotEmpty()
+    Column(Modifier.fillMaxSize().alpha(if (paused) PAUSED_ALPHA else 1f).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 IconButton(Icons.pause, "Pauze", Gf.Text, vm::pause)
                 Text(ui.header, style = GfText.Date)
                 IconButton(if (mute) Icons.muted else Icons.voice, if (mute) "Stem uit" else "Stem aan", if (mute) Gf.Muted else Gf.Ok, vm::toggleMute)
             }
             Bars(ui.bars)
-            Stage(ui, vm)
+            if (ui.kind == PlanStepKind.Rest) RestBar(ui) else Stage(ui, vm, explain)
+            if (upcoming) UpcomingCard(ui, explain)
             Buttons(ui, vm)
-            Text(ui.next, style = GfText.Unit, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            if (!upcoming) Text(ui.next, style = GfText.Unit, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         }
         if (ui.showStop) StopButton(vm::stop)
     }
@@ -149,19 +171,26 @@ private fun Bars(bars: List<Bar>) {
     }
 }
 
-/** The mock's `.stage`: where, what, how, and the big number. */
+/**
+ * The mock's `.stage`: the moving figure with "Uitleg" (mock/oefeningen.html), where, what, and the
+ * big number. Without a figure for the exercise, the `how` text stands in its place.
+ */
 @Composable
-private fun Stage(ui: PlayerView, vm: PlayerViewModel) {
+private fun Stage(ui: PlayerView, vm: PlayerViewModel, explain: (Explained) -> Unit) {
+    val exercise = ui.exercise
+    val figure = hasFigure(exercise)
     Column(
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Gf.Card).padding(horizontal = 20.dp, vertical = 24.dp),
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Gf.Card).padding(start = 20.dp, top = 16.dp, end = 20.dp, bottom = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        if (ui.exercise.where.isNotEmpty()) Text(ui.exercise.where.uppercase(), style = GfText.Where)
-        Text(ui.exercise.name, style = GfText.Exercise, textAlign = TextAlign.Center, modifier = Modifier.semantics { heading() })
-        if (ui.exercise.how.isNotEmpty() && ui.kind != PlanStepKind.Rest) {
-            Text(ui.exercise.how, style = GfText.Instruction, textAlign = TextAlign.Center)
+        if (figure) {
+            val ink = if (ui.kind == PlanStepKind.CoolDown) FigureInk.Teal else FigureInk.Ginger
+            FigureWithUitleg(exercise, ink, 230.dp) { explain(Explained(exercise, ink)) }
         }
+        if (exercise.where.isNotEmpty()) Text(exercise.where.uppercase(), style = GfText.Where)
+        Text(exercise.name, style = GfText.StageExercise, textAlign = TextAlign.Center, modifier = Modifier.semantics { heading() })
+        if (!figure && exercise.how.isNotEmpty()) Text(exercise.how, style = GfText.Instruction, textAlign = TextAlign.Center)
         val bigColor = if (ui.calm) Gf.Ok else Gf.Ginger
         if (ui.adjustable) {
             Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(22.dp)) {
@@ -184,6 +213,43 @@ private fun RoundButton(text: String, label: String, onClick: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         Text(text, style = GfText.Round)
+    }
+}
+
+/** The mock's `.restbar`: a rest is a narrow bar with its clock. */
+@Composable
+private fun RestBar(ui: PlayerView) {
+    Row(
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Gf.CalmBox).padding(horizontal = 20.dp, vertical = 14.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(ui.exercise.where.uppercase(), style = GfText.Where, modifier = Modifier.padding(bottom = 4.dp))
+            Text(ui.exercise.name, style = GfText.RestTitle, modifier = Modifier.semantics { heading() })
+        }
+        Text(ui.big, style = GfText.RestClock)
+    }
+}
+
+/** What comes after the rest: its figure, starting position and steps. "Let op" is under "Uitleg". */
+@Composable
+private fun UpcomingCard(ui: PlayerView, explain: (Explained) -> Unit) {
+    val exercise = ui.upcoming
+    val ink = if (ui.upcomingCalm) FigureInk.Teal else FigureInk.Ginger
+    Column(
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Gf.Card).padding(horizontal = 20.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(ui.upcomingLabel.uppercase(), style = GfText.Label)
+        Text(exercise.name, style = GfText.Subheading)
+        if (hasFigure(exercise)) FigureWithUitleg(exercise, ink, 140.dp) { explain(Explained(exercise, ink)) }
+        if (exercise.setup.isNotEmpty()) Text(exercise.setup, style = GfText.Paragraph)
+        if (exercise.steps.isNotEmpty()) {
+            Steps(exercise.steps)
+        } else if (exercise.how.isNotEmpty()) {
+            Text(exercise.how, style = GfText.Paragraph)
+        }
     }
 }
 

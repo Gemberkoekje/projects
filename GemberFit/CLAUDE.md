@@ -65,5 +65,8 @@ $env:JAVA_HOME = "C:\Program Files\Android\Android Studio1\jbr"; .\gradlew.bat t
 - `SyncEngine` stores a change token only after the backend's 200 (D18). Keep it free of Android
   types so it stays testable on the JVM with the fakes in `src/test/.../sync/Fakes.kt`.
 - The screens follow the mock's CSS one to one (`ui/Components.kt`); new screens get a mock first.
+- Every exercise has a moving figure in `assets/figures.json` (D48): a new exercise in the backend's
+  library needs one, and `FigureTest` fails until it has. `mock/figuren.html` previews the file; its
+  drawing code and `ui/figure/` are two copies, so change both.
 - `local.properties` (the SDK path) and `keystore.properties` (release signing, NOTES.md) are
   git-ignored; never commit a keystore.

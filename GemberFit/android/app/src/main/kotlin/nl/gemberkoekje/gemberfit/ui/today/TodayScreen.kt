@@ -1,5 +1,6 @@
 package nl.gemberkoekje.gemberfit.ui.today
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -21,6 +23,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,6 +51,9 @@ import nl.gemberkoekje.gemberfit.plan.PlanFetch
 import nl.gemberkoekje.gemberfit.ui.Link
 import nl.gemberkoekje.gemberfit.ui.Note
 import nl.gemberkoekje.gemberfit.ui.PrimaryButton
+import nl.gemberkoekje.gemberfit.ui.exercise.Explained
+import nl.gemberkoekje.gemberfit.ui.exercise.ExplanationScreen
+import nl.gemberkoekje.gemberfit.ui.figure.FigureInk
 import nl.gemberkoekje.gemberfit.ui.theme.Gf
 import nl.gemberkoekje.gemberfit.ui.theme.GfText
 
@@ -59,6 +67,16 @@ fun TodayScreen(onStart: (PlanDto, SessionVariant) -> Unit, vm: TodayViewModel =
         vm.refresh()
         onStopOrDispose { }
     }
+
+    // A row of the proposal opens its explanation as a screen with back (D49).
+    var explained by remember { mutableStateOf<Explained?>(null) }
+    val shown = explained
+    if (shown != null) {
+        BackHandler { explained = null }
+        ExplanationScreen(shown, back = "Vandaag") { explained = null }
+        return
+    }
+    val open: (Explained) -> Unit = { explained = it }
 
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 16.dp),
@@ -75,8 +93,8 @@ fun TodayScreen(onStart: (PlanDto, SessionVariant) -> Unit, vm: TodayViewModel =
         }
         ReadinessCard(plan)
         when (ui.card) {
-            TodayCard.Proposal -> ProposalCard(plan, vm::choose, onStart)
-            TodayCard.Lighter -> LighterCard(plan, vm::choose, onStart)
+            TodayCard.Proposal -> ProposalCard(plan, vm::choose, onStart, open)
+            TodayCard.Lighter -> LighterCard(plan, vm::choose, onStart, open)
             TodayCard.RestDay -> RestDayCard(plan, onStart)
             TodayCard.RestChosen -> RestChosenCard(vm::choose)
             TodayCard.Unwell -> UnwellCard(ui.local.feelFineGiven, vm::feelFine)
@@ -130,11 +148,11 @@ private fun ReadinessRing(value: Int) {
 }
 
 @Composable
-private fun ProposalCard(plan: PlanDto, choose: (DayChoice) -> Unit, onStart: (PlanDto, SessionVariant) -> Unit) {
+private fun ProposalCard(plan: PlanDto, choose: (DayChoice) -> Unit, onStart: (PlanDto, SessionVariant) -> Unit, open: (Explained) -> Unit) {
     PlanCard {
         Label("Voorstel · Binnen · ${plan.session.minutes} min")
         Text("Hele lichaam", style = GfText.Subheading)
-        SessionList(plan.session)
+        SessionList(plan.session, open)
         PrimaryButton("Start training") { onStart(plan, SessionVariant.Proposal) }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             PairButton("Lichter maken") { choose(DayChoice.Lighter) }
@@ -144,33 +162,47 @@ private fun ProposalCard(plan: PlanDto, choose: (DayChoice) -> Unit, onStart: (P
 }
 
 @Composable
-private fun LighterCard(plan: PlanDto, choose: (DayChoice) -> Unit, onStart: (PlanDto, SessionVariant) -> Unit) {
+private fun LighterCard(plan: PlanDto, choose: (DayChoice) -> Unit, onStart: (PlanDto, SessionVariant) -> Unit, open: (Explained) -> Unit) {
     PlanCard {
         Label("Lichter · Binnen · ${plan.lighter.minutes} min")
         Text("Makkelijke versies", style = GfText.Subheading)
-        SessionList(plan.lighter)
+        SessionList(plan.lighter, open)
         PrimaryButton("Start training") { onStart(plan, SessionVariant.Lighter) }
         Link("Terug naar het voorstel (${plan.session.minutes} min)") { choose(DayChoice.None) }
     }
 }
 
-/** Warm-up, the exercises with where they're done, and cool-down. */
+/** Warm-up, the exercises with where they're done, and cool-down; each opens its explanation. */
 @Composable
-private fun SessionList(session: PlannedSessionDto) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        ListLine(TodayTexts.warmUp(session.warmUp), TodayTexts.minutes(session.warmUp.target), soft = true)
-        for (item in session.items) {
-            ListLine(item.exercise.name, TodayTexts.place(item.exercise.where), soft = false)
+private fun SessionList(session: PlannedSessionDto, open: (Explained) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        ListLine(TodayTexts.warmUp(session.warmUp), TodayTexts.minutes(session.warmUp.target), soft = true) {
+            open(Explained(session.warmUp, FigureInk.Ginger))
         }
-        ListLine(TodayTexts.coolDown(session.coolDown), TodayTexts.minutes(session.coolDown.target), soft = true)
+        for (item in session.items) {
+            ListLine(item.exercise.name, TodayTexts.place(item.exercise.where), soft = false) {
+                open(Explained(item.exercise, FigureInk.Ginger))
+            }
+        }
+        ListLine(TodayTexts.coolDown(session.coolDown), TodayTexts.minutes(session.coolDown.target), soft = true) {
+            open(Explained(session.coolDown, FigureInk.Teal))
+        }
     }
 }
 
+/** The mock's `.list div`, with its `.chev`. */
 @Composable
-private fun ListLine(name: String, trailing: String, soft: Boolean) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+private fun ListLine(name: String, trailing: String, soft: Boolean, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().heightIn(min = 30.dp).clickable(role = Role.Button, onClickLabel = "uitleg openen", onClick = onClick),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Text(name, style = GfText.Line, color = if (soft) Gf.Muted else Gf.Text, modifier = Modifier.weight(1f))
-        Text(trailing, style = GfText.Line, color = Gf.Muted)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(trailing, style = GfText.Line, color = Gf.Muted)
+            Text("›", style = GfText.Line, color = Gf.Chevron)
+        }
     }
 }
 

@@ -1,0 +1,242 @@
+{
+  "comment": "The line figure per exercise (PLAN.md D48). Drawing 160 x 120, floor at y 112. A pose gives the hip, the torso's angle (degrees from straight down, positive towards +x: 180 is up), the head's tilt, and where the hands and feet are; elbows and knees follow by two-bone IK. Lengths: torso 28 to the shoulders, head 8.5 past the neck, arm 15 + 14, leg 22 + 21, foot 7. A frame overrides base; the last frame eases back into the first. cycle is seconds per loop; 0 takes the exercise's secondsPerRep. Leg and arm 0 is the near one. Preview: mock/figuren.html.",
+  "figures": {
+    "push-wall": { "view": "side", "prop": "wall", "box": [68, 14, 74, 100], "bend": { "arms": [1, 1], "legs": [-1, -1] },
+      "base": { "hands": [[127, 40], [127, 42]], "feet": [[82, 109], [84, 109]] },
+      "frames": [
+        { "at": 0, "hip": [92.1, 67.2], "torso": 166.4, "tilt": 8 },
+        { "at": 0.45, "hip": [101.4, 70.6], "torso": 153.2, "tilt": 12 },
+        { "at": 0.55, "hip": [101.4, 70.6], "torso": 153.2, "tilt": 12 }
+      ] },
+    "push-counter": { "view": "side", "prop": "counter", "box": [50, 26, 106, 90], "bend": { "arms": [1, 1], "legs": [-1, -1] },
+      "base": { "hands": [[119, 64], [119, 65]], "feet": [[60, 109], [62, 109]] },
+      "frames": [
+        { "at": 0, "hip": [82.1, 73.6], "torso": 147.5, "tilt": 8 },
+        { "at": 0.45, "hip": [89.7, 79.3], "torso": 135, "tilt": 12 },
+        { "at": 0.55, "hip": [89.7, 79.3], "torso": 135, "tilt": 12 }
+      ] },
+    "push-table": { "view": "side", "prop": "table", "box": [40, 34, 118, 80], "bend": { "arms": [1, 1], "legs": [-1, -1] },
+      "base": { "hands": [[113, 72], [113, 73]], "feet": [[48, 109], [50, 109]] },
+      "frames": [
+        { "at": 0, "hip": [75, 76.8], "torso": 140, "tilt": 8 },
+        { "at": 0.45, "hip": [81.1, 83.1], "torso": 128, "tilt": 12 },
+        { "at": 0.55, "hip": [81.1, 83.1], "torso": 128, "tilt": 12 }
+      ] },
+    "push-counter-slow": { "view": "side", "prop": "counter", "box": [50, 26, 106, 90], "bend": { "arms": [1, 1], "legs": [-1, -1] },
+      "base": { "hands": [[119, 64], [119, 65]], "feet": [[60, 109], [62, 109]] },
+      "frames": [
+        { "at": 0, "hip": [82.1, 73.6], "torso": 147.5, "tilt": 8 },
+        { "at": 0.6, "hip": [89.7, 79.3], "torso": 135, "tilt": 12 },
+        { "at": 0.8, "hip": [82.1, 73.6], "torso": 147.5, "tilt": 8 }
+      ] },
+    "push-knees": { "view": "side", "prop": "mat", "box": [24, 56, 116, 58], "bend": { "arms": [1, 1], "legs": [-1, -1] },
+      "base": { "hands": [[105, 108], [107, 108]], "feet": [[39, 108], [41, 108]], "toes": [-90, -90] },
+      "frames": [
+        { "at": 0, "hip": [78.2, 95.7], "torso": 124, "tilt": 10 },
+        { "at": 0.45, "hip": [81.3, 102.3], "torso": 105, "tilt": 15 },
+        { "at": 0.55, "hip": [81.3, 102.3], "torso": 105, "tilt": 15 }
+      ] },
+    "legs-sit-stand-hands": { "view": "side", "prop": "chair", "box": [42, 14, 72, 100], "bend": { "arms": [1, 1], "legs": [-1, -1] },
+      "base": { "feet": [[90, 109], [92, 109]] },
+      "frames": [
+        { "at": 0, "hip": [72, 84], "torso": 155, "tilt": 18, "hands": [[92, 86], [93, 87]] },
+        { "at": 0.3, "hip": [80, 76], "torso": 135, "tilt": 30, "hands": [[96, 84], [97, 85]] },
+        { "at": 0.45, "hip": [88, 67], "torso": 177, "tilt": 0, "hands": [[91, 67], [90, 68]] },
+        { "at": 0.55, "hip": [88, 67], "torso": 177, "tilt": 0, "hands": [[91, 67], [90, 68]] },
+        { "at": 0.78, "hip": [80, 76], "torso": 140, "tilt": 28, "hands": [[96, 84], [97, 85]] }
+      ] },
+    "legs-sit-stand": { "view": "side", "prop": "chair", "box": [42, 14, 72, 100], "bend": { "arms": [1, 1], "legs": [-1, -1] },
+      "base": { "feet": [[90, 109], [92, 109]] },
+      "frames": [
+        { "at": 0, "hip": [72, 84], "torso": 155, "tilt": 18, "hands": [[87.6, 64.8], [88.6, 65.8]] },
+        { "at": 0.3, "hip": [80, 76], "torso": 135, "tilt": 30, "hands": [[101.2, 63.2], [102.2, 64.2]] },
+        { "at": 0.45, "hip": [88, 67], "torso": 177, "tilt": 0, "hands": [[95.2, 43.3], [96.2, 44.3]] },
+        { "at": 0.55, "hip": [88, 67], "torso": 177, "tilt": 0, "hands": [[95.2, 43.3], [96.2, 44.3]] },
+        { "at": 0.78, "hip": [80, 76], "torso": 140, "tilt": 28, "hands": [[100, 61.5], [101, 62.5]] }
+      ] },
+    "legs-sit-stand-slow": { "view": "side", "prop": "chair", "box": [42, 14, 72, 100], "bend": { "arms": [1, 1], "legs": [-1, -1] },
+      "base": { "feet": [[90, 109], [92, 109]] },
+      "frames": [
+        { "at": 0, "hip": [88, 67], "torso": 177, "tilt": 0, "hands": [[95.2, 43.3], [96.2, 44.3]] },
+        { "at": 0.3, "hip": [80, 76], "torso": 140, "tilt": 28, "hands": [[100, 61.5], [101, 62.5]] },
+        { "at": 0.6, "hip": [73, 83], "torso": 152, "tilt": 20, "hands": [[89.6, 64.6], [90.6, 65.6]] },
+        { "at": 0.72, "hip": [80, 76], "torso": 135, "tilt": 30, "hands": [[101.2, 63.2], [102.2, 64.2]] },
+        { "at": 0.85, "hip": [88, 67], "torso": 177, "tilt": 0, "hands": [[95.2, 43.3], [96.2, 44.3]] }
+      ] },
+    "legs-split-squat": { "view": "side", "prop": "counterBeside", "box": [40, 14, 84, 100], "bend": { "arms": [1, 1], "legs": [-1, -1] },
+      "base": { "feet": [[95, 109], [64, 105]], "toes": [90, 60] },
+      "frames": [
+        { "at": 0, "hip": [80, 70], "torso": 178, "tilt": 0, "hands": [[88, 65], [83, 68]] },
+        { "at": 0.45, "hip": [80, 86], "torso": 176, "tilt": 0, "hands": [[88, 65], [83, 84]] },
+        { "at": 0.55, "hip": [80, 86], "torso": 176, "tilt": 0, "hands": [[88, 65], [83, 84]] }
+      ] },
+    "legs-reverse-lunge": { "view": "side", "prop": "none", "box": [40, 14, 72, 100], "bend": { "arms": [1, 1], "legs": [-1, -1] },
+      "base": { "torso": 178, "tilt": 0 },
+      "frames": [
+        { "at": 0, "hip": [80, 67], "feet": [[82, 109], [80, 109]], "toes": [90, 90], "hands": [[83, 65], [83, 66]] },
+        { "at": 0.2, "hip": [77, 70], "feet": [[82, 109], [55, 106]], "toes": [90, 60], "hands": [[80, 68], [80, 69]] },
+        { "at": 0.45, "hip": [74, 86], "feet": [[82, 109], [55, 106]], "toes": [90, 60], "hands": [[77, 84], [77, 85]] },
+        { "at": 0.55, "hip": [74, 86], "feet": [[82, 109], [55, 106]], "toes": [90, 60], "hands": [[77, 84], [77, 85]] },
+        { "at": 0.8, "hip": [77, 70], "feet": [[82, 109], [55, 106]], "toes": [90, 60], "hands": [[80, 68], [80, 69]] }
+      ] },
+    "pull-prone-y": { "view": "side", "prop": "bed", "box": [10, 62, 140, 52], "bend": { "arms": [-1, -1], "legs": [-1, -1] },
+      "base": { "hip": [70, 92], "tilt": 15, "feet": [[28, 93], [30, 93]], "toes": [-80, -80] },
+      "frames": [
+        { "at": 0, "torso": 90, "hands": [[124, 94], [125, 95]] },
+        { "at": 0.35, "torso": 92, "hands": [[123, 86], [124, 87]] },
+        { "at": 0.6, "torso": 92, "hands": [[123, 86], [124, 87]] }
+      ] },
+    "pull-ring-apart": { "view": "front", "prop": "ring", "box": [48, 14, 64, 100], "bend": { "arms": [1, -1], "legs": [1, -1] },
+      "base": { "hip": [80, 67], "torso": 180, "tilt": 0, "feet": [[75, 109], [85, 109]] },
+      "frames": [
+        { "at": 0, "armScale": 0.56, "hands": [[73, 54], [87, 54]] },
+        { "at": 0.45, "armScale": 0.66, "hands": [[63, 54], [97, 54]] },
+        { "at": 0.55, "armScale": 0.66, "hands": [[63, 54], [97, 54]] }
+      ] },
+    "pull-band-row-light": { "view": "side", "prop": "door", "band": { "at": [128, 47], "hands": [0, 1] }, "box": [60, 14, 82, 100], "bend": { "arms": [1, 1], "legs": [-1, -1] },
+      "base": { "hip": [92, 67], "torso": 180, "tilt": 0, "feet": [[96, 109], [88, 109]] },
+      "frames": [
+        { "at": 0, "hands": [[116, 46], [117, 47]] },
+        { "at": 0.45, "hands": [[100, 56], [101, 57]] },
+        { "at": 0.55, "hands": [[100, 56], [101, 57]] }
+      ] },
+    "pull-band-row": { "view": "side", "prop": "door", "band": { "at": [128, 47], "hands": [0, 1] }, "box": [48, 14, 94, 100], "bend": { "arms": [1, 1], "legs": [-1, -1] },
+      "base": { "hip": [80, 67], "torso": 180, "tilt": 0, "feet": [[84, 109], [76, 109]] },
+      "frames": [
+        { "at": 0, "hands": [[104, 46], [105, 47]] },
+        { "at": 0.45, "hands": [[88, 56], [89, 57]] },
+        { "at": 0.55, "hands": [[88, 56], [89, 57]] }
+      ] },
+    "pull-band-row-single": { "view": "side", "prop": "door", "band": { "at": [128, 47], "hands": [0] }, "box": [48, 14, 94, 100], "bend": { "arms": [1, 1], "legs": [-1, -1] },
+      "base": { "hip": [80, 67], "torso": 180, "tilt": 0, "feet": [[84, 109], [76, 109]] },
+      "frames": [
+        { "at": 0, "hands": [[104, 46], [83, 65]] },
+        { "at": 0.45, "hands": [[88, 56], [83, 65]] },
+        { "at": 0.55, "hands": [[88, 56], [83, 65]] }
+      ] },
+    "pull-row-pull-apart": { "view": "front", "prop": "none", "box": [38, 14, 84, 100], "bend": { "arms": [1, -1], "legs": [1, -1] },
+      "base": { "hip": [80, 67], "torso": 180, "tilt": 0, "feet": [[75, 109], [85, 109]] },
+      "frames": [
+        { "at": 0, "armScale": 0.5, "hands": [[76, 50], [84, 50]] },
+        { "at": 0.2, "armScale": 1, "hands": [[70, 58], [90, 58]] },
+        { "at": 0.4, "armScale": 0.5, "hands": [[76, 50], [84, 50]] },
+        { "at": 0.65, "armScale": 1, "hands": [[45, 40], [115, 40]] },
+        { "at": 0.75, "armScale": 1, "hands": [[45, 40], [115, 40]] }
+      ] },
+    "hinge-bridge": { "view": "side", "prop": "bed", "box": [10, 54, 140, 60], "bend": { "arms": [-1, -1], "legs": [-1, -1] },
+      "base": { "hands": [[77, 94], [79, 95]], "feet": [[100, 93], [102, 93]] },
+      "frames": [
+        { "at": 0, "hip": [78, 91], "torso": -90, "tilt": -10 },
+        { "at": 0.4, "hip": [76.3, 81.4], "torso": -70, "tilt": -31 },
+        { "at": 0.55, "hip": [76.3, 81.4], "torso": -70, "tilt": -31 }
+      ] },
+    "hinge-bridge-pause": { "view": "side", "prop": "bed", "box": [10, 54, 140, 60], "bend": { "arms": [-1, -1], "legs": [-1, -1] },
+      "base": { "hands": [[77, 94], [79, 95]], "feet": [[100, 93], [102, 93]] },
+      "frames": [
+        { "at": 0, "hip": [78, 91], "torso": -90, "tilt": -10 },
+        { "at": 0.2, "hip": [76.3, 81.4], "torso": -70, "tilt": -31 },
+        { "at": 0.7, "hip": [76.3, 81.4], "torso": -70, "tilt": -31 }
+      ] },
+    "hinge-bridge-single": { "view": "side", "prop": "bed", "box": [10, 40, 140, 74], "bend": { "arms": [-1, -1], "legs": [-1, -1] },
+      "base": { "hands": [[77, 94], [79, 95]] },
+      "frames": [
+        { "at": 0, "hip": [78, 91], "torso": -90, "tilt": -10, "feet": [[104.7, 57.2], [100, 93]], "toes": [142, 90] },
+        { "at": 0.4, "hip": [76.3, 81.4], "torso": -70, "tilt": -31, "feet": [[115.5, 63.6], [100, 93]], "toes": [115, 90] },
+        { "at": 0.55, "hip": [76.3, 81.4], "torso": -70, "tilt": -31, "feet": [[115.5, 63.6], [100, 93]], "toes": [115, 90] }
+      ] },
+    "hinge-good-morning": { "view": "side", "prop": "none", "band": { "at": [81, 110], "hands": [0, 1] }, "box": [50, 14, 72, 100], "bend": { "arms": [1, 1], "legs": [-1, -1] },
+      "base": { "feet": [[80, 109], [82, 109]] },
+      "frames": [
+        { "at": 0, "hip": [80, 67], "torso": 180, "tilt": 0, "hands": [[84, 41], [85, 42]] },
+        { "at": 0.45, "hip": [72, 69], "torso": 115, "tilt": 10, "hands": [[99, 59], [100, 60]] },
+        { "at": 0.55, "hip": [72, 69], "torso": 115, "tilt": 10, "hands": [[99, 59], [100, 60]] }
+      ] },
+    "core-wall-plank": { "view": "side", "prop": "wall", "cycle": 4, "box": [68, 14, 74, 100], "bend": { "arms": [1, 1], "legs": [-1, -1] },
+      "base": { "hands": [[127, 40], [127, 42]], "feet": [[82, 109], [84, 109]], "tilt": 8 },
+      "frames": [
+        { "at": 0, "hip": [92.1, 67.2], "torso": 166.4 },
+        { "at": 0.5, "hip": [92.3, 67.9], "torso": 166.0 }
+      ] },
+    "core-counter-plank": { "view": "side", "prop": "counter", "cycle": 4, "box": [50, 26, 106, 90], "bend": { "arms": [1, 1], "legs": [-1, -1] },
+      "base": { "hands": [[119, 64], [119, 65]], "feet": [[60, 109], [62, 109]], "tilt": 8 },
+      "frames": [
+        { "at": 0, "hip": [82.1, 73.6], "torso": 147.5 },
+        { "at": 0.5, "hip": [82.3, 74.2], "torso": 147.1 }
+      ] },
+    "core-dead-bug": { "view": "side", "prop": "bed", "cycle": 8, "box": [10, 50, 140, 64], "bend": { "arms": [-1, -1], "legs": [-1, -1] },
+      "base": { "hip": [78, 91], "torso": -90, "tilt": -10 },
+      "frames": [
+        { "at": 0, "hands": [[50, 63], [51, 63]], "feet": [[99, 69], [100, 69]], "toes": [180, 180] },
+        { "at": 0.25, "hands": [[22, 90], [51, 63]], "feet": [[99, 69], [120, 86]], "toes": [180, 120] },
+        { "at": 0.5, "hands": [[50, 63], [51, 63]], "feet": [[99, 69], [100, 69]], "toes": [180, 180] },
+        { "at": 0.75, "hands": [[50, 63], [23, 90]], "feet": [[120, 86], [100, 69]], "toes": [120, 180] }
+      ] },
+    "core-bird-dog": { "view": "side", "prop": "mat", "box": [14, 64, 120, 50], "bend": { "arms": [1, 1], "legs": [-1, -1] },
+      "base": { "hip": [64, 86], "torso": 102, "tilt": 0, "toes": [-90, -90] },
+      "frames": [
+        { "at": 0, "hands": [[92, 108], [94, 108]], "feet": [[43, 108], [45, 108]] },
+        { "at": 0.35, "hands": [[120, 78], [94, 108]], "feet": [[43, 108], [22, 84]] },
+        { "at": 0.6, "hands": [[120, 78], [94, 108]], "feet": [[43, 108], [22, 84]] }
+      ] },
+    "core-pallof": { "view": "front", "prop": "door", "band": { "at": [128, 48], "hands": [0, 1] }, "box": [48, 14, 94, 100], "bend": { "arms": [1, -1], "legs": [1, -1] },
+      "base": { "hip": [80, 67], "torso": 180, "tilt": 0, "feet": [[74, 109], [86, 109]] },
+      "frames": [
+        { "at": 0, "armScale": 1, "hands": [[79, 52], [81, 52]] },
+        { "at": 0.4, "armScale": 0.45, "hands": [[79, 48], [81, 48]] },
+        { "at": 0.6, "armScale": 0.45, "hands": [[79, 48], [81, 48]] }
+      ] },
+    "calves-counter": { "view": "side", "prop": "counter", "box": [70, 14, 86, 100], "bend": { "arms": [1, 1], "legs": [-1, -1] },
+      "base": { "torso": 172, "tilt": 0 },
+      "frames": [
+        { "at": 0, "hip": [104, 67], "feet": [[103, 109], [105, 109]], "toes": [90, 90], "hands": [[119, 64], [119, 65]] },
+        { "at": 0.4, "hip": [104, 62], "feet": [[103, 104], [105, 104]], "toes": [45, 45], "hands": [[118, 61], [118, 62]] },
+        { "at": 0.55, "hip": [104, 62], "feet": [[103, 104], [105, 104]], "toes": [45, 45], "hands": [[118, 61], [118, 62]] }
+      ] },
+    "calves-slow": { "view": "side", "prop": "counter", "box": [70, 14, 86, 100], "bend": { "arms": [1, 1], "legs": [-1, -1] },
+      "base": { "torso": 172, "tilt": 0 },
+      "frames": [
+        { "at": 0, "hip": [104, 67], "feet": [[103, 109], [105, 109]], "toes": [90, 90], "hands": [[119, 64], [119, 65]] },
+        { "at": 0.2, "hip": [104, 62], "feet": [[103, 104], [105, 104]], "toes": [45, 45], "hands": [[118, 61], [118, 62]] },
+        { "at": 0.4, "hip": [104, 62], "feet": [[103, 104], [105, 104]], "toes": [45, 45], "hands": [[118, 61], [118, 62]] }
+      ] },
+    "calves-single": { "view": "side", "prop": "counter", "box": [70, 14, 86, 100], "bend": { "arms": [1, 1], "legs": [-1, -1] },
+      "base": { "torso": 172, "tilt": 0 },
+      "frames": [
+        { "at": 0, "hip": [104, 67], "feet": [[94, 90], [105, 109]], "toes": [-20, 90], "hands": [[119, 64], [119, 65]] },
+        { "at": 0.4, "hip": [104, 62], "feet": [[94, 85], [105, 104]], "toes": [-20, 45], "hands": [[118, 61], [118, 62]] },
+        { "at": 0.55, "hip": [104, 62], "feet": [[94, 85], [105, 104]], "toes": [-20, 45], "hands": [[118, 61], [118, 62]] }
+      ] },
+    "cardio-march": { "view": "side", "prop": "none", "cycle": 1.2, "box": [48, 14, 64, 100], "bend": { "arms": [1, 1], "legs": [-1, -1] },
+      "base": { "hip": [80, 67], "torso": 180, "tilt": 0 },
+      "frames": [
+        { "at": 0, "hands": [[72, 64], [90, 62]], "feet": [[94, 98], [80, 109]] },
+        { "at": 0.25, "hands": [[80, 66], [80, 66]], "feet": [[80, 109], [81, 109]] },
+        { "at": 0.5, "hands": [[90, 62], [72, 64]], "feet": [[80, 109], [94, 98]] },
+        { "at": 0.75, "hands": [[80, 66], [80, 66]], "feet": [[80, 109], [81, 109]] }
+      ] },
+    "cardio-step-touch": { "view": "front", "prop": "none", "cycle": 2.4, "box": [44, 14, 72, 100], "bend": { "arms": [1, -1], "legs": [1, -1] },
+      "base": { "torso": 180, "tilt": 0 },
+      "frames": [
+        { "at": 0, "hip": [80, 67], "feet": [[76, 109], [84, 109]], "hands": [[69, 67], [91, 67]] },
+        { "at": 0.25, "hip": [90, 67], "feet": [[88, 106], [98, 109]], "hands": [[80, 58], [104, 60]] },
+        { "at": 0.5, "hip": [80, 67], "feet": [[76, 109], [84, 109]], "hands": [[69, 67], [91, 67]] },
+        { "at": 0.75, "hip": [70, 67], "feet": [[62, 109], [72, 106]], "hands": [[56, 60], [80, 58]] }
+      ] },
+    "cardio-jacks-low": { "view": "front", "prop": "none", "cycle": 2.4, "box": [40, 6, 80, 108], "bend": { "arms": [-1, 1], "legs": [1, -1] },
+      "base": { "torso": 180, "tilt": 0 },
+      "frames": [
+        { "at": 0, "hip": [80, 67], "feet": [[77, 109], [83, 109]], "hands": [[69, 67], [91, 67]] },
+        { "at": 0.25, "hip": [86, 67], "feet": [[79, 109], [99, 109]], "hands": [[70, 14], [102, 14]] },
+        { "at": 0.5, "hip": [80, 67], "feet": [[77, 109], [83, 109]], "hands": [[69, 67], [91, 67]] },
+        { "at": 0.75, "hip": [74, 67], "feet": [[61, 109], [81, 109]], "hands": [[58, 14], [90, 14]] }
+      ] },
+    "cooldown-march": { "view": "side", "prop": "none", "cycle": 1.8, "box": [48, 14, 64, 100], "bend": { "arms": [1, 1], "legs": [-1, -1] },
+      "base": { "hip": [80, 67], "torso": 180, "tilt": 0 },
+      "frames": [
+        { "at": 0, "hands": [[76, 66], [85, 65]], "feet": [[89, 102], [80, 109]] },
+        { "at": 0.25, "hands": [[80, 67], [80, 67]], "feet": [[80, 109], [81, 109]] },
+        { "at": 0.5, "hands": [[85, 65], [76, 66]], "feet": [[80, 109], [89, 102]] },
+        { "at": 0.75, "hands": [[80, 67], [80, 67]], "feet": [[80, 109], [81, 109]] }
+      ] }
+  }
+}
