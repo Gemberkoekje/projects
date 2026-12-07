@@ -36,17 +36,19 @@ public sealed record PlanExercise
     /// <summary>An exercise of the library with a target.</summary>
     /// <param name="exercise">The exercise.</param>
     /// <param name="target">The target.</param>
+    /// <param name="gear">The user's equipment: with a mat, lying down happens on it (D46).</param>
     /// <returns>What the phone needs of it.</returns>
-    public static PlanExercise Of(Exercise exercise, int target)
+    public static PlanExercise Of(Exercise exercise, int target, Gear gear)
     {
         ArgumentNullException.ThrowIfNull(exercise);
+        ArgumentNullException.ThrowIfNull(gear);
 
         return new PlanExercise
         {
             Id = exercise.Id,
             Name = exercise.Name,
             How = exercise.How,
-            Where = exercise.Where,
+            Where = gear.Mat && exercise.WhereOnMat.Length > 0 ? exercise.WhereOnMat : exercise.Where,
             Metric = exercise.Metric,
             Target = target,
             PerSide = exercise.PerSide,

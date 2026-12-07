@@ -1,7 +1,7 @@
 # GemberFit: repo conventions
 
 A personal Android app plus a .NET backend on gembernodes that suggests a daily session from Health
-Connect data. Read [PLAN.md](PLAN.md) first (decisions D1–D45 and the slices), then
+Connect data. Read [PLAN.md](PLAN.md) first (decisions D1–D46 and the slices), then
 [NOTES.md](NOTES.md) for where the last phase stopped. [DEPLOY.md](DEPLOY.md) covers the cluster;
 [docs/design/](docs/design/) is the original design package (PLAN.md wins where they differ).
 
@@ -39,6 +39,8 @@ dotnet test GemberFit.slnx
   ones, never rename.
 - The exercise library is `GemberFit.core/Planning/exercises.json`, embedded in the assembly. Session
   logs refer to its ids, so an id never changes; `ExerciseLibrary_specs` checks the rules.
+- A band, a door anchor and a mat are `Gear` the user switches on (D46). Every ladder keeps a rung
+  that needs none of them, and the planner skips rungs whose gear is off.
 
 ## App (`android/`)
 

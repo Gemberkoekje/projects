@@ -53,12 +53,12 @@ internal static class SessionBuilder
         }
     }
 
-    /// <summary>The ladder's current rung, or the one below it on the third day in a row (D38).</summary>
+    /// <summary>The ladder's current rung, or the one below it on the third day in a row (D38), with the user's equipment (D46).</summary>
     private static Exercise ExerciseFor(PlanDay day, Pattern pattern)
     {
-        var current = day.Library.StartOf(pattern);
+        var current = day.Library.StartOf(pattern, day.Gear);
         var repeated = Enumerable.Range(1, day.Settings.RepeatDays).All(back => day.PlayedOn(current.Id, day.Today.AddDays(-back)));
-        return repeated ? day.Library.Easier(current) : current;
+        return repeated ? day.Library.Easier(current, day.Gear) : current;
     }
 
     private static PlanItem Item(PlanDay day, Exercise exercise, int target)
@@ -66,15 +66,15 @@ internal static class SessionBuilder
         var easier = Easier(day, exercise, target);
         return new PlanItem
         {
-            Exercise = PlanExercise.Of(exercise, target),
-            Easier = PlanExercise.Of(easier.Exercise, easier.Target),
+            Exercise = PlanExercise.Of(exercise, target, day.Gear),
+            Easier = PlanExercise.Of(easier.Exercise, easier.Target, day.Gear),
         };
     }
 
     /// <summary>The rung below with its own target, or at the bottom the same exercise at 60% of the target (D38).</summary>
     private static (Exercise Exercise, int Target) Easier(PlanDay day, Exercise exercise, int target)
     {
-        var below = day.Library.Easier(exercise);
+        var below = day.Library.Easier(exercise, day.Gear);
         return below.Id == exercise.Id
             ? (exercise, Math.Max(1, (int)Math.Round(target * day.Settings.LighterShare, MidpointRounding.AwayFromZero)))
             : (below, Targets.For(below, day));
@@ -85,8 +85,8 @@ internal static class SessionBuilder
         var settings = day.Settings;
         var goal = minutes * 60;
         var elapsed = settings.WarmUpSeconds + settings.CoolDownSeconds;
-        var warmUp = PlanExercise.Of(day.Library.StartOf(Pattern.Cardio), settings.WarmUpSeconds);
-        var coolDown = PlanExercise.Of(day.Library.StartOf(Pattern.CoolDown), settings.CoolDownSeconds);
+        var warmUp = PlanExercise.Of(day.Library.StartOf(Pattern.Cardio, day.Gear), settings.WarmUpSeconds, day.Gear);
+        var coolDown = PlanExercise.Of(day.Library.StartOf(Pattern.CoolDown, day.Gear), settings.CoolDownSeconds, day.Gear);
         var steps = new List<PlanStep> { new PlanStep { Kind = PlanStepKind.WarmUp, Seconds = settings.WarmUpSeconds, ExerciseId = warmUp.Id } };
         var sets = new int[items.Length];
         var round = 1;

@@ -52,7 +52,7 @@ public sealed class SessionBuilder_specs
             (PlanStepKind.Rest, 30),
             (PlanStepKind.Set, 34),
             (PlanStepKind.Rest, 30),
-            (PlanStepKind.Set, 40),
+            (PlanStepKind.Set, 34),
             (PlanStepKind.Rest, 30),
             (PlanStepKind.Set, 34),
             (PlanStepKind.Rest, 30),

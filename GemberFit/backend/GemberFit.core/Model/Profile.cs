@@ -1,6 +1,6 @@
 namespace GemberFit.core.Model;
 
-/// <summary>What Instellingen knows about the user, sent by the app (PLAN.md D30).</summary>
+/// <summary>What Instellingen knows about the user, sent by the app (PLAN.md D30, D46).</summary>
 public sealed record Profile
 {
     /// <summary>The youngest age the app accepts.</summary>
@@ -29,6 +29,15 @@ public sealed record Profile
 
     /// <summary>Strength sessions per week.</summary>
     public int StrengthPerWeek { get; init; }
+
+    /// <summary>True when the user has a resistance band (D46).</summary>
+    public bool HasBand { get; init; }
+
+    /// <summary>True when the user has a door anchor for the band (D46).</summary>
+    public bool HasDoorAnchor { get; init; }
+
+    /// <summary>True when the user has an exercise mat (D46).</summary>
+    public bool HasMat { get; init; }
 
     /// <summary>Checks the values against the ranges the app offers.</summary>
     /// <returns>OK, or what is out of range.</returns>

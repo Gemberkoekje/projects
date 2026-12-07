@@ -76,19 +76,36 @@ public sealed class ExerciseLibrary
     public IReadOnlyList<Exercise> Ladder(Pattern pattern)
         => All.Where(exercise => exercise.Pattern == pattern).OrderBy(exercise => exercise.Level).ToArray();
 
-    /// <summary>The rung a ladder starts at (D39).</summary>
+    /// <summary>
+    /// The rung a ladder starts at (D39) with the user's equipment (D46): the rung marked
+    /// <see cref="Exercise.Start"/>, or when that needs equipment the user lacks, the nearest rung
+    /// below it they can do, else the nearest above it.
+    /// </summary>
     /// <param name="pattern">The ladder.</param>
-    /// <returns>The exercise marked <see cref="Exercise.Start"/>.</returns>
-    public Exercise StartOf(Pattern pattern) => Ladder(pattern).First(exercise => exercise.Start);
+    /// <param name="gear">The user's equipment.</param>
+    /// <returns>The exercise; every ladder has a rung that needs no equipment (checked by <see cref="Validate"/>).</returns>
+    public Exercise StartOf(Pattern pattern, Gear gear)
+    {
+        ArgumentNullException.ThrowIfNull(gear);
 
-    /// <summary>The easier version of an exercise: one rung down (D38).</summary>
+        var ladder = Ladder(pattern);
+        var start = ladder.First(exercise => exercise.Start);
+        return gear.Has(start.Equipment)
+            ? start
+            : ladder.LastOrDefault(rung => rung.Level < start.Level && gear.Has(rung.Equipment))
+              ?? ladder.First(rung => rung.Level > start.Level && gear.Has(rung.Equipment));
+    }
+
+    /// <summary>The easier version of an exercise: the nearest rung down that the user can do (D38, D46).</summary>
     /// <param name="exercise">An exercise of this library.</param>
-    /// <returns>The rung below, or the exercise itself at the bottom of its ladder.</returns>
-    public Exercise Easier(Exercise exercise)
+    /// <param name="gear">The user's equipment.</param>
+    /// <returns>That rung, or the exercise itself when there is none below it.</returns>
+    public Exercise Easier(Exercise exercise, Gear gear)
     {
         ArgumentNullException.ThrowIfNull(exercise);
+        ArgumentNullException.ThrowIfNull(gear);
 
-        return Ladder(exercise.Pattern).LastOrDefault(rung => rung.Level < exercise.Level) ?? exercise;
+        return Ladder(exercise.Pattern).LastOrDefault(rung => rung.Level < exercise.Level && gear.Has(rung.Equipment)) ?? exercise;
     }
 
     /// <summary>Checks the rules of the brief and of D38/D39.</summary>
@@ -144,6 +161,19 @@ public sealed class ExerciseLibrary
                 $"'{id}' has {exercise.SecondsPerRep} seconds per repetition; that is 0 for seconds and at least 1 for repetitions.",
                 nameof(Exercise.SecondsPerRep));
         }
+
+        var lying = exercise.Position == Position.Bed;
+        if (lying == string.IsNullOrWhiteSpace(exercise.WhereOnMat))
+        {
+            yield return ValidationMessage.Error(
+                lying ? $"'{id}' is done lying down, so it needs a place on the mat." : $"'{id}' is not done lying down, so it has no place on the mat.",
+                nameof(Exercise.WhereOnMat));
+        }
+
+        if ((exercise.Position == Position.Floor) != (exercise.Equipment == Equipment.Mat))
+        {
+            yield return ValidationMessage.Error($"'{id}': the floor and the mat go together (D46).", nameof(Exercise.Position));
+        }
     }
 
     private IEnumerable<IValidationMessage> CheckLadder(Pattern pattern)
@@ -164,6 +194,11 @@ public sealed class ExerciseLibrary
         if (starts != 1)
         {
             yield return ValidationMessage.Error($"The {pattern} ladder has {starts} starting rungs instead of one.", nameof(Exercise.Start));
+        }
+
+        if (ladder.All(exercise => Gear.IsSwitchable(exercise.Equipment)))
+        {
+            yield return ValidationMessage.Error($"Every rung of the {pattern} ladder needs equipment; one needs none (D46).", nameof(Exercise.Equipment));
         }
     }
 

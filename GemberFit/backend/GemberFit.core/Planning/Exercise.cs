@@ -15,6 +15,12 @@ public sealed record Exercise
     /// <summary>The Dutch label of where it is done, such as <c>Op bed</c>.</summary>
     public string Where { get; init; } = string.Empty;
 
+    /// <summary>
+    /// The label when it is done on the mat, such as <c>Op de mat</c>: set for an exercise lying down
+    /// (<see cref="Position.Bed"/>), which moves to the mat when the user has one (D46). Empty otherwise.
+    /// </summary>
+    public string WhereOnMat { get; init; } = string.Empty;
+
     /// <summary>The ladder it is on.</summary>
     public Pattern Pattern { get; init; }
 

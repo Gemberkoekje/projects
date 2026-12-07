@@ -10,6 +10,7 @@ public sealed class PlanCommands_specs
     private readonly InMemoryPlanStore plans = new InMemoryPlanStore();
     private readonly InMemoryEventStore events = new InMemoryEventStore();
     private readonly InMemoryDailyMetricsStore metrics = new InMemoryDailyMetricsStore();
+    private readonly InMemoryProfileStore profiles = new InMemoryProfileStore();
 
     [Test]
     public async Task making_the_plan_stores_today_s_first_version()
@@ -21,6 +22,17 @@ public sealed class PlanCommands_specs
         plan.IsValid.Should().BeTrue();
         plan.Value.Should().BeEquivalentTo(new { Date = Monday, Version = 1, Readiness = 80 });
         (await plans.GetAsync(Monday)).Value.Should().BeSameAs(plan.Value);
+    }
+
+    [Test]
+    public async Task the_plan_uses_the_equipment_in_the_profile()
+    {
+        await profiles.SaveAsync(new Profile { Age = 40, HasBand = true, HasDoorAnchor = true, HasMat = true });
+
+        var plan = await AtNoon(() => NewMakePlan().HandleAsync(MakePlan.OnRequest));
+
+        plan.Value.Session.Items.Select(item => item.Exercise.Id).Should().Contain("pull-band-row-light");
+        plan.Value.Session.Items.Single(item => item.Exercise.Id == "hinge-bridge").Exercise.Where.Should().Be("Op de mat");
     }
 
     [Test]
@@ -145,7 +157,7 @@ public sealed class PlanCommands_specs
     }
 
     private MakePlanHandler NewMakePlan()
-        => new MakePlanHandler(plans, events, metrics, Library, Numbers, Settings, NullLogger<MakePlanHandler>.Instance);
+        => new MakePlanHandler(plans, events, metrics, profiles, Library, Numbers, Settings, NullLogger<MakePlanHandler>.Instance);
 
     private SaveEventsHandler NewSaveEvents() => new SaveEventsHandler(events, NewMakePlan(), NullLogger<SaveEventsHandler>.Instance);
 

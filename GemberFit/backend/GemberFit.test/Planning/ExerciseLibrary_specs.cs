@@ -13,44 +13,88 @@ public sealed class ExerciseLibrary_specs
     [Test]
     public void it_has_the_brief_s_seven_ladders_and_a_cool_down()
     {
-        Library.Ladder(Pattern.Push).Should().HaveCount(4);
+        Library.Ladder(Pattern.Push).Should().HaveCount(5);
         Library.Ladder(Pattern.Legs).Should().HaveCount(5);
         Library.Ladder(Pattern.Hinge).Should().HaveCount(4);
-        Library.Ladder(Pattern.Pull).Should().HaveCount(4);
-        Library.Ladder(Pattern.Core).Should().HaveCount(4);
+        Library.Ladder(Pattern.Pull).Should().HaveCount(5);
+        Library.Ladder(Pattern.Core).Should().HaveCount(5);
         Library.Ladder(Pattern.Calves).Should().HaveCount(3);
         Library.Ladder(Pattern.Cardio).Should().HaveCount(3);
         Library.Ladder(Pattern.CoolDown).Should().ContainSingle();
     }
 
     [Test]
-    public void every_ladder_starts_at_the_bottom()
+    public void with_all_equipment_every_ladder_starts_at_the_bottom_but_pull_at_the_band()
     {
-        foreach (var pattern in Enum.GetValues<Pattern>().Where(pattern => pattern != Pattern.None))
+        foreach (var pattern in Enum.GetValues<Pattern>().Where(pattern => pattern is not Pattern.None and not Pattern.Pull))
         {
-            Library.StartOf(pattern).Level.Should().Be(1, $"the {pattern} ladder starts at the bottom (D39)");
+            Library.StartOf(pattern, Gear.All).Level.Should().Be(1, $"the {pattern} ladder starts at the bottom (D39)");
         }
+
+        Library.StartOf(Pattern.Pull, Gear.All).Id.Should().Be("pull-band-row-light", "the rung below stands in for the band (D46)");
     }
 
     [Test]
-    public void nothing_is_done_on_the_floor()
+    public void without_equipment_every_ladder_starts_at_a_rung_that_needs_none()
+    {
+        foreach (var pattern in Enum.GetValues<Pattern>().Where(pattern => pattern != Pattern.None))
+        {
+            Gear.IsSwitchable(Library.StartOf(pattern, Gear.Nothing).Equipment).Should().BeFalse($"the {pattern} ladder needs nothing to start");
+        }
+
+        Library.StartOf(Pattern.Pull, Gear.Nothing).Id.Should().Be("pull-prone-y");
+    }
+
+    [Test]
+    public void a_band_without_a_door_anchor_is_not_enough_to_row()
+    {
+        Library.StartOf(Pattern.Pull, Gear.Nothing with { Band = true }).Id.Should().Be("pull-prone-y");
+        Library.StartOf(Pattern.Pull, Gear.Nothing with { Band = true, DoorAnchor = true }).Id.Should().Be("pull-band-row-light");
+    }
+
+    [Test]
+    public void a_start_that_needs_equipment_falls_back_to_the_nearest_rung_below_that_does_not()
+    {
+        PlanFixtures.StartingAt("core-bird-dog").StartOf(Pattern.Core, Gear.Nothing).Id.Should().Be("core-dead-bug");
+        PlanFixtures.StartingAt("pull-band-row").StartOf(Pattern.Pull, Gear.Nothing).Id.Should().Be("pull-prone-y");
+        PlanFixtures.StartingAt("core-bird-dog").StartOf(Pattern.Core, Gear.Nothing with { Mat = true }).Id.Should().Be("core-bird-dog");
+    }
+
+    [Test]
+    public void the_floor_is_only_used_on_a_mat()
     {
         Library.All.Should().NotContain(exercise => exercise.Position == Position.None);
-        Library.All.Select(exercise => exercise.Position).Distinct().Should().BeSubsetOf([Position.Standing, Position.Chair, Position.Bed]);
+        Library.All.Select(exercise => exercise.Position).Distinct().Should().BeSubsetOf([Position.Standing, Position.Chair, Position.Bed, Position.Floor]);
+        Library.All.Where(exercise => exercise.Position == Position.Floor).Should().OnlyContain(exercise => exercise.Equipment == Equipment.Mat);
+    }
+
+    [Test]
+    public void every_exercise_lying_down_has_a_place_on_the_mat()
+    {
+        Library.All.Where(exercise => exercise.Position == Position.Bed).Should().OnlyContain(exercise => exercise.WhereOnMat == "Op de mat");
     }
 
     [Test]
     public void the_easier_version_is_one_rung_down()
     {
         Library.TryGet("push-table", out var table).Should().BeTrue();
-        Library.Easier(table).Id.Should().Be("push-counter");
+        Library.Easier(table, Gear.Nothing).Id.Should().Be("push-counter");
+    }
+
+    [Test]
+    public void the_easier_version_skips_a_rung_the_user_lacks_the_equipment_for()
+    {
+        Library.TryGet("core-pallof", out var pallof).Should().BeTrue();
+
+        Library.Easier(pallof, Gear.All).Id.Should().Be("core-bird-dog");
+        Library.Easier(pallof, Gear.Nothing).Id.Should().Be("core-dead-bug");
     }
 
     [Test]
     public void at_the_bottom_the_easier_version_is_the_exercise_itself()
     {
         Library.TryGet("core-wall-plank", out var plank).Should().BeTrue();
-        Library.Easier(plank).Should().BeSameAs(plank);
+        Library.Easier(plank, Gear.All).Should().BeSameAs(plank);
     }
 
     [Test]
@@ -65,7 +109,7 @@ public sealed class ExerciseLibrary_specs
         var json = """
             { "exercises": [
               { "id": "Push Wall", "name": "", "how": "x", "where": "x", "pattern": "push", "level": 2, "start": false,
-                "metric": "seconds", "min": 5, "max": 3, "secondsPerRep": 3, "perSide": false, "position": "standing", "equipment": "wall" }
+                "metric": "seconds", "min": 5, "max": 3, "secondsPerRep": 3, "perSide": false, "position": "bed", "equipment": "band" }
             ] }
             """;
 
@@ -76,8 +120,24 @@ public sealed class ExerciseLibrary_specs
             .And.Contain(message => message.Contains("needs a name", StringComparison.Ordinal))
             .And.Contain(message => message.Contains("1 ≤ min ≤ max", StringComparison.Ordinal))
             .And.Contain(message => message.Contains("seconds per repetition", StringComparison.Ordinal))
+            .And.Contain(message => message.Contains("place on the mat", StringComparison.Ordinal))
             .And.Contain(message => message.Contains("levels are not 1 to 1", StringComparison.Ordinal))
+            .And.Contain(message => message.Contains("Push ladder needs equipment", StringComparison.Ordinal))
             .And.Contain(message => message.Contains("no Legs ladder", StringComparison.Ordinal));
+    }
+
+    [Test]
+    public void the_floor_without_a_mat_is_refused()
+    {
+        var json = """
+            { "exercises": [
+              { "id": "push-floor", "name": "x", "how": "x", "where": "x", "pattern": "push", "level": 1, "start": true,
+                "metric": "reps", "min": 5, "max": 8, "secondsPerRep": 3, "perSide": false, "position": "floor", "equipment": "nothing" }
+            ] }
+            """;
+
+        ExerciseLibrary.Parse(json).Errors.Select(error => error.Message)
+            .Should().Contain(message => message.Contains("the floor and the mat go together", StringComparison.Ordinal));
     }
 
     [Test]
