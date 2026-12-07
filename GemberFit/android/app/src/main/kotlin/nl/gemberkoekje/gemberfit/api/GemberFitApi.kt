@@ -51,6 +51,10 @@ class GemberFitApi(
     suspend fun plan(): ApiResult<PlanDto> =
         call(Request.Builder().url(url("api/plan")).get(), PlanDto.serializer())
 
+    /** The whole library for Oefeningen (D51), with the user's equipment and current rungs. */
+    suspend fun exercises(): ApiResult<ExerciseListDto> =
+        call(Request.Builder().url(url("api/exercises")).get(), ExerciseListDto.serializer())
+
     /** Sends queued events (D43); a 200 means they are stored and may leave the queue. */
     suspend fun postEvents(request: EventsRequest): ApiResult<EventsReceipt> {
         val body = ApiJson.encodeToString(EventsRequest.serializer(), request).toRequestBody(JsonType)

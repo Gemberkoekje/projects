@@ -57,6 +57,9 @@ object Gf {
     /** The › after a row that opens something (`.chev`). */
     val Chevron = Color(0xFF5C636A)
 
+    /** The border of the "In je training" chip (`.chip.in`). */
+    val ChipIn = Color(0xFF2B5A52)
+
     /** The `.dim` behind the pause sheet: #0B0C0E at 78%. */
     val Dim = Color(0xC70B0C0E)
     val White = Color(0xFFFFFFFF)
@@ -121,6 +124,12 @@ object GfText {
     val RestTitle = TextStyle(fontFamily = SpaceGrotesk, fontWeight = FontWeight.SemiBold, fontSize = 20.sp, color = Gf.CalmText)
     val RestClock = TextStyle(fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = 56.sp, lineHeight = 56.sp, color = Gf.Ok)
     val Back = TextStyle(fontFamily = Inter, fontSize = 14.sp, color = Gf.Muted)
+
+    // Oefeningen (mock/oefeningen.html states 6 and 7).
+    val Group = TextStyle(fontFamily = SpaceGrotesk, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, color = Gf.Text)
+    val LibraryName = TextStyle(fontFamily = Inter, fontSize = 14.sp, lineHeight = 18.2.sp, color = Gf.Text)
+    val LibraryWhere = TextStyle(fontFamily = Inter, fontSize = 12.sp, lineHeight = 15.6.sp, color = Gf.Muted)
+    val Chip = TextStyle(fontFamily = Inter, fontSize = 12.sp)
 
     // The stop screen (TooMuch).
     val StopTitle = TextStyle(fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = 28.sp, lineHeight = 32.2.sp, color = Gf.Text)

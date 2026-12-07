@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import nl.gemberkoekje.gemberfit.ui.exercises.ExercisesScreen
 import nl.gemberkoekje.gemberfit.ui.player.PlayerScreen
 import nl.gemberkoekje.gemberfit.ui.player.PlayerViewModel
 import nl.gemberkoekje.gemberfit.ui.settings.SettingsScreen
@@ -41,7 +42,7 @@ import nl.gemberkoekje.gemberfit.ui.theme.Gf
 import nl.gemberkoekje.gemberfit.ui.theme.GfText
 import nl.gemberkoekje.gemberfit.ui.today.TodayScreen
 
-/** The four tabs of the mockups. Voortgang and Oefeningen get their screens in a later slice. */
+/** The four tabs of the mockups. Voortgang gets its screen in a later slice. */
 enum class Tab(val label: String, val path: String) {
     Today("Vandaag", "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"),
     Progress("Voortgang", "M3 20h18M6 16l4-5 4 3 5-7"),
@@ -71,8 +72,9 @@ fun AppScreen(settings: SettingsViewModel = viewModel(), player: PlayerViewModel
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (tab) {
                 Tab.Today -> TodayScreen(onStart = player::start)
+                Tab.Exercises -> ExercisesScreen()
                 Tab.Settings -> SettingsScreen(settings)
-                else -> Placeholder(tab)
+                Tab.Progress -> Placeholder(tab)
             }
         }
     }

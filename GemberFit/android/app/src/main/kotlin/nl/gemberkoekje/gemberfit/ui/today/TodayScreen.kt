@@ -73,7 +73,7 @@ fun TodayScreen(onStart: (PlanDto, SessionVariant) -> Unit, vm: TodayViewModel =
     val shown = explained
     if (shown != null) {
         BackHandler { explained = null }
-        ExplanationScreen(shown, back = "Vandaag") { explained = null }
+        ExplanationScreen(shown, back = "Vandaag", onBack = { explained = null })
         return
     }
     val open: (Explained) -> Unit = { explained = it }

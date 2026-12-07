@@ -52,6 +52,30 @@ data class EventRow(
     val sentAt: Long,
 )
 
+/** The exercise library the backend last sent (D51), one row, so Oefeningen works offline. */
+@Entity(tableName = "library")
+data class LibraryRow(
+    /** Always [LibraryRow.ONLY]. */
+    @PrimaryKey val id: Int,
+    /** The list as [nl.gemberkoekje.gemberfit.api.ExerciseListDto] JSON. */
+    val json: String,
+    /** Epoch milliseconds. */
+    val fetchedAt: Long,
+) {
+    companion object {
+        const val ONLY = 1
+    }
+}
+
+@Dao
+interface LibraryDao {
+    @Query("SELECT * FROM library WHERE id = 1")
+    fun library(): Flow<LibraryRow?>
+
+    @Upsert
+    suspend fun save(row: LibraryRow)
+}
+
 @Dao
 interface EventDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -97,19 +121,22 @@ interface PlanDao {
 }
 
 /**
- * The app's Room database (D43). Version 1 held the cached plan; version 2 adds the event queue. Each
- * version's schema is in `app/schemas/`, and a new one migrates from the last: never destructively,
- * because the queue may hold sessions the backend hasn't got yet.
+ * The app's Room database (D43). Version 1 held the cached plan; version 2 adds the event queue, and
+ * version 3 the exercise library (D51). Each version's schema is in `app/schemas/`, and a new one
+ * migrates from the last: never destructively, because the queue may hold sessions the backend
+ * hasn't got yet.
  */
 @Database(
-    entities = [PlanRow::class, DayChoiceRow::class, EventRow::class],
-    version = 2,
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    entities = [PlanRow::class, DayChoiceRow::class, EventRow::class, LibraryRow::class],
+    version = 3,
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
 )
 abstract class GemberFitDatabase : RoomDatabase() {
     abstract fun plans(): PlanDao
 
     abstract fun events(): EventDao
+
+    abstract fun library(): LibraryDao
 
     companion object {
         fun open(context: Context): GemberFitDatabase =

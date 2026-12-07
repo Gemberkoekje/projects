@@ -206,9 +206,12 @@ private fun CloseButton(onClick: () -> Unit) {
     }
 }
 
-/** The explanation as a screen of its own, with back (the mock's state 7, without the ladder). */
+/**
+ * The explanation as a screen of its own, with back (the mock's state 7). [details] goes under the
+ * name: Oefeningen puts the rung there.
+ */
 @Composable
-fun ExplanationScreen(shown: Explained, back: String, onBack: () -> Unit) {
+fun ExplanationScreen(shown: Explained, back: String, onBack: () -> Unit, details: @Composable () -> Unit = {}) {
     val exercise = shown.exercise
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 16.dp),
@@ -224,6 +227,7 @@ fun ExplanationScreen(shown: Explained, back: String, onBack: () -> Unit) {
         }
         if (exercise.where.isNotEmpty()) Text(exercise.where.uppercase(), style = GfText.Where)
         Text(exercise.name, style = GfText.Heading, modifier = Modifier.semantics { heading() })
+        details()
         if (hasFigure(exercise)) {
             Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Gf.Card).padding(12.dp)) {
                 ExerciseFigure(exercise, shown.ink, Modifier.fillMaxWidth().height(200.dp))
