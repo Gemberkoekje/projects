@@ -11,13 +11,14 @@ mkdir -p "$here/dist"
 out="$here/dist/geneaducatie-site-$mode.zip"
 tmp=$(mktemp -d)
 mkdir "$tmp/site"
-(cd "$here" && tar --exclude=./data --exclude=./dist --exclude=inc/config.php --exclude='*.md' --exclude='*.sh' --exclude=./.gitignore -cf - .) | tar -xf - -C "$tmp/site"
-rm -rf "$tmp/site/inc/config.php" "$tmp/site/data" "$tmp/site/dist"   # tar --exclude is not reliable on every tar
-test_flag=true
-[ "$mode" = echt ] && test_flag=false
-secret=$(php -r 'echo bin2hex(random_bytes(32));')
-sed -e "s/'test' => true/'test' => $test_flag/" -e "s/'secret' => ''/'secret' => '$secret'/" \
-    "$here/inc/config.example.php" > "$tmp/site/inc/config.php"
+(cd "$here" && tar --exclude=./data --exclude=./dist --exclude=./inc/config.php --exclude='*.md' --exclude='*.sh' --exclude=./.gitignore -cf - .) | tar -xf - -C "$tmp/site"
+if [ "$mode" != update ]; then
+    test_flag=true
+    [ "$mode" = echt ] && test_flag=false
+    secret=$(php -r 'echo bin2hex(random_bytes(32));')
+    sed -e "s/'test' => true/'test' => $test_flag/" -e "s/'secret' => ''/'secret' => '$secret'/" \
+        "$here/inc/config.example.php" > "$tmp/site/inc/config.php"
+fi
 rm -f "$out"
 (cd "$tmp/site" && php -r '
     $zip = new ZipArchive();
