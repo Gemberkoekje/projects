@@ -22,6 +22,9 @@ public sealed class Api_specs
     /// </summary>
     private static readonly string EveryKind = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "samples", "ingest.json"));
 
+    /// <summary>A completed and a stopped session and a "Ik voel me weer goed": the example in samples/events.json.</summary>
+    private static readonly string SampleEvents = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "samples", "events.json"));
+
     [Test]
     public async Task healthz_answers_without_a_token()
     {
@@ -237,6 +240,84 @@ public sealed class Api_specs
         api.Metrics.Rows.Should().NotBeEmpty();
     }
 
+    [Test]
+    public async Task the_plan_endpoints_need_the_device_token()
+    {
+        using var api = new ApiFactory();
+        using var client = api.CreateClient();
+
+        using var plan = await client.GetAsync(new Uri("/api/plan", UriKind.Relative));
+        using var events = await PostEventsAsync(client, SampleEvents);
+
+        plan.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        events.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        api.Events.Saves.Should().Be(0);
+    }
+
+    [Test]
+    public async Task the_plan_is_made_when_the_phone_asks_for_it()
+    {
+        using var api = new ApiFactory();
+        using var client = Authorized(api);
+
+        using var response = await client.GetAsync(new Uri("/api/plan", UriKind.Relative));
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        using var plan = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var root = plan.RootElement;
+        root.GetProperty("version").GetInt32().Should().Be(1);
+        root.GetProperty("kind").GetString().Should().Be("indoor");
+        root.GetProperty("headline").GetString().Should().Be("Gewone training");
+        root.GetProperty("reasons")[0].GetProperty("tone").GetString().Should().Be("note");
+        var session = root.GetProperty("session");
+        session.GetProperty("minutes").GetInt32().Should().Be(10);
+        session.GetProperty("warmUp").GetProperty("name").GetString().Should().Be("Marcheren op de plaats");
+        session.GetProperty("items")[0].GetProperty("exercise").GetProperty("metric").GetString().Should().Be("reps");
+        session.GetProperty("steps")[0].GetProperty("kind").GetString().Should().Be("warmUp");
+        root.GetProperty("lighter").GetProperty("variant").GetString().Should().Be("lighter");
+    }
+
+    [Test]
+    public async Task events_are_stored_as_sent_and_a_resend_changes_nothing()
+    {
+        using var api = new ApiFactory();
+        using var client = Authorized(api);
+
+        using var first = await PostEventsAsync(client, SampleEvents);
+        using var second = await PostEventsAsync(client, SampleEvents);
+
+        first.StatusCode.Should().Be(HttpStatusCode.OK);
+        second.StatusCode.Should().Be(HttpStatusCode.OK);
+        using var receipt = JsonDocument.Parse(await second.Content.ReadAsStringAsync());
+        receipt.RootElement.GetProperty("sessions").GetInt32().Should().Be(2);
+        receipt.RootElement.GetProperty("feelFines").GetInt32().Should().Be(1);
+        receipt.RootElement.GetProperty("planVersion").GetInt32().Should().BePositive();
+
+        var stored = api.Events.Events;
+        stored.Sessions.Should().HaveCount(2);
+        stored.FeelFines.Should().ContainSingle();
+        var completed = stored.Sessions[0];
+        completed.Variant.Should().Be(SessionVariant.Proposal);
+        completed.StartedAt.Offset.Should().Be(TimeSpan.FromHours(1));
+        completed.Exercises.Single(exercise => exercise.ExerciseId == "core-wall-plank").Sets.Single().Should().Be(
+            new SetLog { ExerciseId = "core-wall-plank", Target = 12, Done = 12 });
+        completed.ReceivedOn.Should().NotBe(default);
+        stored.Sessions[1].Stop.Should().Be(new SessionStop { Reason = StopReason.Breath, AtSecond = 250, ExerciseId = "legs-sit-stand-hands" });
+    }
+
+    [Test]
+    public async Task an_invalid_event_gets_a_400_and_nothing_is_stored()
+    {
+        using var api = new ApiFactory();
+        using var client = Authorized(api);
+
+        using var response = await PostEventsAsync(client, """{ "feelFines": [ { "id": "fine-1" } ] }""");
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await response.Content.ReadAsStringAsync()).Should().Contain("time it was tapped");
+        api.Events.Saves.Should().Be(0);
+    }
+
     private static HttpClient Authorized(ApiFactory api)
     {
         var client = api.CreateClient();
@@ -248,6 +329,12 @@ public sealed class Api_specs
     {
         using var content = new StringContent(json, Encoding.UTF8, "application/json");
         return await client.PostAsync(new Uri("/api/ingest", UriKind.Relative), content);
+    }
+
+    private static async Task<HttpResponseMessage> PostEventsAsync(HttpClient client, string json)
+    {
+        using var content = new StringContent(json, Encoding.UTF8, "application/json");
+        return await client.PostAsync(new Uri("/api/events", UriKind.Relative), content);
     }
 
     private static async Task<HttpResponseMessage> PutProfileAsync(HttpClient client, string json)
@@ -275,6 +362,10 @@ public sealed class Api_specs
 
         public InMemoryDailyMetricsStore Metrics { get; } = new InMemoryDailyMetricsStore();
 
+        public InMemoryPlanStore Plans { get; } = new InMemoryPlanStore();
+
+        public InMemoryEventStore Events { get; } = new InMemoryEventStore();
+
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
             builder.UseSetting("ConnectionStrings:Postgres", "Host=localhost;Database=never-opened");
@@ -288,6 +379,10 @@ public sealed class Api_specs
                 services.AddScoped<IProfileStore>(_ => Profiles);
                 services.RemoveAll<IDailyMetricsStore>();
                 services.AddScoped<IDailyMetricsStore>(_ => Metrics);
+                services.RemoveAll<IPlanStore>();
+                services.AddScoped<IPlanStore>(_ => Plans);
+                services.RemoveAll<IEventStore>();
+                services.AddScoped<IEventStore>(_ => Events);
             });
         }
     }

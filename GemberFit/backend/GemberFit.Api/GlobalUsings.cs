@@ -4,6 +4,8 @@ global using GemberFit.application.Queries;
 global using GemberFit.application.ReadModels;
 global using GemberFit.core.Health;
 global using GemberFit.core.Model;
+global using GemberFit.core.Planning;
+global using GemberFit.core.Training;
 global using Microsoft.AspNetCore.Builder;
 global using Microsoft.AspNetCore.Http;
 global using Qowaiv;

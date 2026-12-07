@@ -1,7 +1,7 @@
 # GemberFit: repo conventions
 
 A personal Android app plus a .NET backend on gembernodes that suggests a daily session from Health
-Connect data. Read [PLAN.md](PLAN.md) first (decisions D1–D44 and the slices), then
+Connect data. Read [PLAN.md](PLAN.md) first (decisions D1–D45 and the slices), then
 [NOTES.md](NOTES.md) for where the last phase stopped. [DEPLOY.md](DEPLOY.md) covers the cluster;
 [docs/design/](docs/design/) is the original design package (PLAN.md wins where they differ).
 
@@ -14,9 +14,12 @@ Connect data. Read [PLAN.md](PLAN.md) first (decisions D1–D44 and the slices),
 The Kluskat template without web pages (PLAN.md D10): `GemberFit.core` ← `.application` ←
 `.infrastructure` ← `.Api` (Minimal API), plus `GemberFit.test`. One record and one handler per
 command or query, Qowaiv `Result` for expected failures, `Clock.UtcNow()` for time, Marten behind
-the Marten-free `IHealthDataStore` port, inline DI in `Program.cs`, config via the colon-path
-indexer. Warnings are errors; tune a rule only in `.globalconfig` with a `[Justification: …]`.
-Implicit usings are off.
+Marten-free ports (`I…Store` in `application/Ports`), inline DI in `Program.cs`, config via the
+colon-path indexer. Warnings are errors; tune a rule only in `.globalconfig` with a
+`[Justification: …]`. Implicit usings are off.
+
+The model (`core/Model`) and the planner (`core/Planning`) are pure functions of the stored data:
+the same data gives the same rows and the same plan. Keep them free of I/O and of the clock.
 
 ```bash
 dotnet build GemberFit.slnx
@@ -30,9 +33,12 @@ dotnet test GemberFit.slnx
 - Local PostgreSQL on **5438**, the API on **8089** (`docker compose up -d postgres`, then
   `dotnet run --project GemberFit.Api`; NOTES.md has the `.env` and curl steps).
 - Health data is LAN + Tailscale only: never a Gateway listener or HTTPRoute (D1).
-- The JSON contract is `samples/ingest.json`, loaded by `Web/Api_specs` and by the app's
-  `ContractTest`: change the backend, the app and the sample together.
-- Marten subclass aliases in `MartenSetup` are stored per row: add new ones, never rename.
+- The JSON contracts are `samples/ingest.json` and `samples/events.json`, loaded by `Web/Api_specs`
+  (and the first by the app's `ContractTest`): change the backend, the app and the samples together.
+- Marten document and subclass aliases in `MartenSetup` are stored per row or name a table: add new
+  ones, never rename.
+- The exercise library is `GemberFit.core/Planning/exercises.json`, embedded in the assembly. Session
+  logs refer to its ids, so an id never changes; `ExerciseLibrary_specs` checks the rules.
 
 ## App (`android/`)
 

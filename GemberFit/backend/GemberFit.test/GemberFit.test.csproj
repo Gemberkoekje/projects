@@ -30,6 +30,7 @@
 
   <ItemGroup>
     <None Include="../samples/ingest.json" Link="samples/ingest.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../samples/events.json" Link="samples/events.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

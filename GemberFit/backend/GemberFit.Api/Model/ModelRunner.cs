@@ -7,7 +7,8 @@ namespace GemberFit.Api.Model;
 /// <summary>
 /// Runs the model on its own (PLAN.md D31): <see cref="ModelSchedule.Delay"/> after the last ingest
 /// or profile change that stored something, and just after local midnight, when yesterday becomes
-/// complete. A failed run is logged and the next one tries again.
+/// complete. Today's plan is made after each run (D40). A failed run is logged and the next one
+/// tries again.
 /// </summary>
 public sealed class ModelRunner(
     ModelTrigger trigger,
@@ -76,6 +77,15 @@ public sealed class ModelRunner(
             if (!result.IsValid)
             {
                 logger.LogWarning("The model run {Reason} was refused: {FirstError}", reason, result.Errors.First().Message);
+                return;
+            }
+
+            // Today's plan follows every model run (PLAN.md D40).
+            var makePlan = scope.ServiceProvider.GetRequiredService<MakePlanHandler>();
+            var plan = await makePlan.HandleAsync(new MakePlan { Reason = reason }, cancellationToken);
+            if (!plan.IsValid)
+            {
+                logger.LogWarning("The plan {Reason} was refused: {FirstError}", reason, plan.Errors.First().Message);
             }
         }
         catch (Exception ex) when (ex is not OperationCanceledException)

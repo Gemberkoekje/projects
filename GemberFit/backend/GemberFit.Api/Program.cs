@@ -28,6 +28,10 @@ builder.Services.ConfigureHttpJsonOptions(options => ApiJson.Configure(options.S
 builder.Services.AddSingleton(ModelConfiguration.Settings(builder.Configuration));
 builder.Services.AddSingleton(ModelConfiguration.Schedule(builder.Configuration));
 
+// The planner's constants under Plan: (PLAN.md D34–D41) and the exercise library (D39), read once.
+builder.Services.AddSingleton(PlanConfiguration.Settings(builder.Configuration));
+builder.Services.AddSingleton(ExerciseLibrary.Default);
+
 // Persistence: scoped over the singleton IDocumentStore, as in Kluskat.
 builder.Services.AddScoped<MartenHealthDataStore>();
 builder.Services.AddScoped<IHealthDataStore>(sp => sp.GetRequiredService<MartenHealthDataStore>());
@@ -35,6 +39,10 @@ builder.Services.AddScoped<MartenDailyMetricsStore>();
 builder.Services.AddScoped<IDailyMetricsStore>(sp => sp.GetRequiredService<MartenDailyMetricsStore>());
 builder.Services.AddScoped<MartenProfileStore>();
 builder.Services.AddScoped<IProfileStore>(sp => sp.GetRequiredService<MartenProfileStore>());
+builder.Services.AddScoped<MartenPlanStore>();
+builder.Services.AddScoped<IPlanStore>(sp => sp.GetRequiredService<MartenPlanStore>());
+builder.Services.AddScoped<MartenEventStore>();
+builder.Services.AddScoped<IEventStore>(sp => sp.GetRequiredService<MartenEventStore>());
 
 // The model runs on its own after new data and after midnight (PLAN.md D31).
 builder.Services.AddSingleton<ModelTrigger>();
@@ -47,6 +55,9 @@ builder.Services.AddScoped<GetSyncStatusHandler>();
 builder.Services.AddScoped<SaveProfileHandler>();
 builder.Services.AddScoped<RecomputeMetricsHandler>();
 builder.Services.AddScoped<GetMetricsHandler>();
+builder.Services.AddScoped<MakePlanHandler>();
+builder.Services.AddScoped<GetPlanHandler>();
+builder.Services.AddScoped<SaveEventsHandler>();
 
 var app = builder.Build();
 
@@ -60,5 +71,7 @@ api.MapGet(StatusEndpoint.Route, StatusEndpoint.HandleAsync);
 api.MapPut(ProfileEndpoint.Route, ProfileEndpoint.HandleAsync);
 api.MapGet(MetricsEndpoint.Route, MetricsEndpoint.HandleAsync);
 api.MapPost(RecomputeEndpoint.Route, RecomputeEndpoint.HandleAsync);
+api.MapGet(PlanEndpoint.Route, PlanEndpoint.HandleAsync);
+api.MapPost(EventsEndpoint.Route, EventsEndpoint.HandleAsync);
 
 await app.RunAsync();
