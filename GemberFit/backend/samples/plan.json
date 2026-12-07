@@ -29,6 +29,15 @@
       "id": "cardio-march",
       "name": "Marcheren op de plaats",
       "how": "Til je knieën om de beurt op en zwaai je armen mee. Rustig tempo.",
+      "setup": "Sta rechtop, voeten op heupbreedte, armen langs je lichaam.",
+      "steps": [
+        "Til om de beurt een knie op, zo hoog als prettig is.",
+        "Zwaai je armen mee, tegengesteld aan je benen.",
+        "Houd een rustig tempo: je kunt er gewoon bij praten."
+      ],
+      "watch": [
+        "Blijf rechtop staan; leun niet naar achteren."
+      ],
       "where": "Staand",
       "metric": "seconds",
       "target": 120,
@@ -39,6 +48,15 @@
       "id": "cooldown-march",
       "name": "Rustig marcheren",
       "how": "Marcheer rustig op de plaats en adem diep in en uit. Laat je schouders los.",
+      "setup": "Sta rechtop, voeten op heupbreedte, armen los langs je lichaam.",
+      "steps": [
+        "Marcheer rustig op de plaats, je knieën maar een klein stukje omhoog.",
+        "Adem diep in door je neus en langzaam uit door je mond.",
+        "Laat je schouders zakken en je armen los meeschommelen."
+      ],
+      "watch": [
+        "Stop niet ineens: ga steeds wat langzamer, tot je ademhaling rustig is."
+      ],
       "where": "Staand",
       "metric": "seconds",
       "target": 120,
@@ -51,6 +69,15 @@
           "id": "push-wall",
           "name": "Push-ups tegen de muur",
           "how": "Handen op schouderhoogte tegen de muur, voeten iets naar achteren. Buig je armen tot je neus bijna de muur raakt, en duw terug.",
+          "setup": "Sta een grote stap van de muur. Zet je handen plat tegen de muur op schouderhoogte, iets breder dan je schouders.",
+          "steps": [
+            "Buig je armen en breng je borst naar de muur, tot je neus hem bijna raakt.",
+            "Duw jezelf terug tot je armen weer gestrekt zijn."
+          ],
+          "watch": [
+            "Houd je lichaam recht van hoofd tot hielen: je heupen zakken niet en steken niet uit.",
+            "Houd je ellebogen schuin naar achteren, niet wijd opzij."
+          ],
           "where": "Staand",
           "metric": "reps",
           "target": 8,
@@ -61,6 +88,15 @@
           "id": "push-wall",
           "name": "Push-ups tegen de muur",
           "how": "Handen op schouderhoogte tegen de muur, voeten iets naar achteren. Buig je armen tot je neus bijna de muur raakt, en duw terug.",
+          "setup": "Sta een grote stap van de muur. Zet je handen plat tegen de muur op schouderhoogte, iets breder dan je schouders.",
+          "steps": [
+            "Buig je armen en breng je borst naar de muur, tot je neus hem bijna raakt.",
+            "Duw jezelf terug tot je armen weer gestrekt zijn."
+          ],
+          "watch": [
+            "Houd je lichaam recht van hoofd tot hielen: je heupen zakken niet en steken niet uit.",
+            "Houd je ellebogen schuin naar achteren, niet wijd opzij."
+          ],
           "where": "Staand",
           "metric": "reps",
           "target": 5,
@@ -74,6 +110,15 @@
           "id": "legs-sit-stand-hands",
           "name": "Opstaan uit stoel met handen",
           "how": "Zit op het voorste deel van een stevige stoel. Sta op met je handen op je knieën, en ga langzaam weer zitten.",
+          "setup": "Zit op het voorste deel van een stevige stoel die niet kan schuiven, voeten plat op de grond op heupbreedte.",
+          "steps": [
+            "Leg je handen op je knieën en leun naar voren, neus boven je tenen.",
+            "Duw jezelf omhoog tot je rechtop staat.",
+            "Ga langzaam weer zitten: billen eerst naar achteren."
+          ],
+          "watch": [
+            "Houd je knieën boven je voeten; laat ze niet naar binnen zakken."
+          ],
           "where": "Stoel",
           "metric": "reps",
           "target": 8,
@@ -84,6 +129,15 @@
           "id": "legs-sit-stand-hands",
           "name": "Opstaan uit stoel met handen",
           "how": "Zit op het voorste deel van een stevige stoel. Sta op met je handen op je knieën, en ga langzaam weer zitten.",
+          "setup": "Zit op het voorste deel van een stevige stoel die niet kan schuiven, voeten plat op de grond op heupbreedte.",
+          "steps": [
+            "Leg je handen op je knieën en leun naar voren, neus boven je tenen.",
+            "Duw jezelf omhoog tot je rechtop staat.",
+            "Ga langzaam weer zitten: billen eerst naar achteren."
+          ],
+          "watch": [
+            "Houd je knieën boven je voeten; laat ze niet naar binnen zakken."
+          ],
           "where": "Stoel",
           "metric": "reps",
           "target": 5,
@@ -97,6 +151,16 @@
           "id": "pull-ring-apart",
           "name": "Fitnessring uit elkaar trekken",
           "how": "Houd de ring aan de handvatten voor je borst, armen bijna gestrekt. Trek hem langzaam uit elkaar, knijp je schouderbladen samen, en laat hem rustig terugveren.",
+          "setup": "Sta rechtop en houd de ring aan de handvatten voor je borst, armen bijna gestrekt.",
+          "steps": [
+            "Trek de ring langzaam uit elkaar.",
+            "Knijp je schouderbladen naar elkaar toe.",
+            "Laat de ring rustig terugveren."
+          ],
+          "watch": [
+            "Houd je schouders laag, weg van je oren.",
+            "Laat de ring niet terugschieten."
+          ],
           "where": "Staand · fitnessring",
           "metric": "reps",
           "target": 8,
@@ -107,6 +171,16 @@
           "id": "pull-prone-y",
           "name": "Armen heffen op je buik",
           "how": "Op je buik, armen gestrekt schuin boven je hoofd, als een Y. Til je armen een paar centimeter op, knijp je schouderbladen samen, en zak langzaam.",
+          "setup": "Lig op je buik met je voorhoofd op een kussen of een opgerolde handdoek. Strek je armen schuin boven je hoofd, als een Y, duimen omhoog.",
+          "steps": [
+            "Til je armen een paar centimeter op.",
+            "Knijp je schouderbladen naar elkaar toe en houd even vast.",
+            "Laat je armen langzaam zakken."
+          ],
+          "watch": [
+            "Houd je schouders laag, weg van je oren.",
+            "Til je hoofd niet op: je blijft naar beneden kijken."
+          ],
           "where": "Op bed",
           "metric": "reps",
           "target": 8,
@@ -120,6 +194,15 @@
           "id": "hinge-bridge",
           "name": "Bruggetje",
           "how": "Op je rug, knieën gebogen, voeten plat. Til je heupen tot je lichaam recht is van knieën tot schouders, en zak langzaam.",
+          "setup": "Lig op je rug, knieën gebogen, voeten plat op heupbreedte, armen naast je lichaam.",
+          "steps": [
+            "Span je billen aan en til je heupen op tot je lichaam recht is van knieën tot schouders.",
+            "Laat je heupen langzaam zakken."
+          ],
+          "watch": [
+            "Duw door je hielen, niet door je tenen.",
+            "Trek je rug niet hol: stop als je lichaam recht is."
+          ],
           "where": "Op bed",
           "metric": "reps",
           "target": 8,
@@ -130,6 +213,15 @@
           "id": "hinge-bridge",
           "name": "Bruggetje",
           "how": "Op je rug, knieën gebogen, voeten plat. Til je heupen tot je lichaam recht is van knieën tot schouders, en zak langzaam.",
+          "setup": "Lig op je rug, knieën gebogen, voeten plat op heupbreedte, armen naast je lichaam.",
+          "steps": [
+            "Span je billen aan en til je heupen op tot je lichaam recht is van knieën tot schouders.",
+            "Laat je heupen langzaam zakken."
+          ],
+          "watch": [
+            "Duw door je hielen, niet door je tenen.",
+            "Trek je rug niet hol: stop als je lichaam recht is."
+          ],
           "where": "Op bed",
           "metric": "reps",
           "target": 5,
@@ -143,6 +235,15 @@
           "id": "core-wall-plank",
           "name": "Plank tegen de muur",
           "how": "Handen tegen de muur, armen gestrekt, voeten naar achteren. Leun in en houd vast.",
+          "setup": "Sta voor de muur en zet je handen plat op schouderhoogte. Zet je voeten naar achteren tot je schuin tegen de muur leunt, armen gestrekt.",
+          "steps": [
+            "Span je buik licht aan en maak je lichaam recht van hoofd tot hielen.",
+            "Houd die houding vast en adem rustig door."
+          ],
+          "watch": [
+            "Houd je adem niet in.",
+            "Laat je heupen niet zakken en steek ze niet naar achteren."
+          ],
           "where": "Staand",
           "metric": "seconds",
           "target": 20,
@@ -153,6 +254,15 @@
           "id": "core-wall-plank",
           "name": "Plank tegen de muur",
           "how": "Handen tegen de muur, armen gestrekt, voeten naar achteren. Leun in en houd vast.",
+          "setup": "Sta voor de muur en zet je handen plat op schouderhoogte. Zet je voeten naar achteren tot je schuin tegen de muur leunt, armen gestrekt.",
+          "steps": [
+            "Span je buik licht aan en maak je lichaam recht van hoofd tot hielen.",
+            "Houd die houding vast en adem rustig door."
+          ],
+          "watch": [
+            "Houd je adem niet in.",
+            "Laat je heupen niet zakken en steek ze niet naar achteren."
+          ],
           "where": "Staand",
           "metric": "seconds",
           "target": 12,
@@ -265,6 +375,15 @@
       "id": "cardio-march",
       "name": "Marcheren op de plaats",
       "how": "Til je knieën om de beurt op en zwaai je armen mee. Rustig tempo.",
+      "setup": "Sta rechtop, voeten op heupbreedte, armen langs je lichaam.",
+      "steps": [
+        "Til om de beurt een knie op, zo hoog als prettig is.",
+        "Zwaai je armen mee, tegengesteld aan je benen.",
+        "Houd een rustig tempo: je kunt er gewoon bij praten."
+      ],
+      "watch": [
+        "Blijf rechtop staan; leun niet naar achteren."
+      ],
       "where": "Staand",
       "metric": "seconds",
       "target": 120,
@@ -275,6 +394,15 @@
       "id": "cooldown-march",
       "name": "Rustig marcheren",
       "how": "Marcheer rustig op de plaats en adem diep in en uit. Laat je schouders los.",
+      "setup": "Sta rechtop, voeten op heupbreedte, armen los langs je lichaam.",
+      "steps": [
+        "Marcheer rustig op de plaats, je knieën maar een klein stukje omhoog.",
+        "Adem diep in door je neus en langzaam uit door je mond.",
+        "Laat je schouders zakken en je armen los meeschommelen."
+      ],
+      "watch": [
+        "Stop niet ineens: ga steeds wat langzamer, tot je ademhaling rustig is."
+      ],
       "where": "Staand",
       "metric": "seconds",
       "target": 120,
@@ -287,6 +415,15 @@
           "id": "push-wall",
           "name": "Push-ups tegen de muur",
           "how": "Handen op schouderhoogte tegen de muur, voeten iets naar achteren. Buig je armen tot je neus bijna de muur raakt, en duw terug.",
+          "setup": "Sta een grote stap van de muur. Zet je handen plat tegen de muur op schouderhoogte, iets breder dan je schouders.",
+          "steps": [
+            "Buig je armen en breng je borst naar de muur, tot je neus hem bijna raakt.",
+            "Duw jezelf terug tot je armen weer gestrekt zijn."
+          ],
+          "watch": [
+            "Houd je lichaam recht van hoofd tot hielen: je heupen zakken niet en steken niet uit.",
+            "Houd je ellebogen schuin naar achteren, niet wijd opzij."
+          ],
           "where": "Staand",
           "metric": "reps",
           "target": 5,
@@ -297,6 +434,15 @@
           "id": "push-wall",
           "name": "Push-ups tegen de muur",
           "how": "Handen op schouderhoogte tegen de muur, voeten iets naar achteren. Buig je armen tot je neus bijna de muur raakt, en duw terug.",
+          "setup": "Sta een grote stap van de muur. Zet je handen plat tegen de muur op schouderhoogte, iets breder dan je schouders.",
+          "steps": [
+            "Buig je armen en breng je borst naar de muur, tot je neus hem bijna raakt.",
+            "Duw jezelf terug tot je armen weer gestrekt zijn."
+          ],
+          "watch": [
+            "Houd je lichaam recht van hoofd tot hielen: je heupen zakken niet en steken niet uit.",
+            "Houd je ellebogen schuin naar achteren, niet wijd opzij."
+          ],
           "where": "Staand",
           "metric": "reps",
           "target": 3,
@@ -310,6 +456,15 @@
           "id": "legs-sit-stand-hands",
           "name": "Opstaan uit stoel met handen",
           "how": "Zit op het voorste deel van een stevige stoel. Sta op met je handen op je knieën, en ga langzaam weer zitten.",
+          "setup": "Zit op het voorste deel van een stevige stoel die niet kan schuiven, voeten plat op de grond op heupbreedte.",
+          "steps": [
+            "Leg je handen op je knieën en leun naar voren, neus boven je tenen.",
+            "Duw jezelf omhoog tot je rechtop staat.",
+            "Ga langzaam weer zitten: billen eerst naar achteren."
+          ],
+          "watch": [
+            "Houd je knieën boven je voeten; laat ze niet naar binnen zakken."
+          ],
           "where": "Stoel",
           "metric": "reps",
           "target": 5,
@@ -320,6 +475,15 @@
           "id": "legs-sit-stand-hands",
           "name": "Opstaan uit stoel met handen",
           "how": "Zit op het voorste deel van een stevige stoel. Sta op met je handen op je knieën, en ga langzaam weer zitten.",
+          "setup": "Zit op het voorste deel van een stevige stoel die niet kan schuiven, voeten plat op de grond op heupbreedte.",
+          "steps": [
+            "Leg je handen op je knieën en leun naar voren, neus boven je tenen.",
+            "Duw jezelf omhoog tot je rechtop staat.",
+            "Ga langzaam weer zitten: billen eerst naar achteren."
+          ],
+          "watch": [
+            "Houd je knieën boven je voeten; laat ze niet naar binnen zakken."
+          ],
           "where": "Stoel",
           "metric": "reps",
           "target": 3,
@@ -333,6 +497,16 @@
           "id": "pull-prone-y",
           "name": "Armen heffen op je buik",
           "how": "Op je buik, armen gestrekt schuin boven je hoofd, als een Y. Til je armen een paar centimeter op, knijp je schouderbladen samen, en zak langzaam.",
+          "setup": "Lig op je buik met je voorhoofd op een kussen of een opgerolde handdoek. Strek je armen schuin boven je hoofd, als een Y, duimen omhoog.",
+          "steps": [
+            "Til je armen een paar centimeter op.",
+            "Knijp je schouderbladen naar elkaar toe en houd even vast.",
+            "Laat je armen langzaam zakken."
+          ],
+          "watch": [
+            "Houd je schouders laag, weg van je oren.",
+            "Til je hoofd niet op: je blijft naar beneden kijken."
+          ],
           "where": "Op bed",
           "metric": "reps",
           "target": 8,
@@ -343,6 +517,16 @@
           "id": "pull-prone-y",
           "name": "Armen heffen op je buik",
           "how": "Op je buik, armen gestrekt schuin boven je hoofd, als een Y. Til je armen een paar centimeter op, knijp je schouderbladen samen, en zak langzaam.",
+          "setup": "Lig op je buik met je voorhoofd op een kussen of een opgerolde handdoek. Strek je armen schuin boven je hoofd, als een Y, duimen omhoog.",
+          "steps": [
+            "Til je armen een paar centimeter op.",
+            "Knijp je schouderbladen naar elkaar toe en houd even vast.",
+            "Laat je armen langzaam zakken."
+          ],
+          "watch": [
+            "Houd je schouders laag, weg van je oren.",
+            "Til je hoofd niet op: je blijft naar beneden kijken."
+          ],
           "where": "Op bed",
           "metric": "reps",
           "target": 5,
@@ -356,6 +540,15 @@
           "id": "hinge-bridge",
           "name": "Bruggetje",
           "how": "Op je rug, knieën gebogen, voeten plat. Til je heupen tot je lichaam recht is van knieën tot schouders, en zak langzaam.",
+          "setup": "Lig op je rug, knieën gebogen, voeten plat op heupbreedte, armen naast je lichaam.",
+          "steps": [
+            "Span je billen aan en til je heupen op tot je lichaam recht is van knieën tot schouders.",
+            "Laat je heupen langzaam zakken."
+          ],
+          "watch": [
+            "Duw door je hielen, niet door je tenen.",
+            "Trek je rug niet hol: stop als je lichaam recht is."
+          ],
           "where": "Op bed",
           "metric": "reps",
           "target": 5,
@@ -366,6 +559,15 @@
           "id": "hinge-bridge",
           "name": "Bruggetje",
           "how": "Op je rug, knieën gebogen, voeten plat. Til je heupen tot je lichaam recht is van knieën tot schouders, en zak langzaam.",
+          "setup": "Lig op je rug, knieën gebogen, voeten plat op heupbreedte, armen naast je lichaam.",
+          "steps": [
+            "Span je billen aan en til je heupen op tot je lichaam recht is van knieën tot schouders.",
+            "Laat je heupen langzaam zakken."
+          ],
+          "watch": [
+            "Duw door je hielen, niet door je tenen.",
+            "Trek je rug niet hol: stop als je lichaam recht is."
+          ],
           "where": "Op bed",
           "metric": "reps",
           "target": 3,
@@ -379,6 +581,15 @@
           "id": "core-wall-plank",
           "name": "Plank tegen de muur",
           "how": "Handen tegen de muur, armen gestrekt, voeten naar achteren. Leun in en houd vast.",
+          "setup": "Sta voor de muur en zet je handen plat op schouderhoogte. Zet je voeten naar achteren tot je schuin tegen de muur leunt, armen gestrekt.",
+          "steps": [
+            "Span je buik licht aan en maak je lichaam recht van hoofd tot hielen.",
+            "Houd die houding vast en adem rustig door."
+          ],
+          "watch": [
+            "Houd je adem niet in.",
+            "Laat je heupen niet zakken en steek ze niet naar achteren."
+          ],
           "where": "Staand",
           "metric": "seconds",
           "target": 12,
@@ -389,6 +600,15 @@
           "id": "core-wall-plank",
           "name": "Plank tegen de muur",
           "how": "Handen tegen de muur, armen gestrekt, voeten naar achteren. Leun in en houd vast.",
+          "setup": "Sta voor de muur en zet je handen plat op schouderhoogte. Zet je voeten naar achteren tot je schuin tegen de muur leunt, armen gestrekt.",
+          "steps": [
+            "Span je buik licht aan en maak je lichaam recht van hoofd tot hielen.",
+            "Houd die houding vast en adem rustig door."
+          ],
+          "watch": [
+            "Houd je adem niet in.",
+            "Laat je heupen niet zakken en steek ze niet naar achteren."
+          ],
           "where": "Staand",
           "metric": "seconds",
           "target": 7,

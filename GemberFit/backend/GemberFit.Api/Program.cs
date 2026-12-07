@@ -58,6 +58,7 @@ builder.Services.AddScoped<GetMetricsHandler>();
 builder.Services.AddScoped<MakePlanHandler>();
 builder.Services.AddScoped<GetPlanHandler>();
 builder.Services.AddScoped<SaveEventsHandler>();
+builder.Services.AddScoped<GetExercisesHandler>();
 
 var app = builder.Build();
 
@@ -73,5 +74,6 @@ api.MapGet(MetricsEndpoint.Route, MetricsEndpoint.HandleAsync);
 api.MapPost(RecomputeEndpoint.Route, RecomputeEndpoint.HandleAsync);
 api.MapGet(PlanEndpoint.Route, PlanEndpoint.HandleAsync);
 api.MapPost(EventsEndpoint.Route, EventsEndpoint.HandleAsync);
+api.MapGet(ExercisesEndpoint.Route, ExercisesEndpoint.HandleAsync);
 
 await app.RunAsync();

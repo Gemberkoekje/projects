@@ -33,9 +33,10 @@ dotnet test GemberFit.slnx
 - Local PostgreSQL on **5438**, the API on **8089** (`docker compose up -d postgres`, then
   `dotnet run --project GemberFit.Api`; NOTES.md has the `.env` and curl steps).
 - Health data is LAN + Tailscale only: never a Gateway listener or HTTPRoute (D1).
-- The JSON contracts are `samples/ingest.json`, `samples/events.json` and `samples/plan.json`,
-  loaded by `Web/Api_specs` and by the app's `ContractTest`: change the backend,
-  the app and the samples together.
+- The JSON contracts are `samples/ingest.json`, `samples/events.json`, `samples/plan.json` and
+  `samples/exercises.json`, loaded by `Web/Api_specs` and by the app's `ContractTest`: change the
+  backend, the app and the samples together. The plan and library samples repeat the exercise
+  texts, so a text change touches them too.
 - Marten document and subclass aliases in `MartenSetup` are stored per row or name a table: add new
   ones, never rename.
 - The exercise library is `GemberFit.core/Planning/exercises.json`, embedded in the assembly. Session
@@ -53,7 +54,7 @@ $env:JAVA_HOME = "C:\Program Files\Android\Android Studio1\jbr"; .\gradlew.bat t
 ```
 
 - The JSON shapes are in `api/Dto.kt`; `ContractTest` reads `backend/samples/ingest.json`,
-  `plan.json` and `events.json`.
+  `plan.json`, `events.json` and `exercises.json`.
 - Room (D43) holds the cached plan and the event queue. Its schema is exported to `app/schemas/`: a
   new database version needs a migration from the last file there, never a destructive fallback,
   because the queue may hold sessions the backend hasn't got.

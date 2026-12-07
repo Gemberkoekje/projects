@@ -4,6 +4,15 @@
       "id": "push-wall",
       "name": "Push-ups tegen de muur",
       "how": "Handen op schouderhoogte tegen de muur, voeten iets naar achteren. Buig je armen tot je neus bijna de muur raakt, en duw terug.",
+      "setup": "Sta een grote stap van de muur. Zet je handen plat tegen de muur op schouderhoogte, iets breder dan je schouders.",
+      "steps": [
+        "Buig je armen en breng je borst naar de muur, tot je neus hem bijna raakt.",
+        "Duw jezelf terug tot je armen weer gestrekt zijn."
+      ],
+      "watch": [
+        "Houd je lichaam recht van hoofd tot hielen: je heupen zakken niet en steken niet uit.",
+        "Houd je ellebogen schuin naar achteren, niet wijd opzij."
+      ],
       "where": "Staand",
       "pattern": "push",
       "level": 1,
@@ -20,6 +29,15 @@
       "id": "push-counter",
       "name": "Push-ups tegen het aanrecht",
       "how": "Handen op de rand van het aanrecht, lichaam recht van hoofd tot hielen. Zak met je borst naar de rand, en duw terug.",
+      "setup": "Sta voor het aanrecht en zet je handen op de rand, iets breder dan je schouders. Zet je voeten naar achteren tot je lichaam schuin en recht is.",
+      "steps": [
+        "Buig je armen en zak met je borst naar de rand.",
+        "Duw jezelf terug tot je armen weer gestrekt zijn."
+      ],
+      "watch": [
+        "Houd je lichaam recht van hoofd tot hielen: je heupen zakken niet en steken niet uit.",
+        "Houd je ellebogen schuin naar achteren, niet wijd opzij."
+      ],
       "where": "Staand",
       "pattern": "push",
       "level": 2,
@@ -36,6 +54,15 @@
       "id": "push-table",
       "name": "Push-ups tegen een stevige tafel",
       "how": "Handen op de rand van een tafel die niet kan schuiven, lichaam recht. Zak met je borst naar de rand, en duw terug.",
+      "setup": "Kies een stevige tafel die niet kan schuiven. Zet je handen op de rand, iets breder dan je schouders, en je voeten naar achteren tot je lichaam schuin en recht is.",
+      "steps": [
+        "Buig je armen en zak met je borst naar de rand.",
+        "Duw jezelf terug tot je armen weer gestrekt zijn."
+      ],
+      "watch": [
+        "Houd je lichaam recht van hoofd tot hielen.",
+        "Wiebelt of schuift de tafel, stop dan en neem het aanrecht."
+      ],
       "where": "Staand",
       "pattern": "push",
       "level": 3,
@@ -51,7 +78,16 @@
     {
       "id": "push-counter-slow",
       "name": "Langzame push-ups tegen het aanrecht",
-      "how": "Zoals tegen het aanrecht, maar zak in 3 tellen naar de rand en duw in 1 tel terug.",
+      "how": "Handen op de rand van het aanrecht, lichaam recht. Zak in 3 tellen met je borst naar de rand, en duw in 1 tel terug.",
+      "setup": "Sta voor het aanrecht en zet je handen op de rand, iets breder dan je schouders. Zet je voeten naar achteren tot je lichaam schuin en recht is.",
+      "steps": [
+        "Zak in 3 tellen met je borst naar de rand.",
+        "Duw jezelf in 1 tel terug tot je armen gestrekt zijn."
+      ],
+      "watch": [
+        "Tel echt tot 3 tijdens het zakken: daar zit het werk.",
+        "Houd je lichaam recht van hoofd tot hielen."
+      ],
       "where": "Staand",
       "pattern": "push",
       "level": 4,
@@ -68,6 +104,15 @@
       "id": "push-knees",
       "name": "Push-ups vanaf je knieën",
       "how": "Op handen en knieën op de mat, handen iets breder dan je schouders, lichaam recht van knieën tot hoofd. Zak met je borst tot vlak boven de mat, en duw terug.",
+      "setup": "Kniel op de mat en zet je handen iets breder dan je schouders neer. Schuif je knieën naar achteren tot je lichaam recht is van knieën tot hoofd.",
+      "steps": [
+        "Buig je armen en zak met je borst tot vlak boven de mat.",
+        "Duw jezelf terug tot je armen weer gestrekt zijn."
+      ],
+      "watch": [
+        "Houd je heupen in de lijn: ze zakken niet en steken niet omhoog.",
+        "Houd je ellebogen schuin naar achteren, niet wijd opzij."
+      ],
       "where": "Op de mat",
       "pattern": "push",
       "level": 5,
@@ -84,6 +129,15 @@
       "id": "legs-sit-stand-hands",
       "name": "Opstaan uit stoel met handen",
       "how": "Zit op het voorste deel van een stevige stoel. Sta op met je handen op je knieën, en ga langzaam weer zitten.",
+      "setup": "Zit op het voorste deel van een stevige stoel die niet kan schuiven, voeten plat op de grond op heupbreedte.",
+      "steps": [
+        "Leg je handen op je knieën en leun naar voren, neus boven je tenen.",
+        "Duw jezelf omhoog tot je rechtop staat.",
+        "Ga langzaam weer zitten: billen eerst naar achteren."
+      ],
+      "watch": [
+        "Houd je knieën boven je voeten; laat ze niet naar binnen zakken."
+      ],
       "where": "Stoel",
       "pattern": "legs",
       "level": 1,
@@ -99,7 +153,17 @@
     {
       "id": "legs-sit-stand",
       "name": "Opstaan uit stoel",
-      "how": "Zit op het voorste deel van een stoel, armen voor je borst. Sta op zonder handen, en ga langzaam weer zitten.",
+      "how": "Zit op het voorste deel van een stoel, armen gekruist voor je borst. Sta op zonder handen, en ga langzaam weer zitten.",
+      "setup": "Zit op het voorste deel van een stevige stoel, voeten plat op heupbreedte. Kruis je armen voor je borst.",
+      "steps": [
+        "Leun naar voren, neus boven je tenen.",
+        "Duw jezelf omhoog tot je rechtop staat, zonder je handen.",
+        "Ga langzaam weer zitten: billen eerst naar achteren."
+      ],
+      "watch": [
+        "Houd je knieën boven je voeten; laat ze niet naar binnen zakken.",
+        "Zwaai niet met je bovenlijf om omhoog te komen."
+      ],
       "where": "Stoel",
       "pattern": "legs",
       "level": 2,
@@ -115,7 +179,17 @@
     {
       "id": "legs-sit-stand-slow",
       "name": "Langzaam opstaan uit stoel",
-      "how": "Sta op zonder handen, en ga in 3 tellen weer zitten. Tik de stoel even aan voor je opnieuw opstaat.",
+      "how": "Sta op zonder handen. Zak in 3 tellen tot je billen de stoel net raken, en sta meteen weer op.",
+      "setup": "Zit op het voorste deel van een stevige stoel, voeten plat op heupbreedte. Kruis je armen voor je borst.",
+      "steps": [
+        "Sta op zonder je handen.",
+        "Zak in 3 tellen tot je billen de stoel net raken.",
+        "Sta meteen weer op, zonder te gaan zitten."
+      ],
+      "watch": [
+        "Houd je knieën boven je voeten; laat ze niet naar binnen zakken.",
+        "Zak beheerst: plof niet op de stoel."
+      ],
       "where": "Stoel",
       "pattern": "legs",
       "level": 3,
@@ -132,6 +206,16 @@
       "id": "legs-split-squat",
       "name": "Split squat met steun",
       "how": "Eén voet een grote stap naar voren, een hand op het aanrecht. Zak recht naar beneden zo ver als prettig voelt, en kom terug. Daarna het andere been.",
+      "setup": "Sta naast het aanrecht met één hand op de rand. Zet één voet een grote stap naar voren; de hiel van je achterste voet komt los van de grond.",
+      "steps": [
+        "Buig beide knieën en zak recht naar beneden, zo ver als prettig voelt.",
+        "Duw jezelf met je voorste been terug omhoog.",
+        "Doe alle herhalingen, en daarna het andere been."
+      ],
+      "watch": [
+        "Houd je voorste knie boven je voet; laat hem niet naar binnen zakken.",
+        "Houd je bovenlijf rechtop; leun niet naar voren."
+      ],
       "where": "Staand",
       "pattern": "legs",
       "level": 4,
@@ -148,6 +232,17 @@
       "id": "legs-reverse-lunge",
       "name": "Uitvalspas naar achteren",
       "how": "Stap met één been naar achteren en zak tot beide knieën gebogen zijn. Duw je terug naar staan. Daarna het andere been.",
+      "setup": "Sta rechtop, voeten op heupbreedte, handen in je zij. Een muur of het aanrecht binnen bereik helpt als je wiebelt.",
+      "steps": [
+        "Zet één voet een grote stap naar achteren.",
+        "Buig beide knieën tot je achterste knie vlak boven de grond is.",
+        "Duw je met je voorste been terug naar staan.",
+        "Doe alle herhalingen, en daarna het andere been."
+      ],
+      "watch": [
+        "Houd je voorste knie boven je voet; laat hem niet naar binnen zakken.",
+        "Zet je achterste knie niet neer: stop net boven de grond."
+      ],
       "where": "Staand",
       "pattern": "legs",
       "level": 5,
@@ -164,6 +259,16 @@
       "id": "pull-prone-y",
       "name": "Armen heffen op je buik",
       "how": "Op je buik, armen gestrekt schuin boven je hoofd, als een Y. Til je armen een paar centimeter op, knijp je schouderbladen samen, en zak langzaam.",
+      "setup": "Lig op je buik met je voorhoofd op een kussen of een opgerolde handdoek. Strek je armen schuin boven je hoofd, als een Y, duimen omhoog.",
+      "steps": [
+        "Til je armen een paar centimeter op.",
+        "Knijp je schouderbladen naar elkaar toe en houd even vast.",
+        "Laat je armen langzaam zakken."
+      ],
+      "watch": [
+        "Houd je schouders laag, weg van je oren.",
+        "Til je hoofd niet op: je blijft naar beneden kijken."
+      ],
       "where": "Op bed",
       "whereOnMat": "Op de mat",
       "pattern": "pull",
@@ -181,6 +286,16 @@
       "id": "pull-ring-apart",
       "name": "Fitnessring uit elkaar trekken",
       "how": "Houd de ring aan de handvatten voor je borst, armen bijna gestrekt. Trek hem langzaam uit elkaar, knijp je schouderbladen samen, en laat hem rustig terugveren.",
+      "setup": "Sta rechtop en houd de ring aan de handvatten voor je borst, armen bijna gestrekt.",
+      "steps": [
+        "Trek de ring langzaam uit elkaar.",
+        "Knijp je schouderbladen naar elkaar toe.",
+        "Laat de ring rustig terugveren."
+      ],
+      "watch": [
+        "Houd je schouders laag, weg van je oren.",
+        "Laat de ring niet terugschieten."
+      ],
       "where": "Staand · fitnessring",
       "pattern": "pull",
       "level": 2,
@@ -197,6 +312,16 @@
       "id": "pull-band-row-light",
       "name": "Roeien met elastiek, licht",
       "how": "Stap dicht naar de deur, zodat het elastiek weinig trekt. Trek je ellebogen langs je lichaam naar achteren en knijp je schouderbladen samen.",
+      "setup": "Zet het deuranker op borsthoogte en doe de deur goed dicht. Houd de uiteinden van het elastiek vast en sta dicht bij de deur, armen gestrekt voor je, zodat het elastiek weinig trekt.",
+      "steps": [
+        "Trek je ellebogen langs je lichaam naar achteren.",
+        "Knijp je schouderbladen naar elkaar toe.",
+        "Laat je armen rustig terug naar voren gaan."
+      ],
+      "watch": [
+        "Houd je schouders laag en leun niet naar achteren.",
+        "Kijk eerst of de deur goed dicht zit."
+      ],
       "where": "Elastiek · deuranker",
       "pattern": "pull",
       "level": 3,
@@ -213,6 +338,16 @@
       "id": "pull-band-row",
       "name": "Roeien met elastiek",
       "how": "Stap verder van de deur, zodat het elastiek goed trekt. Trek je ellebogen langs je lichaam naar achteren en knijp je schouderbladen samen.",
+      "setup": "Zet het deuranker op borsthoogte en doe de deur goed dicht. Houd de uiteinden van het elastiek vast en stap achteruit tot het goed trekt, armen gestrekt voor je.",
+      "steps": [
+        "Trek je ellebogen langs je lichaam naar achteren.",
+        "Knijp je schouderbladen naar elkaar toe.",
+        "Laat je armen rustig terug naar voren gaan."
+      ],
+      "watch": [
+        "Houd je schouders laag en leun niet naar achteren.",
+        "Laat het elastiek niet terugschieten."
+      ],
       "where": "Elastiek · deuranker",
       "pattern": "pull",
       "level": 4,
@@ -228,7 +363,18 @@
     {
       "id": "pull-band-row-single",
       "name": "Roeien met elastiek, één arm",
-      "how": "Trek met één hand, de elleboog langs je lichaam, zonder je bovenlijf mee te draaien. Daarna de andere arm.",
+      "how": "Het elastiek in één hand, stap achteruit tot het trekt. Trek je elleboog langs je lichaam naar achteren, zonder je bovenlijf mee te draaien. Daarna de andere arm.",
+      "setup": "Zet het deuranker op borsthoogte en doe de deur goed dicht. Houd het elastiek in één hand en stap achteruit tot het goed trekt. Je andere hand in je zij.",
+      "steps": [
+        "Trek je elleboog langs je lichaam naar achteren.",
+        "Knijp je schouderblad naar achteren en houd even vast.",
+        "Laat je arm rustig terug naar voren gaan.",
+        "Doe alle herhalingen, en daarna de andere arm."
+      ],
+      "watch": [
+        "Draai je bovenlijf niet mee: je borst blijft naar de deur gericht.",
+        "Houd je schouder laag, weg van je oor."
+      ],
       "where": "Elastiek · deuranker",
       "pattern": "pull",
       "level": 5,
@@ -244,7 +390,17 @@
     {
       "id": "pull-row-pull-apart",
       "name": "Roeien en uit elkaar trekken",
-      "how": "Eén keer roeien, en daarna een los elastiek met gestrekte armen voor je borst uit elkaar trekken. Samen is dat één herhaling.",
+      "how": "Roei één keer, en breng daarna je gestrekte armen opzij, tot je handen naast je schouders zijn. Samen is dat één herhaling.",
+      "setup": "Zet het deuranker op borsthoogte en doe de deur goed dicht. Houd de uiteinden van het elastiek vast en stap achteruit tot het goed trekt, armen gestrekt voor je.",
+      "steps": [
+        "Trek je ellebogen langs je lichaam naar achteren, en laat ze terug naar voren gaan.",
+        "Breng je gestrekte armen opzij, tot je handen naast je schouders zijn.",
+        "Breng ze rustig terug naar voren. Dat is één herhaling."
+      ],
+      "watch": [
+        "Houd je schouders laag, weg van je oren.",
+        "Houd je armen bij het opzij brengen gestrekt, maar zet je ellebogen niet op slot."
+      ],
       "where": "Elastiek · deuranker",
       "pattern": "pull",
       "level": 6,
@@ -261,6 +417,15 @@
       "id": "hinge-bridge",
       "name": "Bruggetje",
       "how": "Op je rug, knieën gebogen, voeten plat. Til je heupen tot je lichaam recht is van knieën tot schouders, en zak langzaam.",
+      "setup": "Lig op je rug, knieën gebogen, voeten plat op heupbreedte, armen naast je lichaam.",
+      "steps": [
+        "Span je billen aan en til je heupen op tot je lichaam recht is van knieën tot schouders.",
+        "Laat je heupen langzaam zakken."
+      ],
+      "watch": [
+        "Duw door je hielen, niet door je tenen.",
+        "Trek je rug niet hol: stop als je lichaam recht is."
+      ],
       "where": "Op bed",
       "whereOnMat": "Op de mat",
       "pattern": "hinge",
@@ -277,7 +442,17 @@
     {
       "id": "hinge-bridge-pause",
       "name": "Bruggetje met pauze",
-      "how": "Til je heupen op, houd ze 3 tellen bovenin, en zak langzaam.",
+      "how": "Op je rug, knieën gebogen, voeten plat. Til je heupen op, houd ze 3 tellen bovenin, en zak langzaam.",
+      "setup": "Lig op je rug, knieën gebogen, voeten plat op heupbreedte, armen naast je lichaam.",
+      "steps": [
+        "Span je billen aan en til je heupen op tot je lichaam recht is van knieën tot schouders.",
+        "Houd ze 3 tellen bovenin.",
+        "Laat je heupen langzaam zakken."
+      ],
+      "watch": [
+        "Blijf ademen tijdens het vasthouden.",
+        "Trek je rug niet hol: stop als je lichaam recht is."
+      ],
       "where": "Op bed",
       "whereOnMat": "Op de mat",
       "pattern": "hinge",
@@ -294,7 +469,17 @@
     {
       "id": "hinge-bridge-single",
       "name": "Bruggetje op één been",
-      "how": "Strek één been en til je heupen op met het andere. Zak langzaam. Daarna het andere been.",
+      "how": "Op je rug, knieën gebogen. Strek één been en til je heupen op met het andere. Zak langzaam. Daarna het andere been.",
+      "setup": "Lig op je rug, knieën gebogen, voeten plat, armen naast je lichaam. Strek één been, in lijn met je andere bovenbeen.",
+      "steps": [
+        "Duw door de hiel van je gebogen been en til je heupen op.",
+        "Laat je heupen langzaam zakken.",
+        "Doe alle herhalingen, en daarna het andere been."
+      ],
+      "watch": [
+        "Houd je heupen recht: de kant van het gestrekte been zakt niet.",
+        "Duw door je hiel, niet door je tenen."
+      ],
       "where": "Op bed",
       "whereOnMat": "Op de mat",
       "pattern": "hinge",
@@ -312,6 +497,16 @@
       "id": "hinge-good-morning",
       "name": "Good morning met elastiek",
       "how": "Sta op het elastiek en houd de uiteinden bij je schouders. Buig vanuit je heupen voorover met een rechte rug, en kom weer omhoog.",
+      "setup": "Sta met je voeten op heupbreedte op het midden van het elastiek. Houd de uiteinden bij je schouders, knieën licht gebogen.",
+      "steps": [
+        "Duw je billen naar achteren en buig vanuit je heupen voorover, rug recht.",
+        "Ga zo ver als je rug recht blijft.",
+        "Kom weer omhoog door je heupen naar voren te duwen."
+      ],
+      "watch": [
+        "Houd je rug recht; hij wordt niet rond.",
+        "Houd je knieën licht gebogen, niet op slot."
+      ],
       "where": "Elastiek",
       "pattern": "hinge",
       "level": 4,
@@ -328,6 +523,15 @@
       "id": "core-wall-plank",
       "name": "Plank tegen de muur",
       "how": "Handen tegen de muur, armen gestrekt, voeten naar achteren. Leun in en houd vast.",
+      "setup": "Sta voor de muur en zet je handen plat op schouderhoogte. Zet je voeten naar achteren tot je schuin tegen de muur leunt, armen gestrekt.",
+      "steps": [
+        "Span je buik licht aan en maak je lichaam recht van hoofd tot hielen.",
+        "Houd die houding vast en adem rustig door."
+      ],
+      "watch": [
+        "Houd je adem niet in.",
+        "Laat je heupen niet zakken en steek ze niet naar achteren."
+      ],
       "where": "Staand",
       "pattern": "core",
       "level": 1,
@@ -344,6 +548,15 @@
       "id": "core-counter-plank",
       "name": "Plank tegen het aanrecht",
       "how": "Handen op het aanrecht, armen gestrekt, lichaam recht. Rustig ademen en vasthouden.",
+      "setup": "Sta voor het aanrecht en zet je handen op de rand. Zet je voeten naar achteren tot je lichaam schuin en recht is, armen gestrekt.",
+      "steps": [
+        "Span je buik licht aan en maak je lichaam recht van hoofd tot hielen.",
+        "Houd die houding vast en adem rustig door."
+      ],
+      "watch": [
+        "Houd je adem niet in.",
+        "Laat je heupen niet zakken en steek ze niet naar achteren."
+      ],
       "where": "Staand",
       "pattern": "core",
       "level": 2,
@@ -360,6 +573,16 @@
       "id": "core-dead-bug",
       "name": "Dead bug",
       "how": "Op je rug, armen omhoog, knieën gebogen boven je heupen. Strek langzaam één arm en het andere been, en kom terug. Wissel steeds af.",
+      "setup": "Lig op je rug en strek je armen recht omhoog naar het plafond. Til je benen op met je knieën gebogen, knieën boven je heupen.",
+      "steps": [
+        "Breng langzaam één arm naar achteren en strek tegelijk het andere been.",
+        "Kom terug naar het begin.",
+        "Doe hetzelfde met de andere arm en het andere been. Wissel steeds af."
+      ],
+      "watch": [
+        "Houd je onderrug plat; hij komt niet omhoog.",
+        "Beweeg langzaam en adem uit terwijl je strekt."
+      ],
       "where": "Op bed",
       "whereOnMat": "Op de mat",
       "pattern": "core",
@@ -377,6 +600,16 @@
       "id": "core-bird-dog",
       "name": "Bird dog",
       "how": "Op handen en knieën op de mat, rug recht. Strek langzaam één arm en het andere been tot ze in een lijn zijn, houd even vast, en kom terug. Daarna de andere kant.",
+      "setup": "Ga op handen en knieën op de mat: handen onder je schouders, knieën onder je heupen, rug recht.",
+      "steps": [
+        "Strek langzaam één arm naar voren en het andere been naar achteren, tot ze in een lijn met je rug zijn.",
+        "Houd even vast en breng ze terug.",
+        "Doe alle herhalingen, en daarna de andere kant."
+      ],
+      "watch": [
+        "Trek je rug niet hol als je been omhoog gaat.",
+        "Houd je heupen recht; draai niet open naar de kant van het been."
+      ],
       "where": "Op de mat",
       "pattern": "core",
       "level": 4,
@@ -393,6 +626,16 @@
       "id": "core-pallof",
       "name": "Pallof press met elastiek",
       "how": "Sta zijwaarts naast de deur, het elastiek met twee handen voor je borst. Duw je armen recht naar voren zonder mee te draaien, en kom terug. Daarna de andere kant.",
+      "setup": "Zet het deuranker op borsthoogte en doe de deur goed dicht. Sta zijwaarts naast de deur, een stap ervandaan, en houd het elastiek met twee handen tegen je borst.",
+      "steps": [
+        "Duw je armen recht naar voren tot ze gestrekt zijn.",
+        "Houd even vast: het elastiek trekt je opzij, en jij blijft recht staan.",
+        "Breng je handen terug naar je borst. Doe alle herhalingen, en daarna de andere kant."
+      ],
+      "watch": [
+        "Draai niet mee: je borst en heupen blijven naar voren gericht.",
+        "Houd je schouders laag en adem door."
+      ],
       "where": "Elastiek · deuranker",
       "pattern": "core",
       "level": 5,
@@ -409,6 +652,15 @@
       "id": "calves-counter",
       "name": "Op je tenen staan met steun",
       "how": "Houd het aanrecht vast. Kom op je tenen, en zak rustig terug.",
+      "setup": "Sta voor het aanrecht met je handen op de rand, voeten op heupbreedte.",
+      "steps": [
+        "Kom zo hoog mogelijk op je tenen.",
+        "Zak rustig terug tot je hielen de grond raken."
+      ],
+      "watch": [
+        "Houd je enkels recht; laat ze niet naar buiten zwikken.",
+        "Leun niet op het aanrecht: het is alleen voor je evenwicht."
+      ],
       "where": "Staand",
       "pattern": "calves",
       "level": 1,
@@ -425,6 +677,16 @@
       "id": "calves-slow",
       "name": "Langzaam op je tenen staan",
       "how": "Houd het aanrecht licht vast. Kom in 1 tel op je tenen, houd even vast, en zak in 3 tellen terug.",
+      "setup": "Sta voor het aanrecht met je handen licht op de rand, voeten op heupbreedte.",
+      "steps": [
+        "Kom in 1 tel zo hoog mogelijk op je tenen.",
+        "Houd even vast.",
+        "Zak in 3 tellen terug tot je hielen de grond raken."
+      ],
+      "watch": [
+        "Tel echt tot 3 tijdens het zakken.",
+        "Leun niet op het aanrecht: het is alleen voor je evenwicht."
+      ],
       "where": "Staand",
       "pattern": "calves",
       "level": 2,
@@ -441,6 +703,16 @@
       "id": "calves-single",
       "name": "Op je tenen op één been",
       "how": "Houd het aanrecht vast en sta op één been. Kom op je tenen, en zak rustig terug. Daarna het andere been.",
+      "setup": "Sta voor het aanrecht met je handen op de rand. Til één voet op, zodat je op het andere been staat.",
+      "steps": [
+        "Kom zo hoog mogelijk op je tenen.",
+        "Zak rustig terug tot je hiel de grond raakt.",
+        "Doe alle herhalingen, en daarna het andere been."
+      ],
+      "watch": [
+        "Houd je enkel recht; laat hem niet naar buiten zwikken.",
+        "Houd je heupen recht; hang niet in één heup."
+      ],
       "where": "Staand",
       "pattern": "calves",
       "level": 3,
@@ -457,6 +729,15 @@
       "id": "cardio-march",
       "name": "Marcheren op de plaats",
       "how": "Til je knieën om de beurt op en zwaai je armen mee. Rustig tempo.",
+      "setup": "Sta rechtop, voeten op heupbreedte, armen langs je lichaam.",
+      "steps": [
+        "Til om de beurt een knie op, zo hoog als prettig is.",
+        "Zwaai je armen mee, tegengesteld aan je benen.",
+        "Houd een rustig tempo: je kunt er gewoon bij praten."
+      ],
+      "watch": [
+        "Blijf rechtop staan; leun niet naar achteren."
+      ],
       "where": "Staand",
       "pattern": "cardio",
       "level": 1,
@@ -473,6 +754,16 @@
       "id": "cardio-step-touch",
       "name": "Opzij stappen en aantikken",
       "how": "Stap opzij, tik met je andere voet aan, en stap terug naar de andere kant. Zwaai je armen mee.",
+      "setup": "Sta rechtop met je voeten bij elkaar en wat ruimte naast je.",
+      "steps": [
+        "Stap met je rechtervoet opzij en tik met je linkervoet aan.",
+        "Stap met je linkervoet terug opzij en tik met je rechtervoet aan.",
+        "Ga zo heen en weer en zwaai je armen mee."
+      ],
+      "watch": [
+        "Houd je knieën licht gebogen.",
+        "Houd een rustig tempo: je kunt er gewoon bij praten."
+      ],
       "where": "Staand",
       "pattern": "cardio",
       "level": 2,
@@ -489,6 +780,16 @@
       "id": "cardio-jacks-low",
       "name": "Jumping jacks zonder springen",
       "how": "Stap om de beurt één voet opzij en zwaai je armen boven je hoofd. Niet springen.",
+      "setup": "Sta rechtop met je voeten bij elkaar en je armen langs je lichaam.",
+      "steps": [
+        "Stap met één voet opzij en zwaai tegelijk je armen boven je hoofd.",
+        "Stap terug en breng je armen omlaag.",
+        "Doe hetzelfde met de andere voet. Wissel steeds af."
+      ],
+      "watch": [
+        "Niet springen: één voet blijft steeds op de grond.",
+        "Houd je schouders los; trek ze niet op."
+      ],
       "where": "Staand",
       "pattern": "cardio",
       "level": 3,
@@ -505,6 +806,15 @@
       "id": "cooldown-march",
       "name": "Rustig marcheren",
       "how": "Marcheer rustig op de plaats en adem diep in en uit. Laat je schouders los.",
+      "setup": "Sta rechtop, voeten op heupbreedte, armen los langs je lichaam.",
+      "steps": [
+        "Marcheer rustig op de plaats, je knieën maar een klein stukje omhoog.",
+        "Adem diep in door je neus en langzaam uit door je mond.",
+        "Laat je schouders zakken en je armen los meeschommelen."
+      ],
+      "watch": [
+        "Stop niet ineens: ga steeds wat langzamer, tot je ademhaling rustig is."
+      ],
       "where": "Staand",
       "pattern": "coolDown",
       "level": 1,

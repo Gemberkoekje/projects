@@ -1,17 +1,20 @@
 package nl.gemberkoekje.gemberfit.api
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
 /**
- * The app speaks the backend's contract: backend/samples/ingest.json, plan.json and events.json,
- * which the backend's own specs load.
+ * The app speaks the backend's contract: backend/samples/ingest.json, plan.json, events.json and
+ * exercises.json, which the backend's own specs load.
  */
 class ContractTest {
     private val sample = File("../../backend/samples/ingest.json").readText()
     private val planSample = File("../../backend/samples/plan.json").readText()
     private val eventsSample = File("../../backend/samples/events.json").readText()
+    private val exercisesSample = File("../../backend/samples/exercises.json").readText()
 
     @Test
     fun the_backend_sample_reads_as_every_kind_of_record() {
@@ -54,6 +57,42 @@ class ContractTest {
         assertEquals(Metric.Seconds, plan.session.items[4].exercise.metric)
         assertEquals(PlanStepKind.WarmUp, plan.session.steps.first().kind)
         assertEquals(PlanStepKind.CoolDown, plan.session.steps.last().kind)
+    }
+
+    @Test
+    fun every_exercise_in_the_plan_sample_says_how_it_is_done() {
+        val plan = ApiJson.decodeFromString(PlanDto.serializer(), planSample)
+        val session = plan.session
+        val exercises = session.items.flatMap { listOf(it.exercise, it.easier) } + session.warmUp + session.coolDown
+
+        for (exercise in exercises) {
+            assertTrue(exercise.id, exercise.setup.isNotBlank())
+            assertTrue(exercise.id, exercise.steps.size in 2..4)
+            assertTrue(exercise.id, exercise.watch.size in 1..2)
+        }
+    }
+
+    @Test
+    fun the_backend_exercises_sample_reads_by_ladder_with_one_current_rung_each() {
+        val list = ApiJson.decodeFromString(ExerciseListDto.serializer(), exercisesSample)
+
+        assertEquals(32, list.exercises.size)
+        assertEquals(ExercisePattern.entries.drop(1), list.exercises.map { it.pattern }.distinct())
+        assertEquals(8, list.exercises.count { it.current })
+        val pull = list.exercises.filter { it.pattern == ExercisePattern.Pull }
+        assertEquals("pull-ring-apart", pull.single { it.current }.id)
+        assertEquals(Equipment.BandWithDoorAnchor, pull[2].equipment)
+        assertFalse(pull[2].available)
+        assertEquals(listOf("Op bed"), list.exercises.filter { it.id == "hinge-bridge" }.map { it.where })
+    }
+
+    @Test
+    fun the_backend_exercises_sample_writes_back_unchanged() {
+        val list = ApiJson.decodeFromString(ExerciseListDto.serializer(), exercisesSample)
+
+        val written = ApiJson.encodeToJsonElement(ExerciseListDto.serializer(), list)
+
+        assertEquals(ApiJson.parseToJsonElement(exercisesSample), written)
     }
 
     @Test

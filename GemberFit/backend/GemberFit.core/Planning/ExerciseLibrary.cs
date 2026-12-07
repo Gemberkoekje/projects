@@ -144,6 +144,11 @@ public sealed class ExerciseLibrary
             yield return ValidationMessage.Error($"'{id}' needs a name, an instruction and a place.", nameof(Exercise.Name));
         }
 
+        foreach (var message in CheckTexts(exercise))
+        {
+            yield return message;
+        }
+
         if (exercise.Pattern == Pattern.None || exercise.Metric == Metric.None || exercise.Position == Position.None || exercise.Equipment == Equipment.None)
         {
             yield return ValidationMessage.Error($"'{id}' needs a pattern, a metric, a position and equipment.", nameof(Exercise.Pattern));
@@ -173,6 +178,28 @@ public sealed class ExerciseLibrary
         if ((exercise.Position == Position.Floor) != (exercise.Equipment == Equipment.Mat))
         {
             yield return ValidationMessage.Error($"'{id}': the floor and the mat go together (D46).", nameof(Exercise.Position));
+        }
+    }
+
+    /// <summary>D47: a starting position, 2 to 4 steps and 1 or 2 things to watch, none of them blank.</summary>
+    private static IEnumerable<IValidationMessage> CheckTexts(Exercise exercise)
+    {
+        var id = exercise.Id;
+        if (string.IsNullOrWhiteSpace(exercise.Setup))
+        {
+            yield return ValidationMessage.Error($"'{id}' needs a starting position.", nameof(Exercise.Setup));
+        }
+
+        var steps = exercise.Steps ?? [];
+        if (steps.Count is < 2 or > 4 || steps.Any(string.IsNullOrWhiteSpace))
+        {
+            yield return ValidationMessage.Error($"'{id}' has {steps.Count} steps; it needs 2 to 4, none blank.", nameof(Exercise.Steps));
+        }
+
+        var watch = exercise.Watch ?? [];
+        if (watch.Count is < 1 or > 2 || watch.Any(string.IsNullOrWhiteSpace))
+        {
+            yield return ValidationMessage.Error($"'{id}' has {watch.Count} things to watch; it needs 1 or 2, none blank.", nameof(Exercise.Watch));
         }
     }
 

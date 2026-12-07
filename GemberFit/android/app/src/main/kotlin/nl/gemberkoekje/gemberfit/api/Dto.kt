@@ -239,12 +239,19 @@ data class PlanItemDto(
     val sets: Int = 0,
 )
 
-/** An exercise with its texts, so the phone needs no copy of the library (D39). */
+/** An exercise with its texts, so the phone needs no copy of the library (D39, D51). */
 @Serializable
 data class PlanExerciseDto(
     val id: String = "",
     val name: String = "",
+    /** In short: what the voice reads before the exercise. */
     val how: String = "",
+    /** The starting position (D47). Empty in a plan stored before slice 3d1. */
+    val setup: String = "",
+    /** The movement in 2 to 4 steps. */
+    val steps: List<String> = emptyList(),
+    /** "Let op": 1 or 2 common mistakes. */
+    val watch: List<String> = emptyList(),
     /** Where it's done, such as "Staand" or "Op bed". */
     val where: String = "",
     val metric: Metric = Metric.None,
@@ -262,6 +269,69 @@ data class PlanStepDto(
     val exerciseId: String = "",
     val round: Int = 0,
     val set: Int = 0,
+)
+
+// `GET /api/exercises`: the whole library for Oefeningen (PLAN.md D50, D51; example in
+// backend/samples/exercises.json). Slice 3d3 fetches and keeps it.
+
+/** The ladder an exercise is on (D39). */
+@Serializable
+enum class ExercisePattern {
+    @SerialName("none") None,
+    @SerialName("push") Push,
+    @SerialName("legs") Legs,
+    @SerialName("pull") Pull,
+    @SerialName("hinge") Hinge,
+    @SerialName("core") Core,
+    @SerialName("calves") Calves,
+    @SerialName("cardio") Cardio,
+    @SerialName("coolDown") CoolDown,
+}
+
+/** What an exercise needs (D46): furniture is always there, the rest is switched on in Materiaal. */
+@Serializable
+enum class Equipment {
+    @SerialName("none") None,
+    @SerialName("nothing") Nothing,
+    @SerialName("chair") Chair,
+    @SerialName("counter") Counter,
+    @SerialName("wall") Wall,
+    @SerialName("table") Table,
+    @SerialName("band") Band,
+    @SerialName("bandWithDoorAnchor") BandWithDoorAnchor,
+    @SerialName("mat") Mat,
+    @SerialName("ring") Ring,
+}
+
+@Serializable
+data class ExerciseListDto(
+    /** By ladder, from easy to hard. */
+    val exercises: List<LibraryExerciseDto> = emptyList(),
+)
+
+/** One exercise of the library, with the user's equipment taken into account. */
+@Serializable
+data class LibraryExerciseDto(
+    val id: String = "",
+    val name: String = "",
+    val how: String = "",
+    val setup: String = "",
+    val steps: List<String> = emptyList(),
+    val watch: List<String> = emptyList(),
+    /** On the mat when the user has one. */
+    val where: String = "",
+    val pattern: ExercisePattern = ExercisePattern.None,
+    /** The rung: 1 is the easiest. */
+    val level: Int = 0,
+    val metric: Metric = Metric.None,
+    /** One loop of the figure (D48); 0 for seconds. */
+    val secondsPerRep: Int = 0,
+    val perSide: Boolean = false,
+    val equipment: Equipment = Equipment.None,
+    /** False when its equipment is off: grey, with what it needs. */
+    val available: Boolean = false,
+    /** "In je training": the rung the planner starts from for this ladder. */
+    val current: Boolean = false,
 )
 
 // `POST /api/events`: session logs and "Ik voel me weer goed" (PLAN.md D43; example in
