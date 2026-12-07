@@ -1,0 +1,17 @@
+# Geneaducatie.nl
+DirectoryIndex index.php
+Options -Indexes
+AddDefaultCharset utf-8
+
+# Nobody opens the settings, the notes or the build script from the web
+<FilesMatch "\.(md|sh|example\.php|log|json|txt)$">
+    Require all denied
+</FilesMatch>
+
+# Pictures and the style may be kept a week by the browser
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/webp "access plus 7 days"
+    ExpiresByType text/css "access plus 1 day"
+    ExpiresByType application/javascript "access plus 1 day"
+</IfModule>
