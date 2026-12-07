@@ -35,6 +35,10 @@
   .seg { display: flex; gap: 8px; }
   .seg div { flex: 1; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font: 600 15px Inter, sans-serif; border: 1px solid #343A40; }
   .seg .on { background: #F08A3C; color: #111315; border-color: #F08A3C; }
+  .switch { width: 52px; height: 32px; border-radius: 16px; background: #343A40; position: relative; flex-shrink: 0; }
+  .switch::after { content: ""; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: #A3A8AE; }
+  .switch.on { background: #F08A3C; }
+  .switch.on::after { left: 24px; background: #111315; }
   nav { display: flex; justify-content: space-around; border-top: 1px solid #23272B; padding: 8px 0 18px; background: #111315; }
   nav div { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 64px; padding-top: 6px; font-size: 12px; color: #A3A8AE; }
   nav .here { color: #F08A3C; }
@@ -119,6 +123,16 @@
             <div class="stepper"><div class="btn">−</div><div class="val">3</div><div class="btn">+</div></div>
           </div>
           <div class="note">Op droge dagen daartussen stel ik wandelen of joggen voor.</div>
+        </div>
+
+        <!-- Owned equipment (D46): all off until switched on; what's off stays out of the plan. -->
+        <div class="card">
+          <div class="label">Materiaal</div>
+          <div class="row"><span>Elastiek</span><div class="switch"></div></div>
+          <div class="row"><span>Deuranker</span><div class="switch"></div></div>
+          <div class="row"><span>Fitnessring</span><div class="switch on"></div></div>
+          <div class="row"><span>Matje</span><div class="switch"></div></div>
+          <div class="note">Zet aan wat je in huis hebt. Roeien vraagt elastiek én deuranker; tot dan trek je de fitnessring uit elkaar, of train je je rug liggend op bed. Met een matje doe je de liggende oefeningen op de grond.</div>
         </div>
 
         <div class="card">

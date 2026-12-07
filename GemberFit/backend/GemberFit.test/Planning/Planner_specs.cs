@@ -31,10 +31,76 @@ public sealed class Planner_specs
         plan.Session.Items.Select(item => (item.Exercise.Id, item.Exercise.Target)).Should().Equal(
             ("push-wall", 8),
             ("legs-sit-stand-hands", 8),
-            ("pull-band-row-light", 10),
+            ("pull-prone-y", 8),
             ("hinge-bridge", 8),
             ("core-wall-plank", 20));
         plan.Reasons.Should().ContainSingle().Which.Should().Be(new PlanReason { Tone = ReasonTone.Note, Text = "Nog geen gegevens van het bandje" });
+    }
+
+    [Test]
+    public void with_a_band_in_a_door_anchor_the_pull_is_the_light_band_row()
+    {
+        var plan = Make(new PlanningHistory { Today = Monday, Gear = Gear.Nothing with { Band = true, DoorAnchor = true } });
+
+        plan.Session.Items[2].Exercise.Should().BeEquivalentTo(new { Id = "pull-band-row-light", Target = 10, Where = "Elastiek · deuranker" });
+        plan.Session.Items[2].Easier.Should().BeEquivalentTo(new { Id = "pull-prone-y", Target = 8 }, "the no-band rung is one down (D46)");
+    }
+
+    [Test]
+    public void with_only_a_fitness_ring_the_pull_is_pulling_it_apart()
+    {
+        var pull = Make(new PlanningHistory { Today = Monday, Gear = Gear.Nothing with { Ring = true } }).Session.Items[2];
+
+        pull.Exercise.Should().BeEquivalentTo(new { Id = "pull-ring-apart", Target = 8, Where = "Staand · fitnessring" });
+        pull.Easier.Should().BeEquivalentTo(new { Id = "pull-prone-y", Target = 8 });
+    }
+
+    [Test]
+    public void without_a_band_the_pull_is_done_lying_on_the_bed()
+    {
+        var pull = Make(new PlanningHistory { Today = Monday }).Session.Items[2];
+
+        pull.Exercise.Should().BeEquivalentTo(new { Id = "pull-prone-y", Where = "Op bed" });
+        pull.Easier.Should().BeEquivalentTo(new { Id = "pull-prone-y", Target = 5 }, "at the bottom, 60% of the target");
+    }
+
+    [Test]
+    public void with_a_mat_the_lying_moves_are_done_on_it()
+    {
+        var plan = Make(new PlanningHistory { Today = Monday, Gear = Gear.Nothing with { Mat = true } });
+
+        plan.Session.Items.Select(item => (item.Exercise.Id, item.Exercise.Where)).Should().Contain([
+            ("pull-prone-y", "Op de mat"),
+            ("hinge-bridge", "Op de mat"),
+        ]);
+        plan.Session.Items[0].Exercise.Where.Should().Be("Staand");
+    }
+
+    [Test]
+    public void switching_on_equipment_makes_a_new_version_of_today_s_plan()
+    {
+        var first = Make(new PlanningHistory { Today = Monday });
+
+        var again = Make(new PlanningHistory { Today = Monday, Gear = Gear.All }, first);
+
+        again.Version.Should().Be(2);
+        again.Session.Items[2].Exercise.Id.Should().Be("pull-band-row-light");
+    }
+
+    [Test]
+    public void on_the_third_day_in_a_row_the_band_row_steps_down_to_the_ring()
+    {
+        var history = new PlanningHistory
+        {
+            Today = Monday,
+            Gear = Gear.All,
+            Sessions = [
+                Played(Monday.AddDays(-2), 10, exercises: Did("pull-band-row-light", 10, 10)),
+                Played(Monday.AddDays(-1), 10, exercises: Did("pull-band-row-light", 10, 10)),
+            ],
+        };
+
+        Make(history).Session.Items[2].Exercise.Id.Should().Be("pull-ring-apart");
     }
 
     [Test]
@@ -459,7 +525,7 @@ public sealed class Planner_specs
         lighter.Items.Select(item => (item.Exercise.Id, item.Exercise.Target)).Should().Equal(
             ("push-wall", 5),
             ("legs-sit-stand-hands", 5),
-            ("pull-band-row-light", 6),
+            ("pull-prone-y", 5),
             ("hinge-bridge", 5),
             ("core-wall-plank", 12));
     }

@@ -17,4 +17,7 @@ public sealed record PlanningHistory
 
     /// <summary>Every "Ik voel me weer goed".</summary>
     public IReadOnlyList<FeelFine> FeelFines { get; init; } = [];
+
+    /// <summary>The equipment switched on in Instellingen (D46).</summary>
+    public Gear Gear { get; init; } = Gear.Nothing;
 }

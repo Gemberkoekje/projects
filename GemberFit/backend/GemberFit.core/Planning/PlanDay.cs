@@ -14,6 +14,7 @@ internal sealed class PlanDay
     public PlanDay(PlanningHistory history, ExerciseLibrary library, PlanSettings settings, ModelSettings model)
     {
         Library = library;
+        Gear = history.Gear ?? Gear.Nothing;
         Settings = settings;
         Model = model;
         Zone = model.Zone();
@@ -49,6 +50,9 @@ internal sealed class PlanDay
 
     /// <summary>The exercise library.</summary>
     public ExerciseLibrary Library { get; }
+
+    /// <summary>The user's equipment (D46).</summary>
+    public Gear Gear { get; }
 
     /// <summary>The planner's numbers.</summary>
     public PlanSettings Settings { get; }

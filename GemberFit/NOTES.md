@@ -801,3 +801,108 @@ Beyond D33–D45; PLAN.md's D38, D39, D40 and D45 now say the first five.
   start higher, and which Dutch texts read wrong (PLAN.md, open questions).
 - After the merge: the image bump in gembernodes, then the cluster steps above.
 - **Slice 3b:** Vandaag in the app, with Room and the cached plan.
+
+## Equipment switches (D46, 2026-12-07)
+
+_To understand this, read PLAN.md D46, then `backend/GemberFit.core/Planning/Gear.cs` and
+`ExerciseLibrary.StartOf`/`Easier`. `Planning/ExerciseLibrary_specs` and the equipment cases in
+`Planning/Planner_specs` show the rules._
+
+projects#320 (slice 3a) was merged and its image went to gembernodes#346 before this change. This
+PR is backend only. The app's switches come in slice 3b, as mocked.
+
+### What it does
+
+- **The profile** (`PUT /api/profile`) takes `hasBand`, `hasDoorAnchor`, `hasRing` and `hasMat`,
+  and answers with them. A missing flag is false, so today's app, which doesn't send them yet, means
+  no equipment. The user has a fitness ring; the rest stays off for the foreseeable future.
+  - A change asks for a recompute, as a new age does. The recompute makes today's plan again.
+- **The planner** gets the gear from the profile (`PlanningHistory.Gear`).
+  - A ladder starts at its marked rung, or else at the nearest rung below it that needs no missing
+    equipment, or else the nearest above it.
+  - "Makkelijker" and the lighter session take the nearest such rung down.
+- **The library**:
+  - Pull gained two rungs below the band rows:
+    - "Armen heffen op je buik" (`pull-prone-y`), lying on the bed, which needs nothing;
+    - "Fitnessring uit elkaar trekken" (`pull-ring-apart`), standing, which needs the ring.
+
+    Without a band and a door anchor, pull is the ring pull-apart, or with no ring the arm raise.
+    With both, pull starts at the light band row as before, and the rung below is its "Makkelijker".
+  - Every exercise done lying down has `whereOnMat: "Op de mat"`. With a mat, the plan shows that
+    instead of "Op bed".
+  - Two mat rungs: `push-knees` (push-ups from the knees, push level 5) and `core-bird-dog` (core
+    level 4; the Pallof press moved to 5). They sit high, so no plan uses them before slice 5 moves
+    up a ladder.
+  - New rules, checked by `Validate`:
+    - every exercise lying down has a place on the mat, and no other exercise has one;
+    - the floor and the mat go together;
+    - every ladder has a rung that needs no band, anchor, ring or mat.
+
+### On the cluster, after deploy
+
+**No new 1Password fields or secrets.** The profile document gains three fields. Old documents read
+them as false, and Marten needs no migration. Bump the image in gembernodes after the merge, as in
+"Every deploy" in DEPLOY.md.
+
+To check, put the `Auth__DeviceToken` field of the `gemberfit-secrets` item in 1Password in place of
+`<Auth__DeviceToken>`. Today's plan should have the arm raise as the third exercise, until the app
+sends `hasRing` (slice 3b):
+
+```powershell
+curl.exe -s https://gemberfit.lan.gemberkoekje.nl/api/plan -H "Authorization: Bearer <Auth__DeviceToken>"
+```
+
+Locally, the same check against `http://localhost:8089`, and switching equipment on by hand. This
+replaces the stored profile, so send your real age and sessions per week with it:
+
+```powershell
+Invoke-RestMethod -Method Put http://localhost:8089/api/profile -Headers @{ Authorization = "Bearer dev-token-only-for-local-runs-0123456789" } -ContentType "application/json" -Body '{ "age": 40, "strengthPerWeek": 3, "hasBand": false, "hasDoorAnchor": false, "hasRing": true, "hasMat": false }'
+```
+
+### Tests
+
+251 backend specs, all green, Postgres included (18 new):
+
+- `ExerciseLibrary_specs`: starts and "Makkelijker" with and without gear, and the new rules;
+- `Planner_specs`: the band row, the ring, the arm raise, the mat's place, a new version on a
+  switch, and three days in a row stepping down to the ring;
+- `SaveProfile_specs`, `PlanCommands_specs` and `Api_specs`: the flags arrive and reach the plan.
+
+### Decisions
+
+- **One flag per piece of equipment in the profile, not a list.** `Profile` stays a record that
+  compares by value, so sending the same profile again still changes nothing. New equipment means a
+  new flag in the backend and the app.
+- **Furniture is always there.** A chair, the counter, a wall and a table get no switch.
+- **Rowing needs the band and the anchor together**, because every band row is fixed to the door. A
+  band alone opens only the good morning, near the top of hinge.
+- **The fitness ring stands in for pulling only.** It can be pulled apart in front of the chest (the
+  band pull-apart's motion) but not fixed to a door, so the rows, the Pallof press and the good
+  morning still need the band. It sits between the arm raise and the band rows, so it is the
+  "Makkelijker" of the light band row once there is a band.
+- **The mat moves the lying moves, by label only.** The instructions say "Op je rug" or "Op je buik"
+  without naming the bed, so one exercise and one id serve both places, and the targets carry over.
+- **Without equipment the first plan changes.** Pull is 8 arm raises (or 8 ring pull-aparts)
+  instead of 10 band rows, so the first 10-minute session on the real data comes to 620 seconds
+  instead of 626.
+
+### File map
+
+`backend/`:
+
+- `GemberFit.core/Planning/`: `Gear` (new); `Equipment.Mat` and `Ring`, `Position.Floor`,
+  `Exercise.WhereOnMat`; `ExerciseLibrary` (`StartOf` and `Easier` take the gear, plus the new rules);
+  `PlanExercise.Of` and `SessionBuilder` take the gear; `PlanningHistory.Gear`, `PlanDay.Gear`;
+  `exercises.json`.
+- `GemberFit.core/Model/Profile`, `application/Commands/SaveProfile` with its handler, and
+  `infrastructure/MartenDb/ProfileDocument`: the four flags.
+- `GemberFit.application/Commands/MakePlanHandler`: reads the profile.
+- `GemberFit.test/`: `Planning/ExerciseLibrary_specs`, `Planner_specs`, `SessionBuilder_specs`,
+  `Commands/SaveProfile_specs`, `PlanCommands_specs` and `Web/Api_specs`.
+
+`mock/instellingen.html` and `.png`: the Materiaal card (the picture renders at 926 × 1710).
+
+### Next
+
+- Review the Materiaal mock. Slice 3b builds it with Vandaag.
+- Equipment beyond these three only if the user wants it (the PR lists cheap ideas).

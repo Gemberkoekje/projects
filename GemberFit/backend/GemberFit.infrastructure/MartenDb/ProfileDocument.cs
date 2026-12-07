@@ -18,6 +18,18 @@ public sealed record ProfileDocument
     /// <summary>See <see cref="Profile.StrengthPerWeek"/>.</summary>
     public int StrengthPerWeek { get; init; }
 
+    /// <summary>See <see cref="Profile.HasBand"/>.</summary>
+    public bool HasBand { get; init; }
+
+    /// <summary>See <see cref="Profile.HasDoorAnchor"/>.</summary>
+    public bool HasDoorAnchor { get; init; }
+
+    /// <summary>See <see cref="Profile.HasRing"/>.</summary>
+    public bool HasRing { get; init; }
+
+    /// <summary>See <see cref="Profile.HasMat"/>.</summary>
+    public bool HasMat { get; init; }
+
     /// <summary>The stored form of a profile.</summary>
     /// <param name="profile">The profile.</param>
     /// <returns>The document.</returns>
@@ -30,6 +42,10 @@ public sealed record ProfileDocument
             Age = profile.Age,
             MaxHeartRateOverride = profile.MaxHeartRateOverride,
             StrengthPerWeek = profile.StrengthPerWeek,
+            HasBand = profile.HasBand,
+            HasDoorAnchor = profile.HasDoorAnchor,
+            HasRing = profile.HasRing,
+            HasMat = profile.HasMat,
         };
     }
 
@@ -40,5 +56,9 @@ public sealed record ProfileDocument
         Age = Age,
         MaxHeartRateOverride = MaxHeartRateOverride,
         StrengthPerWeek = StrengthPerWeek,
+        HasBand = HasBand,
+        HasDoorAnchor = HasDoorAnchor,
+        HasRing = HasRing,
+        HasMat = HasMat,
     };
 }

@@ -20,8 +20,8 @@ says `docs/...` where this copy has `docs/design/...`).
 | 1b | gembernodes: database, 1Password item, Caddy name, deployment | done (gembernodes#342) |
 | 1c | Android app: Instellingen, Health Connect access, backfill, hourly sync | done (projects#314) |
 | 2 | Model: cleaning, step-lock, load, coverage, buffer, fatigue, readiness | done (projects#318) |
-| 3 | The plan for slice 3 and its mocks | in review (projects#319) |
-| 3a | Backend: exercise library, planner, plan and events | built, in review |
+| 3 | The plan for slice 3 and its mocks | done (projects#319) |
+| 3a | Backend: exercise library, planner, plan and events | done (projects#320) |
 | 3b | App: Vandaag and the cached plan | planned |
 | 3c | App: indoor player, stop and the offline queue | planned |
 | 4 | Outdoor player, weather and the week balance | planned |
@@ -304,8 +304,8 @@ Decisions marked _(default)_ were not asked; say so if you want one changed.
     level, reps or seconds, a range and seconds per repetition. Easier and harder follow from the
     ladder order. The Dutch texts are written in 3a and reviewed there.
   - The library isn't stored in PostgreSQL, because the code owns it. Everything starts at the bottom
-    of its ladder and of its range. What changes per exercise comes from the session logs (D45), not
-    from a stored state; slice 5 adds moving up.
+    of its ladder and of its range, apart from pull's stand-in for the band (D46). What changes per
+    exercise comes from the session logs (D45), not from a stored state; slice 5 adds moving up.
   - The rung a ladder starts at is marked `"start": true` in the JSON, so starting a ladder higher
     is a one-line change.
   - A plan carries the texts of the exercises it uses, so the phone needs no copy of the library.
@@ -378,6 +378,28 @@ Decisions marked _(default)_ were not asked; say so if you want one changed.
     lower target than planned, so the log tells them apart without a flag.
   - So each exercise's state comes from the session logs, and D39's `ExerciseState` document isn't
     needed. Like the model (D31), the plan is a pure function of the stored data.
+- **D46 Only the equipment you have** (2026-12-07, the user's wish). A band, a door anchor, a
+  fitness ring and a mat are switched on in Instellingen → Materiaal ([mock](mock/instellingen.html)).
+  All are off until switched on. Money is tight, so the band, the anchor and the mat stay off for
+  now. The user already has a fitness ring (a flexible ring that is squeezed or pulled apart).
+  Furniture (a chair, the counter, a wall, a table) is always there.
+  - The profile (`PUT /api/profile`, D30) carries `hasBand`, `hasDoorAnchor`, `hasRing` and
+    `hasMat`. A change remakes today's plan, as a new age does.
+  - The planner skips a rung whose equipment is off. A ladder starts at its marked rung, or else
+    at the nearest rung below it that the user can do, or else the nearest above it. "Makkelijker"
+    goes to the nearest such rung down. Every ladder keeps a rung that needs nothing.
+  - Rowing needs the band and the anchor. Below it, the pull ladder gained two rungs that stand in
+    until then. "Fitnessring uit elkaar trekken" (standing) needs the ring. "Armen heffen op je buik"
+    (lying on the bed) needs nothing. With the band and the anchor, the ladder starts at the light band
+    row as before. The ring can't be fixed to a door, so it can't stand in for the rows themselves,
+    the Pallof press or the good morning.
+  - The brief's "never the floor" becomes "the floor only on a mat".
+    - With a mat, the moves done lying down move from the bed to the mat (`whereOnMat`): the bridges,
+      the dead bug and the arm raise.
+    - Two mat rungs join their ladders: push-ups from the knees (push, the top rung) and the bird dog
+      (core, between the dead bug and the Pallof press). They sit high, so they matter once slice 5
+      moves up a ladder.
+  - The app's switches come in 3b. Until then the backend has no equipment, which is the user's case.
 
 ## Slices
 
@@ -467,7 +489,8 @@ The brief's milestone 3 with D33–D44: this plan with its mocks, then three PRs
   - the weekly cap;
   - three days in a row;
   - an unwell stop and "Ik voel me weer goed";
-  - a plank held 4 seconds of 20.
+  - a plank held 4 seconds of 20;
+  - with and without a band, door anchor and mat (D46).
 - **`.application`**:
   - `MakePlan`, run after each model run and after events;
   - `GetPlan` and `SaveEvents`;
@@ -481,6 +504,7 @@ The brief's milestone 3 with D33–D44: this plan with its mocks, then three PRs
 - Room with the cached plan (D43).
 - Vandaag as mocked, in all six states. Once connected, the app opens on Vandaag (changes D22).
 - Fetching the plan (D40), "Lichter maken" and "Rustdag".
+- Instellingen → Materiaal with its three switches, sent with the profile (D46).
 
 #### 3c. App: indoor player and stop
 

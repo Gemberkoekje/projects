@@ -27,6 +27,25 @@ public sealed class SaveProfile_specs
         trigger.Requests.Should().Be(1);
     }
 
+    [Test]
+    public async Task switching_on_equipment_is_a_change_that_asks_for_a_recompute()
+    {
+        await Handler().HandleAsync(new SaveProfile { Age = 40, StrengthPerWeek = 3 });
+
+        await Handler().HandleAsync(new SaveProfile { Age = 40, StrengthPerWeek = 3, HasBand = true, HasDoorAnchor = true });
+
+        profiles.Profile.Should().Be(new Profile { Age = 40, StrengthPerWeek = 3, HasBand = true, HasDoorAnchor = true });
+        trigger.Requests.Should().Be(2, "the recompute makes the plan again (D46)");
+    }
+
+    [Test]
+    public async Task a_profile_without_equipment_has_none()
+    {
+        await Handler().HandleAsync(new SaveProfile { Age = 40 });
+
+        Gear.Of(profiles.Profile).Should().Be(Gear.Nothing);
+    }
+
     [TestCase(9, 0, 3)]
     [TestCase(101, 0, 3)]
     [TestCase(40, 119, 3)]

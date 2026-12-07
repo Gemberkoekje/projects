@@ -2,13 +2,14 @@ namespace GemberFit.application.Commands;
 
 /// <summary>
 /// Makes today's plan (PLAN.md D40) after a model run, after events, and when the phone asks before
-/// there is one. The plan depends only on the stored data and today's date, so a run over unchanged
-/// data stores nothing.
+/// there is one. The plan depends only on the stored data (the profile's equipment included, D46) and
+/// today's date, so a run over unchanged data stores nothing.
 /// </summary>
 public sealed class MakePlanHandler(
     IPlanStore plans,
     IEventStore events,
     IDailyMetricsStore metrics,
+    IProfileStore profiles,
     ExerciseLibrary library,
     PlanSettings settings,
     ModelSettings model,
@@ -17,6 +18,7 @@ public sealed class MakePlanHandler(
     private readonly IPlanStore plans = plans ?? throw new ArgumentNullException(nameof(plans));
     private readonly IEventStore events = events ?? throw new ArgumentNullException(nameof(events));
     private readonly IDailyMetricsStore metrics = metrics ?? throw new ArgumentNullException(nameof(metrics));
+    private readonly IProfileStore profiles = profiles ?? throw new ArgumentNullException(nameof(profiles));
     private readonly ExerciseLibrary library = library ?? throw new ArgumentNullException(nameof(library));
     private readonly PlanSettings settings = settings ?? throw new ArgumentNullException(nameof(settings));
     private readonly ModelSettings model = model ?? throw new ArgumentNullException(nameof(model));
@@ -40,11 +42,19 @@ public sealed class MakePlanHandler(
         // Today, yesterday, and the days yesterday's load is compared with (D40).
         var rows = await metrics.ListAsync(today.AddDays(-(settings.LoadDays + 1)), today, cancellationToken);
         var history = await events.HistoryAsync(cancellationToken);
+        var profile = await profiles.GetAsync(cancellationToken);
         var stored = await plans.GetAsync(today, cancellationToken);
         var current = stored.IsValid ? stored.Value : Plan.None;
 
         var plan = Planner.Make(
-            new PlanningHistory { Today = today, Metrics = rows, Sessions = history.Sessions, FeelFines = history.FeelFines },
+            new PlanningHistory
+            {
+                Today = today,
+                Metrics = rows,
+                Sessions = history.Sessions,
+                FeelFines = history.FeelFines,
+                Gear = Gear.Of(profile),
+            },
             current,
             library,
             settings,
