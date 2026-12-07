@@ -22,7 +22,7 @@ says `docs/...` where this copy has `docs/design/...`).
 | 2 | Model: cleaning, step-lock, load, coverage, buffer, fatigue, readiness | done (projects#318) |
 | 3 | The plan for slice 3 and its mocks | done (projects#319) |
 | 3a | Backend: exercise library, planner, plan and events | done (projects#320) |
-| 3b | App: Vandaag and the cached plan | built, in review |
+| 3b | App: Vandaag and the cached plan | in review (projects#322) |
 | 3c | App: indoor player, stop and the offline queue | planned |
 | 4 | Outdoor player, weather and the week balance | planned |
 | 5 | Feedback and progression | planned |
