@@ -11,7 +11,7 @@ mkdir -p "$here/dist"
 out="$here/dist/geneaducatie-site-$mode.zip"
 tmp=$(mktemp -d)
 mkdir "$tmp/site"
-(cd "$here" && tar --exclude=./data --exclude=./dist --exclude=./inc/config.php --exclude='*.md' --exclude='*.sh' --exclude=./.gitignore -cf - .) | tar -xf - -C "$tmp/site"
+(cd "$here" && tar --exclude=./data --exclude=./dist --exclude=inc/config.php --exclude='*.md' --exclude='*.sh' --exclude=./.gitignore -cf - .) | tar -xf - -C "$tmp/site"
 test_flag=true
 [ "$mode" = echt ] && test_flag=false
 secret=$(php -r 'echo bin2hex(random_bytes(32));')
