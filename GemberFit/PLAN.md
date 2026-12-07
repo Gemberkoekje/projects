@@ -49,8 +49,8 @@ Decisions marked _(default)_ were not asked; say so if you want one changed.
   - `daily_metrics`, `plan`, `session_log`, `stop_event`, `checkin`, `exercise` and
     `exercise_state` become one document type each, with the brief's fields.
 - **D3 Devices** (2026-12-06): a Samsung Galaxy S24 FE on Android 17 (One UI) and a Xiaomi Smart
-  Band 11 Active through Mi Fitness. minSdk 34 stays, since Health Connect is built in from
-  Android 14.
+  Band 11 Active, through Gadgetbridge since 2026-12-07 (D23). minSdk 34 stays, since Health
+  Connect is built in from Android 14.
   - One UI puts unused apps to sleep, which would stop the hourly sync. Instellingen shows whether
     GemberFit is exempt and opens the setting.
   - Samsung Health may write phone steps to Health Connect as well. Health Connect's app priority
@@ -160,6 +160,96 @@ Decisions marked _(default)_ were not asked; say so if you want one changed.
     placeholders until their slices.
   - Connecting to another server address sends everything again; a new key for the same address
     doesn't.
+- **D23 Gadgetbridge instead of Mi Fitness** (2026-12-07). Mi Fitness 3.60 writes heart rate to
+  Health Connect only for workouts on the band, and no resting heart rate or HRV. Gadgetbridge's
+  Health Connect export writes the band's all-day heart rate, resting heart rate, sleep with stages
+  and steps. Found while checking 1c; the details are in NOTES.md.
+  - Gadgetbridge supports the Smart Band 11 Active since release 2026.11.0, as "mostly supported"
+    but experimental and not heavily tested.
+  - Pairing takes the band's key from Mi Fitness's log (`encryptKey`, 32 hex digits). Mi Fitness
+    keeps the pairing but loses its Nearby devices permission. For a firmware update, Mi Fitness
+    may connect again for a while. Unpairing there or a factory reset makes the key invalid.
+  - The band stays on "smart" heart rate (the user's choice, for battery): every 10–11 minutes at
+    rest and asleep, every minute when moving. That is about 220–360 samples a day.
+  - Nothing arrives until Gadgetbridge fetches from the band. It fetches on screen unlock with
+    Settings → Automations → Auto fetch activity data.
+  - Gadgetbridge stamps resting heart rate with the time of each sync. It writes no HRV for Xiaomi
+    bands, which the brief already treats as optional. Its first night came out with more deep
+    sleep and REM than Mi Fitness's nights, so watch the stages before leaning on them.
+- **D24 Heart rate per minute** _(default, slice 2)_. Every live heart-rate sample of every app, kept
+  between 35 and 220 bpm and averaged per minute. A minute then counts once across records and
+  apps, such as Mi Fitness's old workout over Gadgetbridge's samples. The spike filter is the
+  brief's: more than 35 bpm from the median within ±5 minutes. Gaps of up to 15 minutes are filled
+  by interpolation, not the brief's 10, because "smart" measures every 10–11 minutes at rest
+  (D23). Longer gaps count as no coverage.
+- **D25 A load floor at 30% of heart-rate reserve** (2026-12-07, the user's choice). A waking minute
+  adds TRIMP only when r ≥ 0.3, which is about 97 bpm with a resting 59 and a maximum of 185. Below
+  that it adds nothing. On the real days with the brief's formula:
+
+  | Day | Steps | No floor | Floor at 30% |
+  |---|---|---|---|
+  | Wed 2 Dec | 5,338 | 169 | 24 |
+  | Thu 3 Dec, mostly sitting | 1,461 | 121 | 1 |
+  | Fri 4 Dec | 859 | 123 | 1 |
+  | Sat 5 Dec, two walks | 5,878 | 167 | 23 |
+  | Sun 6 Dec | 7,399 | 126 | 7 |
+
+  A 15-minute session at 115 bpm adds about 10, so training now moves the buffer, and slow
+  strolling doesn't count. `Model:LoadFloor` is config. Settles "Sitting outweighs training".
+- **D26 Resting heart rate is worked out per night** (2026-12-07, the user's choice). It is the
+  lowest 30-minute average of the per-minute heart rate during a sleep session, and it belongs to
+  the day the night ends.
+  - The first five nights gave 62, 64, 56, 57 and 57. On 2026-12-07 the band said 59.
+  - The band's resting-heart-rate records are kept but not used.
+  - The brief's HR rest is the 14-day median of these values. Until there is a night, the first
+    night's value stands in.
+- **D27 Step-lock is tested on a sample day** (2026-12-07, the user's choice). The brief's rule
+  stays: at least 90 steps a minute and heart rate within 5 bpm of it for 3 minutes in a row, then
+  those minutes count half.
+  - The real 5 December has no lock. Its two walks run at about 110 steps a minute, with heart
+    rate rising from 70 to 124 and from 83 to 131. Only 2 minutes in a row came within 5 bpm.
+  - Milestone 2's check changes accordingly (slice 2 below).
+  - The per-day override from Voortgang comes in slice 6.
+- **D28 Days, coverage and missing data** _(default, slice 2)_.
+  - A day is a local day in `Model:TimeZone`, Europe/Amsterdam. Records keep their offsets, but
+    steps come per UTC hour without one, so a single zone keeps steps and heart rate on the same
+    clock. A travel day is off by the time difference; fine for v1.
+  - Awake means outside every sleep session. A day's sleep is the asleep stages (light, deep, REM,
+    sleeping) of the sessions that end on it, or a session's whole length when it has no stages.
+  - Coverage is the covered waking minutes divided by 60; low is under 11 hours (brief). Full days
+    so far have 14–17 hours.
+  - On a low-coverage day, the uncovered waking minutes get their steps times a factor. The factor
+    is the TRIMP per step over all fully covered waking hours in the history; hours, not the brief's
+    days, because there are few full days yet. `load_source` is `hr+steps`.
+  - A day without heart rate is steps times the factor (`steps`). A day without either takes the
+    median load of the 14 days before (`estimate`), never zero (brief). The check-in that replaces
+    an estimate comes in slice 5.
+- **D29 Buffer, fatigue and readiness** _(default, slice 2)_.
+  - The model starts at the first day with any data. Steps go back to 2026-10-15, heart rate to
+    2026-12-01, so the buffer has warmed up on steps-only days.
+  - Buffer and fatigue start at the mean load of the first 7 days. When the buffer is 0, readiness
+    is 60. Settles "First start".
+  - Readiness is the brief's, without the "unwell" cap until slice 5 brings stop events.
+  - The maximum heart rate comes from the app (D30). It is raised to the highest clean heart rate
+    held for 2 minutes in a row when that is higher (128 so far).
+  - Today is computed too and marked incomplete; the planner (slice 3) works from yesterday.
+- **D30 The app sends its profile** _(default, slice 2)_. The backend needs the age that Instellingen
+  keeps (D22).
+  - The app sends age, the max-HR override and strength sessions per week to `PUT /api/profile`
+    when it connects and after a change. The backend keeps them in one document.
+  - `GET /api/status` gains the maximum heart rate in use and where it comes from: estimated,
+    entered or measured.
+  - Instellingen shows that value, which fulfils the mock's "Gaat vanzelf omhoog als je bandje een
+    hogere hartslag meet".
+- **D31 When the model runs** _(default, slice 2)_. Always a full recompute of all history, never an
+  update, so the result depends only on the data.
+  - It runs 30 seconds after the last ingest that saved something, after local midnight, and on
+    `POST /api/metrics/recompute`. That call answers with the number of days and a fingerprint of
+    every row, which is how milestone 2 gets checked.
+  - Rows carry `model_version`, which a formula change bumps.
+  - The constants are config under `Model:` (brief).
+- **D32 No screen in slice 2** (2026-12-07, the user's choice). `GET /api/metrics?from=&to=` gives
+  the days, and NOTES.md gets a ready-made command.
 
 ## Slices
 
@@ -207,68 +297,50 @@ Done when (the brief's milestone 1) a week of real heart rate, steps and sleep a
 duplicates after forcing several retries, and a record deleted in Health Connect disappears from the
 backend.
 
-### 2–6
+### 2. Model
 
-As in the brief's milestones 2–6, with D4 in slice 3 and the mocks of D12 before it. Slice 2 starts
-with the points below.
+The brief's milestone 2 with D23–D32, backend first:
 
-## To settle in slice 2, with real data
+- **`GemberFit.core`**: pure functions, unit-tested on fixed sample days.
+  - Heart rate per minute: cleaning, spikes and gaps (D24).
+  - The step-lock check (D27) and resting heart rate per night (D26).
+  - TRIMP with the floor (D25), coverage and the steps fallback (D28).
+  - Buffer, fatigue and readiness (D29).
+- **`.application`**: a `RecomputeMetrics` handler over the ports, plus queries for the days and the
+  profile.
+  - `IHealthDataStore` gains a read of the history.
+  - New ports: `IDailyMetricsStore` and `IProfileStore`.
+- **`.infrastructure`**: Marten documents `DailyMetrics` (one per local day, the brief's fields) and
+  `Profile`.
+- **`.Api`**:
+  - `PUT /api/profile`, `GET /api/metrics` and `POST /api/metrics/recompute`.
+  - The status gains the maximum heart rate (D30).
+  - A hosted service runs the model (D31).
+- **The app**: sends the profile and shows the maximum heart rate in Instellingen (D30).
+- **Tests**: the sample days (one with a step-lock), a recompute twice, the Postgres documents and the
+  API.
 
-- **No all-day heart rate** (found while checking 1c, 2026-12-06). Mi Fitness writes heart rate to
-  Health Connect only during workouts on the band, and no resting heart rate or HRV (open
-  questions). The brief's model leans on what's missing:
-  - Daily load (Banister TRIMP) sums all-day heart rate.
-  - Its resting value is the 14-day median of resting heart rate.
-  - Coverage counts the waking hours with heart rate.
-  - Readiness takes points off when resting heart rate is up.
+Done when (the brief's milestone 2, changed by D27):
+- recomputing all history twice gives identical `daily_metrics`, the same fingerprint from
+  `POST /api/metrics/recompute`;
+- the sample day with a lock shows step-lock minutes;
+- the real Saturday 5 December counts both walks in full.
 
-  Steps, sleep and workout heart rate do arrive. To decide before slice 2:
-  - Load from workouts only, with readiness from sleep, steps and session feedback. This would
-    also settle "Sitting outweighs training" below.
-  - Or replace Mi Fitness with Gadgetbridge. Paired with the band on 2026-12-06 and synced through
-    GemberFit to the backend:
-    - It supports the Smart Band 11 Active since release 2026.11.0, as "mostly supported" but
-      experimental and not heavily tested.
-    - Pairing needs the band's key from Xiaomi's server, which Mi Fitness logs as `encryptKey` (32
-      hex digits; `authKey` is null for this band). Mi Fitness then loses its Nearby devices
-      permission so it can't connect. Unpairing in Mi Fitness or a factory reset makes the key
-      invalid.
-    - All-day heart rate arrives, with the band's history back to 2026-12-01, on the same clock as
-      Mi Fitness's workout. A record breaks at local midnight, at gaps over 15 minutes and at
-      Gadgetbridge's sync slices.
-    - The band stays on "smart" heart rate (the user's choice, for battery): every 10 minutes at
-      rest and during sleep, every minute when moving, about 220–360 samples a day. Slice 2 lets a
-      sample stand for the minutes up to the next one, at most 15, instead of the brief's
-      every-minute setting.
-    - Resting heart rate arrives only as today's value, stamped with the time of each Gadgetbridge
-      sync: 69 twice on the evening of 2026-12-06, 59 the next morning. Slice 2 takes the last
-      value of each day, or works resting heart rate out from the night's heart rate.
-    - Sleep arrives with stages, but only for nights Gadgetbridge fetched itself; the nights Mi
-      Fitness had already taken stayed with Mi Fitness. The first night (2026-12-07, 00:53–06:47)
-      came out as 107 minutes light, 125 deep and 121 REM: more deep and REM than Mi Fitness's
-      nights. Watch this before readiness leans on stages.
-    - Nothing reaches the backend until Gadgetbridge fetches from the band: by hand, or with
-      Settings → Automations → Auto fetch activity data, which fetches on screen unlock.
-    - No HRV for Xiaomi bands, which the brief already treats as optional.
-    - Still open: whether workouts write a second heart-rate series. Mi Fitness's workout already
-      overlaps Gadgetbridge's samples, so slice 2 must count each minute once across records and
-      apps.
+### 3–6
 
-  Milestone 1 was checked on 2026-12-07 with Gadgetbridge as the source (NOTES.md).
+As in the brief's milestones 3–6, with D4 in slice 3 and the mocks of D12 before it.
+
+## To settle in slice 3
 
 - **Skipped weeks.** The brief's rules disagree. During a week off, fatigue falls faster than the
   buffer, so readiness rises to "may progress, 1.15×". The session baseline, the median of the last 6
   completed sessions, doesn't shrink with time, although the brief says it does. Only the ramp guard
   shrinks the next session, and after a full week off it drops it to an undefined "small floor".
   Proposal: shrink the baseline with the days since the last completed session (never below the
-  10-minute easy session), and keep the ramp guard only as a cap on growth.
-- **Sitting outweighs training.** The load counts every waking minute above resting heart rate.
-  With a resting heart rate of 60 and a maximum around 185, sitting at 72 bpm for 16 hours adds about
-  70 TRIMP, while a 15-minute session at 115 bpm adds about 10. Skipping sessions then barely moves
-  the buffer. Proposal: a configurable heart-rate floor below which minutes count zero.
-- **First start.** With no history the buffer is 0, and readiness divides by it; there is no session
-  baseline either. Proposal: seed buffer and fatigue from the backfilled history, and start with the
-  10-minute easy session.
+  10-minute easy session), and keep the ramp guard only as a cap on growth. Moved here from slice 2,
+  because the baseline belongs to the planner.
+- **No session baseline at first start.** With no completed sessions the baseline is empty.
+  Proposal: start with the 10-minute easy session. Buffer and fatigue are seeded in slice 2 (D29).
 
 ## Open questions
 
@@ -276,10 +348,11 @@ with the points below.
       show those readings? The band measures it (Mi Fitness shows six days of it), but Mi Fitness
       3.60 writes heart rate to Health Connect **only for a workout recorded on the band**: 174
       samples for a 3-minute walk, about one a second. It doesn't ask for resting heart rate or
-      heart-rate variability at all. Checked on the phone on 2026-12-06. See "No all-day heart
-      rate" below.
+      heart-rate variability at all. Checked on the phone on 2026-12-06. Hence Gadgetbridge (D23).
 - [ ] Is Tailscale on the phone set to always-on? Otherwise syncs only happen at home.
 - [ ] Is a Dutch text-to-speech voice installed? Instellingen → Signalen shows it, and "Geluid
       testen" plays it.
-- [ ] Age, for the maximum heart rate: entered in Instellingen from slice 1c, used from slice 2.
-- [ ] The three model points above, in slice 2.
+- [ ] Age, for the maximum heart rate: entered in Instellingen from slice 1c, sent to the backend
+      and used from slice 2 (D30).
+- [x] The model points for slice 2: all-day heart rate (D23), sitting (D25), first start (D29).
+      Skipped weeks moved to slice 3.

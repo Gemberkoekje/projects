@@ -299,13 +299,23 @@ On the Galaxy S24 FE (SM-S721B, Android 17):
   of steps, 4 nights of sleep (Mi Fitness), an exercise (Samsung Health) and one heart-rate record.
 - The change sync works. A 3-minute workout on the band arrived as an exercise plus a heart-rate
   record with 174 samples, a second after "Nu synchroniseren".
-- **Mi Fitness writes heart rate only for workouts, and no resting heart rate or HRV.** This is in
-  PLAN.md under open questions and "No all-day heart rate".
+- **Mi Fitness writes heart rate only for workouts, and no resting heart rate or HRV.** Hence
+  Gadgetbridge (PLAN.md D23).
 
 ### Checked on the phone (2026-12-07): milestone 1 done
 
-- **Gadgetbridge replaced Mi Fitness** on the band (PLAN.md, "No all-day heart rate"). Its
-  all-day heart rate arrived back to 2026-12-01, and the first night's sleep came with stages.
+- **Gadgetbridge replaced Mi Fitness** on the band (PLAN.md D23). What it delivered:
+  - **Heart rate:** all-day, with the band's history back to 2026-12-01. It runs on the same clock
+    as Mi Fitness's workout, so it isn't shifted by the time zone.
+  - **Its records:** a heart-rate record breaks at local midnight, at gaps over 15 minutes and at
+    Gadgetbridge's sync slices.
+  - **Resting heart rate:** one record per Gadgetbridge sync, holding that day's value: 69 twice on
+    the evening of 2026-12-06, 59 the next morning.
+  - **Sleep:** with stages, but only for nights Gadgetbridge fetched itself. The nights Mi Fitness
+    had already taken stay with Mi Fitness. The first night (2026-12-07, 00:53–06:47) came out as
+    107 minutes light, 125 deep and 121 REM.
+  - **Still unknown:** whether a workout recorded through Gadgetbridge writes a second heart-rate
+    series. Per-minute averaging (PLAN.md D24) counts each minute once either way.
 - **A week of data:** the user accepted the five days from 2026-12-01 as the week. Heart rate,
   steps and sleep all arrived; one night is missing because the band was off.
 - **A deletion arrives:** Mi Fitness's workout heart rate (174 samples), deleted in Health Connect,
@@ -344,6 +354,5 @@ On the Galaxy S24 FE (SM-S721B, Android 17):
 
 ### Next
 
-- Review and merge projects#314.
-- **Slice 2:** the model. Plan first: record Gadgetbridge as the heart-rate source, then settle the
-  points under "To settle in slice 2" in PLAN.md.
+- **Slice 2:** the model, as planned in PLAN.md (D23–D32 and "2. Model"). Enter your age in
+  Instellingen first: the maximum heart rate comes from it.
