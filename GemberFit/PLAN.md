@@ -28,7 +28,7 @@ says `docs/...` where this copy has `docs/design/...`).
 | 3d | The plan for slice 3d (how each exercise is done) and its mock | done (projects#325) |
 | 3d1 | Backend: the written explanations and the library | done (projects#326) |
 | 3d2 | App: the moving figures and the explanations | done (projects#327) |
-| 3d3 | App: Oefeningen | planned |
+| 3d3 | App: Oefeningen | in review |
 | 4 | Outdoor player, weather and the week balance | planned |
 | 5 | Feedback and progression | planned |
 | 6 | Voortgang and the daily message | planned |

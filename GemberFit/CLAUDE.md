@@ -55,7 +55,8 @@ $env:JAVA_HOME = "C:\Program Files\Android\Android Studio1\jbr"; .\gradlew.bat t
 
 - The JSON shapes are in `api/Dto.kt`; `ContractTest` reads `backend/samples/ingest.json`,
   `plan.json`, `events.json` and `exercises.json`.
-- Room (D43) holds the cached plan and the event queue. Its schema is exported to `app/schemas/`: a
+- Room (D43) holds the cached plan, the exercise library for Oefeningen (D51, one JSON row) and the
+  event queue. Its schema is exported to `app/schemas/`: a
   new database version needs a migration from the last file there, never a destructive fallback,
   because the queue may hold sessions the backend hasn't got.
 - Events leave the queue only after the backend's 200 (`AppGraph.sendEvents`), like the change

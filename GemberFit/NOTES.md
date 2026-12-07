@@ -1576,3 +1576,154 @@ logged. Cropped screens in `docs/screenshots/slice-3d2.png`.
 - After gembernodes#347 is deployed, the explanations show "Uitgangshouding", the steps and "Let
   op" once today's plan is made again.
 - Then **3d3**: Oefeningen, with the library kept in Room version 3.
+
+## Slice 3d3: Oefeningen (2026-12-07)
+
+_To understand this, read PLAN.md D50 and D51 and look at states 6 and 7 of `mock/oefeningen.html`.
+Then in `android/app/src/main/kotlin/nl/gemberkoekje/gemberfit` read `ui/exercises/ExercisesTexts.kt`
+(the rules and texts), `ui/exercises/ExercisesScreen.kt` (the screen), `plan/LibraryCache.kt`, and
+`refreshLibrary` and `fetchLibrary` in `AppGraph.kt`._
+
+### What it does
+
+- **The Oefeningen tab lists all 32 exercises** (D50), grouped by ladder (Duwen, Benen, Trekken,
+  Heupen, Romp, Kuiten, Cardio, Afkoelen), each ladder from easy to hard. A row shows the rung's
+  number, name and place.
+  - "In je training", in teal, marks the rung the planner picks today for that ladder.
+  - A rung whose equipment is off is grey, with what it needs: "Elastiek nodig", "Deuranker nodig"
+    (band on, no anchor), "Mat nodig" or "Fitnessring nodig".
+- **A tap opens the explanation** as a screen with "‹ Oefeningen": the figure and the texts, with
+  "Trekken · trede 2 van 6" and the row's chip under the name. Grey rungs open too. Back returns to
+  the same place in the list.
+- **The list is kept on the phone** (D51), in Room version 3: a new `library` table with one row,
+  the JSON of `GET /api/exercises`. The tab shows that copy, so it works offline. The app fetches
+  the list again:
+  - after every plan fetch that succeeds, since new equipment changes both;
+  - each time Oefeningen opens.
+- **Before the first list**, a "Nog geen oefeningen" card says why and offers "Opnieuw proberen":
+  - not connected;
+  - the server unreachable or the key refused;
+  - a server from before 3d1, which answers 404: "Werk de server bij naar de nieuwste versie."
+- Read-only. Pausing exercises stays in slice 5.
+
+### Decisions
+
+- **One JSON row, not a table per exercise.** The app only shows the list whole and replaces it
+  whole, and the JSON is the contract `ContractTest` already reads. A row that no longer decodes
+  (after a later app change) counts as no list, and the next fetch replaces it.
+- **The library is fetched after the plan, under its own lock.** A failing library never fails the
+  plan's fetch, and Vandaag never shows a library error.
+- **"… nodig" follows the phone's equipment switches.** `available` comes from the server, but which
+  part is missing (the band or only the door anchor) comes from the switches in Instellingen. The two
+  agree once the profile is sent.
+- **A ladder the app doesn't know is left out** (a newer backend), as with a figure it doesn't have.
+- **The migration is a Room AutoMigration from 2 to 3.** It only adds the table, so the cached plan,
+  today's choice and the event queue stay.
+- **The scroll position is kept above the explanation.** Otherwise back from a rung far down starts at
+  the top again.
+- **No "maybe out of date" hint offline**: the library changes only with a new backend or new
+  equipment.
+
+### Running it
+
+No backend change, so **no gembernodes bump** and **no new 1Password fields or secrets**.
+`GET /api/exercises` came with 3d1 (gembernodes#347, merged). The app already holds the device token
+(the `Auth__DeviceToken` field of the `gemberfit-secrets` item).
+
+Build and install from `android/`, with the phone on USB:
+
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Android\Android Studio1\jbr"; .\gradlew.bat test assembleDebug lintDebug
+```
+
+```powershell
+.\gradlew.bat installDebug
+```
+
+On the first start the database moves from version 2 to 3 by itself; nothing to do.
+
+To check on the phone:
+
+1. Oefeningen: 32 rows under eight headings. With only the fitness ring on:
+   - "In je training" on one rung per ladder, the ring pull-apart in Trekken;
+   - "Elastiek nodig" on the four band rows, the good morning and the Pallof press;
+   - "Mat nodig" on the knee push-ups and the bird dog.
+2. Tap a row: its explanation, with "Trekken · trede 2 van 6" and the chip. Back returns to the same
+   place in the list.
+3. Airplane mode on (check that Wi-Fi went off too), force-stop GemberFit, open Oefeningen: the same
+   list.
+
+### Gotchas
+
+- **`ProfileDto` has no defaults for age, maximum heart rate and strength days.** The empty equipment
+  is `ProfileDto(age = 0, maxHeartRateOverride = 0, strengthPerWeek = 0)`.
+- **Room writes `app/schemas/.../3.json` when it builds.** Commit it, or the next version's
+  AutoMigration has nothing to start from.
+- **A `rememberScrollState()` in a branch that isn't composed is forgotten**: keep it above the `if`
+  that shows the explanation.
+- **The phone's database version without copying the database**: this prints SQLite's `user_version`
+  (bytes 60–63 of the file):
+
+  ```powershell
+  adb shell "run-as nl.gemberkoekje.gemberfit od -A d -t x1 -j 60 -N 4 databases/gemberfit.db"
+  ```
+
+  The file lags behind the WAL until a checkpoint, so read it before the new build opens the database.
+- **Airplane mode from adb**: `adb shell cmd connectivity airplane-mode enable` (and `disable`).
+  Check `dumpsys wifi` says "Wi-Fi is disabled": a Samsung keeps Wi-Fi on in airplane mode if it was
+  switched on there before. The server doesn't answer ping, so a failed ping proves nothing.
+
+### Checked on the phone (2026-12-07)
+
+On the S24 FE, installed over the 3d2 build (database version 2). No session was started. Cropped
+screens are in `docs/screenshots/slice-3d3.png`.
+
+- **Migration:** Vandaag still showed the cached plan. A local copy of the database (deleted right
+  after) was at version 3 and held the plan, today's choice, and the library with its 32 exercises.
+- **The list:** Oefeningen listed all 32 from the cluster under the eight headings, with the chips as
+  in step 1.
+- **The explanations:**
+  - The ring pull-apart opened with "Trekken · trede 2 van 6" and "In je training".
+  - The light band row opened with "Trekken · trede 3 van 6" and "Elastiek nodig".
+  - The cool-down was teal, with "Afkoelen · trede 1 van 1".
+  - The texts now come from the server, since 3d1 is deployed.
+- **Fixed during the check:** back from a rung went to the top of the list. After the fix (the scroll
+  position) it returns to the same place.
+- **Offline:** with airplane mode on (Wi-Fi off, no network), GemberFit force-stopped and started
+  again, Oefeningen showed the whole list down to Afkoelen. "Push-ups tegen de muur" opened with its
+  figure and texts. Airplane mode went off again afterwards. Bluetooth stayed on throughout, so the
+  band kept its connection.
+
+### File map
+
+`android/app/src/main/kotlin/nl/gemberkoekje/gemberfit/`:
+
+- `ui/exercises/ExercisesTexts.kt` (new): `Ladder`, `ExercisesUi`, and the rules `ladders`, `rung`,
+  `need`, `noLibrary` and `explained`.
+- `ui/exercises/ExercisesViewModel.kt` (new): the library from Room, the equipment switches and the
+  fetch state.
+- `ui/exercises/ExercisesScreen.kt` (new): the list, the chips, the "Nog geen oefeningen" card and the
+  explanation.
+- `plan/LibraryCache.kt` (new): reads and keeps the list's JSON.
+- `plan/PlanDatabase.kt`: version 3, `LibraryRow` and `LibraryDao`.
+- `AppGraph.kt`: `library`, `libraryFetchState` and `refreshLibrary`; a plan fetch that succeeds
+  fetches the library after it.
+- `api/GemberFitApi.kt`: `exercises()`.
+- `ui/exercise/Explanation.kt`: `ExplanationScreen` takes the back label and a slot under the name.
+- `ui/today/TodayScreen.kt`: passes "Vandaag" as the back label.
+- `ui/AppScreen.kt`: the Oefeningen tab.
+- `ui/theme/Theme.kt`: the chip's border colour and the list's text styles.
+
+`android/app/schemas/nl.gemberkoekje.gemberfit.plan.GemberFitDatabase/3.json` (new, generated).
+
+Tests (164, 15 new):
+- `ui/exercises/ExercisesTextsTest.kt` (10);
+- `plan/LibraryCacheTest.kt` (4);
+- one in `api/GemberFitApiTest.kt`.
+
+Elsewhere: `docs/screenshots/slice-3d3.png`.
+
+### Next
+
+- With this, slice 3d is done. Next is **slice 4**: the outdoor player, the weather and the week
+  balance. It starts with its plan and mocks (D44).

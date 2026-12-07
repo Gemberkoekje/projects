@@ -146,6 +146,20 @@ class GemberFitApiTest {
     }
 
     @Test
+    fun the_library_is_got_from_api_exercises_with_the_device_token() = runTest {
+        answer(200, """{"exercises":[{"id":"push-wall","name":"Push-ups tegen de muur","pattern":"push","level":1,"available":true,"current":true}]}""")
+
+        val result = api().exercises()
+
+        val exercise = LibraryExerciseDto(id = "push-wall", name = "Push-ups tegen de muur", pattern = ExercisePattern.Push, level = 1, available = true, current = true)
+        assertEquals(ApiResult.Ok(ExerciseListDto(listOf(exercise))), result)
+        val request = server.takeRequest()
+        assertEquals("GET", request.method)
+        assertEquals("/api/exercises", request.url.encodedPath)
+        assertEquals("Bearer device-token", request.headers["Authorization"])
+    }
+
+    @Test
     fun events_are_posted_to_api_events_with_the_device_token() = runTest {
         answer(200, """{"sessions":1,"feelFines":1,"planVersion":4}""")
 

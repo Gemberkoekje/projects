@@ -24,6 +24,7 @@ import nl.gemberkoekje.gemberfit.health.HealthAccess
 import nl.gemberkoekje.gemberfit.health.HealthConnectSource
 import nl.gemberkoekje.gemberfit.plan.EventQueue
 import nl.gemberkoekje.gemberfit.plan.GemberFitDatabase
+import nl.gemberkoekje.gemberfit.plan.LibraryCache
 import nl.gemberkoekje.gemberfit.plan.PlanCache
 import nl.gemberkoekje.gemberfit.plan.PlanFetch
 import nl.gemberkoekje.gemberfit.settings.DeviceTokenVault
@@ -50,6 +51,9 @@ class AppGraph(private val context: Context) {
     /** Session logs and "Ik voel me weer goed", on their way to the backend (D43). */
     val events by lazy { EventQueue(database.events()) }
 
+    /** The exercise library for Oefeningen, kept on the phone (D51). */
+    val library by lazy { LibraryCache(database.library()) }
+
     /** The moving figure of every exercise (D48), read from assets/figures.json on first use. */
     val figures: Figures by lazy { Figures.parse(context.assets.open("figures.json").bufferedReader().use { it.readText() }) }
 
@@ -69,6 +73,11 @@ class AppGraph(private val context: Context) {
 
     /** How the last fetch of the plan went. */
     val planFetchState: StateFlow<PlanFetch> = planFetch.asStateFlow()
+
+    private val libraryFetch = MutableStateFlow<PlanFetch>(PlanFetch.Idle)
+
+    /** How the last fetch of the library went, for Oefeningen before it has one. */
+    val libraryFetchState: StateFlow<PlanFetch> = libraryFetch.asStateFlow()
 
     /** The backend with the stored address and key, or null before Verbinden. */
     fun api(): GemberFitApi? {
@@ -265,6 +274,33 @@ class AppGraph(private val context: Context) {
             is ApiResult.Ok -> {
                 planFetchedAt = Instant.now()
                 plans.save(result.value, planFetchedAt)
+                PlanFetch.Idle
+            }
+            ApiResult.Unauthorized -> PlanFetch.Unauthorized
+            is ApiResult.Unreachable -> PlanFetch.Unreachable
+            is ApiResult.Refused -> PlanFetch.Refused(result.code)
+        }
+        // The library comes with the plan (D51): new equipment changes both.
+        if (planFetch.value == PlanFetch.Idle) libraryLock.withLock { fetchLibrary(api) }
+    }
+
+    private val libraryLock = Mutex()
+
+    /** Fetches the library and keeps it: when Oefeningen opens, and with "Opnieuw proberen". */
+    suspend fun refreshLibrary() = libraryLock.withLock {
+        val api = if (settings.connected) api() else null
+        if (api == null) {
+            libraryFetch.value = PlanFetch.NotConnected
+            return@withLock
+        }
+        fetchLibrary(api)
+    }
+
+    private suspend fun fetchLibrary(api: GemberFitApi) {
+        libraryFetch.value = PlanFetch.Fetching
+        libraryFetch.value = when (val result = api.exercises()) {
+            is ApiResult.Ok -> {
+                library.save(result.value, Instant.now())
                 PlanFetch.Idle
             }
             ApiResult.Unauthorized -> PlanFetch.Unauthorized
