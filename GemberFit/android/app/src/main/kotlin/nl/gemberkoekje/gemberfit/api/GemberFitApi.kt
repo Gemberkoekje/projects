@@ -51,6 +51,12 @@ class GemberFitApi(
     suspend fun plan(): ApiResult<PlanDto> =
         call(Request.Builder().url(url("api/plan")).get(), PlanDto.serializer())
 
+    /** Sends queued events (D43); a 200 means they are stored and may leave the queue. */
+    suspend fun postEvents(request: EventsRequest): ApiResult<EventsReceipt> {
+        val body = ApiJson.encodeToString(EventsRequest.serializer(), request).toRequestBody(JsonType)
+        return call(Request.Builder().url(url("api/events")).post(body), EventsReceipt.serializer())
+    }
+
     suspend fun putProfile(profile: ProfileDto): ApiResult<ProfileDto> {
         val body = ApiJson.encodeToString(ProfileDto.serializer(), profile).toRequestBody(JsonType)
         return call(Request.Builder().url(url("api/profile")).put(body), ProfileDto.serializer())

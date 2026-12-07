@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import nl.gemberkoekje.gemberfit.GemberFitApp
 import nl.gemberkoekje.gemberfit.plan.DayChoice
+import nl.gemberkoekje.gemberfit.plan.LocalDay
 import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -25,8 +26,8 @@ class TodayViewModel(app: Application) : AndroidViewModel(app) {
     @OptIn(ExperimentalCoroutinesApi::class)
     val ui: StateFlow<TodayUi> = today
         .flatMapLatest { date ->
-            combine(graph.plans.plan(date), graph.plans.choice(date), graph.planFetchState) { plan, choice, fetch ->
-                TodayUi(date, plan, choice, fetch)
+            combine(graph.plans.plan(date), graph.plans.choice(date), graph.planFetchState, graph.events.all) { plan, choice, fetch, events ->
+                TodayUi(date, plan, choice, fetch, LocalDay.of(events, date))
             }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_AFTER_MILLIS), TodayUi(LocalDate.now()))
@@ -53,6 +54,9 @@ class TodayViewModel(app: Application) : AndroidViewModel(app) {
         val date = today.value
         viewModelScope.launch { graph.plans.choose(date, choice) }
     }
+
+    /** "Ik voel me weer goed" after an unwell stop (D41): queued and sent like a session. */
+    fun feelFine() = graph.feelFine()
 
     private companion object {
         const val STOP_AFTER_MILLIS = 5_000L

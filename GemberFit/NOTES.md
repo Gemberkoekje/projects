@@ -1043,3 +1043,182 @@ the sample.
 ### Next
 
 Slice 3c: the indoor player, the stop, and the event queue with "Ik voel me weer goed".
+
+## Slice 3c: indoor player, stop and the offline queue (2026-12-07)
+
+_To understand this, read PLAN.md D38, D41–D43 and D45, the player states 7–12 in
+[mock/training.html](mock/training.html) and the design's
+[TooMuch.dc.html](docs/design/mockups/TooMuch.dc.html). Then in the app read
+`player/SessionPlayer.kt` (the whole session, without Android), `ui/player/PlayerViewModel.kt` (ticks
+it, plays its cues, queues its log), `plan/EventQueue.kt` and the events part of `AppGraph.kt`
+(`sessionEnded`, `feelFine`, `sendEvents`)._
+
+### What it does
+
+- **"Start training" plays the session** on screen, full screen without the tabs, with the screen
+  kept on (D42):
+  - warm-up, rests and cool-down are clocks that move on by themselves, with "Overslaan";
+  - a set with repetitions shows the target, with − and + for what was done, and "Klaar, volgende"
+    (D45);
+  - a set on time shows "Start" first; at 0:00 it moves on by itself, and "Klaar, volgende" before
+    then keeps the seconds held (D45);
+  - "Makkelijker" plays the rung below for this set, or at the bottom of a ladder a lower target;
+    "Normale versie" goes back;
+  - the top bar has pause, "Oefening 2 van 5 · nog 7:40" and the voice button; the bars show which
+    exercises are done;
+  - the summary lists what was done per exercise: reached in teal ("8 · 8 ✓"), under the target in
+    ginger ("6 van 8"), with the "makkelijker" tag.
+- **Pause**: the pause button, the phone's back button or leaving the app stops the clock. The sheet
+  has "Verder" and "Training beëindigen", which asks no reason.
+- **"Te veel, ik kan niet meer"** stops the clock and opens the stop screen: four reasons (D15 drops
+  "volgende keer vraag ik waar"), then "2 min rustig lopen om af te koelen" (two minutes of the
+  cool-down, without the red button) or "Training beëindigen". "Duizelig, pijn op de borst of
+  onwel" shows the safety box and only offers the end.
+- **Voice and beeps** follow Instellingen → Signalen: the exercise at each step, "Halverwege." and
+  "Nog vijf seconden." in the warm-up and cool-down, three beeps before the end of a rest or a set on
+  time, a long beep at 0:00, "Klaar. Goed gedaan." at the end.
+- **The session log goes in a queue** on the phone (Room version 2, D43) and is sent at once, with
+  every sync and when the app opens. It leaves the queue only after the backend's 200; then the app
+  fetches the plan the backend has just made.
+- **Vandaag knows before the backend does**: after a session the card says "✓ Hele lichaam, 10 min",
+  with "Nog niet verstuurd. Gaat vanzelf zodra de server bereikbaar is." while it waits. An unwell
+  stop shows the unwell card at once.
+- **"Toch 10 minuten rustig bewegen"** on a rest day plays the lighter session, and **"Ik voel me
+  weer goed"** sends a feel-fine event (D41). Until the backend has it, the card says "Doorgegeven.
+  Zodra de server bereikbaar is, komt er een nieuw voorstel."
+
+### Running it
+
+No backend change: the backend took sessions and feel-fines since 3a, so the gembernodes image needs
+no bump. **No new 1Password fields or secrets.** The app already holds the device token (the
+`Auth__DeviceToken` field of the `gemberfit-secrets` item).
+
+Build and install from `android/`, with the phone on USB:
+
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Android\Android Studio1\jbr"; .\gradlew.bat test assembleDebug lintDebug
+```
+
+```powershell
+.\gradlew.bat installDebug
+```
+
+The first start after the update migrates the database from version 1 to 2; the cached plan and the
+day's choice stay.
+
+To check on the phone (the brief's milestone 3):
+
+1. Turn on airplane mode. Vandaag → "Start training" (or "Lichter maken" first). Play the session
+   to the end. The summary says "Opgeslagen op je telefoon. Wordt verstuurd zodra de server
+   bereikbaar is.", and after "Naar vandaag" the card says "✓ Hele lichaam, 10 min" with "Nog niet
+   verstuurd".
+2. Turn airplane mode off and open the app. The note goes within a few seconds. On the cluster:
+
+   ```powershell
+   kubectl -n gemberfit logs deploy/gemberfit | Select-String "session logs"
+   ```
+
+   shows "Stored 1 session logs and 0 feel-fine events", then "Plan … made after events: … done True"
+   when the plan changed.
+3. A second, stopped session needs another day: once a session is logged, Vandaag shows the day as
+   done until midnight (D40). Start it, tap "Te veel, ik kan niet meer", pick a reason, and end or
+   cool down. It syncs the same way.
+4. Only to try the unwell path: a stop with "Duizelig, pijn op de borst of onwel" makes every plan a
+   rest day (D41) until "Ik voel me weer goed".
+
+Cues need a Dutch voice: Instellingen → Signalen → "Test geluid" says whether there is one.
+
+### Tests
+
+- App: 115 tests (40 new):
+  - `SessionPlayerTest` (20) plays the backend's sample plan: a full session and its log, fewer
+    repetitions, a set on time with and without "Start", "Makkelijker" on a ladder and at its bottom,
+    pause, ending, the stop with its second and exercise, the cool-down after a stop, the unwell end,
+    the cues with their order, the header, the bars and "Hierna";
+  - `EventQueueTest` (with an in-memory DAO): one batch after the 200, nothing lost without the
+    server or on a server error, a refused batch one by one, sent events kept a week;
+  - `LocalDayTest`: today's session and whether it waits, unwell until "Ik voel me weer goed";
+  - `StopTextsTest`, and `TodayTextsTest` for the done card's minutes and the phone's own events;
+  - `ContractTest` reads `backend/samples/events.json` and writes it back unchanged;
+    `GemberFitApiTest` posts to `api/events`.
+- On the phone (2026-12-07): the update migrated `gemberfit.db` from version 1 to 2 with the plan
+  kept and an empty `event_queue`.
+
+### Decisions made in this slice
+
+- **The session is plain Kotlin** (`SessionPlayer`): the screen hands it the milliseconds that
+  passed and plays the cues it returns, so every rule runs in a JVM test. The view model ticks four
+  times a second on `SystemClock.elapsedRealtime`.
+- **"Nog 7:40" is planned time**: what is left of this step plus the planned seconds of the steps
+  after it. A set with repetitions counts its planned seconds while it waits.
+- **The bars**: ginger for the exercise on screen (during a rest, the one just done), teal for one
+  with a set played. In the second round the others stay teal.
+- **"Doel was 8"** shows only when − or + changed the number. − and + go from 0 to 999.
+- **"Makkelijker" resets the set**: the number or the clock starts again at the easier target, and a
+  set on time needs "Start" again.
+- **The stop second leaves pauses out**, as `SessionStopDto` says. The stop's exercise is the one on
+  screen; during a rest the one just done; in the warm-up or cool-down their own exercise. Nothing in
+  the backend uses it before slice 5 (D41).
+- **The stop screen starts with nothing chosen** (the design pre-picks "Buiten adem"), and its
+  buttons wait for a reason. Back returns to the pause sheet.
+- **After an unwell stop there is no cool-down button**: the safety box says to sit down.
+- **The cool-down after a stop is always 2:00** of the session's cool-down exercise, as the button
+  says, whatever the planned cool-down. "Training beëindigen" during it keeps the session stopped,
+  with its reason.
+- **The "Buiten adem" text drops the walking and jogging rounds**: there are none before slice 4.
+- **The cue modes**: Stem speaks and doesn't beep, Piepjes beeps where the voice would speak, Beide
+  does both. Without a Dutch voice words become beeps. The voice button mutes the rest of this
+  session only.
+- **Back**: playing pauses, the pause sheet goes on ("Verder"), the stop screen returns to the pause
+  sheet, the summary goes to Vandaag. Leaving the app pauses (D42: no service before slice 4).
+- **The summary's minutes are the backend's** `SessionLog.MinutesDone`: the planned minutes when
+  completed, otherwise as long as it lasted, pauses included, at most the planned ones. Vandaag's done
+  card uses the same.
+- **Sent events stay a week**, so Vandaag can tell from the phone alone what happened today. A batch
+  holds at most 100 events (the backend takes 500).
+- **A batch refused with 400 goes again one event at a time**, and an event the backend refuses on
+  its own is dropped. Otherwise one bad log (say a session paused overnight, which ends more than a
+  day after it started) would hold up every later event. Other failures keep everything queued.
+- **The unwell card comes from the plan or the phone**: `plan.unwell` or an unwell stop on the phone
+  without a feel-fine after it. After "Ik voel me weer goed" the card stays until the backend's new
+  plan arrives, with the note instead of the button.
+
+### Gotchas
+
+- **A session lives in an activity-scoped view model.** It survives a rotation and Vandaag, not the
+  app being killed: then nothing is logged. Slice 4's foreground service fixes that.
+- **Text-to-speech needs a moment to start.** `CuePlayer` is made when a session starts and waits up
+  to 3 seconds for the first words, else it beeps.
+- **`am start` on a locked phone still opens the database**, so a migration can be checked without
+  unlocking: copy `databases/gemberfit.db` plus `-wal` and `-shm` with `adb exec-out run-as … cat` and
+  read `PRAGMA user_version`. The copy holds the cached plan with real readings: delete it straight
+  after.
+- PowerShell mangles nested quotes in `python -c`: write the script to a file.
+
+### File map
+
+`android/`:
+
+- `player/SessionPlayer.kt`: the session (steps, sets, stop, log, summary) and `PlayerView`.
+  `player/Cues.kt`: the cue modes. `player/StopTexts.kt`: the stop screen's words.
+- `ui/player/PlayerViewModel.kt` and `ui/player/PlayerScreen.kt`: player, pause sheet, stop screen,
+  summary. `sound/CuePlayer.kt`: voice and beeps.
+- `plan/PlanDatabase.kt`: `EventRow`, `EventDao`, database version 2 with an auto-migration.
+  `app/schemas/.../2.json`. `plan/EventQueue.kt`: the queue, its sending (`send`) and `LocalDay`.
+- `api/Dto.kt`: the session log, feel-fine and receipt. `api/GemberFitApi.kt`: `postEvents`.
+- `AppGraph.kt`: `events`, `sessionEnded`, `feelFine`, `sendEvents` (after a session, with every
+  sync, when the app opens).
+- `ui/AppScreen.kt`: the player full screen while a session runs. `ui/today/`: the start buttons,
+  "Ik voel me weer goed", the done card's minutes and note, the phone's events in `TodayUi`.
+- `ui/theme/Theme.kt`: the player's colours and text styles.
+- Tests: `player/SessionPlayerTest.kt`, `player/StopTextsTest.kt`, `plan/EventQueueTest.kt`,
+  `plan/LocalDayTest.kt`, and
+  additions to `ui/today/TodayTextsTest.kt`, `api/ContractTest.kt` and `api/GemberFitApiTest.kt`.
+
+`backend/`: unchanged.
+
+### Next
+
+- Check milestone 3 on the phone: a full session in airplane mode, then a stopped one on another day.
+- Slice 4: the outdoor player, the weather and the week balance (D4, D33); its mocks come first
+  (D44).

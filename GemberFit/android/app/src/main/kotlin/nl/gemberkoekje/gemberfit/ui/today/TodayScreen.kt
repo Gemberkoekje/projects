@@ -39,18 +39,21 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import nl.gemberkoekje.gemberfit.api.PlanDto
 import nl.gemberkoekje.gemberfit.api.PlannedSessionDto
 import nl.gemberkoekje.gemberfit.api.ReasonTone
+import nl.gemberkoekje.gemberfit.api.SessionVariant
 import nl.gemberkoekje.gemberfit.plan.DayChoice
+import nl.gemberkoekje.gemberfit.plan.LocalDay
 import nl.gemberkoekje.gemberfit.plan.PlanFetch
 import nl.gemberkoekje.gemberfit.ui.Link
+import nl.gemberkoekje.gemberfit.ui.Note
 import nl.gemberkoekje.gemberfit.ui.PrimaryButton
 import nl.gemberkoekje.gemberfit.ui.theme.Gf
 import nl.gemberkoekje.gemberfit.ui.theme.GfText
 
-// Vandaag as in mock/training.html, one composable per state. Starting a session ("Start training",
-// "Toch 10 minuten rustig bewegen") and "Ik voel me weer goed" come with the player in slice 3c.
+// Vandaag as in mock/training.html, one composable per state. "Start training" and "Toch 10 minuten
+// rustig bewegen" start the player through [onStart] (slice 3c).
 
 @Composable
-fun TodayScreen(vm: TodayViewModel = viewModel()) {
+fun TodayScreen(onStart: (PlanDto, SessionVariant) -> Unit, vm: TodayViewModel = viewModel()) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     LifecycleStartEffect(Unit) {
         vm.refresh()
@@ -72,12 +75,12 @@ fun TodayScreen(vm: TodayViewModel = viewModel()) {
         }
         ReadinessCard(plan)
         when (ui.card) {
-            TodayCard.Proposal -> ProposalCard(plan, vm::choose)
-            TodayCard.Lighter -> LighterCard(plan, vm::choose)
-            TodayCard.RestDay -> RestDayCard(plan)
+            TodayCard.Proposal -> ProposalCard(plan, vm::choose, onStart)
+            TodayCard.Lighter -> LighterCard(plan, vm::choose, onStart)
+            TodayCard.RestDay -> RestDayCard(plan, onStart)
             TodayCard.RestChosen -> RestChosenCard(vm::choose)
-            TodayCard.Unwell -> UnwellCard()
-            TodayCard.Done -> DoneCard()
+            TodayCard.Unwell -> UnwellCard(ui.local.feelFineGiven, vm::feelFine)
+            TodayCard.Done -> DoneCard(ui.local)
             TodayCard.None, TodayCard.NoPlan -> Unit
         }
     }
@@ -127,12 +130,12 @@ private fun ReadinessRing(value: Int) {
 }
 
 @Composable
-private fun ProposalCard(plan: PlanDto, choose: (DayChoice) -> Unit) {
+private fun ProposalCard(plan: PlanDto, choose: (DayChoice) -> Unit, onStart: (PlanDto, SessionVariant) -> Unit) {
     PlanCard {
         Label("Voorstel · Binnen · ${plan.session.minutes} min")
         Text("Hele lichaam", style = GfText.Subheading)
         SessionList(plan.session)
-        PrimaryButton("Start training", enabled = false) { }
+        PrimaryButton("Start training") { onStart(plan, SessionVariant.Proposal) }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             PairButton("Lichter maken") { choose(DayChoice.Lighter) }
             PairButton("Rustdag") { choose(DayChoice.Rest) }
@@ -141,12 +144,12 @@ private fun ProposalCard(plan: PlanDto, choose: (DayChoice) -> Unit) {
 }
 
 @Composable
-private fun LighterCard(plan: PlanDto, choose: (DayChoice) -> Unit) {
+private fun LighterCard(plan: PlanDto, choose: (DayChoice) -> Unit, onStart: (PlanDto, SessionVariant) -> Unit) {
     PlanCard {
         Label("Lichter · Binnen · ${plan.lighter.minutes} min")
         Text("Makkelijke versies", style = GfText.Subheading)
         SessionList(plan.lighter)
-        PrimaryButton("Start training", enabled = false) { }
+        PrimaryButton("Start training") { onStart(plan, SessionVariant.Lighter) }
         Link("Terug naar het voorstel (${plan.session.minutes} min)") { choose(DayChoice.None) }
     }
 }
@@ -172,14 +175,14 @@ private fun ListLine(name: String, trailing: String, soft: Boolean) {
 }
 
 @Composable
-private fun RestDayCard(plan: PlanDto) {
+private fun RestDayCard(plan: PlanDto, onStart: (PlanDto, SessionVariant) -> Unit) {
     PlanCard {
         Label("Voorstel · Rust")
         Text("Vandaag rust je", style = GfText.Subheading)
         Text(REST_TEXT, style = GfText.Paragraph)
         // Every rest day carries the lighter session; only the unwell rest has none (D41).
         if (plan.lighter.minutes > 0) {
-            Row { PairButton("Toch ${plan.lighter.minutes} minuten rustig bewegen", enabled = false) { } }
+            Row { PairButton("Toch ${plan.lighter.minutes} minuten rustig bewegen") { onStart(plan, SessionVariant.RestOption) } }
         }
     }
 }
@@ -195,7 +198,7 @@ private fun RestChosenCard(choose: (DayChoice) -> Unit) {
 }
 
 @Composable
-private fun UnwellCard() {
+private fun UnwellCard(feelFineGiven: Boolean, feelFine: () -> Unit) {
     PlanCard(alert = true) {
         Label("Voorstel · Rust")
         Text("Eerst weer goed voelen", style = GfText.Subheading)
@@ -208,22 +211,28 @@ private fun UnwellCard() {
             Text("Nog pijn op de borst, of duizelig?", style = GfText.Paragraph.copy(color = Gf.Text, fontWeight = FontWeight.Bold))
             Text("Bel 112. Overleg met je huisarts voordat je weer gaat trainen.", style = GfText.Paragraph.copy(color = Gf.Text))
         }
-        Row { PairButton("Ik voel me weer goed", enabled = false) { } }
+        // Until the backend has it, the plan stays the unwell rest; the note says it's on its way.
+        if (feelFineGiven) {
+            Note("Doorgegeven. Zodra de server bereikbaar is, komt er een nieuw voorstel.")
+        } else {
+            Row { PairButton("Ik voel me weer goed", onClick = feelFine) }
+        }
     }
 }
 
 @Composable
-private fun DoneCard() {
+private fun DoneCard(local: LocalDay) {
     PlanCard {
         Label("Vandaag gedaan")
         Text(
             buildAnnotatedString {
                 withStyle(SpanStyle(color = Gf.Ok)) { append("✓") }
-                append(" Hele lichaam")
+                append(" ${TodayTexts.done(local)}")
             },
             style = GfText.Subheading,
         )
         Text("Morgen staat hier een nieuw voorstel.", style = GfText.Paragraph)
+        if (local.sessionQueued) Note("Nog niet verstuurd. Gaat vanzelf zodra de server bereikbaar is.")
     }
 }
 

@@ -3,7 +3,10 @@ package nl.gemberkoekje.gemberfit.ui.today
 import nl.gemberkoekje.gemberfit.api.PlanDto
 import nl.gemberkoekje.gemberfit.api.PlanExerciseDto
 import nl.gemberkoekje.gemberfit.api.PlanKind
+import nl.gemberkoekje.gemberfit.api.SessionLogDto
+import nl.gemberkoekje.gemberfit.api.SessionOutcome
 import nl.gemberkoekje.gemberfit.plan.DayChoice
+import nl.gemberkoekje.gemberfit.plan.LocalDay
 import nl.gemberkoekje.gemberfit.plan.PlanFetch
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -47,6 +50,36 @@ class TodayTextsTest {
     fun a_logged_session_shows_the_day_as_done_whatever_was_chosen() {
         assertEquals(TodayCard.Done, card(indoor.copy(done = true), DayChoice.Rest))
     }
+
+    @Test
+    fun a_session_on_the_phone_shows_the_day_as_done_before_the_backend_has_it() {
+        val local = LocalDay(session = played(SessionOutcome.Completed, "2026-12-07T18:10:24+01:00"), sessionQueued = true)
+
+        assertEquals(TodayCard.Done, TodayTexts.card(indoor, DayChoice.None, PlanFetch.Unreachable, local))
+        assertEquals("Hele lichaam, 10 min", TodayTexts.done(local))
+    }
+
+    @Test
+    fun a_stopped_session_counts_the_minutes_it_lasted() {
+        val local = LocalDay(session = played(SessionOutcome.Stopped, "2026-12-07T18:04:10+01:00"))
+
+        assertEquals("Hele lichaam, 4 min", TodayTexts.done(local))
+        assertEquals("Hele lichaam", TodayTexts.done(LocalDay()))
+    }
+
+    @Test
+    fun an_unwell_stop_on_the_phone_shows_the_unwell_card_at_once() {
+        assertEquals(TodayCard.Unwell, TodayTexts.card(indoor, DayChoice.None, PlanFetch.Idle, LocalDay(unwell = true)))
+    }
+
+    private fun played(outcome: SessionOutcome, endedAt: String) = SessionLogDto(
+        id = "s",
+        planDate = "2026-12-07",
+        startedAt = "2026-12-07T18:00:00+01:00",
+        endedAt = endedAt,
+        plannedMinutes = 10,
+        outcome = outcome,
+    )
 
     @Test
     fun the_date_is_dutch_with_a_capital() {

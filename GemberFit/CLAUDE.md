@@ -34,7 +34,7 @@ dotnet test GemberFit.slnx
   `dotnet run --project GemberFit.Api`; NOTES.md has the `.env` and curl steps).
 - Health data is LAN + Tailscale only: never a Gateway listener or HTTPRoute (D1).
 - The JSON contracts are `samples/ingest.json`, `samples/events.json` and `samples/plan.json`,
-  loaded by `Web/Api_specs` (ingest and plan also by the app's `ContractTest`): change the backend,
+  loaded by `Web/Api_specs` and by the app's `ContractTest`: change the backend,
   the app and the samples together.
 - Marten document and subclass aliases in `MartenSetup` are stored per row or name a table: add new
   ones, never rename.
@@ -52,10 +52,15 @@ Studio's JDK (since the Rabbit 2 update it lives in `Android Studio1`), from `an
 $env:JAVA_HOME = "C:\Program Files\Android\Android Studio1\jbr"; .\gradlew.bat test assembleDebug lintDebug
 ```
 
-- The JSON shapes are in `api/Dto.kt`; `ContractTest` reads `backend/samples/ingest.json` and
-  `plan.json`.
-- Room (D43) holds the cached plan. Its schema is exported to `app/schemas/`: a new database version
-  needs a migration from the last file there, never a destructive fallback (3c adds the queue).
+- The JSON shapes are in `api/Dto.kt`; `ContractTest` reads `backend/samples/ingest.json`,
+  `plan.json` and `events.json`.
+- Room (D43) holds the cached plan and the event queue. Its schema is exported to `app/schemas/`: a
+  new database version needs a migration from the last file there, never a destructive fallback,
+  because the queue may hold sessions the backend hasn't got.
+- Events leave the queue only after the backend's 200 (`AppGraph.sendEvents`), like the change
+  tokens.
+- The indoor player's rules live in `player/SessionPlayer.kt`, free of Android types and tested on
+  the backend's sample plan; the screen only ticks it and plays its cues.
 - `SyncEngine` stores a change token only after the backend's 200 (D18). Keep it free of Android
   types so it stays testable on the JVM with the fakes in `src/test/.../sync/Fakes.kt`.
 - The screens follow the mock's CSS one to one (`ui/Components.kt`); new screens get a mock first.

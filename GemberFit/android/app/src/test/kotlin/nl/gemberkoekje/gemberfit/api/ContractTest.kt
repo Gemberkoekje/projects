@@ -5,12 +5,13 @@ import org.junit.Test
 import java.io.File
 
 /**
- * The app speaks the backend's contract: backend/samples/ingest.json and plan.json, which the
- * backend's own specs load.
+ * The app speaks the backend's contract: backend/samples/ingest.json, plan.json and events.json,
+ * which the backend's own specs load.
  */
 class ContractTest {
     private val sample = File("../../backend/samples/ingest.json").readText()
     private val planSample = File("../../backend/samples/plan.json").readText()
+    private val eventsSample = File("../../backend/samples/events.json").readText()
 
     @Test
     fun the_backend_sample_reads_as_every_kind_of_record() {
@@ -62,6 +63,26 @@ class ContractTest {
         val written = ApiJson.encodeToJsonElement(PlanDto.serializer(), plan)
 
         assertEquals(ApiJson.parseToJsonElement(planSample), written)
+    }
+
+    @Test
+    fun the_backend_events_sample_reads_with_a_completed_and_a_stopped_session() {
+        val events = ApiJson.decodeFromString(EventsRequest.serializer(), eventsSample)
+
+        assertEquals(listOf(SessionOutcome.Completed, SessionOutcome.Stopped), events.sessions.map { it.outcome })
+        assertEquals(listOf(SessionVariant.Proposal, SessionVariant.Lighter), events.sessions.map { it.variant })
+        assertEquals(SetLogDto("core-wall-plank", 12, 12), events.sessions[0].exercises[4].sets.single())
+        assertEquals(SessionStopDto(StopReason.Breath, 250, "legs-sit-stand-hands"), events.sessions[1].stop)
+        assertEquals("2026-12-08T12:00:00+01:00", events.feelFines.single().at)
+    }
+
+    @Test
+    fun the_backend_events_sample_writes_back_unchanged() {
+        val events = ApiJson.decodeFromString(EventsRequest.serializer(), eventsSample)
+
+        val written = ApiJson.encodeToJsonElement(EventsRequest.serializer(), events)
+
+        assertEquals(ApiJson.parseToJsonElement(eventsSample), written)
     }
 
     @Test

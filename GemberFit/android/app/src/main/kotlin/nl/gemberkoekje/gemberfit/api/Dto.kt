@@ -263,3 +263,82 @@ data class PlanStepDto(
     val round: Int = 0,
     val set: Int = 0,
 )
+
+// `POST /api/events`: session logs and "Ik voel me weer goed" (PLAN.md D43; example in
+// backend/samples/events.json). Every event has an id made on the phone, so a resend overwrites it.
+
+/** How a session ended. */
+@Serializable
+enum class SessionOutcome {
+    @SerialName("none") None,
+
+    /** Played to the end. */
+    @SerialName("completed") Completed,
+
+    /** "Training beëindigen" in the pause sheet: no reason asked. */
+    @SerialName("ended") Ended,
+
+    /** "Te veel, ik kan niet meer", with a reason. */
+    @SerialName("stopped") Stopped,
+}
+
+/** The reasons on the stop screen (the design's TooMuch screen). */
+@Serializable
+enum class StopReason {
+    @SerialName("none") None,
+    @SerialName("breath") Breath,
+    @SerialName("muscle") Muscle,
+    @SerialName("joint") Joint,
+    @SerialName("unwell") Unwell,
+}
+
+@Serializable
+data class SessionLogDto(
+    val id: String = "",
+    /** The plan the session came from (D43). */
+    val planDate: String = "",
+    val planVersion: Int = 0,
+    val variant: SessionVariant = SessionVariant.None,
+    val startedAt: String = "",
+    val endedAt: String = "",
+    val plannedMinutes: Int = 0,
+    val outcome: SessionOutcome = SessionOutcome.None,
+    val exercises: List<ExerciseLogDto> = emptyList(),
+    val stop: SessionStopDto = SessionStopDto(),
+)
+
+/** One planned exercise: its planned target, and per set what was played and done (D45). */
+@Serializable
+data class ExerciseLogDto(
+    val exerciseId: String = "",
+    val target: Int = 0,
+    val sets: List<SetLogDto> = emptyList(),
+)
+
+/** A set as played: "Makkelijker" plays the rung below, or the same exercise with a lower target. */
+@Serializable
+data class SetLogDto(val exerciseId: String = "", val target: Int = 0, val done: Int = 0)
+
+/** Why and when a session was stopped; reason none when it wasn't. */
+@Serializable
+data class SessionStopDto(
+    val reason: StopReason = StopReason.None,
+    /** Seconds of the session played before the stop, pauses left out. */
+    val atSecond: Int = 0,
+    val exerciseId: String = "",
+)
+
+/** "Ik voel me weer goed" (D41). */
+@Serializable
+data class FeelFineDto(val id: String = "", val at: String = "")
+
+/** The body of `POST /api/events`: a batch from the queue. */
+@Serializable
+data class EventsRequest(
+    val sessions: List<SessionLogDto> = emptyList(),
+    val feelFines: List<FeelFineDto> = emptyList(),
+)
+
+/** What the backend stored, and the version of today's plan it made afterwards. */
+@Serializable
+data class EventsReceipt(val sessions: Int = 0, val feelFines: Int = 0, val planVersion: Int = 0)

@@ -1,9 +1,12 @@
 package nl.gemberkoekje.gemberfit.plan
 
 import android.content.Context
+import androidx.room.AutoMigration
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Entity
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.Room
@@ -31,6 +34,47 @@ data class DayChoiceRow(
     val choice: String,
 )
 
+/**
+ * An event for the backend (D43): a session log or "Ik voel me weer goed". It stays a week after it
+ * was sent, so Vandaag knows what was played today even before the plan says so.
+ */
+@Entity(tableName = "event_queue")
+data class EventRow(
+    /** Made on the phone; a resend overwrites the backend's copy. */
+    @PrimaryKey val id: String,
+    /** [EventKind] name. */
+    val kind: String,
+    /** The JSON of a [nl.gemberkoekje.gemberfit.api.SessionLogDto] or [nl.gemberkoekje.gemberfit.api.FeelFineDto]. */
+    val json: String,
+    /** Epoch milliseconds. */
+    val createdAt: Long,
+    /** Epoch milliseconds of the backend's 200; 0 while it waits in the queue. */
+    val sentAt: Long,
+)
+
+@Dao
+interface EventDao {
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun add(row: EventRow)
+
+    @Query("SELECT * FROM event_queue WHERE sentAt = 0 ORDER BY createdAt")
+    suspend fun queued(): List<EventRow>
+
+    @Query("UPDATE event_queue SET sentAt = :at WHERE id IN (:ids)")
+    suspend fun markSent(ids: List<String>, at: Long)
+
+    @Query("DELETE FROM event_queue WHERE sentAt > 0 AND createdAt < :before")
+    suspend fun forgetSentBefore(before: Long)
+
+    /** An event the backend refuses on its own: it would hold up the queue for good. */
+    @Query("DELETE FROM event_queue WHERE id = :id")
+    suspend fun forget(id: String)
+
+    /** Every event still on the phone: a week at most, so a handful of rows. */
+    @Query("SELECT * FROM event_queue ORDER BY createdAt")
+    fun all(): Flow<List<EventRow>>
+}
+
 @Dao
 interface PlanDao {
     @Query("SELECT * FROM `plan` WHERE date = :date")
@@ -53,12 +97,19 @@ interface PlanDao {
 }
 
 /**
- * The app's Room database (D43). Version 1 holds the cached plan; slice 3c adds the event queue as
- * version 2, migrating from the schema in `app/schemas/`.
+ * The app's Room database (D43). Version 1 held the cached plan; version 2 adds the event queue. Each
+ * version's schema is in `app/schemas/`, and a new one migrates from the last: never destructively,
+ * because the queue may hold sessions the backend hasn't got yet.
  */
-@Database(entities = [PlanRow::class, DayChoiceRow::class], version = 1)
+@Database(
+    entities = [PlanRow::class, DayChoiceRow::class, EventRow::class],
+    version = 2,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
+)
 abstract class GemberFitDatabase : RoomDatabase() {
     abstract fun plans(): PlanDao
+
+    abstract fun events(): EventDao
 
     companion object {
         fun open(context: Context): GemberFitDatabase =
