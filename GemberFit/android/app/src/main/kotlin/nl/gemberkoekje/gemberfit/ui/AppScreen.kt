@@ -36,8 +36,9 @@ import nl.gemberkoekje.gemberfit.ui.settings.SettingsScreen
 import nl.gemberkoekje.gemberfit.ui.settings.SettingsViewModel
 import nl.gemberkoekje.gemberfit.ui.theme.Gf
 import nl.gemberkoekje.gemberfit.ui.theme.GfText
+import nl.gemberkoekje.gemberfit.ui.today.TodayScreen
 
-/** The four tabs of the mockups. Only Instellingen has a screen in slice 1c. */
+/** The four tabs of the mockups. Voortgang and Oefeningen get their screens in a later slice. */
 enum class Tab(val label: String, val path: String) {
     Today("Vandaag", "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"),
     Progress("Voortgang", "M3 20h18M6 16l4-5 4 3 5-7"),
@@ -60,6 +61,7 @@ fun AppScreen(settings: SettingsViewModel = viewModel()) {
     Scaffold(containerColor = Gf.Screen, bottomBar = { BottomNav(tab) { tab = it } }) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (tab) {
+                Tab.Today -> TodayScreen()
                 Tab.Settings -> SettingsScreen(settings)
                 else -> Placeholder(tab)
             }

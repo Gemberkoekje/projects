@@ -4,9 +4,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.io.File
 
-/** The app speaks the backend's contract: backend/samples/ingest.json, which the backend's own specs load. */
+/**
+ * The app speaks the backend's contract: backend/samples/ingest.json and plan.json, which the
+ * backend's own specs load.
+ */
 class ContractTest {
     private val sample = File("../../backend/samples/ingest.json").readText()
+    private val planSample = File("../../backend/samples/plan.json").readText()
 
     @Test
     fun the_backend_sample_reads_as_every_kind_of_record() {
@@ -33,6 +37,39 @@ class ContractTest {
         val written = ApiJson.encodeToJsonElement(IngestRequest.serializer(), request)
 
         assertEquals(ApiJson.parseToJsonElement(sample), written)
+    }
+
+    @Test
+    fun the_backend_plan_sample_reads_with_its_reasons_and_sessions() {
+        val plan = ApiJson.decodeFromString(PlanDto.serializer(), planSample)
+
+        assertEquals("2026-12-07", plan.date)
+        assertEquals(PlanKind.Indoor, plan.kind)
+        assertEquals(listOf(ReasonTone.Lowers, ReasonTone.Normal, ReasonTone.Note), plan.reasons.map { it.tone })
+        assertEquals(SessionVariant.Proposal, plan.session.variant)
+        assertEquals(SessionVariant.Lighter, plan.lighter.variant)
+        assertEquals("pull-ring-apart", plan.session.items[2].exercise.id)
+        assertEquals("pull-prone-y", plan.session.items[2].easier.id)
+        assertEquals(Metric.Seconds, plan.session.items[4].exercise.metric)
+        assertEquals(PlanStepKind.WarmUp, plan.session.steps.first().kind)
+        assertEquals(PlanStepKind.CoolDown, plan.session.steps.last().kind)
+    }
+
+    @Test
+    fun the_backend_plan_sample_writes_back_unchanged() {
+        val plan = ApiJson.decodeFromString(PlanDto.serializer(), planSample)
+
+        val written = ApiJson.encodeToJsonElement(PlanDto.serializer(), plan)
+
+        assertEquals(ApiJson.parseToJsonElement(planSample), written)
+    }
+
+    @Test
+    fun a_plan_kind_this_app_does_not_know_reads_as_none() {
+        val plan = ApiJson.decodeFromString(PlanDto.serializer(), """{"date":"2026-12-08","kind":"outdoor","route":{}}""")
+
+        assertEquals(PlanKind.None, plan.kind)
+        assertEquals("2026-12-08", plan.date)
     }
 
     @Test

@@ -16,7 +16,10 @@ import java.util.concurrent.TimeUnit
 class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val graph = (applicationContext as GemberFitApp).graph
-        return when (val outcome = graph.syncChanges()) {
+        val outcome = graph.syncChanges()
+        // Also fetches the plan the backend made since the last hour, such as after midnight.
+        graph.refreshPlanAfterModel()
+        return when (outcome) {
             null, SyncEngine.Outcome.Done, SyncEngine.Outcome.NotStarted -> Result.success()
             is SyncEngine.Outcome.Failed ->
                 // Away from home without Tailscale: try a little later, then wait for the next hour.

@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicSecureTextField
 import androidx.compose.foundation.text.BasicTextField
@@ -205,6 +207,30 @@ fun SettingRow(label: String, trailing: @Composable () -> Unit) {
     ) {
         Text(label, style = GfText.Body, modifier = Modifier.weight(1f).padding(end = 12.dp))
         trailing()
+    }
+}
+
+/** A line with a name and a switch (mock: `.switch`); the whole line switches it. */
+@Composable
+fun ToggleRow(label: String, on: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().toggleable(value = on, role = Role.Switch, onValueChange = onChange),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, style = GfText.Body, modifier = Modifier.weight(1f).padding(end = 12.dp))
+        Box(
+            modifier = Modifier.size(52.dp, 32.dp).clip(RoundedCornerShape(16.dp)).background(if (on) Gf.Ginger else Gf.Border),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            Box(
+                Modifier
+                    .padding(start = if (on) 24.dp else 4.dp)
+                    .size(24.dp)
+                    .clip(CircleShape)
+                    .background(if (on) Gf.Screen else Gf.Muted),
+            )
+        }
     }
 }
 

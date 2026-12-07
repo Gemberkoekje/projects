@@ -1,0 +1,498 @@
+{
+  "id": "2026-12-07",
+  "date": "2026-12-07",
+  "version": 2,
+  "kind": "indoor",
+  "readiness": 68,
+  "headline": "Gewone training",
+  "reasons": [
+    {
+      "tone": "lowers",
+      "text": "Korte nacht: 5 uur 53"
+    },
+    {
+      "tone": "normal",
+      "text": "Rusthartslag 57, normaal voor jou"
+    },
+    {
+      "tone": "note",
+      "text": "Bandje gisteren 15 uur gedragen"
+    }
+  ],
+  "targetMinutes": 10,
+  "session": {
+    "variant": "proposal",
+    "minutes": 10,
+    "seconds": 620,
+    "rounds": 2,
+    "warmUp": {
+      "id": "cardio-march",
+      "name": "Marcheren op de plaats",
+      "how": "Til je knieën om de beurt op en zwaai je armen mee. Rustig tempo.",
+      "where": "Staand",
+      "metric": "seconds",
+      "target": 120,
+      "perSide": false,
+      "secondsPerRep": 0
+    },
+    "coolDown": {
+      "id": "cooldown-march",
+      "name": "Rustig marcheren",
+      "how": "Marcheer rustig op de plaats en adem diep in en uit. Laat je schouders los.",
+      "where": "Staand",
+      "metric": "seconds",
+      "target": 120,
+      "perSide": false,
+      "secondsPerRep": 0
+    },
+    "items": [
+      {
+        "exercise": {
+          "id": "push-wall",
+          "name": "Push-ups tegen de muur",
+          "how": "Handen op schouderhoogte tegen de muur, voeten iets naar achteren. Buig je armen tot je neus bijna de muur raakt, en duw terug.",
+          "where": "Staand",
+          "metric": "reps",
+          "target": 8,
+          "perSide": false,
+          "secondsPerRep": 3
+        },
+        "easier": {
+          "id": "push-wall",
+          "name": "Push-ups tegen de muur",
+          "how": "Handen op schouderhoogte tegen de muur, voeten iets naar achteren. Buig je armen tot je neus bijna de muur raakt, en duw terug.",
+          "where": "Staand",
+          "metric": "reps",
+          "target": 5,
+          "perSide": false,
+          "secondsPerRep": 3
+        },
+        "sets": 2
+      },
+      {
+        "exercise": {
+          "id": "legs-sit-stand-hands",
+          "name": "Opstaan uit stoel met handen",
+          "how": "Zit op het voorste deel van een stevige stoel. Sta op met je handen op je knieën, en ga langzaam weer zitten.",
+          "where": "Stoel",
+          "metric": "reps",
+          "target": 8,
+          "perSide": false,
+          "secondsPerRep": 3
+        },
+        "easier": {
+          "id": "legs-sit-stand-hands",
+          "name": "Opstaan uit stoel met handen",
+          "how": "Zit op het voorste deel van een stevige stoel. Sta op met je handen op je knieën, en ga langzaam weer zitten.",
+          "where": "Stoel",
+          "metric": "reps",
+          "target": 5,
+          "perSide": false,
+          "secondsPerRep": 3
+        },
+        "sets": 1
+      },
+      {
+        "exercise": {
+          "id": "pull-ring-apart",
+          "name": "Fitnessring uit elkaar trekken",
+          "how": "Houd de ring aan de handvatten voor je borst, armen bijna gestrekt. Trek hem langzaam uit elkaar, knijp je schouderbladen samen, en laat hem rustig terugveren.",
+          "where": "Staand · fitnessring",
+          "metric": "reps",
+          "target": 8,
+          "perSide": false,
+          "secondsPerRep": 3
+        },
+        "easier": {
+          "id": "pull-prone-y",
+          "name": "Armen heffen op je buik",
+          "how": "Op je buik, armen gestrekt schuin boven je hoofd, als een Y. Til je armen een paar centimeter op, knijp je schouderbladen samen, en zak langzaam.",
+          "where": "Op bed",
+          "metric": "reps",
+          "target": 8,
+          "perSide": false,
+          "secondsPerRep": 3
+        },
+        "sets": 1
+      },
+      {
+        "exercise": {
+          "id": "hinge-bridge",
+          "name": "Bruggetje",
+          "how": "Op je rug, knieën gebogen, voeten plat. Til je heupen tot je lichaam recht is van knieën tot schouders, en zak langzaam.",
+          "where": "Op bed",
+          "metric": "reps",
+          "target": 8,
+          "perSide": false,
+          "secondsPerRep": 3
+        },
+        "easier": {
+          "id": "hinge-bridge",
+          "name": "Bruggetje",
+          "how": "Op je rug, knieën gebogen, voeten plat. Til je heupen tot je lichaam recht is van knieën tot schouders, en zak langzaam.",
+          "where": "Op bed",
+          "metric": "reps",
+          "target": 5,
+          "perSide": false,
+          "secondsPerRep": 3
+        },
+        "sets": 1
+      },
+      {
+        "exercise": {
+          "id": "core-wall-plank",
+          "name": "Plank tegen de muur",
+          "how": "Handen tegen de muur, armen gestrekt, voeten naar achteren. Leun in en houd vast.",
+          "where": "Staand",
+          "metric": "seconds",
+          "target": 20,
+          "perSide": false,
+          "secondsPerRep": 0
+        },
+        "easier": {
+          "id": "core-wall-plank",
+          "name": "Plank tegen de muur",
+          "how": "Handen tegen de muur, armen gestrekt, voeten naar achteren. Leun in en houd vast.",
+          "where": "Staand",
+          "metric": "seconds",
+          "target": 12,
+          "perSide": false,
+          "secondsPerRep": 0
+        },
+        "sets": 1
+      }
+    ],
+    "steps": [
+      {
+        "kind": "warmUp",
+        "seconds": 120,
+        "exerciseId": "cardio-march",
+        "round": 0,
+        "set": 0
+      },
+      {
+        "kind": "set",
+        "seconds": 34,
+        "exerciseId": "push-wall",
+        "round": 1,
+        "set": 1
+      },
+      {
+        "kind": "rest",
+        "seconds": 30,
+        "exerciseId": "",
+        "round": 0,
+        "set": 0
+      },
+      {
+        "kind": "set",
+        "seconds": 34,
+        "exerciseId": "legs-sit-stand-hands",
+        "round": 1,
+        "set": 1
+      },
+      {
+        "kind": "rest",
+        "seconds": 30,
+        "exerciseId": "",
+        "round": 0,
+        "set": 0
+      },
+      {
+        "kind": "set",
+        "seconds": 34,
+        "exerciseId": "pull-ring-apart",
+        "round": 1,
+        "set": 1
+      },
+      {
+        "kind": "rest",
+        "seconds": 30,
+        "exerciseId": "",
+        "round": 0,
+        "set": 0
+      },
+      {
+        "kind": "set",
+        "seconds": 34,
+        "exerciseId": "hinge-bridge",
+        "round": 1,
+        "set": 1
+      },
+      {
+        "kind": "rest",
+        "seconds": 30,
+        "exerciseId": "",
+        "round": 0,
+        "set": 0
+      },
+      {
+        "kind": "set",
+        "seconds": 30,
+        "exerciseId": "core-wall-plank",
+        "round": 1,
+        "set": 1
+      },
+      {
+        "kind": "rest",
+        "seconds": 60,
+        "exerciseId": "",
+        "round": 0,
+        "set": 0
+      },
+      {
+        "kind": "set",
+        "seconds": 34,
+        "exerciseId": "push-wall",
+        "round": 2,
+        "set": 2
+      },
+      {
+        "kind": "coolDown",
+        "seconds": 120,
+        "exerciseId": "cooldown-march",
+        "round": 0,
+        "set": 0
+      }
+    ]
+  },
+  "lighter": {
+    "variant": "lighter",
+    "minutes": 10,
+    "seconds": 576,
+    "rounds": 2,
+    "warmUp": {
+      "id": "cardio-march",
+      "name": "Marcheren op de plaats",
+      "how": "Til je knieën om de beurt op en zwaai je armen mee. Rustig tempo.",
+      "where": "Staand",
+      "metric": "seconds",
+      "target": 120,
+      "perSide": false,
+      "secondsPerRep": 0
+    },
+    "coolDown": {
+      "id": "cooldown-march",
+      "name": "Rustig marcheren",
+      "how": "Marcheer rustig op de plaats en adem diep in en uit. Laat je schouders los.",
+      "where": "Staand",
+      "metric": "seconds",
+      "target": 120,
+      "perSide": false,
+      "secondsPerRep": 0
+    },
+    "items": [
+      {
+        "exercise": {
+          "id": "push-wall",
+          "name": "Push-ups tegen de muur",
+          "how": "Handen op schouderhoogte tegen de muur, voeten iets naar achteren. Buig je armen tot je neus bijna de muur raakt, en duw terug.",
+          "where": "Staand",
+          "metric": "reps",
+          "target": 5,
+          "perSide": false,
+          "secondsPerRep": 3
+        },
+        "easier": {
+          "id": "push-wall",
+          "name": "Push-ups tegen de muur",
+          "how": "Handen op schouderhoogte tegen de muur, voeten iets naar achteren. Buig je armen tot je neus bijna de muur raakt, en duw terug.",
+          "where": "Staand",
+          "metric": "reps",
+          "target": 3,
+          "perSide": false,
+          "secondsPerRep": 3
+        },
+        "sets": 2
+      },
+      {
+        "exercise": {
+          "id": "legs-sit-stand-hands",
+          "name": "Opstaan uit stoel met handen",
+          "how": "Zit op het voorste deel van een stevige stoel. Sta op met je handen op je knieën, en ga langzaam weer zitten.",
+          "where": "Stoel",
+          "metric": "reps",
+          "target": 5,
+          "perSide": false,
+          "secondsPerRep": 3
+        },
+        "easier": {
+          "id": "legs-sit-stand-hands",
+          "name": "Opstaan uit stoel met handen",
+          "how": "Zit op het voorste deel van een stevige stoel. Sta op met je handen op je knieën, en ga langzaam weer zitten.",
+          "where": "Stoel",
+          "metric": "reps",
+          "target": 3,
+          "perSide": false,
+          "secondsPerRep": 3
+        },
+        "sets": 1
+      },
+      {
+        "exercise": {
+          "id": "pull-prone-y",
+          "name": "Armen heffen op je buik",
+          "how": "Op je buik, armen gestrekt schuin boven je hoofd, als een Y. Til je armen een paar centimeter op, knijp je schouderbladen samen, en zak langzaam.",
+          "where": "Op bed",
+          "metric": "reps",
+          "target": 8,
+          "perSide": false,
+          "secondsPerRep": 3
+        },
+        "easier": {
+          "id": "pull-prone-y",
+          "name": "Armen heffen op je buik",
+          "how": "Op je buik, armen gestrekt schuin boven je hoofd, als een Y. Til je armen een paar centimeter op, knijp je schouderbladen samen, en zak langzaam.",
+          "where": "Op bed",
+          "metric": "reps",
+          "target": 5,
+          "perSide": false,
+          "secondsPerRep": 3
+        },
+        "sets": 1
+      },
+      {
+        "exercise": {
+          "id": "hinge-bridge",
+          "name": "Bruggetje",
+          "how": "Op je rug, knieën gebogen, voeten plat. Til je heupen tot je lichaam recht is van knieën tot schouders, en zak langzaam.",
+          "where": "Op bed",
+          "metric": "reps",
+          "target": 5,
+          "perSide": false,
+          "secondsPerRep": 3
+        },
+        "easier": {
+          "id": "hinge-bridge",
+          "name": "Bruggetje",
+          "how": "Op je rug, knieën gebogen, voeten plat. Til je heupen tot je lichaam recht is van knieën tot schouders, en zak langzaam.",
+          "where": "Op bed",
+          "metric": "reps",
+          "target": 3,
+          "perSide": false,
+          "secondsPerRep": 3
+        },
+        "sets": 1
+      },
+      {
+        "exercise": {
+          "id": "core-wall-plank",
+          "name": "Plank tegen de muur",
+          "how": "Handen tegen de muur, armen gestrekt, voeten naar achteren. Leun in en houd vast.",
+          "where": "Staand",
+          "metric": "seconds",
+          "target": 12,
+          "perSide": false,
+          "secondsPerRep": 0
+        },
+        "easier": {
+          "id": "core-wall-plank",
+          "name": "Plank tegen de muur",
+          "how": "Handen tegen de muur, armen gestrekt, voeten naar achteren. Leun in en houd vast.",
+          "where": "Staand",
+          "metric": "seconds",
+          "target": 7,
+          "perSide": false,
+          "secondsPerRep": 0
+        },
+        "sets": 1
+      }
+    ],
+    "steps": [
+      {
+        "kind": "warmUp",
+        "seconds": 120,
+        "exerciseId": "cardio-march",
+        "round": 0,
+        "set": 0
+      },
+      {
+        "kind": "set",
+        "seconds": 25,
+        "exerciseId": "push-wall",
+        "round": 1,
+        "set": 1
+      },
+      {
+        "kind": "rest",
+        "seconds": 30,
+        "exerciseId": "",
+        "round": 0,
+        "set": 0
+      },
+      {
+        "kind": "set",
+        "seconds": 25,
+        "exerciseId": "legs-sit-stand-hands",
+        "round": 1,
+        "set": 1
+      },
+      {
+        "kind": "rest",
+        "seconds": 30,
+        "exerciseId": "",
+        "round": 0,
+        "set": 0
+      },
+      {
+        "kind": "set",
+        "seconds": 34,
+        "exerciseId": "pull-prone-y",
+        "round": 1,
+        "set": 1
+      },
+      {
+        "kind": "rest",
+        "seconds": 30,
+        "exerciseId": "",
+        "round": 0,
+        "set": 0
+      },
+      {
+        "kind": "set",
+        "seconds": 25,
+        "exerciseId": "hinge-bridge",
+        "round": 1,
+        "set": 1
+      },
+      {
+        "kind": "rest",
+        "seconds": 30,
+        "exerciseId": "",
+        "round": 0,
+        "set": 0
+      },
+      {
+        "kind": "set",
+        "seconds": 22,
+        "exerciseId": "core-wall-plank",
+        "round": 1,
+        "set": 1
+      },
+      {
+        "kind": "rest",
+        "seconds": 60,
+        "exerciseId": "",
+        "round": 0,
+        "set": 0
+      },
+      {
+        "kind": "set",
+        "seconds": 25,
+        "exerciseId": "push-wall",
+        "round": 2,
+        "set": 2
+      },
+      {
+        "kind": "coolDown",
+        "seconds": 120,
+        "exerciseId": "cooldown-march",
+        "round": 0,
+        "set": 0
+      }
+    ]
+  },
+  "unwell": false,
+  "done": false,
+  "plannerVersion": 1
+}

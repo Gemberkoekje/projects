@@ -51,6 +51,10 @@ data class SettingsUi(
     val age: Int = 0,
     val maxHrOverride: Int = 0,
     val strengthPerWeek: Int = 3,
+    val hasBand: Boolean = false,
+    val hasDoorAnchor: Boolean = false,
+    val hasRing: Boolean = false,
+    val hasMat: Boolean = false,
     val cueMode: CueMode = CueMode.Both,
     val voice: Voice = Voice.Checking,
 )
@@ -87,6 +91,10 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
                 age = settings.age,
                 maxHrOverride = settings.maxHrOverride,
                 strengthPerWeek = settings.strengthPerWeek,
+                hasBand = settings.hasBand,
+                hasDoorAnchor = settings.hasDoorAnchor,
+                hasRing = settings.hasRing,
+                hasMat = settings.hasMat,
                 cueMode = settings.cueMode,
             )
         }
@@ -192,6 +200,26 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setStrengthPerWeek(value: Int) {
         settings.strengthPerWeek = value
+        graph.profileChanged()
+    }
+
+    fun setHasBand(on: Boolean) {
+        settings.hasBand = on
+        graph.profileChanged()
+    }
+
+    fun setHasDoorAnchor(on: Boolean) {
+        settings.hasDoorAnchor = on
+        graph.profileChanged()
+    }
+
+    fun setHasRing(on: Boolean) {
+        settings.hasRing = on
+        graph.profileChanged()
+    }
+
+    fun setHasMat(on: Boolean) {
+        settings.hasMat = on
         graph.profileChanged()
     }
 

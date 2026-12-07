@@ -47,6 +47,10 @@ class GemberFitApi(
     suspend fun status(): ApiResult<SyncStatus> =
         call(Request.Builder().url(url("api/status")).get(), SyncStatus.serializer())
 
+    /** Today's plan (PLAN.md D40); the backend makes it first when there is none yet. */
+    suspend fun plan(): ApiResult<PlanDto> =
+        call(Request.Builder().url(url("api/plan")).get(), PlanDto.serializer())
+
     suspend fun putProfile(profile: ProfileDto): ApiResult<ProfileDto> {
         val body = ApiJson.encodeToString(ProfileDto.serializer(), profile).toRequestBody(JsonType)
         return call(Request.Builder().url(url("api/profile")).put(body), ProfileDto.serializer())

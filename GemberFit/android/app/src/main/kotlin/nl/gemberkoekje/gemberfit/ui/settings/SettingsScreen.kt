@@ -55,6 +55,7 @@ import nl.gemberkoekje.gemberfit.ui.SettingRow
 import nl.gemberkoekje.gemberfit.ui.Status
 import nl.gemberkoekje.gemberfit.ui.Stepper
 import nl.gemberkoekje.gemberfit.ui.ThreeDigits
+import nl.gemberkoekje.gemberfit.ui.ToggleRow
 import nl.gemberkoekje.gemberfit.ui.theme.Gf
 import nl.gemberkoekje.gemberfit.ui.theme.GfText
 import java.time.Instant
@@ -82,6 +83,7 @@ fun SettingsScreen(vm: SettingsViewModel) {
         if (ui.connected) {
             AboutYouCard(ui, vm)
             TrainingCard(ui, vm)
+            EquipmentCard(ui, vm)
             CuesCard(ui, vm)
         }
         PhoneCard(ui)
@@ -233,6 +235,21 @@ private fun TrainingCard(ui: SettingsUi, vm: SettingsViewModel) {
             )
         }
         Note("Op droge dagen daartussen stel ik wandelen of joggen voor.")
+    }
+}
+
+/** Materiaal (D46): what's off stays out of the plan. */
+@Composable
+private fun EquipmentCard(ui: SettingsUi, vm: SettingsViewModel) {
+    Card("Materiaal") {
+        ToggleRow("Elastiek", ui.hasBand, vm::setHasBand)
+        ToggleRow("Deuranker", ui.hasDoorAnchor, vm::setHasDoorAnchor)
+        ToggleRow("Fitnessring", ui.hasRing, vm::setHasRing)
+        ToggleRow("Matje", ui.hasMat, vm::setHasMat)
+        Note(
+            "Zet aan wat je in huis hebt. Roeien vraagt elastiek én deuranker; tot dan trek je de fitnessring " +
+                "uit elkaar, of train je je rug liggend op bed. Met een matje doe je de liggende oefeningen op de grond.",
+        )
     }
 }
 
