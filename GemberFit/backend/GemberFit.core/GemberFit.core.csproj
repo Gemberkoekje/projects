@@ -10,6 +10,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Planning/exercises.json" LogicalName="GemberFit.core.Planning.exercises.json" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Qowaiv" />
     <PackageReference Include="Qowaiv.Validation.Abstractions" />
   </ItemGroup>

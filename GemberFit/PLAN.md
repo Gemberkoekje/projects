@@ -20,8 +20,8 @@ says `docs/...` where this copy has `docs/design/...`).
 | 1b | gembernodes: database, 1Password item, Caddy name, deployment | done (gembernodes#342) |
 | 1c | Android app: Instellingen, Health Connect access, backfill, hourly sync | done (projects#314) |
 | 2 | Model: cleaning, step-lock, load, coverage, buffer, fatigue, readiness | done (projects#318) |
-| 3 | The plan for slice 3 and its mocks | in review |
-| 3a | Backend: exercise library, planner, plan and events | planned |
+| 3 | The plan for slice 3 and its mocks | in review (projects#319) |
+| 3a | Backend: exercise library, planner, plan and events | built, in review |
 | 3b | App: Vandaag and the cached plan | planned |
 | 3c | App: indoor player, stop and the offline queue | planned |
 | 4 | Outdoor player, weather and the week balance | planned |
@@ -289,21 +289,25 @@ Decisions marked _(default)_ were not asked; say so if you want one changed.
     played in rounds: each exercise once, 30 seconds of rest after each, a minute after a round.
     Calves join from 20 minutes.
   - A set takes 3 seconds a repetition (set per exercise in the library) or its seconds, plus 10 to
-    get ready. The planner adds whole rounds while they fit; the length shown is the computed one.
+    get ready. The first round is always whole. After it the planner adds sets, so the last round
+    may be partial, while the length in whole minutes stays within the minutes asked. The length
+    shown is the computed one, and the session log records it as planned (D34's baseline).
   - An exercise done on each of the last two days is replaced by its easier version on the third.
     At the bottom of a ladder it stays. This is the brief's "avoiding the same exercise three days
     running".
-  - "Lichter maken" is 10 minutes, one round, the easier version of each exercise; at the bottom of
-    a ladder, 60% of the target. "Makkelijker" in the player does the same for one set. A rest
-    day's "Toch 10 minuten rustig bewegen" plays the lighter session.
+  - "Lichter maken" is 10 minutes of the easier version of each exercise; at the bottom of a ladder,
+    60% of the target. "Makkelijker" in the player does the same for one set. A rest day's "Toch 10
+    minuten rustig bewegen" plays the lighter session.
 - **D39 The exercise library is seed data in the backend** _(default, slice 3)_.
   - A JSON file in `GemberFit.core`, read at startup, with the brief's seven ladders. Each exercise
     has a stable ID (`push-wall`), a Dutch name and instruction, position, equipment, pattern,
     level, reps or seconds, a range and seconds per repetition. Easier and harder follow from the
     ladder order. The Dutch texts are written in 3a and reviewed there.
-  - The library isn't stored in PostgreSQL, because the code owns it. What changes is stored: one
-    `ExerciseState` document per exercise (current target, paused) and the current level per
-    pattern. Everything starts at the bottom of its ladder and of its range; slice 5 moves them.
+  - The library isn't stored in PostgreSQL, because the code owns it. Everything starts at the bottom
+    of its ladder and of its range. What changes per exercise comes from the session logs (D45), not
+    from a stored state; slice 5 adds moving up.
+  - The rung a ladder starts at is marked `"start": true` in the JSON, so starting a ladder higher
+    is a one-line change.
   - A plan carries the texts of the exercises it uses, so the phone needs no copy of the library.
 - **D40 Today's plan** _(default, slice 3)_.
   - One `Plan` document per local day: indoor or rest, the readiness, a headline and reasons, the
@@ -313,12 +317,16 @@ Decisions marked _(default)_ were not asked; say so if you want one changed.
     `GET /api/plan` returns today's.
   - The headline is a fixed text per readiness band until Claude writes it in slice 6: "Je mag iets
     meer doen" (70–100), "Gewone training" (40–69), "Rustig aan vandaag" (25–39), "Rustdag" (0–24).
-  - At most four reasons, fixed texts as well:
-    - yesterday's load against the median of the 14 days before: heavier from 1.5 ×, lighter
-      under 0.5 ×;
+  - At most four reasons, fixed texts as well, in this order:
+    - an unwell stop (D41), the week cap (D35) and a break (D35), when they change the plan;
+    - yesterday's load against the median of the 14 days before: heavier from 1.5 ×, much heavier
+      from 2.5 × (the mock's "veel zwaarder"), lighter under 0.5 ×;
     - the resting heart rate against its baseline (D26);
     - last night's sleep;
     - yesterday's band coverage.
+
+    Without last night's resting heart rate or sleep, a grey note says so; without any rows, one
+    note says there is no band data yet.
 
     One that lowers readiness gets the ginger dot, a normal one teal, a data note grey (the Vandaag
     mock).
@@ -344,7 +352,8 @@ Decisions marked _(default)_ were not asked; say so if you want one changed.
     - the plan's date and version, and the variant (proposal, lighter, rest-day option);
     - start, end and planned minutes;
     - how it ended: completed, ended or stopped;
-    - per exercise, the target, the sets done and whether "Makkelijker" was used;
+    - per exercise, the planned target and, per set, the exercise played, its target and what was
+      done (D45);
     - the stop (reason, second, exercise) when there was one.
   - "Ik voel me weer goed" is a `FeelFine` event.
   - Every event has an ID made on the phone, so a resend overwrites it, as in D17.
@@ -355,6 +364,20 @@ Decisions marked _(default)_ were not asked; say so if you want one changed.
   [mock/training.html](mock/training.html) ([picture](mock/training.png)): the states of Vandaag and
   of the indoor player that the design package doesn't show. Oefeningen moves to slice 5, where
   exercises are paused and re-enabled; its mock comes before that slice.
+- **D45 What you did, not what was asked** (2026-12-07, the user's wish). The user often holds a
+  plank for a few seconds where an app asks for half a minute, and wants the app to know that, so
+  the next session asks for what works instead of a struggle every time.
+  - A session log keeps, per set, what was actually done: the repetitions or the seconds held. In
+    the player, − and + next to the number change the repetitions before "Klaar, volgende". "Klaar"
+    before a timed exercise reaches 0:00 keeps the seconds held (slice 3c; the mock shows it).
+  - The next target follows that. When the best set in the last session stayed under the target,
+    the next target is that best set, even below the bottom of the range. When a set reached the
+    target, the target stays; going up comes in slice 5.
+  - Only sessions of the proposal count; a lighter session or a "Makkelijker" set doesn't lower a
+    target. A "Makkelijker" set is one of the rung below, or at the bottom of a ladder one with a
+    lower target than planned, so the log tells them apart without a flag.
+  - So each exercise's state comes from the session logs, and D39's `ExerciseState` document isn't
+    needed. Like the model (D31), the plan is a pure function of the stored data.
 
 ## Slices
 
@@ -437,18 +460,19 @@ The brief's milestone 3 with D33–D44: this plan with its mocks, then three PRs
 
 #### 3a. Backend: planner and events
 
-- **`GemberFit.core`**: the exercise library (D39) and the planner as pure functions (D34–D38, D40,
-  D41). Unit tests on made-up histories:
+- **`GemberFit.core`**: the exercise library (D39) and the planner as pure functions (D34–D38,
+  D40, D41, D45). Unit tests on made-up histories:
   - a first start;
   - breaks of 3, 7 and 14 days;
   - the weekly cap;
   - three days in a row;
-  - an unwell stop and "Ik voel me weer goed".
+  - an unwell stop and "Ik voel me weer goed";
+  - a plank held 4 seconds of 20.
 - **`.application`**:
   - `MakePlan`, run after each model run and after events;
   - `GetPlan` and `SaveEvents`;
-  - ports `IPlanStore`, `IEventStore` and `IExerciseStateStore`.
-- **`.infrastructure`**: Marten documents `Plan`, `SessionLog`, `FeelFine` and `ExerciseState`.
+  - ports `IPlanStore` and `IEventStore`.
+- **`.infrastructure`**: Marten documents `Plan`, `SessionLog` and `FeelFine`.
 - **`.Api`**: `GET /api/plan` and `POST /api/events`.
 - Checked on a copy of the real data: today's plan.
 
@@ -492,4 +516,6 @@ every new screen gets a mock first (D44).
 - [x] The planner points for slice 3: indoor only (D33), minutes (D34), breaks (D35), the first
       session (D36).
 - [ ] Starting levels. Every ladder starts at its easiest exercise (D39), and nothing moves up
-      before slice 5. Once the library is in the 3a PR, say which ladders should start higher.
+      before slice 5. The library is in
+      [backend/GemberFit.core/Planning/exercises.json](backend/GemberFit.core/Planning/exercises.json):
+      say which ladders should start higher, and which Dutch texts read wrong.

@@ -581,9 +581,223 @@ package's `Main`, `IndoorSession` and `TooMuch` mockups stay the reference for w
 - **The picture** is rendered with headless Edge, from `GemberFit/`:
 
   ```powershell
-  & "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --headless=new --hide-scrollbars --window-size=2680,2080 --screenshot="$PWD\mock\training.png" "file:///$($PWD -replace '\\','/')/mock/training.html"
+  & "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --headless=new --hide-scrollbars --window-size=3100,2080 --screenshot="$PWD\mock\training.png" "file:///$($PWD -replace '\\','/')/mock/training.html"
   ```
 
 ### Next
 
 - Review the plan and the mocks. After the merge: **slice 3a**, the backend planner and events.
+
+## Slice 3a: planner and events (2026-12-07)
+
+_To understand this, read PLAN.md D33–D45, then `backend/GemberFit.core/Planning/Planner.cs` and
+the parts it calls (`PlanDay`, `SessionSize`, `Targets`, `SessionBuilder`, `PlanReasons`). Then read
+`Planning/Planner_specs.cs`, which walks through every rule on a made-up history._
+
+### What it does
+
+- **The exercise library** (D39) is `GemberFit.core/Planning/exercises.json`, embedded in the
+  assembly. It holds the brief's seven ladders (push 4, legs 5, hinge 4, pull 4, core 4, calves 3,
+  cardio 3) and a cool-down. Every exercise has Dutch texts, a range, seconds per repetition, a
+  position and equipment. `ExerciseLibrary` reads it and checks the rules. A broken file fails the
+  specs and the API's start.
+- **The planner** (`Planner.Make`) is a pure function. Its inputs are the model's rows, every
+  session log, every "Ik voel me weer goed", today's stored plan, the library and the settings.
+  - Readiness follows D37 and is capped at 25 after an unwell stop (D41).
+  - The minutes follow D34–D36: the median of the last 6 completed proposals, shrunk after a break,
+    times the band's factor, within the week cap.
+  - The session follows D38, with targets from the logs (D45).
+  - The plan has a headline and up to four reasons (D40).
+  - The version goes up only when the content changes. After the day's first session the plan stays
+    as it was and is marked `done`.
+- **`GET /api/plan`** returns today's plan, and makes it first when there is none yet.
+- **`POST /api/events`** takes session logs and feel-fine events (`samples/events.json`).
+  - Each event is stored by the phone's id, so a resend changes nothing. One bad event refuses the
+    whole batch, and a batch holds at most 500.
+  - Today's plan is then made again. The receipt carries its version.
+- **The plan is also made again** after every model run (after new data, after midnight) and after
+  `POST /api/metrics/recompute`.
+- **Settings:** every number is a `Plan:*` key in `appsettings.json`, with the same defaults in
+  `PlanSettings`. Nothing there is secret.
+
+### The plan's JSON
+
+The app's Vandaag (3b) and player (3c) read this. Enums are camelCase text.
+
+- `kind` is `indoor` or `rest`. Next to it are `readiness`, `headline`, `reasons` (each with a
+  `tone` of `lowers`, `normal` or `note`, and a `text`), `targetMinutes`, `unwell`, `done` and
+  `version`.
+- `session` is the proposal, and `lighter` is "Lichter maken", which a rest day's 10-minute option
+  plays too.
+  - A rest day has an empty `session`. After an unwell stop `lighter` is empty as well.
+  - Each holds `minutes`, `seconds`, `rounds`, `warmUp`, `coolDown`, `items` and `steps`.
+- Each item holds the `exercise` (`id`, `name`, `how`, `where`, `metric`, `target`, `perSide`,
+  `secondsPerRep`) and its `easier` version for "Makkelijker", plus `sets`.
+- `steps` is the player's script, in order: `warmUp`, `set`, `rest` and `coolDown`. Each step has
+  its `seconds`, and a set also has `exerciseId`, `round` and `set`.
+
+### Running it locally
+
+From `GemberFit/backend`, start PostgreSQL and the API as in slice 1a:
+
+```powershell
+docker compose up -d postgres
+```
+
+```powershell
+dotnet run --project GemberFit.Api
+```
+
+In a second PowerShell window, from `GemberFit/backend`, get today's plan:
+
+```powershell
+Invoke-RestMethod http://localhost:8089/api/plan -Headers @{ Authorization = "Bearer dev-token-only-for-local-runs-0123456789" } | ConvertTo-Json -Depth 8
+```
+
+Send the sample events (a completed session, a stopped one and a feel-fine). A second send answers
+the same:
+
+```powershell
+Invoke-RestMethod -Method Post http://localhost:8089/api/events -Headers @{ Authorization = "Bearer dev-token-only-for-local-runs-0123456789" } -ContentType "application/json" -Body (Get-Content -Raw samples\events.json)
+```
+
+The plan as a list:
+
+```powershell
+(Invoke-RestMethod http://localhost:8089/api/plan -Headers @{ Authorization = "Bearer dev-token-only-for-local-runs-0123456789" }).session.items | ForEach-Object { "{0} {1} x{2}" -f $_.exercise.name, $_.exercise.target, $_.sets }
+```
+
+### On the cluster, after deploy
+
+**No new 1Password fields or secrets.** The planner's settings come from `appsettings.json` inside
+the image. Marten creates three new tables on first use: `mt_doc_plan`, `mt_doc_session_log` and
+`mt_doc_feel_fine`.
+
+1. Merge the PR, then bump the image tag in gembernodes (DEPLOY.md, "Every deploy").
+2. After the pod restarts, the next model run makes today's plan. That is 30 seconds after the next
+   sync, or at 00:01. The log shows it:
+
+   ```powershell
+   kubectl -n gemberfit logs deploy/gemberfit | Select-String "Plan "
+   ```
+
+3. Check by hand. Put the `Auth__DeviceToken` field of the `gemberfit-secrets` item in 1Password
+   in place of `<Auth__DeviceToken>`:
+
+   ```powershell
+   curl.exe -s https://gemberfit.lan.gemberkoekje.nl/api/plan -H "Authorization: Bearer <Auth__DeviceToken>"
+   ```
+
+   **Don't send `samples/events.json` to the cluster.** Its sessions would count as real ones:
+   they would freeze today's plan and set targets.
+
+### Checked on a copy of the real data (2026-12-07)
+
+The cluster database was restored into a local `postgres:17` and run with this build. The dump was
+deleted afterwards.
+
+- **Today's plan:** indoor, readiness 69, "Gewone training", 10 minutes (the first session, D36).
+  - The session is 626 seconds: one round, then push-ups once more.
+  - The reasons are "Gisteren veel zwaarder belast dan normaal", "Rusthartslag 57, normaal voor
+    jou", "Korte nacht: 5 uur 53" and "Bandje gisteren 15 uur gedragen". That is the mock's first
+    state, apart from "veel".
+  - "Veel zwaarder" is right by the numbers, but it doesn't mean much yet. The 14 days before
+    6 December are mostly from the steps-only weeks, with loads under 1, so 8.1 on 6 December is
+    many times their median. It settles after two weeks of all-day heart rate.
+- **Stable:** a second recompute kept the fingerprint (`6c2df289…`) and plan version 1.
+- **The sample events froze it:** version 2, `done`.
+
+### Tests
+
+233 backend specs, all green, Postgres included (97 new):
+
+- `Planning/ExerciseLibrary_specs`;
+- `Planning/Planner_specs`, which covers every case of 3a's list, including the 4-second plank;
+- `Planning/SessionBuilder_specs`;
+- `Training/SessionLog_specs`;
+- `Commands/PlanCommands_specs`;
+- `Postgres/MartenPlanStores_specs`;
+- more `Web/Api_specs`.
+
+### Decisions made in this slice
+
+Beyond D33–D45; PLAN.md's D38, D39, D40 and D45 now say the first five.
+
+- **The session is laid out by sets, not whole rounds.** The first round is always whole. After it,
+  sets are added while the length in whole minutes stays within the minutes asked. With whole
+  rounds only, a 12-minute target came out at 9 minutes, and the baseline would stall.
+- **Each ladder's starting rung is marked `"start": true`** in the JSON. The open question about
+  starting levels is then a one-line change, and the spec for three days in a row can use a ladder
+  that starts higher.
+- **The reasons gained** the unwell stop, the week cap ("Weekgrens: nog 16 minuten deze week",
+  "Weekgrens bereikt: 70 van 76 minuten") and a break ("7 dagen geen training: iets korter"). Each
+  is named before the data. Missing data gets a grey note. "Veel zwaarder" starts at 2.5 ×.
+- **A "Makkelijker" set** at the bottom of a ladder has the same exercise id but a lower target, and
+  that is how the log tells it apart (D45).
+- **The week cap's "rest day"** has the headline "Rustdag", even at a high readiness. The reason
+  explains why.
+- **The first session is exactly 10 minutes**, with no readiness factor (D36).
+- **The baseline counts completed proposals only.** A lighter session or a rest-day option still
+  ends a break, because any completed session counts as training.
+- **An unwell stop changes even a plan that is done** (D41 before D40). Once the user feels fine, a
+  frozen unwell plan is made again and stays done.
+- **Sessions dated after today are ignored**, so a phone clock running ahead can't freeze today's
+  plan.
+- **The push ladder's table** is equipment `table`, which the brief's equipment list lacks.
+- **Events reuse the core records** as their JSON (`EventsRequest`). The backend fills
+  `receivedOn`, and a missing list or `stop` becomes empty.
+
+### Gotchas
+
+- **StyleCop SA1119** calls the brackets in `(log with { … }).Method()` unnecessary. Use a local
+  variable instead.
+- **Name lookup in specs:** inside `GemberFit.test.Commands`, `Commands.MakePlan` looks in the spec
+  namespace and fails. A helper method named like a command type hides the type. The handler
+  helpers are called `NewMakePlan()` and so on.
+- **`Readiness` inside `PlanDay`** is both a property and the model's type, so the call is
+  `global::GemberFit.core.Model.Readiness.Of`.
+- **System.Text.Json writes get-only properties**, so `SessionLog.Completed` has `[JsonIgnore]`.
+- **Proj0023** refuses backslashes in an `EmbeddedResource` path. **SA1642** wants a constructor
+  summary to start with "Initializes a new instance".
+- **Two plan runs at the same moment** (a model run and an events post) can both store the next
+  version, and the last one wins. That is fine with one user and one phone.
+- The mock board now has seven player screens, so it renders at 3100 px wide.
+
+### File map
+
+`backend/`:
+
+- `GemberFit.core/Planning/`:
+  - the library: `exercises.json`, `ExerciseLibrary`, `Exercise`, `Pattern`, `Metric`, `Position`
+    and `Equipment`;
+  - the planner: `Planner` (with its `Version`), `PlanDay`, `SessionSize`, `Targets`,
+    `SessionBuilder`, `PlanReasons` and `PlanSettings`;
+  - the plan's records: `Plan`, `PlannedSession`, `PlanItem`, `PlanExercise`, `PlanStep`,
+    `PlanReason`, `PlanningHistory`, plus the enums `PlanKind`, `PlanStepKind` and `ReasonTone`.
+- `GemberFit.core/Training/`: `SessionLog`, `ExerciseLog`, `SetLog`, `SessionStop`, `FeelFine` and
+  `TrainingEvents`, with the enums `SessionVariant`, `SessionOutcome` and `StopReason`.
+- `GemberFit.application/`:
+  - `Commands/MakePlan` and `SaveEvents`, each with its handler;
+  - `Queries/GetPlan` with its handler;
+  - `Ports/IPlanStore` and `IEventStore`;
+  - `ReadModels/EventsReceipt`.
+- `GemberFit.infrastructure/`: `Adapters/MartenPlanStore` and `MartenEventStore`, and three aliases
+  in `MartenSetup`.
+- `GemberFit.Api/`:
+  - `Endpoints/PlanEndpoint` and `EventsEndpoint`; `RecomputeEndpoint` makes the plan too;
+  - `Contracts/EventsRequest` and `Model/PlanConfiguration`;
+  - `ModelRunner` makes the plan after each run;
+  - `appsettings.json` gained `Plan:`.
+- `samples/events.json`: the events contract.
+- `GemberFit.test/`: `Planning/`, `Training/`, `Commands/PlanCommands_specs`,
+  `Postgres/MartenPlanStores_specs`, `TestHelpers/PlanFixtures` and `InMemoryPlanStores`, and more
+  `Web/Api_specs`.
+
+`mock/training.html` and `.png` gained the repetitions screen with − and + (D45).
+
+### Next
+
+- Review this PR. It contains projects#319's commit while that PR is open. Say which ladders should
+  start higher, and which Dutch texts read wrong (PLAN.md, open questions).
+- After the merge: the image bump in gembernodes, then the cluster steps above.
+- **Slice 3b:** Vandaag in the app, with Room and the cached plan.

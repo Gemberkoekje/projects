@@ -1,0 +1,66 @@
+{
+  "sessions": [
+    {
+      "id": "0b9c6f5e-2d41-4c8e-9a37-5f1e6d2c8a10",
+      "planDate": "2026-12-07",
+      "planVersion": 1,
+      "variant": "proposal",
+      "startedAt": "2026-12-07T18:00:00+01:00",
+      "endedAt": "2026-12-07T18:10:24+01:00",
+      "plannedMinutes": 10,
+      "outcome": "completed",
+      "exercises": [
+        {
+          "exerciseId": "push-wall",
+          "target": 8,
+          "sets": [
+            { "exerciseId": "push-wall", "target": 8, "done": 8 },
+            { "exerciseId": "push-wall", "target": 8, "done": 8 }
+          ]
+        },
+        {
+          "exerciseId": "legs-sit-stand-hands",
+          "target": 8,
+          "sets": [ { "exerciseId": "legs-sit-stand-hands", "target": 8, "done": 6 } ]
+        },
+        {
+          "exerciseId": "pull-band-row-light",
+          "target": 10,
+          "sets": [ { "exerciseId": "pull-band-row-light", "target": 10, "done": 10 } ]
+        },
+        {
+          "exerciseId": "hinge-bridge",
+          "target": 8,
+          "sets": [ { "exerciseId": "hinge-bridge", "target": 8, "done": 8 } ]
+        },
+        {
+          "exerciseId": "core-wall-plank",
+          "target": 20,
+          "sets": [ { "exerciseId": "core-wall-plank", "target": 12, "done": 12 } ]
+        }
+      ],
+      "stop": { "reason": "none", "atSecond": 0, "exerciseId": "" }
+    },
+    {
+      "id": "7d3a1e24-90b5-4f6c-8e12-3c4b5a6d7e81",
+      "planDate": "2026-12-08",
+      "planVersion": 2,
+      "variant": "lighter",
+      "startedAt": "2026-12-08T07:30:00+01:00",
+      "endedAt": "2026-12-08T07:34:10+01:00",
+      "plannedMinutes": 10,
+      "outcome": "stopped",
+      "exercises": [
+        {
+          "exerciseId": "push-wall",
+          "target": 5,
+          "sets": [ { "exerciseId": "push-wall", "target": 5, "done": 5 } ]
+        }
+      ],
+      "stop": { "reason": "breath", "atSecond": 250, "exerciseId": "legs-sit-stand-hands" }
+    }
+  ],
+  "feelFines": [
+    { "id": "c2f4e8a6-1b3d-4e5f-a7c9-0d2e4f6a8b1c", "at": "2026-12-08T12:00:00+01:00" }
+  ]
+}

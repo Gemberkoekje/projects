@@ -55,6 +55,10 @@
   .stage p { font-size: 15px; }
   .big { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 72px; line-height: 1; color: #F08A3C; margin-top: 6px; }
   .big.calm { color: #4FC3B0; }
+  .adjust { display: flex; align-items: center; gap: 22px; margin-top: 6px; }
+  .adjust .round { width: 52px; height: 52px; border-radius: 50%; border: 1px solid #343A40; display: flex; align-items: center; justify-content: center; font-size: 26px; color: #F2F2F0; }
+  .adjust .big { margin-top: 0; min-width: 96px; }
+  .was { font-size: 13px; color: #F08A3C; }
   .unit { font-size: 14px; color: #A3A8AE; }
   .buttons { display: flex; gap: 10px; }
   .buttons div { flex: 1; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font: 500 15px Inter, sans-serif; border: 1px solid #343A40; }
@@ -73,8 +77,9 @@
 <body>
 
 <!-- Slice 3 mocks: the states of Vandaag and of the indoor player that the design package
-     (docs/design/mockups/) doesn't show. The exercise screen with reps (IndoorSession.dc.html) and
-     the stop screen (TooMuch.dc.html) stay as designed; only D15 changes the stop screen. Example
+     (docs/design/mockups/) doesn't show. The exercise screen with reps (IndoorSession.dc.html) gets
+     − and + for what was actually done (D45); the stop screen (TooMuch.dc.html) stays as designed,
+     except for what D15 changes. Example
      data: the first real day (7 December) and made-up later days. -->
 
 <div class="section">Vandaag</div>
@@ -82,7 +87,7 @@
 
   <!-- 1. An ordinary day. The first session is 10 minutes (D36). -->
   <div>
-    <p class="caption"><b>Gewoon voorstel.</b> De eerste training: 10 minuten, één ronde. De redenen en de kop komen uit vaste teksten; Claude schrijft ze pas in slice 6.</p>
+    <p class="caption"><b>Gewoon voorstel.</b> De eerste training: 10 minuten, de laatste ronde soms half. De redenen en de kop komen uit vaste teksten; Claude schrijft ze pas in slice 6.</p>
     <div class="phone">
       <div class="content">
         <div class="top"><div class="date">Maandag 7 december</div><div class="brand">GemberFit</div></div>
@@ -320,9 +325,36 @@
     </div>
   </div>
 
+  <!-- 7b. An exercise with repetitions, fewer done than asked (D45). -->
+  <div>
+    <p class="caption"><b>Herhalingen (D45).</b> Zoals in het ontwerp, met − en + naast het getal. Lukten er minder, tik dan −; "Klaar, volgende" bewaart wat je deed, en de volgende keer is dat het doel.</p>
+    <div class="phone">
+      <div class="player">
+        <div class="top">
+          <div class="icon" aria-label="Pauze"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6v12M15 6v12"></path></svg></div>
+          <div class="date">Oefening 2 van 5 · nog 7:40</div>
+          <div class="icon teal" aria-label="Stem aan"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"></path><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"></path></svg></div>
+        </div>
+        <div class="bars"><div class="did"></div><div class="now"></div><div></div><div></div><div></div></div>
+        <div class="stage">
+          <div class="where">Stoel</div>
+          <h1>Opstaan uit stoel met handen</h1>
+          <p>Zit op het voorste deel van een stevige stoel. Sta op met je handen op je knieën, en ga langzaam weer zitten.</p>
+          <div class="adjust"><div class="round">−</div><div class="big">6</div><div class="round">+</div></div>
+          <div class="unit">herhalingen · set 1 van 1</div>
+          <div class="was">Doel was 8</div>
+        </div>
+        <div class="buttons"><div>Makkelijker</div><div class="go">Klaar, volgende</div></div>
+        <div class="next">Hierna: Roeien met elastiek, licht</div>
+        <div class="grow"></div>
+        <div class="stop"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="6" y="6" width="12" height="12" rx="2"></rect></svg>Te veel, ik kan niet meer</div>
+      </div>
+    </div>
+  </div>
+
   <!-- 8. A timed exercise, running. -->
   <div>
-    <p class="caption"><b>Oefening op tijd.</b> Eerst staat er "Start"; daarna loopt de klok en gaat de training na 0:00 vanzelf naar de rust. Oefeningen met herhalingen zijn zoals in het ontwerp.</p>
+    <p class="caption"><b>Oefening op tijd.</b> Eerst staat er "Start"; daarna loopt de klok, en na 0:00 gaat de training vanzelf naar de rust. "Klaar, volgende" tikken voor 0:00 bewaart hoe lang je volhield (D45).</p>
     <div class="phone">
       <div class="player">
         <div class="top">
@@ -425,7 +457,7 @@
 
   <!-- 12. Session done. -->
   <div>
-    <p class="caption"><b>Klaar.</b> Wat je deed, per oefening. "Makkelijker" onderaan een ladder betekent minder herhalingen. Het logboek staat op de telefoon en gaat naar de server zodra die bereikbaar is.</p>
+    <p class="caption"><b>Klaar.</b> Wat je deed, per oefening; minder dan het doel in oranje, zonder oordeel. "Makkelijker" onderaan een ladder is een korter doel. Het logboek gaat naar de server zodra die bereikbaar is.</p>
     <div class="phone">
       <div class="player">
         <div class="tick">✓</div>
@@ -436,10 +468,10 @@
         <div class="card">
           <div class="rows">
             <div><span>Push-ups tegen de muur</span><span class="teal">8 ✓</span></div>
-            <div><span>Opstaan uit stoel met handen<span class="tag">makkelijker</span></span><span class="teal">5 ✓</span></div>
+            <div><span>Opstaan uit stoel met handen</span><span class="ginger">6 van 8</span></div>
             <div><span>Roeien met elastiek, licht</span><span class="teal">10 ✓</span></div>
             <div><span>Bruggetje</span><span class="teal">8 ✓</span></div>
-            <div><span>Plank tegen de muur</span><span class="teal">0:20 ✓</span></div>
+            <div><span>Plank tegen de muur<span class="tag">makkelijker</span></span><span class="teal">0:12 ✓</span></div>
           </div>
         </div>
         <div class="done">Opgeslagen op je telefoon. Wordt verstuurd zodra de server bereikbaar is.</div>

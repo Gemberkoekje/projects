@@ -42,5 +42,12 @@ public static class MartenSetup
 
         // The one profile the app sends (PLAN.md D30).
         options.Schema.For<ProfileDocument>().Identity(x => x.Id).DocumentAlias("profile");
+
+        // Today's plan (PLAN.md D40): one per local day, keyed by the date as text.
+        options.Schema.For<Plan>().Identity(x => x.Id).DocumentAlias("plan");
+
+        // The phone's training events (D43), keyed by the ids the phone made, so a resend upserts.
+        options.Schema.For<SessionLog>().Identity(x => x.Id).DocumentAlias("session_log").Index(x => x.StartedAt);
+        options.Schema.For<FeelFine>().Identity(x => x.Id).DocumentAlias("feel_fine");
     }
 }
