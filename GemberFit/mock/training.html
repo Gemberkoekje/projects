@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>GemberFit · Vandaag en training binnen (mock, slice 3)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; background: #0B0C0E; color: #F2F2F0; font-family: Inter, system-ui, sans-serif; }
+  .section { padding: 32px 32px 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700; color: #A3A8AE; }
+  .board { display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-start; padding: 20px 32px 32px; }
+  .caption { font-size: 14px; color: #A3A8AE; margin: 0 0 10px; width: 390px; line-height: 1.4; min-height: 80px; }
+  .caption b { color: #F2F2F0; font-weight: 600; }
+  .phone { width: 390px; height: 844px; box-sizing: border-box; background: #111315; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+  .content { flex-grow: 1; padding: 20px 20px 0; display: flex; flex-direction: column; gap: 14px; }
+  .player { flex-grow: 1; padding: 20px; display: flex; flex-direction: column; gap: 18px; }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .date { font-size: 14px; color: #A3A8AE; }
+  .brand { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 15px; color: #F08A3C; letter-spacing: 0.02em; }
+  .card { background: #1C1F22; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+  .card.alert { background: #2A1517; border: 1px solid #C9353A; }
+  .label { font-size: 12px; color: #A3A8AE; text-transform: uppercase; letter-spacing: 0.08em; }
+  .teal { color: #4FC3B0; } .ginger { color: #F08A3C; } .grey { color: #A3A8AE; }
+  h1 { margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700; line-height: 1.1; }
+  h2 { margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600; }
+  p { margin: 0; font-size: 14px; line-height: 1.45; color: #C9CDD2; }
+  .head { display: flex; align-items: center; gap: 16px; }
+  .ring { width: 64px; height: 64px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+          background: conic-gradient(#4FC3B0 calc(var(--v) * 1%), #2A2E32 0); }
+  .ring span { width: 52px; height: 52px; border-radius: 50%; background: #1C1F22; display: flex; align-items: center; justify-content: center;
+               font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px; }
+  .reasons { display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.35; }
+  .reasons div { display: flex; gap: 10px; }
+  .list { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+  .list div { display: flex; justify-content: space-between; gap: 12px; }
+  .list .soft { color: #A3A8AE; }
+  .primary { display: flex; align-items: center; justify-content: center; height: 52px; border-radius: 14px; background: #F08A3C; color: #111315; font-weight: 600; font-size: 16px; }
+  .outline { flex: 1; display: flex; align-items: center; justify-content: center; height: 46px; border-radius: 12px; border: 1px solid #343A40; color: #F2F2F0; font: 500 14px Inter, sans-serif; }
+  .pair { display: flex; gap: 8px; }
+  .link { font-size: 14px; color: #F08A3C; text-align: center; padding: 2px 0; }
+  .note { font-size: 13px; color: #A3A8AE; line-height: 1.45; }
+  .safety { background: #3A1416; border: 1px solid #C9353A; border-radius: 14px; padding: 14px; font-size: 14px; line-height: 1.45; display: flex; flex-direction: column; gap: 6px; }
+  .done { background: #13262A; border-radius: 16px; padding: 14px 16px; font-size: 14px; line-height: 1.45; color: #D7F2EE; }
+  nav { display: flex; justify-content: space-around; border-top: 1px solid #23272B; padding: 8px 0 18px; background: #111315; }
+  nav div { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 64px; padding-top: 6px; font-size: 12px; color: #A3A8AE; }
+  nav .here { color: #F08A3C; }
+  /* Player */
+  .icon { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #F2F2F0; }
+  .bars { display: flex; gap: 6px; }
+  .bars div { flex: 1; height: 6px; border-radius: 3px; background: #2A2E32; }
+  .bars .did { background: #4FC3B0; } .bars .now { background: #F08A3C; }
+  .stage { background: #1C1F22; border-radius: 24px; padding: 24px 20px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+  .where { font-size: 12px; color: #4FC3B0; text-transform: uppercase; letter-spacing: 0.1em; }
+  .stage h1 { font-size: 28px; }
+  .stage p { font-size: 15px; }
+  .big { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 72px; line-height: 1; color: #F08A3C; margin-top: 6px; }
+  .big.calm { color: #4FC3B0; }
+  .unit { font-size: 14px; color: #A3A8AE; }
+  .buttons { display: flex; gap: 10px; }
+  .buttons div { flex: 1; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font: 500 15px Inter, sans-serif; border: 1px solid #343A40; }
+  .buttons .go { background: #F08A3C; color: #111315; border-color: #F08A3C; font-weight: 600; }
+  .next { font-size: 14px; color: #A3A8AE; text-align: center; }
+  .grow { flex-grow: 1; }
+  .stop { display: flex; align-items: center; justify-content: center; gap: 10px; height: 64px; border-radius: 18px; background: #C9353A; color: #FFFFFF; font-weight: 700; font-size: 19px; }
+  .dim { position: absolute; inset: 0; background: rgba(11, 12, 14, 0.78); display: flex; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box; }
+  .sheet { width: 100%; background: #1C1F22; border-radius: 24px; padding: 24px 20px; display: flex; flex-direction: column; gap: 12px; }
+  .tick { width: 72px; height: 72px; border-radius: 50%; background: #13262A; color: #4FC3B0; display: flex; align-items: center; justify-content: center; font-size: 38px; font-weight: 700; align-self: center; }
+  .rows { display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+  .rows div { display: flex; justify-content: space-between; gap: 10px; }
+  .tag { font-size: 12px; color: #F08A3C; border: 1px solid #5A3A20; border-radius: 8px; padding: 1px 6px; margin-left: 6px; }
+</style>
+</head>
+<body>
+
+<!-- Slice 3 mocks: the states of Vandaag and of the indoor player that the design package
+     (docs/design/mockups/) doesn't show. The exercise screen with reps (IndoorSession.dc.html) and
+     the stop screen (TooMuch.dc.html) stay as designed; only D15 changes the stop screen. Example
+     data: the first real day (7 December) and made-up later days. -->
+
+<div class="section">Vandaag</div>
+<div class="board">
+
+  <!-- 1. An ordinary day. The first session is 10 minutes (D36). -->
+  <div>
+    <p class="caption"><b>Gewoon voorstel.</b> De eerste training: 10 minuten, één ronde. De redenen en de kop komen uit vaste teksten; Claude schrijft ze pas in slice 6.</p>
+    <div class="phone">
+      <div class="content">
+        <div class="top"><div class="date">Maandag 7 december</div><div class="brand">GemberFit</div></div>
+        <div class="card">
+          <div class="head">
+            <div class="ring" style="--v: 69"><span>69</span></div>
+            <div><div class="label">Belastbaarheid</div><h1>Gewone training</h1></div>
+          </div>
+          <div class="reasons">
+            <div><span class="ginger">●</span><span>Gisteren zwaarder belast dan normaal</span></div>
+            <div><span class="teal">●</span><span>Rusthartslag 57, normaal voor jou</span></div>
+            <div><span class="ginger">●</span><span>Korte nacht: 5 uur 53</span></div>
+            <div><span class="grey">●</span><span>Bandje gisteren 15 uur gedragen</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="label">Voorstel · Binnen · 10 min</div>
+          <h2>Hele lichaam</h2>
+          <div class="list">
+            <div><span class="soft">Opwarmen: marcheren</span><span class="soft">2 min</span></div>
+            <div><span>Push-ups tegen de muur</span><span class="soft">staand</span></div>
+            <div><span>Opstaan uit stoel met handen</span><span class="soft">stoel</span></div>
+            <div><span>Roeien met elastiek, licht</span><span class="soft">elastiek</span></div>
+            <div><span>Bruggetje</span><span class="soft">op bed</span></div>
+            <div><span>Plank tegen de muur</span><span class="soft">staand</span></div>
+            <div><span class="soft">Afkoelen: rustig marcheren</span><span class="soft">2 min</span></div>
+          </div>
+          <div class="primary">Start training</div>
+          <div class="pair"><div class="outline">Lichter maken</div><div class="outline">Rustdag</div></div>
+        </div>
+      </div>
+      <nav>
+        <div class="here"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Vandaag</div>
+        <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18M6 16l4-5 4 3 5-7"></path></svg>Voortgang</div>
+        <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16M4 12h16M4 19h10"></path></svg>Oefeningen</div>
+        <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path></svg>Instellingen</div>
+      </nav>
+    </div>
+  </div>
+
+  <!-- 2. After "Lichter maken". -->
+  <div>
+    <p class="caption"><b>Lichter gemaakt.</b> 10 minuten met de makkelijkere versie van elke oefening; onderaan een ladder minder herhalingen. Alleen op de telefoon, de server hoort het pas bij de training.</p>
+    <div class="phone">
+      <div class="content">
+        <div class="top"><div class="date">Vrijdag 18 december</div><div class="brand">GemberFit</div></div>
+        <div class="card">
+          <div class="head">
+            <div class="ring" style="--v: 74"><span>74</span></div>
+            <div><div class="label">Belastbaarheid</div><h1>Je mag iets meer doen</h1></div>
+          </div>
+          <div class="reasons">
+            <div><span class="teal">●</span><span>Gisteren normaal belast</span></div>
+            <div><span class="teal">●</span><span>Rusthartslag 58, normaal voor jou</span></div>
+            <div><span class="teal">●</span><span>7 uur 40 geslapen</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="label">Lichter · Binnen · 10 min</div>
+          <h2>Makkelijke versies</h2>
+          <div class="list">
+            <div><span class="soft">Opwarmen: marcheren</span><span class="soft">2 min</span></div>
+            <div><span>Push-ups tegen de muur</span><span class="soft">staand</span></div>
+            <div><span>Opstaan uit stoel met handen</span><span class="soft">stoel</span></div>
+            <div><span>Roeien met elastiek, licht</span><span class="soft">elastiek</span></div>
+            <div><span>Bruggetje</span><span class="soft">op bed</span></div>
+            <div><span>Plank tegen de muur</span><span class="soft">staand</span></div>
+            <div><span class="soft">Afkoelen: rustig marcheren</span><span class="soft">2 min</span></div>
+          </div>
+          <div class="primary">Start training</div>
+          <div class="link">Terug naar het voorstel (16 min)</div>
+        </div>
+      </div>
+      <nav>
+        <div class="here"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Vandaag</div>
+        <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18M6 16l4-5 4 3 5-7"></path></svg>Voortgang</div>
+        <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16M4 12h16M4 19h10"></path></svg>Oefeningen</div>
+        <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path></svg>Instellingen</div>
+      </nav>
+    </div>
+  </div>
+
+  <!-- 3. Readiness under 25, or "Rustdag" tapped. -->
+  <div>
+    <p class="caption"><b>Rustdag.</b> Bij een belastbaarheid onder 25. Na "Rustdag" ziet het er zo uit met "Rustdag gekozen" als kop en een knop "Toch het voorstel".</p>
+    <div class="phone">
+      <div class="content">
+        <div class="top"><div class="date">Zondag 13 december</div><div class="brand">GemberFit</div></div>
+        <div class="card">
+          <div class="head">
+            <div class="ring" style="--v: 21"><span>21</span></div>
+            <div><div class="label">Belastbaarheid</div><h1>Rustdag</h1></div>
+          </div>
+          <div class="reasons">
+            <div><span class="ginger">●</span><span>Gisteren veel zwaarder belast dan normaal</span></div>
+            <div><span class="ginger">●</span><span>Rusthartslag 66, 8 hoger dan normaal</span></div>
+            <div><span class="teal">●</span><span>8 uur 05 geslapen</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="label">Voorstel · Rust</div>
+          <h2>Vandaag rust je</h2>
+          <p>Rust hoort erbij: zo bouwt je lichaam de buffer op. Rustig bewegen mag altijd.</p>
+          <div class="pair"><div class="outline">Toch 10 minuten rustig bewegen</div></div>
+        </div>
+      </div>
+      <nav>
+        <div class="here"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Vandaag</div>
+        <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18M6 16l4-5 4 3 5-7"></path></svg>Voortgang</div>
+        <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16M4 12h16M4 19h10"></path></svg>Oefeningen</div>
+        <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path></svg>Instellingen</div>
+      </nav>
+    </div>
+  </div>
+
+  <!-- 4. After an "unwell" stop (D41). -->
+  <div>
+    <p class="caption"><b>Na "onwel".</b> Alleen rust, belastbaarheid hoogstens 25, tot "Ik voel me weer goed". Daarna komt er meteen een nieuw voorstel.</p>
+    <div class="phone">
+      <div class="content">
+        <div class="top"><div class="date">Dinsdag 15 december</div><div class="brand">GemberFit</div></div>
+        <div class="card">
+          <div class="head">
+            <div class="ring" style="--v: 25"><span>25</span></div>
+            <div><div class="label">Belastbaarheid</div><h1>Rust tot het weer gaat</h1></div>
+          </div>
+          <div class="reasons">
+            <div><span class="ginger">●</span><span>Gisteren gestopt: duizelig of onwel</span></div>
+            <div><span class="teal">●</span><span>Rusthartslag 59, normaal voor jou</span></div>
+          </div>
+        </div>
+        <div class="card alert">
+          <div class="label">Voorstel · Rust</div>
+          <h2>Eerst weer goed voelen</h2>
+          <p>Tot je zegt dat het weer gaat, stel ik alleen rust voor.</p>
+          <div class="safety">
+            <strong>Nog pijn op de borst, of duizelig?</strong>
+            <span>Bel 112. Overleg met je huisarts voordat je weer gaat trainen.</span>
+          </div>
+          <div class="pair"><div class="outline">Ik voel me weer goed</div></div>
+        </div>
+      </div>
+      <nav>
+        <div class="here"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Vandaag</div>
+        <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18M6 16l4-5 4 3 5-7"></path></svg>Voortgang</div>
+        <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16M4 12h16M4 19h10"></path></svg>Oefeningen</div>
+        <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path></svg>Instellingen</div>
+      </nav>
+    </div>
+  </div>
+
+  <!-- 5. Today's session is done. -->
+  <div>
+    <p class="caption"><b>Gedaan.</b> Na de training, de rest van de dag. Staat de training nog in de wachtrij, dan zegt de regel onderaan dat.</p>
+    <div class="phone">
+      <div class="content">
+        <div class="top"><div class="date">Maandag 7 december</div><div class="brand">GemberFit</div></div>
+        <div class="card">
+          <div class="head">
+            <div class="ring" style="--v: 69"><span>69</span></div>
+            <div><div class="label">Belastbaarheid</div><h1>Gewone training</h1></div>
+          </div>
+          <div class="reasons">
+            <div><span class="ginger">●</span><span>Gisteren zwaarder belast dan normaal</span></div>
+            <div><span class="teal">●</span><span>Rusthartslag 57, normaal voor jou</span></div>
+            <div><span class="ginger">●</span><span>Korte nacht: 5 uur 53</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="label">Vandaag gedaan</div>
+          <h2><span class="teal">✓</span> Hele lichaam, 10 min</h2>
+          <p>Morgen staat hier een nieuw voorstel.</p>
+          <div class="note">Nog niet verstuurd. Gaat vanzelf zodra de server bereikbaar is.</div>
+        </div>
+      </div>
+      <nav>
+        <div class="here"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Vandaag</div>
+        <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18M6 16l4-5 4 3 5-7"></path></svg>Voortgang</div>
+        <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16M4 12h16M4 19h10"></path></svg>Oefeningen</div>
+        <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path></svg>Instellingen</div>
+      </nav>
+    </div>
+  </div>
+
+  <!-- 6. No plan for today on the phone, and the server can't be reached. -->
+  <div>
+    <p class="caption"><b>Nog geen voorstel.</b> Alleen als de telefoon vandaag nog niets van de server kreeg. Het uurlijkse synchroniseren haalt het voorstel ook op.</p>
+    <div class="phone">
+      <div class="content">
+        <div class="top"><div class="date">Woensdag 9 december</div><div class="brand">GemberFit</div></div>
+        <div class="card">
+          <div class="label">Voorstel</div>
+          <h2>Nog geen voorstel voor vandaag</h2>
+          <p>De server is niet bereikbaar. Thuis, of onderweg met Tailscale aan, haalt de app het voorstel op.</p>
+          <div class="pair"><div class="outline">Opnieuw proberen</div></div>
+        </div>
+      </div>
+      <nav>
+        <div class="here"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Vandaag</div>
+        <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18M6 16l4-5 4 3 5-7"></path></svg>Voortgang</div>
+        <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16M4 12h16M4 19h10"></path></svg>Oefeningen</div>
+        <div><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path></svg>Instellingen</div>
+      </nav>
+    </div>
+  </div>
+
+</div>
+
+<div class="section">Training binnen</div>
+<div class="board">
+
+  <!-- 7. Warm-up. -->
+  <div>
+    <p class="caption"><b>Opwarmen.</b> Een klok van 2 minuten. Linksboven pauzeren in plaats van terug. De stem zegt start, halverwege en de laatste 5 seconden.</p>
+    <div class="phone">
+      <div class="player">
+        <div class="top">
+          <div class="icon" aria-label="Pauze"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6v12M15 6v12"></path></svg></div>
+          <div class="date">Opwarmen · nog 10:00</div>
+          <div class="icon teal" aria-label="Stem aan"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"></path><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"></path></svg></div>
+        </div>
+        <div class="bars"><div></div><div></div><div></div><div></div><div></div></div>
+        <div class="stage">
+          <div class="where">Staand</div>
+          <h1>Marcheren op de plaats</h1>
+          <p>Til je knieën om de beurt op en zwaai je armen mee. Rustig tempo.</p>
+          <div class="big">1:42</div>
+          <div class="unit">opwarmen · 2 minuten</div>
+        </div>
+        <div class="buttons"><div>Overslaan</div></div>
+        <div class="next">Hierna: Push-ups tegen de muur</div>
+        <div class="grow"></div>
+        <div class="stop"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="6" y="6" width="12" height="12" rx="2"></rect></svg>Te veel, ik kan niet meer</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. A timed exercise, running. -->
+  <div>
+    <p class="caption"><b>Oefening op tijd.</b> Eerst staat er "Start"; daarna loopt de klok en gaat de training na 0:00 vanzelf naar de rust. Oefeningen met herhalingen zijn zoals in het ontwerp.</p>
+    <div class="phone">
+      <div class="player">
+        <div class="top">
+          <div class="icon" aria-label="Pauze"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6v12M15 6v12"></path></svg></div>
+          <div class="date">Oefening 5 van 5 · nog 2:50</div>
+          <div class="icon teal" aria-label="Stem aan"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"></path><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"></path></svg></div>
+        </div>
+        <div class="bars"><div class="did"></div><div class="did"></div><div class="did"></div><div class="did"></div><div class="now"></div></div>
+        <div class="stage">
+          <div class="where">Staand</div>
+          <h1>Plank tegen de muur</h1>
+          <p>Handen tegen de muur, armen gestrekt, voeten naar achteren. Leun in en houd vast.</p>
+          <div class="big">0:12</div>
+          <div class="unit">seconden · set 1 van 1</div>
+        </div>
+        <div class="buttons"><div>Makkelijker</div><div class="go">Klaar, volgende</div></div>
+        <div class="next">Hierna: afkoelen, dan klaar</div>
+        <div class="grow"></div>
+        <div class="stop"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="6" y="6" width="12" height="12" rx="2"></rect></svg>Te veel, ik kan niet meer</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. Rest between sets. -->
+  <div>
+    <p class="caption"><b>Rust tussen sets.</b> 30 seconden na een oefening, een minuut na een ronde. Drie piepjes voor het einde.</p>
+    <div class="phone">
+      <div class="player">
+        <div class="top">
+          <div class="icon" aria-label="Pauze"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6v12M15 6v12"></path></svg></div>
+          <div class="date">Oefening 2 van 5 · nog 11:10</div>
+          <div class="icon teal" aria-label="Stem aan"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"></path><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"></path></svg></div>
+        </div>
+        <div class="bars"><div class="did"></div><div class="now"></div><div></div><div></div><div></div></div>
+        <div class="stage">
+          <div class="where">Rust</div>
+          <h1>Even uitblazen</h1>
+          <div class="big calm">0:24</div>
+          <div class="unit">seconden</div>
+        </div>
+        <div class="buttons"><div>Overslaan</div></div>
+        <div class="next">Hierna: Opstaan uit stoel met handen · set 2 van 2</div>
+        <div class="grow"></div>
+        <div class="stop"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="6" y="6" width="12" height="12" rx="2"></rect></svg>Te veel, ik kan niet meer</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 10. Paused. -->
+  <div>
+    <p class="caption"><b>Gepauzeerd.</b> Na de pauzeknop of de terugknop van de telefoon. "Beëindigen" vraagt geen reden; voor "te veel" is er de rode knop.</p>
+    <div class="phone">
+      <div class="player" style="opacity: 0.5">
+        <div class="top"><div class="icon"></div><div class="date">Oefening 3 van 5 · nog 6:30</div><div class="icon"></div></div>
+        <div class="bars"><div class="did"></div><div class="did"></div><div class="now"></div><div></div><div></div></div>
+        <div class="stage">
+          <div class="where">Elastiek · deuranker</div>
+          <h1>Roeien met elastiek, licht</h1>
+          <div class="big">10</div>
+          <div class="unit">herhalingen · set 1 van 2</div>
+        </div>
+      </div>
+      <div class="dim">
+        <div class="sheet">
+          <h2>Gepauzeerd</h2>
+          <p>De klok staat stil.</p>
+          <div class="primary">Verder</div>
+          <div class="pair"><div class="outline">Training beëindigen</div></div>
+          <div class="note">Wat je deed telt mee voor je belasting.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 11. Cool-down. -->
+  <div>
+    <p class="caption"><b>Afkoelen.</b> Ook na een stop, als je "2 min rustig lopen om af te koelen" kiest; dan zonder de rode knop.</p>
+    <div class="phone">
+      <div class="player">
+        <div class="top">
+          <div class="icon" aria-label="Pauze"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6v12M15 6v12"></path></svg></div>
+          <div class="date">Afkoelen · nog 1:30</div>
+          <div class="icon teal" aria-label="Stem aan"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"></path><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"></path></svg></div>
+        </div>
+        <div class="bars"><div class="did"></div><div class="did"></div><div class="did"></div><div class="did"></div><div class="did"></div></div>
+        <div class="stage">
+          <div class="where">Staand</div>
+          <h1>Rustig marcheren</h1>
+          <p>Marcheer rustig op de plaats en adem diep in en uit. Laat je schouders los.</p>
+          <div class="big calm">1:30</div>
+          <div class="unit">afkoelen · 2 minuten</div>
+        </div>
+        <div class="buttons"><div>Overslaan</div></div>
+        <div class="next">Hierna: klaar</div>
+        <div class="grow"></div>
+        <div class="stop"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="6" y="6" width="12" height="12" rx="2"></rect></svg>Te veel, ik kan niet meer</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 12. Session done. -->
+  <div>
+    <p class="caption"><b>Klaar.</b> Wat je deed, per oefening. "Makkelijker" onderaan een ladder betekent minder herhalingen. Het logboek staat op de telefoon en gaat naar de server zodra die bereikbaar is.</p>
+    <div class="phone">
+      <div class="player">
+        <div class="tick">✓</div>
+        <div style="text-align: center; display: flex; flex-direction: column; gap: 6px">
+          <h1>Goed gedaan</h1>
+          <p>10 minuten · 5 oefeningen · 1 ronde</p>
+        </div>
+        <div class="card">
+          <div class="rows">
+            <div><span>Push-ups tegen de muur</span><span class="teal">8 ✓</span></div>
+            <div><span>Opstaan uit stoel met handen<span class="tag">makkelijker</span></span><span class="teal">5 ✓</span></div>
+            <div><span>Roeien met elastiek, licht</span><span class="teal">10 ✓</span></div>
+            <div><span>Bruggetje</span><span class="teal">8 ✓</span></div>
+            <div><span>Plank tegen de muur</span><span class="teal">0:20 ✓</span></div>
+          </div>
+        </div>
+        <div class="done">Opgeslagen op je telefoon. Wordt verstuurd zodra de server bereikbaar is.</div>
+        <div class="grow"></div>
+        <div class="primary">Naar vandaag</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

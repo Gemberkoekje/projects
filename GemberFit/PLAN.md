@@ -19,15 +19,18 @@ says `docs/...` where this copy has `docs/design/...`).
 | 1a | Backend: ingest on Marten, device token, `/healthz`, image workflow | done (projects#313) |
 | 1b | gembernodes: database, 1Password item, Caddy name, deployment | done (gembernodes#342) |
 | 1c | Android app: Instellingen, Health Connect access, backfill, hourly sync | done (projects#314) |
-| 2 | Model: cleaning, step-lock, load, coverage, buffer, fatigue, readiness | built, in review |
-| 3 | Plan and indoor player | planned |
-| 4 | Outdoor player | planned |
+| 2 | Model: cleaning, step-lock, load, coverage, buffer, fatigue, readiness | done (projects#318) |
+| 3 | The plan for slice 3 and its mocks | in review |
+| 3a | Backend: exercise library, planner, plan and events | planned |
+| 3b | App: Vandaag and the cached plan | planned |
+| 3c | App: indoor player, stop and the offline queue | planned |
+| 4 | Outdoor player, weather and the week balance | planned |
 | 5 | Feedback and progression | planned |
 | 6 | Voortgang and the daily message | planned |
 
 Each slice is one PR (1b in gembernodes). Work stops after each one for review. Slices 1a–1c
-together are the brief's milestone 1; its "Done when" was met on 2026-12-07 (NOTES.md). Slices 2–6 are the brief's
-milestones 2–6.
+together are the brief's milestone 1; its "Done when" was met on 2026-12-07 (NOTES.md). Slice 2 is
+milestone 2, slices 3a–3c are milestone 3, and slices 4–6 are milestones 4–6.
 
 ## Decisions
 
@@ -66,7 +69,7 @@ Decisions marked _(default)_ were not asked; say so if you want one changed.
     and wet from Thursday puts the outdoor sessions early in the week and the strength sessions
     late.
   - The other kind is always offered as the alternative, and readiness still decides light and
-    rest days. The exact rule is written and unit-tested in slice 3.
+    rest days. The exact rule is written and unit-tested in slice 4 (D33).
 - **D5 No extra backup job.** The nightly `pg_dumpall` (01:00 UTC, gembernodes
   `infrastructure/postgresql-backup/`) includes every database, and the NAS copies offsite every
   night. Replaces the brief's CronJob.
@@ -80,7 +83,7 @@ Decisions marked _(default)_ were not asked; say so if you want one changed.
   uninstall first.
 - **D9 One 1Password item, `gemberfit-secrets`**, with these exact field labels:
   `ConnectionStrings__Postgres` and `Auth__DeviceToken` (slice 1b), `Weather__Latitude` and
-  `Weather__Longitude` (slice 3), `Anthropic__ApiKey` (slice 6). A new 1Password field defaults to
+  `Weather__Longitude` (slice 4, D33), `Anthropic__ApiKey` (slice 6). A new 1Password field defaults to
   the label `text`: rename it, or the pod won't start.
 - **D10 Layout: the Kluskat template, without web pages** _(default)_.
   - `GemberFit/backend/`: `GemberFit.core` ← `.application` ← `.infrastructure` ← `.Api`, plus
@@ -93,7 +96,7 @@ Decisions marked _(default)_ were not asked; say so if you want one changed.
 - **D12 Mocks before screens.** Instellingen is mocked in slice 0
   ([mock/instellingen.html](mock/instellingen.html)), because slice 1c needs it. Oefeningen and the
   states the design package doesn't show get mocks before slice 3: rest between sets, warm-up and
-  cool-down, session done, and "ik voel me weer goed" after an unwell stop.
+  cool-down, session done, and "ik voel me weer goed" after an unwell stop. Changed by D44.
 - **D13 Steps are re-summed per hour, not stored per record** _(default)_. The per-minute totals
   come from `aggregateGroupByDuration`, which applies Health Connect's app priority but carries no
   record IDs, so the brief's "upsert on the Health Connect ID" can't cover them. When the Changes API
@@ -250,6 +253,108 @@ Decisions marked _(default)_ were not asked; say so if you want one changed.
   - The constants are config under `Model:` (brief).
 - **D32 No screen in slice 2** (2026-12-07, the user's choice). `GET /api/metrics?from=&to=` gives
   the days, and NOTES.md gets a ready-made command.
+- **D33 Slice 3 is indoor only** (2026-12-07, the user's choice). The weather (D7), the week balance
+  (D4), `Weather__Latitude` and `Weather__Longitude` (D9) and the outdoor card on Vandaag come in
+  slice 4 with the outdoor player, so the app never suggests something it can't play yet. Until then
+  the planner offers an indoor session every day readiness allows, or rest. The strength sessions
+  per week setting isn't used yet.
+- **D34 Sessions are sized in minutes** (2026-12-07, the user's choice). Replaces the brief's target
+  session load. With D25's floor an easy indoor session can measure close to zero TRIMP, so a
+  baseline of measured session loads would collapse.
+  - The session baseline is the median planned length of the last 6 completed sessions.
+  - Readiness 70–100 gives 1.15 × the baseline, 40–69 gives 0.9 ×, 25–39 gives 0.6 ×, and under 25
+    it's a rest day (the brief's table). Rounded to whole minutes, at least 10 and at most 45.
+  - Progress lives in each exercise's target and level (slice 5). The day's load from heart rate,
+    sessions included, keeps driving readiness.
+  - Completed means played to the end. A stopped or ended session counts in the week's minutes
+    (D35) but not in the baseline.
+- **D35 After a break the baseline shrinks** (2026-12-07, the user's choice). Settles "Skipped
+  weeks".
+  - From the 4th day without a completed session, the baseline drops by 5% of its value before the
+    break, each day, never below 10 minutes. A week off is about −20%, two weeks about −55%.
+  - The brief's ramp guard only caps growth: the planned minutes of a week (Monday to Sunday) stay
+    within 110% of the minutes done in the last week that had sessions, plus 10 minutes. When the
+    cap is used up, the day is a rest day with the 10-minute option.
+  - _Default:_ "the last week that had sessions", not simply last week. After a week off, last week
+    would cap the next one at 10 minutes and count the break twice. In the first week there is no
+    cap; the 10-minute start (D36) holds it down.
+- **D36 The first session is 10 minutes** (2026-12-07, the user's choice). With no completed
+  sessions the baseline is 10 minutes. Settles "No session baseline at first start".
+- **D37 The plan's readiness** _(default, slice 3)_ uses buffer and fatigue at the end of yesterday,
+  the last complete day (D29), with the resting heart rate and sleep of the night that ends today.
+  That is the number on Vandaag. An unwell stop caps it (D41).
+- **D38 What a session is** _(default, slice 3)_.
+  - 2 minutes of warm-up and 2 of cool-down from the cardio ladder, counted in the minutes.
+  - In between, one exercise each for push, legs, pull, hinge and core at its current level (D39),
+    played in rounds: each exercise once, 30 seconds of rest after each, a minute after a round.
+    Calves join from 20 minutes.
+  - A set takes 3 seconds a repetition (set per exercise in the library) or its seconds, plus 10 to
+    get ready. The planner adds whole rounds while they fit; the length shown is the computed one.
+  - An exercise done on each of the last two days is replaced by its easier version on the third.
+    At the bottom of a ladder it stays. This is the brief's "avoiding the same exercise three days
+    running".
+  - "Lichter maken" is 10 minutes, one round, the easier version of each exercise; at the bottom of
+    a ladder, 60% of the target. "Makkelijker" in the player does the same for one set. A rest
+    day's "Toch 10 minuten rustig bewegen" plays the lighter session.
+- **D39 The exercise library is seed data in the backend** _(default, slice 3)_.
+  - A JSON file in `GemberFit.core`, read at startup, with the brief's seven ladders. Each exercise
+    has a stable ID (`push-wall`), a Dutch name and instruction, position, equipment, pattern,
+    level, reps or seconds, a range and seconds per repetition. Easier and harder follow from the
+    ladder order. The Dutch texts are written in 3a and reviewed there.
+  - The library isn't stored in PostgreSQL, because the code owns it. What changes is stored: one
+    `ExerciseState` document per exercise (current target, paused) and the current level per
+    pattern. Everything starts at the bottom of its ladder and of its range; slice 5 moves them.
+  - A plan carries the texts of the exercises it uses, so the phone needs no copy of the library.
+- **D40 Today's plan** _(default, slice 3)_.
+  - One `Plan` document per local day: indoor or rest, the readiness, a headline and reasons, the
+    session, the lighter session, and a version that goes up when it changes.
+  - It is made after every model run (D31) and after events arrive, until the first session of the
+    day is logged; then it stays. So last night's sleep, synced in the morning, still counts.
+    `GET /api/plan` returns today's.
+  - The headline is a fixed text per readiness band until Claude writes it in slice 6: "Je mag iets
+    meer doen" (70–100), "Gewone training" (40–69), "Rustig aan vandaag" (25–39), "Rustdag" (0–24).
+  - At most four reasons, fixed texts as well:
+    - yesterday's load against the median of the 14 days before: heavier from 1.5 ×, lighter
+      under 0.5 ×;
+    - the resting heart rate against its baseline (D26);
+    - last night's sleep;
+    - yesterday's band coverage.
+
+    One that lowers readiness gets the ginger dot, a normal one teal, a data note grey (the Vandaag
+    mock).
+  - "Lichter maken" and "Rustdag" are choices on the phone. The backend sees them only in a session
+    log.
+  - The app fetches the plan when Vandaag opens, after every sync (once the model's 30 seconds have
+    passed), and with "Opnieuw proberen".
+- **D41 An unwell stop means rest until "Ik voel me weer goed"** _(default, slice 3)_. The brief's
+  safety rule comes with the stop button, not in slice 5 (replaces D29's "until slice 5").
+  - After a "Duizelig, pijn op de borst of onwel" stop, every plan is a rest day without the
+    10-minute option, with readiness at most 25. This lasts until the app sends "Ik voel me weer
+    goed".
+  - The other reasons are stored but change nothing until slice 5, although the stop screen already
+    says what they will do.
+- **D42 The indoor player runs on screen, with the screen kept on** _(default, slice 3)_.
+  - Voice (Android TextToSpeech, nl-NL) and beeps follow the cue mode in Instellingen.
+  - A foreground service, so cues go on with the screen off, comes with the outdoor player in slice
+    4; the indoor player moves onto it then.
+  - A pause button replaces the mock's back arrow, and the phone's back button pauses too.
+- **D43 Events and the offline queue** _(default, slice 3)_.
+  - Room arrives (D21) for the cached plan and the queue. Settings stay in SharedPreferences.
+  - A session puts one `SessionLog` in the queue when it ends. It holds:
+    - the plan's date and version, and the variant (proposal, lighter, rest-day option);
+    - start, end and planned minutes;
+    - how it ended: completed, ended or stopped;
+    - per exercise, the target, the sets done and whether "Makkelijker" was used;
+    - the stop (reason, second, exercise) when there was one.
+  - "Ik voel me weer goed" is a `FeelFine` event.
+  - Every event has an ID made on the phone, so a resend overwrites it, as in D17.
+    `POST /api/events` takes a batch, and the app removes events only after the 200. It sends them
+    after a session, with every sync, and when it opens.
+  - Vandaag shows the session as done straight away, before the upload.
+- **D44 Mocks per slice** (2026-12-07; changes D12). The slice 3 mocks are
+  [mock/training.html](mock/training.html) ([picture](mock/training.png)): the states of Vandaag and
+  of the indoor player that the design package doesn't show. Oefeningen moves to slice 5, where
+  exercises are paused and re-enabled; its mock comes before that slice.
 
 ## Slices
 
@@ -326,21 +431,49 @@ Done when (the brief's milestone 2, changed by D27):
 - the sample day with a lock shows step-lock minutes;
 - the real Saturday 5 December counts both walks in full.
 
-### 3–6
+### 3. Plan and indoor player
 
-As in the brief's milestones 3–6, with D4 in slice 3 and the mocks of D12 before it.
+The brief's milestone 3 with D33–D44: this plan with its mocks, then three PRs.
 
-## To settle in slice 3
+#### 3a. Backend: planner and events
 
-- **Skipped weeks.** The brief's rules disagree. During a week off, fatigue falls faster than the
-  buffer, so readiness rises to "may progress, 1.15×". The session baseline, the median of the last 6
-  completed sessions, doesn't shrink with time, although the brief says it does. Only the ramp guard
-  shrinks the next session, and after a full week off it drops it to an undefined "small floor".
-  Proposal: shrink the baseline with the days since the last completed session (never below the
-  10-minute easy session), and keep the ramp guard only as a cap on growth. Moved here from slice 2,
-  because the baseline belongs to the planner.
-- **No session baseline at first start.** With no completed sessions the baseline is empty.
-  Proposal: start with the 10-minute easy session. Buffer and fatigue are seeded in slice 2 (D29).
+- **`GemberFit.core`**: the exercise library (D39) and the planner as pure functions (D34–D38, D40,
+  D41). Unit tests on made-up histories:
+  - a first start;
+  - breaks of 3, 7 and 14 days;
+  - the weekly cap;
+  - three days in a row;
+  - an unwell stop and "Ik voel me weer goed".
+- **`.application`**:
+  - `MakePlan`, run after each model run and after events;
+  - `GetPlan` and `SaveEvents`;
+  - ports `IPlanStore`, `IEventStore` and `IExerciseStateStore`.
+- **`.infrastructure`**: Marten documents `Plan`, `SessionLog`, `FeelFine` and `ExerciseState`.
+- **`.Api`**: `GET /api/plan` and `POST /api/events`.
+- Checked on a copy of the real data: today's plan.
+
+#### 3b. App: Vandaag
+
+- Room with the cached plan (D43).
+- Vandaag as mocked, in all six states. Once connected, the app opens on Vandaag (changes D22).
+- Fetching the plan (D40), "Lichter maken" and "Rustdag".
+
+#### 3c. App: indoor player and stop
+
+- The player as designed and mocked (D38, D42):
+  - warm-up, exercises with reps or time, rest, pause, cool-down, done;
+  - "Makkelijker";
+  - voice and beeps.
+- The stop button and the stop screen (with D15), and the 2-minute cool-down after a stop.
+- The event queue and its upload (D43), and "Ik voel me weer goed" (D41).
+
+Done when (the brief's milestone 3) a full indoor session runs in airplane mode and its log syncs
+afterwards, and so does a second, stopped session with its reason.
+
+### 4–6
+
+As in the brief's milestones 4–6. The weather and the week balance come in slice 4 (D4, D33), and
+every new screen gets a mock first (D44).
 
 ## Open questions
 
@@ -356,3 +489,7 @@ As in the brief's milestones 3–6, with D4 in slice 3 and the mocks of D12 befo
       and used from slice 2 (D30).
 - [x] The model points for slice 2: all-day heart rate (D23), sitting (D25), first start (D29).
       Skipped weeks moved to slice 3.
+- [x] The planner points for slice 3: indoor only (D33), minutes (D34), breaks (D35), the first
+      session (D36).
+- [ ] Starting levels. Every ladder starts at its easiest exercise (D39), and nothing moves up
+      before slice 5. Once the library is in the 3a PR, say which ladders should start higher.

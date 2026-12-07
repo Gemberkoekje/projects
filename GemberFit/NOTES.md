@@ -552,3 +552,38 @@ Beyond D23–D32:
 - Review this PR. After the merge: the image bump in gembernodes, then the cluster steps above.
 - **Slice 3:** the plan and the indoor player. First settle "To settle in slice 3" in PLAN.md, then
   the mocks (D12).
+
+### Deployed (2026-12-07)
+
+projects#318 and gembernodes#345 were merged. The app sent the profile (age 40, 3 strength sessions
+a week), and the backend recomputed with a maximum heart rate of 180 (`estimated`). The loads rose
+with it, for example 21.3 on 5 December instead of 18.1. Readiness stayed between 76 and 81 over the
+last three days.
+
+## Slice 3 planned (2026-12-07)
+
+_To understand this, read PLAN.md D33–D44 and "3. Plan and indoor player", then open
+[mock/training.html](mock/training.html) (or [mock/training.png](mock/training.png)). The design
+package's `Main`, `IndoorSession` and `TooMuch` mockups stay the reference for what they show._
+
+- **The user chose:**
+  - slice 3 is indoor only, so the weather and the week balance move to slice 4 (D33);
+  - sessions are sized in minutes, not TRIMP (D34);
+  - the baseline shrinks 5% a day from the 4th day off (D35);
+  - the first session is 10 minutes (D36).
+- **Defaults to look at:**
+  - The weekly cap compares with the last week that had sessions (D35).
+  - An unwell stop already locks the plan to rest in slice 3 (D41). The other stop reasons wait
+    for slice 5, although the stop screen already promises their effect.
+  - The indoor player keeps the screen on; the foreground service comes in slice 4 (D42).
+  - Every ladder starts at its easiest exercise (D39, open question).
+- **Mocks** (D44): six states of Vandaag and six of the player. Oefeningen moved to slice 5.
+- **The picture** is rendered with headless Edge, from `GemberFit/`:
+
+  ```powershell
+  & "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --headless=new --hide-scrollbars --window-size=2680,2080 --screenshot="$PWD\mock\training.png" "file:///$($PWD -replace '\\','/')/mock/training.html"
+  ```
+
+### Next
+
+- Review the plan and the mocks. After the merge: **slice 3a**, the backend planner and events.
