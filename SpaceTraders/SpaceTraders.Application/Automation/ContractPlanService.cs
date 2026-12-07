@@ -692,8 +692,9 @@ public sealed class ContractPlanService(
     }
 
     /// <summary>
-    /// The contract's source: the asteroid nearest the ship that a mining laser works at, the one whose traits name the
-    /// good first among equals. Not an asteroid base, though its type has "ASTEROID" in it (B97).
+    /// The contract's source: the asteroid nearest the ship that a mining laser works at and whose deposits yield the good
+    /// (<see cref="AsteroidDeposits.CanYield"/>), or, with none, the nearest whose deposits aren't known; never one whose
+    /// deposits don't yield it (B100). Not an asteroid base, though its type has "ASTEROID" in it (B97).
     /// </summary>
     /// <param name="ship">The contract's first ship.</param>
     /// <param name="tradeSymbol">The good the contract wants.</param>
@@ -719,8 +720,17 @@ public sealed class ContractPlanService(
             : systemWaypoints.FirstOrDefault(w => w.Symbol.Equals(fromWaypoint, StringComparison.OrdinalIgnoreCase));
 
         // The mining command takes only these (MineResourceVolumeHandler); anything else it refuses on every round (B97).
-        var asteroid = systemWaypoints
-            .Where(w => AsteroidDeposits.IsExtractable(w.Type))
+        var extractable = systemWaypoints.Where(w => AsteroidDeposits.IsExtractable(w.Type)).ToList();
+
+        // An asteroid's deposits decide what a laser brings up: at one whose deposits don't yield the good the contract's
+        // ship mines for ever without a unit (X1-RT29-B12 on 2026-12-06, B100). One whose deposits aren't known may yield it.
+        var candidates = extractable.Where(w => AsteroidDeposits.CanYield(w, tradeSymbol)).ToList();
+        if (candidates.Count == 0)
+        {
+            candidates = [.. extractable.Where(w => AsteroidDeposits.OresAt(w).Count == 0)];
+        }
+
+        var asteroid = candidates
             .OrderBy(w => DistanceFrom(currentWaypoint, w))
             .ThenByDescending(w => ScoreTradeSymbolMatch(w, tradeSymbol))
             .ThenBy(w => w.LastObservedAt)
@@ -730,10 +740,12 @@ public sealed class ContractPlanService(
     }
 
     /// <summary>
-    /// Moves an active plan off a source no ship can mine at, to the asteroid nearest it that one can, and sends the plan's
-    /// ships there; with none left the plan is deferred, as a new plan without an asteroid is, and its ships are released.
-    /// The plan of 2026-11-22 stored an asteroid base, and the tick gave it to the ship again after every restart (B97).
-    /// A source whose waypoint isn't cached is kept: the mining command doesn't refuse that one either.
+    /// Moves an active plan off a source no ship can mine at (B97), or whose deposits don't yield the plan's good (B100), to
+    /// the nearest asteroid that would do (<see cref="NearestMineableAsteroidAsync"/>), and sends the plan's ships there;
+    /// with none left the plan is deferred, as a new plan without an asteroid is, and its ships are released. The plan of
+    /// 2026-11-22 stored an asteroid base, and the tick gave it to the ship again after every restart; the plan of
+    /// 2026-12-06 stored an asteroid without iron for its IRON_ORE. A source whose waypoint isn't cached is kept, and so is
+    /// one whose deposits aren't known: the mining command refuses neither.
     /// </summary>
     /// <param name="plan">The active plan.</param>
     /// <param name="cancellationToken">Cancels the reads and writes.</param>
@@ -743,8 +755,13 @@ public sealed class ContractPlanService(
         CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(plan.SourceWaypoint)
-            || await waypoints.FindAsync(plan.SourceWaypoint, cancellationToken) is not { } source
-            || AsteroidDeposits.IsExtractable(source.Type))
+            || await waypoints.FindAsync(plan.SourceWaypoint, cancellationToken) is not { } source)
+        {
+            return plan;
+        }
+
+        var why = WhyNoSource(source, plan.TradeSymbol);
+        if (why.Length == 0)
         {
             return plan;
         }
@@ -759,7 +776,7 @@ public sealed class ContractPlanService(
             {
                 Status = ContractMineralPlanStatus.DeferredUnsupported,
                 UpdatedAt = now,
-                StopReason = $"The source {source.Symbol} is a {source.Type}, which no ship can mine, and no asteroid is left in {source.SystemSymbol}.",
+                StopReason = $"The source {source.Symbol} is {why}, and no asteroid left in {source.SystemSymbol} yields {plan.TradeSymbol}.",
             };
             await contractPlans.UpsertAsync(deferred, cancellationToken);
             foreach (var assignment in open)
@@ -768,14 +785,15 @@ public sealed class ContractPlanService(
             }
 
             logger.LogWarning(
-                "{EventKind:l}: {Plan} plan for contract {ContractId} deferred ({Reason}): its source {Source} is a {WaypointType}, which no ship can mine, and {SystemSymbol} has no asteroid (B97).",
+                "{EventKind:l}: {Plan} plan for contract {ContractId} deferred ({Reason}): its source {Source} is {Why}, and {SystemSymbol} has no asteroid that yields {TradeSymbol} (B97, B100).",
                 JournalEvents.PlanBlocked,
                 AutomationPlan.Contract,
                 plan.ContractId,
                 "no_asteroid",
                 source.Symbol,
-                source.Type,
-                source.SystemSymbol);
+                why,
+                source.SystemSymbol,
+                plan.TradeSymbol);
             return deferred;
         }
 
@@ -787,14 +805,31 @@ public sealed class ContractPlanService(
         }
 
         logger.LogWarning(
-            "{Plan} plan for contract {ContractId}: its source {Source} is a {WaypointType}, which no ship can mine; it mines {TradeSymbol} at {Asteroid} instead (B97).",
+            "{Plan} plan for contract {ContractId}: its source {Source} is {Why}; it mines {TradeSymbol} at {Asteroid} instead (B97, B100).",
             AutomationPlan.Contract,
             plan.ContractId,
             source.Symbol,
-            source.Type,
+            why,
             plan.TradeSymbol,
             asteroid);
         return moved;
+    }
+
+    /// <summary>Why the plan can't mine its good at a source: empty when it can, or may (deposits not known).</summary>
+    /// <param name="source">The plan's source.</param>
+    /// <param name="tradeSymbol">The plan's good.</param>
+    /// <returns>The reason, to follow "is", or an empty string.</returns>
+    private static string WhyNoSource(WaypointCacheModel source, string tradeSymbol)
+    {
+        if (!AsteroidDeposits.IsExtractable(source.Type))
+        {
+            return $"a {source.Type}, which no ship can mine";
+        }
+
+        var ores = AsteroidDeposits.OresAt(source);
+        return ores.Count == 0 || ores.Contains(tradeSymbol, StringComparer.OrdinalIgnoreCase)
+            ? string.Empty
+            : $"an asteroid whose deposits yield {string.Join(", ", ores)}, no {tradeSymbol}";
     }
 
     private static decimal DistanceFrom(WaypointCacheModel? from, WaypointCacheModel to)

@@ -642,6 +642,9 @@ goals: it decides which plan each ship works for, and the plans read that (`Flee
   contract still needs; the mining plan sells what is left over. It writes only what changed. A plan
   in any other status except PendingBudget makes bootstrap return immediately: one contract per
   reset (D1).
+- **Before that, the source:** a plan whose source no ship can mine at (an asteroid base, B97) or whose deposits don't
+  yield the plan's good (B100) moves to the asteroid step 7 below picks from there, and its ships' assignments with it;
+  with none, the plan is deferred and its ships are released. A source whose deposits aren't known is kept.
 - **Otherwise it:**
   1. refreshes contracts from the API, ignoring errors, but only while there is no plan yet;
   2. negotiates a contract if none is open, using the first ship that has a waypoint;
@@ -655,7 +658,8 @@ goals: it decides which plan each ship works for, and the plans read that (`Flee
      PendingBudget and is retried every tick. A retry works from the cached contract and only
      tries the ship again: it calls the API only to buy, and stores nothing while the plan keeps
      waiting (B27, fixed);
-  7. picks the nearest asteroid;
+  7. picks the nearest asteroid a mining laser works at whose deposits yield the good (`AsteroidDeposits.CanYield`),
+     or, with none, the nearest whose deposits aren't known; with neither the plan is deferred (`no_asteroid`, B100);
   8. saves an Active plan and a `Contract` assignment.
 - **The work itself is step 2 of the step round:**
   - **Mining:** `MineResourceVolumeCommand` travels to the asteroid as a goal's flight does (`CommandFlight`, D84: in

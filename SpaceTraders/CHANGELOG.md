@@ -7,6 +7,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Code – Fixed (2026-12-07, slice 6.84)
+- B100: the contract plan chose the nearest asteroid whatever its deposits. After the reset of 2026-12-06 it sent the
+  command ship to X1-RT29-B12, whose precious metal deposits yield no iron, for the contract's IRON_ORE: 713 extractions
+  in 17 hours, not one unit, and the run earned nothing. The source is now the nearest asteroid whose deposits yield the
+  good, or, with none, one whose deposits aren't known; with neither the plan is deferred. An active plan whose source
+  can't yield its good moves to such an asteroid, and its ships with it.
+- Tests: `ContractPlanServiceTests`.
+
 ### Code – Fixed (2026-12-07, slice 6.83)
 - B99: after a reset the database kept the earlier run's size. The bootstrap deletes the earlier agent's rows, but
   PostgreSQL keeps a deleted row's space for the table's next rows: after the reset of 2026-12-06 `market_price_samples`
@@ -16,7 +24,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Tests: `AgentDataCleanupIntegrationTests`.
 
 ### Plan – Changed (2026-12-07)
-- B99 (above), slice 6.83. Slices 6.81 and 6.82 are recorded as deployed (2026-11-24 and 2026-12-02).
+- B99 and B100 (above), slices 6.83 and 6.84. Slices 6.81 and 6.82 are recorded as deployed (2026-11-24 and 2026-12-02).
 
 ### Code – Fixed (2026-12-02, slice 6.82)
 - B98: the probe plan clears a probe's `DeployProbe` goal that a refused jump or warp blocked (`jump_refused`,
