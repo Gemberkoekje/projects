@@ -16,9 +16,9 @@ says `docs/...` where this copy has `docs/design/...`).
 | Slice | What | State |
 |---|---|---|
 | 0 | This plan, the design package, the Instellingen mock | done (projects#312) |
-| 1a | Backend: ingest on Marten, device token, `/healthz`, image workflow | in review (projects#313) |
-| 1b | gembernodes: database, 1Password item, Caddy name, deployment | planned |
-| 1c | Android app: Instellingen, Health Connect access, backfill, hourly sync | planned |
+| 1a | Backend: ingest on Marten, device token, `/healthz`, image workflow | done (projects#313) |
+| 1b | gembernodes: database, 1Password item, Caddy name, deployment | done (gembernodes#342) |
+| 1c | Android app: Instellingen, Health Connect access, backfill, hourly sync | in review (projects#314) |
 | 2 | Model: cleaning, step-lock, load, coverage, buffer, fatigue, readiness | planned |
 | 3 | Plan and indoor player | planned |
 | 4 | Outdoor player | planned |
@@ -87,7 +87,8 @@ Decisions marked _(default)_ were not asked; say so if you want one changed.
     `GemberFit.test`. A Minimal API host, one record and one handler per command or query, inline DI
     in `Program.cs`, Qowaiv `Result` for expected failures, warnings are errors, central package
     management and lock files.
-  - `GemberFit/android/`: the Kotlin app (Gradle, Jetpack Compose, WorkManager, Room).
+  - `GemberFit/android/`: the Kotlin app (Gradle, Jetpack Compose, WorkManager; Room from
+    slice 3, D21).
 - **D11 Dutch UI, English code**, as in DatumPrikker.
 - **D12 Mocks before screens.** Instellingen is mocked in slice 0
   ([mock/instellingen.html](mock/instellingen.html)), because slice 1c needs it. Oefeningen and the
@@ -100,8 +101,9 @@ Decisions marked _(default)_ were not asked; say so if you want one changed.
   overwrites per minute.
   - In 1a the backend keeps one `StepsHour` document per UTC hour (60 minute totals), replaced as a
     whole.
-  - Proposed for 1c: a steps deletion carries only a record ID, which no hour knows. On any steps
-    deletion the app sums the last 30 days again (720 hours, about 100 KB).
+  - A steps deletion carries only a record ID, which no hour knows. On any steps deletion the app
+    sums the last 30 days again (721 whole hours, zeros included, about 100 KB). Settled in 1c
+    (D18).
 - **D14 The first backfill runs with the app open** _(default)_. Health Connect limits background
   reads more strictly. After that, the hourly sync runs in the background with
   `READ_HEALTH_DATA_IN_BACKGROUND`.
@@ -123,6 +125,41 @@ Decisions marked _(default)_ were not asked; say so if you want one changed.
     tokens. The brief's "highest accepted change position" doesn't apply: change tokens are per
     record type and opaque.
   - Values are never judged at ingest. Cleaning is the model's job in slice 2.
+- **D18 Change tokens and the backfill** _(default, slice 1c)_.
+  - Two change tokens: one for the five kinds of records, one for steps (D13). Both are taken
+    before the backfill starts, so nothing written meanwhile is missed.
+  - The backfill goes back from that moment a week at a time, newest week first. It stops after 8
+    empty weeks in a row or after 52 weeks. Its place is kept, so closing the app only pauses it.
+  - A token is stored only after the backend's 200 (D17). A failed upload is sent again whole at
+    the next run; the backend's upserts make that harmless.
+  - Changes are reduced first (the last change per ID wins). Uploads carry at most 500 records or
+    168 hours each, with the deletions in the last one.
+  - An expired records token: a new token first, then the last 30 days are read again. A record
+    deleted while the token was expired stays on the backend. An expired steps token, or any steps
+    deletion: the last 30 days of hours are summed again.
+  - Reads start a day early, so a record across a week boundary is read whichever way Health
+    Connect filters interval records.
+- **D19 The device token is encrypted with an Android Keystore key** _(default, slice 1c)_.
+  AES-GCM, the key never leaves the phone, the ciphertext sits in SharedPreferences. Jetpack's
+  security-crypto did this but is deprecated. Backups and device transfers are off, so a new phone
+  gets the key from 1Password again.
+- **D20 Current versions** _(slice 1c)_: AGP 9.5.3 with its built-in Kotlin, Gradle 9.9.3, Kotlin
+  2.5.0, Compose BOM 2026.12.00, Health Connect 1.1.0, WorkManager 2.12.0, OkHttp 5.5.1.
+  `compileSdk` 37.2 (Compose 1.13 asks for 37.1 or later), `targetSdk` 37 (Android 17, D3),
+  `minSdk` 34. AGP 9.5 needs Android Studio Rabbit 2 (2026.2.2) or newer. The ebi-cs-android
+  project was used only for its layout, since it was never tested on a phone.
+- **D21 No Room yet** _(default, slice 1c)_. Settings and the sync's place fit in SharedPreferences.
+  Room (D10) comes with the cached plan in slice 3.
+- **D22 What the Instellingen mock leaves open** _(default, slice 1c)_.
+  - The maximum heart rate is 208 − 0.7 × age (the brief), or a value filled in with "Zelf
+    invullen". The mock's "Gaat vanzelf omhoog als je bandje een hogere hartslag meet" waits for
+    slice 2, which measures it.
+  - Strength sessions per week: 0 to 7.
+  - While the backfill runs, the Synchroniseren card says how far back it is.
+  - The app opens on Instellingen until it is connected. Vandaag, Voortgang and Oefeningen are
+    placeholders until their slices.
+  - Connecting to another server address sends everything again; a new key for the same address
+    doesn't.
 
 ## Slices
 
@@ -177,6 +214,49 @@ with the points below.
 
 ## To settle in slice 2, with real data
 
+- **No all-day heart rate** (found while checking 1c, 2026-12-06). Mi Fitness writes heart rate to
+  Health Connect only during workouts on the band, and no resting heart rate or HRV (open
+  questions). The brief's model leans on what's missing:
+  - Daily load (Banister TRIMP) sums all-day heart rate.
+  - Its resting value is the 14-day median of resting heart rate.
+  - Coverage counts the waking hours with heart rate.
+  - Readiness takes points off when resting heart rate is up.
+
+  Steps, sleep and workout heart rate do arrive. To decide before slice 2:
+  - Load from workouts only, with readiness from sleep, steps and session feedback. This would
+    also settle "Sitting outweighs training" below.
+  - Or replace Mi Fitness with Gadgetbridge. Paired with the band on 2026-12-06 and synced through
+    GemberFit to the backend:
+    - It supports the Smart Band 11 Active since release 2026.11.0, as "mostly supported" but
+      experimental and not heavily tested.
+    - Pairing needs the band's key from Xiaomi's server, which Mi Fitness logs as `encryptKey` (32
+      hex digits; `authKey` is null for this band). Mi Fitness then loses its Nearby devices
+      permission so it can't connect. Unpairing in Mi Fitness or a factory reset makes the key
+      invalid.
+    - All-day heart rate arrives, with the band's history back to 2026-12-01, on the same clock as
+      Mi Fitness's workout. A record breaks at local midnight, at gaps over 15 minutes and at
+      Gadgetbridge's sync slices.
+    - The band stays on "smart" heart rate (the user's choice, for battery): every 10 minutes at
+      rest and during sleep, every minute when moving, about 220–360 samples a day. Slice 2 lets a
+      sample stand for the minutes up to the next one, at most 15, instead of the brief's
+      every-minute setting.
+    - Resting heart rate arrives only as today's value, stamped with the time of each Gadgetbridge
+      sync: 69 twice on the evening of 2026-12-06, 59 the next morning. Slice 2 takes the last
+      value of each day, or works resting heart rate out from the night's heart rate.
+    - Sleep arrives with stages, but only for nights Gadgetbridge fetched itself; the nights Mi
+      Fitness had already taken stayed with Mi Fitness. The first night (2026-12-07, 00:53–06:47)
+      came out as 107 minutes light, 125 deep and 121 REM: more deep and REM than Mi Fitness's
+      nights. Watch this before readiness leans on stages.
+    - Nothing reaches the backend until Gadgetbridge fetches from the band: by hand, or with
+      Settings → Automations → Auto fetch activity data, which fetches on screen unlock.
+    - No HRV for Xiaomi bands, which the brief already treats as optional.
+    - Still open: whether workouts write a second heart-rate series. Mi Fitness's workout already
+      overlaps Gadgetbridge's samples, so slice 2 must count each minute once across records and
+      apps.
+
+  Milestone 1's "a week of real heart rate" can only be met for workouts while Mi Fitness is the
+  source.
+
 - **Skipped weeks.** The brief's rules disagree. During a week off, fatigue falls faster than the
   buffer, so readiness rises to "may progress, 1.15×". The session baseline, the median of the last 6
   completed sessions, doesn't shrink with time, although the brief says it does. Only the ramp guard
@@ -193,10 +273,14 @@ with the points below.
 
 ## Open questions
 
-- [ ] Can the Smart Band 11 Active measure heart rate every minute all day, and does Health Connect
-      show those readings per minute rather than as daily summaries (Health Connect → Data and
-      access → Heart rate)?
+- [x] Can the Smart Band 11 Active measure heart rate every minute all day, and does Health Connect
+      show those readings? The band measures it (Mi Fitness shows six days of it), but Mi Fitness
+      3.60 writes heart rate to Health Connect **only for a workout recorded on the band**: 174
+      samples for a 3-minute walk, about one a second. It doesn't ask for resting heart rate or
+      heart-rate variability at all. Checked on the phone on 2026-12-06. See "No all-day heart
+      rate" below.
 - [ ] Is Tailscale on the phone set to always-on? Otherwise syncs only happen at home.
-- [ ] Is a Dutch text-to-speech voice installed? The Instellingen mock has a button to test it.
+- [ ] Is a Dutch text-to-speech voice installed? Instellingen → Signalen shows it, and "Geluid
+      testen" plays it.
 - [ ] Age, for the maximum heart rate: entered in Instellingen from slice 1c, used from slice 2.
 - [ ] The three model points above, in slice 2.

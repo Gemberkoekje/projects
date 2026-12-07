@@ -1,0 +1,81 @@
+package nl.gemberkoekje.gemberfit.ui.theme
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.ExperimentalTextApi
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
+import nl.gemberkoekje.gemberfit.R
+
+/** The colours of the mockups (docs/design/mockups/ and mock/instellingen.html). */
+object Gf {
+    val Screen = Color(0xFF111315)
+    val Card = Color(0xFF1C1F22)
+    val Border = Color(0xFF343A40)
+    val NavBorder = Color(0xFF23272B)
+    val Text = Color(0xFFF2F2F0)
+    val Muted = Color(0xFFA3A8AE)
+    val FieldLabel = Color(0xFFC9CDD2)
+    val Placeholder = Color(0xFF6B7178)
+    val Ginger = Color(0xFFF08A3C)
+    val Ok = Color(0xFF4FC3B0)
+    val Stop = Color(0xFFC9353A)
+}
+
+// Both fonts are variable: one file each, the weight picked by its axis.
+@OptIn(ExperimentalTextApi::class)
+private fun variable(resource: Int, weight: Int) =
+    Font(resource, FontWeight(weight), variationSettings = FontVariation.Settings(FontVariation.weight(weight)))
+
+val Inter = FontFamily(variable(R.font.inter, 400), variable(R.font.inter, 500), variable(R.font.inter, 600))
+val SpaceGrotesk = FontFamily(
+    variable(R.font.space_grotesk, 500),
+    variable(R.font.space_grotesk, 600),
+    variable(R.font.space_grotesk, 700),
+)
+
+/** The text styles of the mock, by what they are for. */
+object GfText {
+    val Title = TextStyle(fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = 28.sp, color = Gf.Text)
+    val Label = TextStyle(fontFamily = Inter, fontSize = 12.sp, letterSpacing = 0.08.em, color = Gf.Muted)
+    val FieldLabel = TextStyle(fontFamily = Inter, fontSize = 13.sp, color = Gf.FieldLabel)
+    val Body = TextStyle(fontFamily = Inter, fontSize = 15.sp, color = Gf.Text)
+    val Status = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 20.sp, color = Gf.Text)
+    val Note = TextStyle(fontFamily = Inter, fontSize = 13.sp, lineHeight = 19.sp, color = Gf.Muted)
+    val Check = TextStyle(fontFamily = Inter, fontSize = 14.sp, lineHeight = 19.sp, color = Gf.Text)
+    val Button = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+    val OutlineButton = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Medium, fontSize = 14.sp, color = Gf.Text)
+    val Link = TextStyle(fontFamily = Inter, fontSize = 14.sp, color = Gf.Ginger)
+    val Number = TextStyle(fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Gf.Text)
+    val Stepper = TextStyle(fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = Gf.Text)
+    val Segment = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+    val Nav = TextStyle(fontFamily = Inter, fontSize = 12.sp)
+}
+
+@Composable
+fun GemberFitTheme(content: @Composable () -> Unit) {
+    MaterialTheme(
+        colorScheme = darkColorScheme(
+            primary = Gf.Ginger,
+            onPrimary = Gf.Screen,
+            background = Gf.Screen,
+            onBackground = Gf.Text,
+            surface = Gf.Screen,
+            onSurface = Gf.Text,
+            surfaceVariant = Gf.Card,
+            onSurfaceVariant = Gf.Muted,
+            outline = Gf.Border,
+            error = Gf.Stop,
+        ),
+        typography = Typography(bodyLarge = GfText.Body, bodyMedium = GfText.Body, labelLarge = GfText.OutlineButton),
+        content = content,
+    )
+}

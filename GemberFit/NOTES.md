@@ -3,7 +3,9 @@
 _To understand this, read [PLAN.md](PLAN.md) first (decisions and slices), then this file for where
 the last phase stopped. In the backend, start with `GemberFit.Api/Program.cs`,
 `GemberFit.application/Commands/IngestBatchHandler.cs` and
-`GemberFit.infrastructure/MartenDb/MartenSetup.cs`. [DEPLOY.md](DEPLOY.md) covers the cluster._
+`GemberFit.infrastructure/MartenDb/MartenSetup.cs`. In the app (`android/app/src/main/kotlin/...`),
+start with `sync/SyncEngine.kt`, `AppGraph.kt` and `ui/settings/SettingsScreen.kt`.
+[DEPLOY.md](DEPLOY.md) covers the cluster._
 
 ## Slice 1a: backend ingest (2026-12-06)
 
@@ -141,3 +143,174 @@ All are in PLAN.md:
 - **Slice 1b** in gembernodes: namespace `gemberfit`, `apps/gemberfit/`, the Caddy entry, after the
   one-time steps in DEPLOY.md (database, 1Password item).
 - **Slice 1c:** the Android app.
+
+## Slice 1b: gembernodes (2026-12-06)
+
+Done in gembernodes#342; that repo's `apps/gemberfit/README.md` and NOTES.md have the details.
+
+- Namespace `gemberfit`, one replica with `Recreate`, the `gemberfit-secrets` OnePasswordItem, a
+  ClusterIP Service, and the Caddy name `gemberfit.lan.gemberkoekje.nl` (LAN and Tailscale only,
+  D1).
+- The first image was `7af5c0ed`, the merge of slice 1a.
+- Checked: `/healthz` answers at home and over Tailscale; `/api/status` refuses a call without the
+  token and gives zero counts with it; Marten created its tables owned by the `gemberfit` role.
+
+## Slice 1c: Android app (2026-12-06)
+
+The app in `android/` reads the six kinds of data from Health Connect and keeps the backend up to
+date: first the history (the backfill, with the app open), then every hour in the background.
+Instellingen is the only real screen; the other three tabs are placeholders.
+
+- **Instellingen** follows [mock/instellingen.html](mock/instellingen.html): Verbinding until
+  connected (Verbinden checks the address and key with `GET /api/status`), then Synchroniseren,
+  Health Connect, Over jou, Trainingen, Signalen and Telefoon.
+- **The sync** (`sync/SyncEngine.kt`, D18): change tokens first, then the backfill week by week,
+  then changes. Tokens move only after the backend's 200.
+- **The hourly run** is a WorkManager job (`sync/SyncWorker.kt`) with a network constraint. While
+  the app is open it also syncs on start, after Verbinden or access given, and every 15 minutes.
+- **The device token** is encrypted with an Android Keystore key (D19).
+
+### Building and installing
+
+Android Studio Rabbit 2 (2026.2.2) or newer opens `GemberFit/android` (AGP 9.5.3 needs it, D20).
+From the command line, with Android Studio's own JDK, from `GemberFit/android`:
+
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Android\Android Studio1\jbr"
+```
+
+```powershell
+.\gradlew.bat test assembleDebug
+```
+
+The update to Rabbit 2 installed Android Studio in `Android Studio1` and left a partial `jbr` in the
+old `Android Studio` folder ("could not open `...\jbr\lib\jvm.cfg`"). Use the `jbr` of the folder
+that has `jbr\lib\jvm.cfg`.
+
+The first build downloads Gradle 9.9.3 and installs the SDK platforms 37.0 and 37.2 by itself. It
+needs `local.properties` with `sdk.dir`; Android Studio writes it, or by hand:
+`sdk.dir=C\:\\Users\\<you>\\AppData\\Local\\Android\\Sdk`.
+
+To install, turn on USB debugging on the phone (Settings › About phone › Software information, tap
+Build number seven times, then Developer options › USB debugging) and connect it:
+
+```powershell
+.\gradlew.bat installDebug
+```
+
+Then in the app:
+
+1. **Apparaatsleutel:** the `Auth__DeviceToken` field of the `gemberfit-secrets` item in 1Password
+   (copy it in the 1Password app on the phone). Keep the server address. Tap Verbinden.
+2. **Toegang geven:** allow everything, including "Lezen op de achtergrond" and "Gegevens ouder
+   dan 30 dagen".
+3. **Nooit laten slapen:** allow, so One UI doesn't put the app to sleep (D3).
+4. Leave the app open while the Synchroniseren card says "Eerdere gegevens ophalen". Closing it only
+   pauses the backfill.
+
+### Release builds (D8)
+
+A debug build is fine for trying it out. A release build needs a keystore, made once:
+
+```powershell
+& "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -genkeypair -v -keystore gemberfit-release.jks -alias gemberfit -keyalg RSA -keysize 4096 -validity 36500
+```
+
+Put it in `GemberFit/android` (git-ignored, as is `*.jks`) with a `keystore.properties` next to it:
+
+```properties
+storeFile=gemberfit-release.jks
+storePassword=<the store password>
+keyAlias=gemberfit
+keyPassword=<the key password>
+```
+
+Back both up in a 1Password item `gemberfit-release-keystore`: the `.jks` as an attached file and
+the fields `storePassword`, `keyAlias` and `keyPassword`. The cluster never uses this item. Then
+`.\gradlew.bat assembleRelease` writes `app/build/outputs/apk/release/app-release.apk`. Going from a
+debug build to a release build needs one uninstall, since the signatures differ: the key and the
+Health Connect access have to be given again, and the backfill runs again (harmless).
+
+### Checking milestone 1
+
+The brief's "Done when", with the backend's status as the measure:
+
+```powershell
+curl.exe -s https://gemberfit.lan.gemberkoekje.nl/api/status -H "Authorization: Bearer <Auth__DeviceToken>"
+```
+
+- **A week of data:** `heartRate`, `steps` and `sleep` have counts, and the card shows "Gegevens
+  vanaf" a week or more back.
+- **No duplicates after retries:** note the counts, then make syncs fail and retry (airplane mode
+  during "Nu synchroniseren", or a full re-upload with `adb shell pm clear nl.gemberkoekje.gemberfit`
+  and connecting again). The counts stay the same.
+- **A deletion arrives:** delete one entry in Health Connect (Data and access › a kind › an entry ›
+  delete), tap "Nu synchroniseren": that kind's count drops by one.
+
+### Decisions made in this slice
+
+All are in PLAN.md: **D18** change tokens and the backfill, **D19** the Keystore, **D20** versions,
+**D21** no Room yet, **D22** what the mock left open. D13's 30-day re-sum on a steps deletion is
+settled.
+
+### Gotchas
+
+- **Compose 1.13 needs `compileSdk` 37.1 or later.** With plain `release(37)` the build stops in
+  `checkDebugAarMetadata`; the build file asks for `minorApiLevel = 2`.
+- **AGP 9 has Kotlin built in:** no `org.jetbrains.kotlin.android` plugin, only the Compose and
+  serialization compiler plugins.
+- **Use Android Studio's JDK** (21 before Rabbit 2, 25 since; both build). The system Java (26) is
+  newer than this Gradle supports.
+- **The old `BasicTextField(value, onValueChange)` is deprecated** in Compose 1.13; the inputs use
+  `TextFieldState`, and the key `BasicSecureTextField`.
+- **The backend's status gives `0001-01-01` as "latest" for an empty kind:** the app goes by
+  `count`, never by that date.
+- **Health Connect's steps aggregate goes per day** (1,440 one-minute buckets a call); the backfill
+  asks seven times a week.
+- **Unit tests run on the JVM** (`isReturnDefaultValues`). Health Connect's record classes work
+  there, so the mapping is tested; the Keystore, WorkManager and the screens are not.
+- **The unit tests read `../../backend/samples/ingest.json`**: the contract test fails if the app
+  and the backend drift apart.
+- **Samsung's speech engine is private to Samsung apps.** The log says "not allowed to bind to
+  private engine", and Android falls back to Google's engine. That is fine, not a bug.
+- **adb reads the app's state** in a debug build without the key:
+  `adb shell run-as nl.gemberkoekje.gemberfit cat shared_prefs/gemberfit.xml` (the device token is in
+  `gemberfit-vault.xml`, encrypted). Take screenshots with `adb shell screencap -p /sdcard/x.png`
+  and `adb pull`: PowerShell's `>` breaks binary output.
+
+### Checked on the phone (2026-12-06)
+
+On the Galaxy S24 FE (SM-S721B, Android 17):
+
+- The backfill reached back to 15 October and stopped after 8 empty weeks. It brought in 321 hours
+  of steps, 4 nights of sleep (Mi Fitness), an exercise (Samsung Health) and one heart-rate record.
+- The change sync works. A 3-minute workout on the band arrived as an exercise plus a heart-rate
+  record with 174 samples, a second after "Nu synchroniseren".
+- **Mi Fitness writes heart rate only for workouts, and no resting heart rate or HRV.** This is in
+  PLAN.md under open questions and "No all-day heart rate".
+- The deletion and retry checks are still to do.
+
+### File map
+
+`android/` (Gradle: `settings.gradle.kts`, `gradle/libs.versions.toml`, `app/build.gradle.kts`):
+
+- `app/src/main/kotlin/nl/gemberkoekje/gemberfit/`:
+  - `GemberFitApp`, `AppGraph` (the long-lived objects; runs while open), `MainActivity`,
+    `PrivacyActivity` (Health Connect's "why" link).
+  - `api/`: `Dto` (the JSON contract), `GemberFitApi` (OkHttp; `ApiResult`).
+  - `health/`: `HealthSource` (what the sync needs, and `collapse`), `HealthConnectSource` (the
+    mapping, origin and offsets), `HealthAccess` (permissions).
+  - `sync/`: `SyncEngine`, `SyncState`, `StepHours`, `SyncWorker` (+ `SyncScheduler`).
+  - `settings/`: `Settings` (SharedPreferences, also the `SyncState`), `DeviceTokenVault`.
+  - `profile/MaxHeartRate`, `sound/SoundCheck` (Dutch voice and beeps).
+  - `ui/`: `theme/Theme` (colours, Space Grotesk and Inter), `Components` (the mock's building
+    blocks), `AppScreen` (tabs), `settings/` (`SettingsScreen`, `SettingsViewModel`, `SyncTexts`).
+- `app/src/main/res/`: `font/` (both variable fonts; licences in `assets/licenses/`), the launcher
+  icon, `xml/data_extraction_rules.xml`.
+- `app/src/test/kotlin/...`: 57 tests: the sync with fakes, steps hours, collapse, the mapping,
+  the API over MockWebServer, the contract, times, texts, the maximum heart rate.
+
+### Next
+
+- The phone check above, then review.
+- **Slice 2:** the model, starting with the three points under "To settle in slice 2" in PLAN.md.
