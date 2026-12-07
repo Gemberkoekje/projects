@@ -42,8 +42,34 @@ class Settings(context: Context) : SyncState {
         get() = prefs.getInt("strengthPerWeek", DEFAULT_STRENGTH_PER_WEEK)
         set(value) = prefs.edit { putInt("strengthPerWeek", value.coerceIn(0, MAX_STRENGTH_PER_WEEK)) }
 
-    /** Age, maximum and strength sessions as the backend wants them (PLAN.md D30). */
-    fun profile() = ProfileDto(age = age, maxHeartRateOverride = maxHrOverride, strengthPerWeek = strengthPerWeek)
+    // The equipment under Materiaal (D46): off until switched on.
+
+    var hasBand: Boolean
+        get() = prefs.getBoolean("hasBand", false)
+        set(value) = prefs.edit { putBoolean("hasBand", value) }
+
+    var hasDoorAnchor: Boolean
+        get() = prefs.getBoolean("hasDoorAnchor", false)
+        set(value) = prefs.edit { putBoolean("hasDoorAnchor", value) }
+
+    var hasRing: Boolean
+        get() = prefs.getBoolean("hasRing", false)
+        set(value) = prefs.edit { putBoolean("hasRing", value) }
+
+    var hasMat: Boolean
+        get() = prefs.getBoolean("hasMat", false)
+        set(value) = prefs.edit { putBoolean("hasMat", value) }
+
+    /** Age, maximum, strength sessions and equipment as the backend wants them (PLAN.md D30, D46). */
+    fun profile() = ProfileDto(
+        age = age,
+        maxHeartRateOverride = maxHrOverride,
+        strengthPerWeek = strengthPerWeek,
+        hasBand = hasBand,
+        hasDoorAnchor = hasDoorAnchor,
+        hasRing = hasRing,
+        hasMat = hasMat,
+    )
 
     /** The profile the backend last accepted; a different [profile] still has to be sent. */
     var sentProfile: ProfileDto?

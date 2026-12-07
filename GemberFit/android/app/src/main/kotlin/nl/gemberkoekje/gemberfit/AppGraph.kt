@@ -12,15 +12,22 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 import nl.gemberkoekje.gemberfit.api.ApiResult
 import nl.gemberkoekje.gemberfit.api.GemberFitApi
+import nl.gemberkoekje.gemberfit.api.IngestApi
 import nl.gemberkoekje.gemberfit.health.HealthAccess
 import nl.gemberkoekje.gemberfit.health.HealthConnectSource
+import nl.gemberkoekje.gemberfit.plan.GemberFitDatabase
+import nl.gemberkoekje.gemberfit.plan.PlanCache
+import nl.gemberkoekje.gemberfit.plan.PlanFetch
 import nl.gemberkoekje.gemberfit.settings.DeviceTokenVault
 import nl.gemberkoekje.gemberfit.settings.Settings
 import nl.gemberkoekje.gemberfit.settings.SyncFailure
 import nl.gemberkoekje.gemberfit.sync.SyncEngine
+import java.time.Duration
 import java.time.Instant
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -29,6 +36,10 @@ import kotlin.time.Duration.Companion.seconds
 class AppGraph(private val context: Context) {
     val settings = Settings(context)
     val vault = DeviceTokenVault(context)
+    private val database by lazy { GemberFitDatabase.open(context) }
+
+    /** Today's plan and the day's choice, kept on the phone (D43). */
+    val plans by lazy { PlanCache(database.plans()) }
 
     /** Runs started from the screen outlive it; the backfill is the exception (see [runWhileOpen]). */
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -41,6 +52,11 @@ class AppGraph(private val context: Context) {
 
     /** Where the backfill is, while it runs. */
     val backfillProgress: StateFlow<SyncEngine.Progress?> = backfill.asStateFlow()
+
+    private val planFetch = MutableStateFlow<PlanFetch>(PlanFetch.Idle)
+
+    /** How the last fetch of the plan went. */
+    val planFetchState: StateFlow<PlanFetch> = planFetch.asStateFlow()
 
     /** The backend with the stored address and key, or null before Verbinden. */
     fun api(): GemberFitApi? {
@@ -55,7 +71,13 @@ class AppGraph(private val context: Context) {
         val client = HealthAccess.client(context) ?: return null
         if (!HealthAccess.granted(client).read) return null
         val api = api() ?: return null
-        return SyncEngine(HealthConnectSource(client), api, settings)
+        // An upload that saved something makes the backend run the model, and with it the plan.
+        val ingest = IngestApi { request ->
+            api.ingest(request).also { result ->
+                if (result is ApiResult.Ok && result.value.records + result.value.stepHours + result.value.deleted > 0) modelWillRun()
+            }
+        }
+        return SyncEngine(HealthConnectSource(client), ingest, settings)
     }
 
     /** The hourly sync, and Nu synchroniseren. Null when there is nothing to sync with yet. */
@@ -145,6 +167,63 @@ class AppGraph(private val context: Context) {
         if (api.putProfile(profile) is ApiResult.Ok) {
             settings.sentProfile = profile
             refreshStatus()
+            // A new profile, such as equipment switched on, makes the plan again.
+            modelWillRun()
+        }
+    }
+
+    private val planLock = Mutex()
+
+    @Volatile private var modelRequestedAt: Instant = Instant.EPOCH
+
+    @Volatile private var planFetchedAt: Instant = Instant.EPOCH
+
+    private var planJob: Job? = null
+
+    /** Fetches today's plan and keeps it (D40): when Vandaag opens, and with "Opnieuw proberen". */
+    suspend fun refreshPlan() = planLock.withLock { fetchPlan() }
+
+    /**
+     * The backend runs the model 30 seconds after an upload that saved something, or a new profile,
+     * and makes the plan again (D31, D40): fetch it once that has happened.
+     */
+    private fun modelWillRun() {
+        modelRequestedAt = Instant.now()
+        planJob?.cancel()
+        planJob = scope.launch { refreshPlanAfterModel() }
+    }
+
+    /**
+     * Fetches the plan once the model has had its time after the last upload that saved something.
+     * The hourly sync calls it too, so a fetch that the app made just before is not made twice.
+     */
+    suspend fun refreshPlanAfterModel() {
+        val due = modelRequestedAt.plus(AFTER_MODEL)
+        val wait = Duration.between(Instant.now(), due)
+        if (!wait.isNegative) delay(wait.toMillis())
+        planLock.withLock {
+            val fetched = planFetchedAt
+            if (fetched.isAfter(due) && fetched.isAfter(Instant.now().minus(RECENT_FETCH))) return
+            fetchPlan()
+        }
+    }
+
+    private suspend fun fetchPlan() {
+        val api = if (settings.connected) api() else null
+        if (api == null) {
+            planFetch.value = PlanFetch.NotConnected
+            return
+        }
+        planFetch.value = PlanFetch.Fetching
+        planFetch.value = when (val result = api.plan()) {
+            is ApiResult.Ok -> {
+                planFetchedAt = Instant.now()
+                plans.save(result.value, planFetchedAt)
+                PlanFetch.Idle
+            }
+            ApiResult.Unauthorized -> PlanFetch.Unauthorized
+            is ApiResult.Unreachable -> PlanFetch.Unreachable
+            is ApiResult.Refused -> PlanFetch.Refused(result.code)
         }
     }
 
@@ -179,5 +258,11 @@ class AppGraph(private val context: Context) {
 
         /** Typing 40 passes 4 on the way: wait for the whole number. */
         val PROFILE_DELAY = 2.seconds
+
+        /** The backend's 30 seconds before the model runs (D31), and a little for the run itself. */
+        val AFTER_MODEL: Duration = Duration.ofSeconds(35)
+
+        /** A plan fetched this recently, after the model ran, isn't fetched again. */
+        val RECENT_FETCH: Duration = Duration.ofMinutes(1)
     }
 }

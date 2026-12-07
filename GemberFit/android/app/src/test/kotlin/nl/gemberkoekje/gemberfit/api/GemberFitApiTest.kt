@@ -115,8 +115,9 @@ class GemberFitApiTest {
     fun the_profile_is_put_to_api_profile() = runTest {
         answer(200, """{"age":40,"maxHeartRateOverride":0,"strengthPerWeek":3}""")
 
-        val result = api().putProfile(ProfileDto(age = 40, maxHeartRateOverride = 0, strengthPerWeek = 3))
+        val result = api().putProfile(ProfileDto(age = 40, maxHeartRateOverride = 0, strengthPerWeek = 3, hasRing = true))
 
+        // A backend from before D46 answers without the equipment: it reads as switched off.
         assertEquals(ApiResult.Ok(ProfileDto(40, 0, 3)), result)
         val request = server.takeRequest()
         assertEquals("PUT", request.method)
@@ -125,6 +126,23 @@ class GemberFitApiTest {
         assertEquals("40", json["age"]!!.jsonPrimitive.content)
         assertEquals("0", json["maxHeartRateOverride"]!!.jsonPrimitive.content)
         assertEquals("3", json["strengthPerWeek"]!!.jsonPrimitive.content)
+        assertEquals("true", json["hasRing"]!!.jsonPrimitive.content)
+        assertEquals("false", json["hasBand"]!!.jsonPrimitive.content)
+        assertEquals("false", json["hasDoorAnchor"]!!.jsonPrimitive.content)
+        assertEquals("false", json["hasMat"]!!.jsonPrimitive.content)
+    }
+
+    @Test
+    fun the_plan_is_got_from_api_plan_with_the_device_token() = runTest {
+        answer(200, """{"date":"2026-12-07","version":3,"kind":"rest","readiness":21}""")
+
+        val result = api().plan()
+
+        assertEquals(ApiResult.Ok(PlanDto(date = "2026-12-07", version = 3, kind = PlanKind.Rest, readiness = 21)), result)
+        val request = server.takeRequest()
+        assertEquals("GET", request.method)
+        assertEquals("/api/plan", request.url.encodedPath)
+        assertEquals("Bearer device-token", request.headers["Authorization"])
     }
 
     @Test

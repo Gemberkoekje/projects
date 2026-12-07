@@ -1,4 +1,5 @@
 using GemberFit.Api.Auth;
+using GemberFit.Api.Contracts;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
@@ -10,6 +11,8 @@ using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
 
 namespace GemberFit.test.Web;
 
@@ -24,6 +27,9 @@ public sealed class Api_specs
 
     /// <summary>A completed and a stopped session and a "Ik voel me weer goed": the example in samples/events.json.</summary>
     private static readonly string SampleEvents = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "samples", "events.json"));
+
+    /// <summary>A first plan with the fitness ring: the example in samples/plan.json, which the app's ContractTest reads.</summary>
+    private static readonly string SamplePlan = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "samples", "plan.json"));
 
     [Test]
     public async Task healthz_answers_without_a_token()
@@ -290,6 +296,18 @@ public sealed class Api_specs
         session.GetProperty("items")[0].GetProperty("exercise").GetProperty("metric").GetString().Should().Be("reps");
         session.GetProperty("steps")[0].GetProperty("kind").GetString().Should().Be("warmUp");
         root.GetProperty("lighter").GetProperty("variant").GetString().Should().Be("lighter");
+    }
+
+    [Test]
+    public void the_plan_sample_has_every_field_the_api_sends_and_no_other()
+    {
+        var options = new JsonSerializerOptions { UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow };
+        ApiJson.Configure(options);
+
+        var plan = JsonSerializer.Deserialize<Plan>(SamplePlan, options);
+
+        JsonNode.DeepEquals(JsonSerializer.SerializeToNode(plan, options), JsonNode.Parse(SamplePlan)).Should().BeTrue(
+            "read and written again, the sample must come out the same, so it can't drift from the contract");
     }
 
     [Test]

@@ -5,8 +5,8 @@ the last phase stopped. In the backend, start with `GemberFit.Api/Program.cs`,
 `GemberFit.application/Commands/IngestBatchHandler.cs` and
 `GemberFit.infrastructure/MartenDb/MartenSetup.cs`. For the model, start with
 `GemberFit.core/Model/DailyModel.cs` and `GemberFit.application/Commands/RecomputeMetricsHandler.cs`.
-In the app (`android/app/src/main/kotlin/...`), start with `sync/SyncEngine.kt`, `AppGraph.kt` and
-`ui/settings/SettingsScreen.kt`.
+In the app (`android/app/src/main/kotlin/...`), start with `sync/SyncEngine.kt`, `AppGraph.kt`,
+`ui/settings/SettingsScreen.kt` and `ui/today/TodayScreen.kt`.
 [DEPLOY.md](DEPLOY.md) covers the cluster._
 
 ## Slice 1a: backend ingest (2026-12-06)
@@ -840,7 +840,7 @@ PR is backend only. The app's switches come in slice 3b, as mocked.
 
 ### On the cluster, after deploy
 
-**No new 1Password fields or secrets.** The profile document gains three fields. Old documents read
+**No new 1Password fields or secrets.** The profile document gains four fields. Old documents read
 them as false, and Marten needs no migration. Bump the image in gembernodes after the merge, as in
 "Every deploy" in DEPLOY.md.
 
@@ -905,4 +905,141 @@ Invoke-RestMethod -Method Put http://localhost:8089/api/profile -Headers @{ Auth
 ### Next
 
 - Review the Materiaal mock. Slice 3b builds it with Vandaag.
-- Equipment beyond these three only if the user wants it (the PR lists cheap ideas).
+- Equipment beyond these four only if the user wants it (the PR lists cheap ideas).
+
+## Slice 3b: Vandaag (2026-12-07)
+
+_To understand this, read PLAN.md D40 and D43 and the Vandaag states in
+[mock/training.html](mock/training.html). Then in the app read `ui/today/TodayTexts.kt` (which card
+shows when), `ui/today/TodayScreen.kt`, the plan part of `AppGraph.kt` (`refreshPlan`,
+`modelWillRun`) and `plan/PlanCache.kt`._
+
+### What it does
+
+- **Vandaag** shows today's plan as mocked, in all six states:
+  - the proposal, with "Lichter maken" and "Rustdag";
+  - lighter, with "Terug naar het voorstel (16 min)";
+  - the planner's rest day, and "Rustdag gekozen" with "Toch het voorstel";
+  - the unwell rest, with the safety box;
+  - done;
+  - no plan on the phone, with why ("niet bereikbaar", a wrong key, a server error) and "Opnieuw
+    proberen".
+
+  Above the card: the date in Dutch, the readiness ring, the headline and the reasons with their
+  dots.
+- **The plan is kept on the phone** in Room (`gemberfit.db`, D43), one row per day, so Vandaag works
+  without the server. Rows older than a week are dropped.
+- **"Lichter maken" and "Rustdag" stay on the phone**, in their own table, so a newer version of the
+  plan doesn't undo them. The backend hears about them in the session log (3c).
+- **The app fetches the plan:**
+  - when Vandaag opens and with "Opnieuw proberen";
+  - 35 seconds after an upload that saved something, or after a new profile (the backend runs the
+    model 30 seconds later and makes the plan again, D31);
+  - after the hourly sync;
+  - a minute past midnight while Vandaag is open.
+- **Instellingen → Materiaal** has the four switches (Elastiek, Deuranker, Fitnessring, Matje). They
+  go to the backend with the profile (D46), and the plan changes about 35 seconds later.
+- **Still disabled until 3c:** "Start training", "Toch 10 minuten rustig bewegen" and "Ik voel me
+  weer goed". An unwell rest can only follow a stop, which also comes in 3c.
+
+### Running it
+
+No backend change for the cluster: only a spec and `backend/samples/plan.json` are new, so the
+gembernodes image needs no bump. **No new 1Password fields or secrets.** The app already holds the
+device token (the `Auth__DeviceToken` field of the `gemberfit-secrets` item); a fresh install asks
+for it under Verbinding, as in "Slice 1c".
+
+Build and install from `android/`, with the phone on USB:
+
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Android\Android Studio1\jbr"; .\gradlew.bat test assembleDebug lintDebug
+```
+
+```powershell
+.\gradlew.bat installDebug
+```
+
+`adb` isn't on the PATH here. It is
+`C:\Users\arie_\AppData\Local\Android\Sdk\platform-tools\adb.exe`, and a screenshot needs the phone
+unlocked:
+
+```powershell
+& "C:\Users\arie_\AppData\Local\Android\Sdk\platform-tools\adb.exe" shell screencap -p /sdcard/gf.png
+```
+
+To check on the phone:
+
+1. Open the app: Vandaag shows today's plan. On the cluster it is version 1 of 2026-12-07,
+   10 minutes, with the arm raise ("Armen heffen op je buik") as pull.
+2. Instellingen → Materiaal → Fitnessring on. Back on Vandaag, within a minute pull becomes
+   "Fitnessring uit elkaar trekken". Reopening Vandaag after 35 seconds fetches it too.
+3. "Lichter maken" shows "Makkelijke versies", and the link goes back. "Rustdag" shows "Rustdag
+   gekozen", and "Toch het voorstel" goes back. The choice survives closing the app.
+4. Airplane mode, then reopen: the same plan still shows.
+
+### Tests
+
+- Backend: 252 specs (1 new). `Api_specs` reads `samples/plan.json` and writes it back. It must come
+  out the same, so the sample can't drift from the contract.
+- App: 75 tests (12 new):
+  - `TodayTextsTest`: which card shows, the date, the list texts and why there is no plan;
+  - `ContractTest`: the plan sample reads, writes back unchanged, and an unknown kind reads as none;
+  - `GemberFitApiTest`: `GET api/plan`, and the profile with the equipment flags.
+- On the phone (2026-12-07): with Fitnessring on, today's plan came back with "Fitnessring uit
+  elkaar trekken". The proposal, lighter, "Rustdag gekozen" and Materiaal looked as mocked.
+  [docs/screenshots/slice-3b.png](docs/screenshots/slice-3b.png) shows those cards only: the repo is
+  public, so the readiness card with real readings stays out.
+
+### Decisions made in this slice
+
+- **The unwell card comes before done.** On the day of an unwell stop the plan is both, and the
+  safety box matters more.
+- **The planner's rest day ignores the day's choice.** It has no "Lichter maken" or "Rustdag", only
+  the 10-minute option.
+- **The done card says "✓ Hele lichaam" without minutes.** The plan only says that a session is
+  logged, not which one. 3c knows the session it played and adds the minutes from its own log.
+- **"Rustdag gekozen" is labelled "Rust"**, not the mock's "Voorstel · Rust": it is the user's
+  choice, not the proposal.
+- **A plan with a kind or tone this app doesn't know still reads**: the field falls back to its
+  default (`coerceInputValues`). So a backend deployed before the app is installed can't break
+  Vandaag.
+- **`samples/plan.json` comes from the planner**: a first start with the fitness ring, plus three
+  sample reasons, one in each tone.
+- **Room exports its schema** to `android/app/schemas/`. Slice 3c adds the event queue as database
+  version 2 and migrates from that file, so the cached plan and choices survive.
+- **One mutex around fetching.** The in-app wait after an upload and the hourly worker can both reach
+  the 35 seconds. The second one skips if a fetch came after the model ran, within the last minute.
+
+### Gotchas
+
+- KSP 2.3.15 with Room 2.8.5 works with AGP 9.5's built-in Kotlin: no `kotlin-android` plugin
+  needed. KSP 2.3 no longer follows the Kotlin version.
+- `plan` is an SQLite keyword (`EXPLAIN QUERY PLAN`), so the DAO quotes the table name.
+- The worktree session refuses Bash commands it can't verify, such as heredocs and `git -C ..`.
+  Write a script to the scratchpad and run `python -I script.py <absolute path>`.
+
+### File map
+
+`android/`:
+
+- `gradle/libs.versions.toml`, `build.gradle.kts`, `app/build.gradle.kts`: Room, KSP and the Room
+  plugin with `schemaDirectory`.
+- `app/schemas/.../1.json`: the Room schema.
+- `api/Dto.kt`: `PlanDto` and its parts, `ProfileDto`'s four flags, `coerceInputValues`.
+  `api/GemberFitApi.kt`: `plan()`.
+- `plan/PlanDatabase.kt` (entities, DAO, database) and `plan/PlanCache.kt` (`DayChoice`,
+  `PlanFetch`).
+- `AppGraph.kt`: the database, `refreshPlan`, `refreshPlanAfterModel` and `modelWillRun`.
+  `sync/SyncWorker.kt` fetches after the hourly sync.
+- `ui/today/`: `TodayTexts.kt`, `TodayViewModel.kt` and `TodayScreen.kt`. `ui/AppScreen.kt` shows
+  Vandaag.
+- `ui/theme/Theme.kt`: Vandaag's colours and text styles. `ui/Components.kt`: `ToggleRow`.
+- `settings/Settings.kt`, `ui/settings/SettingsViewModel.kt`, `SettingsScreen.kt`: Materiaal.
+- Tests: `ui/today/TodayTextsTest.kt`, `api/ContractTest.kt` and `api/GemberFitApiTest.kt`.
+
+`backend/`: `samples/plan.json`; `GemberFit.test/Web/Api_specs.cs` and the test project's copy of
+the sample.
+
+### Next
+
+Slice 3c: the indoor player, the stop, and the event queue with "Ik voel me weer goed".

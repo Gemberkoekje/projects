@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import nl.gemberkoekje.gemberfit.R
 
-/** The colours of the mockups (docs/design/mockups/ and mock/instellingen.html). */
+/** The colours of the mockups (docs/design/mockups/, mock/instellingen.html and mock/training.html). */
 object Gf {
     val Screen = Color(0xFF111315)
     val Card = Color(0xFF1C1F22)
@@ -28,6 +28,13 @@ object Gf {
     val Ginger = Color(0xFFF08A3C)
     val Ok = Color(0xFF4FC3B0)
     val Stop = Color(0xFFC9353A)
+
+    /** The empty part of the readiness ring. */
+    val Track = Color(0xFF2A2E32)
+
+    /** The card after an unwell stop, and its safety box (`.card.alert`, `.safety`). */
+    val AlertCard = Color(0xFF2A1517)
+    val Safety = Color(0xFF3A1416)
 }
 
 // Both fonts are variable: one file each, the weight picked by its axis.
@@ -58,6 +65,15 @@ object GfText {
     val Stepper = TextStyle(fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = Gf.Text)
     val Segment = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
     val Nav = TextStyle(fontFamily = Inter, fontSize = 12.sp)
+
+    // Vandaag (mock/training.html).
+    val Date = TextStyle(fontFamily = Inter, fontSize = 14.sp, color = Gf.Muted)
+    val Brand = TextStyle(fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = 15.sp, letterSpacing = 0.02.em, color = Gf.Ginger)
+    val Heading = TextStyle(fontFamily = SpaceGrotesk, fontWeight = FontWeight.Bold, fontSize = 26.sp, lineHeight = 28.6.sp, color = Gf.Text)
+    val Subheading = TextStyle(fontFamily = SpaceGrotesk, fontWeight = FontWeight.SemiBold, fontSize = 22.sp, color = Gf.Text)
+    val Paragraph = TextStyle(fontFamily = Inter, fontSize = 14.sp, lineHeight = 20.3.sp, color = Gf.FieldLabel)
+    val Reason = TextStyle(fontFamily = Inter, fontSize = 14.sp, lineHeight = 18.9.sp, color = Gf.Text)
+    val Line = TextStyle(fontFamily = Inter, fontSize = 14.sp, color = Gf.Text)
 }
 
 @Composable
