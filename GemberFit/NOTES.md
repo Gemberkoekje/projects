@@ -1558,8 +1558,21 @@ Tests (149, 23 new): `ui/figure/FigureTest.kt` (20), and three in `player/Sessio
 
 Elsewhere: `mock/figuren.html` (new, the preview) and `docs/screenshots/slice-3d2-figures.png`.
 
+### Checked on the phone (2026-12-07, after the merge)
+
+The steps above, on the S24 FE, with the session force-stopped in the first rest so nothing was
+logged. Cropped screens in `docs/screenshots/slice-3d2.png`.
+
+- Vandaag: every row has its ›. The bridge opens on the bed and the cool-down is teal; back returns.
+- The warm-up stage shows the marching figure with "Uitleg". The sheet opens over it while the clock
+  runs on (10:13 → 10:10). Back closes only the sheet, and the player keeps playing.
+- The push-up set shows the figure at the wall. The first rest shows the teal bar and "Hierna ·
+  Stoel", and its "Uitleg" opens the sit-to-stand sheet.
+- Three screenshots 0.4 s apart differ, so the figure moves on the phone.
+- The texts were still the `how` fallback: the 3d1 image (gembernodes#347) wasn't deployed yet.
+
 ### Next
 
-- Check it on the phone (the steps above). The phone wasn't connected while this was built, so the
-  screens are checked by the tests and the preview only.
+- After gembernodes#347 is deployed, the explanations show "Uitgangshouding", the steps and "Let
+  op" once today's plan is made again.
 - Then **3d3**: Oefeningen, with the library kept in Room version 3.
