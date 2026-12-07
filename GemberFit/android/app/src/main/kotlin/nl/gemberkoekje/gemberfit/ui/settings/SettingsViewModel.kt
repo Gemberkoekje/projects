@@ -182,14 +182,17 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setAge(age: Int) {
         settings.age = age
+        graph.profileChanged()
     }
 
     fun setMaxHrOverride(value: Int) {
         settings.maxHrOverride = value
+        graph.profileChanged()
     }
 
     fun setStrengthPerWeek(value: Int) {
         settings.strengthPerWeek = value
+        graph.profileChanged()
     }
 
     fun setCueMode(mode: CueMode) {

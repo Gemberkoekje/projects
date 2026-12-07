@@ -46,5 +46,7 @@ internal static class Fixtures
         Minutes = Enumerable.Repeat(stepsPerMinute, StepsHour.MinutesPerHour).ToArray(),
     };
 
-    public static IngestBatchHandler Handler(IHealthDataStore store) => new IngestBatchHandler(store, NullLogger<IngestBatchHandler>.Instance);
+    public static IngestBatchHandler Handler(IHealthDataStore store) => Handler(store, new CountingTrigger());
+
+    public static IngestBatchHandler Handler(IHealthDataStore store, IModelTrigger trigger) => new IngestBatchHandler(store, trigger, NullLogger<IngestBatchHandler>.Instance);
 }

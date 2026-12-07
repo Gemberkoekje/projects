@@ -107,9 +107,26 @@ data class IngestRequest(
 @Serializable
 data class IngestReceipt(val records: Int, val stepHours: Int, val deleted: Int)
 
-/** `GET /api/status`: per kind, how many the backend has and the latest moment. */
+/**
+ * `GET /api/status`: per kind, how many the backend has and the latest moment, and the maximum
+ * heart rate the model uses (PLAN.md D30; absent from a backend older than slice 2).
+ */
 @Serializable
-data class SyncStatus(val types: List<TypeStatus>)
+data class SyncStatus(val types: List<TypeStatus>, val maxHeartRate: MaxHeartRateDto = MaxHeartRateDto())
+
+/**
+ * The maximum heart rate the backend uses and where it comes from: `default` (no age yet),
+ * `estimated`, `entered` or `measured` (higher by the band than the others).
+ */
+@Serializable
+data class MaxHeartRateDto(val value: Int = 0, val source: String = "none") {
+    /** The band's measurement, or 0 when the maximum comes from somewhere else. */
+    val measured: Int get() = if (source == "measured") value else 0
+}
+
+/** The body and answer of `PUT /api/profile` (PLAN.md D30): what Instellingen knows about the user. */
+@Serializable
+data class ProfileDto(val age: Int, val maxHeartRateOverride: Int, val strengthPerWeek: Int)
 
 /** One kind in [SyncStatus]. With count 0, `latest` is a placeholder (0001-01-01) and means nothing. */
 @Serializable

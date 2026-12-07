@@ -3,8 +3,10 @@
 _To understand this, read [PLAN.md](PLAN.md) first (decisions and slices), then this file for where
 the last phase stopped. In the backend, start with `GemberFit.Api/Program.cs`,
 `GemberFit.application/Commands/IngestBatchHandler.cs` and
-`GemberFit.infrastructure/MartenDb/MartenSetup.cs`. In the app (`android/app/src/main/kotlin/...`),
-start with `sync/SyncEngine.kt`, `AppGraph.kt` and `ui/settings/SettingsScreen.kt`.
+`GemberFit.infrastructure/MartenDb/MartenSetup.cs`. For the model, start with
+`GemberFit.core/Model/DailyModel.cs` and `GemberFit.application/Commands/RecomputeMetricsHandler.cs`.
+In the app (`android/app/src/main/kotlin/...`), start with `sync/SyncEngine.kt`, `AppGraph.kt` and
+`ui/settings/SettingsScreen.kt`.
 [DEPLOY.md](DEPLOY.md) covers the cluster._
 
 ## Slice 1a: backend ingest (2026-12-06)
@@ -356,3 +358,197 @@ On the Galaxy S24 FE (SM-S721B, Android 17):
 
 - **Slice 2:** the model, as planned in PLAN.md (D23–D32 and "2. Model"). Enter your age in
   Instellingen first: the maximum heart rate comes from it.
+
+## Slice 2: the model (2026-12-07)
+
+The backend turns the stored health data into one row per local day (PLAN.md D23–D32). Each row
+holds load, buffer, fatigue, form, readiness, coverage, steps, step-lock minutes, sleep, resting
+heart rate and the maximum heart rate used. The app sends its profile and shows the maximum heart
+rate the backend uses. There is still no screen for the days (D32).
+
+- **`PUT /api/profile`** takes `{"age":40,"maxHeartRateOverride":0,"strengthPerWeek":2}` and answers
+  with the stored profile. 0 means "not filled in". Out of range is a 400: age 10–100, maximum
+  120–230, strength 0–7. A changed profile asks for a run.
+- **`GET /api/metrics?from=2026-12-01&to=2026-12-07`** gives `{"days":[…]}`, one row per local day.
+  Either end may be left out. Today's row has `"complete": false`.
+- **`POST /api/metrics/recompute`** runs the model over all history now. It answers with the number
+  of days, the first and last day, a fingerprint (SHA-256 over every row), the model version and the
+  maximum heart rate.
+- **`GET /api/status`** gains `"maxHeartRate":{"value":180,"source":"estimated"}`. The source is
+  `default`, `estimated`, `entered` or `measured`.
+- **When it runs:** 30 seconds after the last ingest that stored anything or a changed profile, and
+  every night at 00:01 local time. A failed run is logged as an error; the API carries on.
+- **Settings:** every number of the model is a `Model:*` key in `appsettings.json`, with the same
+  defaults in `ModelSettings`. Nothing there is secret. An unknown `Model:TimeZone` stops the API at
+  startup.
+- **JSON names:** `loadSource` is `heartRate`, `heartRateAndSteps`, `steps` or `estimate`. These
+  are D28's `hr`, `hr+steps`, `steps` and `estimate`.
+
+### Running it locally
+
+Start PostgreSQL and the API and send the sample, as in slice 1a. Then, in a second PowerShell
+window, from `GemberFit/backend`:
+
+```powershell
+curl.exe -X POST http://localhost:8089/api/metrics/recompute -H "Authorization: Bearer dev-token-only-for-local-runs-0123456789"
+```
+
+```powershell
+curl.exe "http://localhost:8089/api/metrics?from=2026-12-01" -H "Authorization: Bearer dev-token-only-for-local-runs-0123456789"
+```
+
+A profile, sent with `Invoke-RestMethod` because PowerShell 5.1 mangles quotes passed to
+`curl.exe`:
+
+```powershell
+Invoke-RestMethod -Method Put http://localhost:8089/api/profile -Headers @{ Authorization = "Bearer dev-token-only-for-local-runs-0123456789" } -ContentType "application/json" -Body '{"age":40,"maxHeartRateOverride":0,"strengthPerWeek":2}'
+```
+
+```powershell
+curl.exe http://localhost:8089/api/status -H "Authorization: Bearer dev-token-only-for-local-runs-0123456789"
+```
+
+The days as a table:
+
+```powershell
+(Invoke-RestMethod "http://localhost:8089/api/metrics?from=2026-12-01" -Headers @{ Authorization = "Bearer dev-token-only-for-local-runs-0123456789" }).days | Format-Table date, load, loadSource, buffer, fatigue, readiness, coverageHours, steps, stepLockMinutes, sleepMinutes, restingHeartRate
+```
+
+### On the cluster, after deploy
+
+No new 1Password fields or secrets. The model settings come from `appsettings.json` inside the
+image. Marten creates the two new tables, `mt_doc_daily_metrics` and `mt_doc_profile`, on first
+use.
+
+1. Merge the PR, then bump the image tag in gembernodes (DEPLOY.md, "Every deploy").
+2. Build and install the new app as in slice 1c ("Building and installing"), and open it. It sends
+   the profile while it is open. Enter your age in Instellingen if it is empty.
+3. Within a minute, the pod log shows a run:
+
+   ```powershell
+   kubectl -n gemberfit logs deploy/gemberfit | Select-String "Recomputed|Profile changed"
+   ```
+
+4. Check by hand, with the `Auth__DeviceToken` field of the `gemberfit-secrets` item in 1Password
+   in place of `<Auth__DeviceToken>`:
+
+   ```powershell
+   curl.exe -s -X POST https://gemberfit.lan.gemberkoekje.nl/api/metrics/recompute -H "Authorization: Bearer <Auth__DeviceToken>"
+   ```
+
+   ```powershell
+   curl.exe -s "https://gemberfit.lan.gemberkoekje.nl/api/metrics?from=2026-12-01" -H "Authorization: Bearer <Auth__DeviceToken>"
+   ```
+
+   A second recompute gives the same fingerprint, unless new data arrived in between.
+
+### Checked on a copy of the real data (2026-12-07)
+
+The cluster database, restored into a local `postgres:17` and run with this build:
+
+- **54 days**, 2026-10-15 to 2026-12-07. 47 are `steps` (before the band's all-day heart rate), 5
+  are `heartRate`, 2 are `heartRateAndSteps` (1 December with 4.65 hours of coverage, and today).
+- **Recomputing is stable.** Four runs gave the same fingerprint
+  (`fcd513b984b3f95b72349eedc9717485902e956ac3788bd1dfa94de4e72c15fa`). The stored rows were
+  identical too (same md5 over all `mt_doc_daily_metrics` data).
+- **Saturday 5 December counts both walks in full:** 0 step-lock minutes, load 18.07 from heart
+  rate, 15.2 hours of coverage, 5,878 steps, readiness 80. No day in the history has a step-lock.
+- **Resting heart rate per night:** 62.5, 64, 56.3 and 57.3 for 2–5 December, and 56.9 on 7
+  December. No night ends on 6 December. The baseline on 7 December is 59.9.
+- **Maximum heart rate:** 185 (`default`), because the profile on the cluster has no age yet. Nothing
+  measured is higher.
+- **Loads are lower than D25's table** (18 instead of 23 on 5 December). The table used the band's
+  resting 59; the model uses the night baseline, 62.5 on 5 December, so fewer minutes clear r ≥ 0.3.
+  Quiet days (3 and 4 December) come out at 0.
+- **Readiness sits at 100 through the steps-only weeks.** The loads there are under 1, so the buffer
+  stays well above fatigue. It drops to 75–80 after the walks of 5 and 6 December.
+- The runtime image `mcr.microsoft.com/dotnet/aspnet:10.0` has `/usr/share/zoneinfo/Europe/Amsterdam`.
+
+### Tests
+
+136 backend specs (Postgres included) and 63 app tests, all green; the app's lint finds nothing.
+The "done when" checks are specs too:
+`Model/DailyModel_specs.the_sample_day_with_a_lock_shows_step_lock_minutes`,
+`the_real_saturday_counts_both_walks_in_full` (5 December rebuilt from the samples D27 describes),
+`Commands/RecomputeMetrics_specs` and `Web/Api_specs` (recompute twice over HTTP).
+
+### Decisions made in this slice
+
+Beyond D23–D32:
+
+- **The spike filter's median includes the minute itself.** Without it, the median of a sparse
+  window is its neighbours alone: a lone reading 35 bpm above a walk's start is then dropped, which
+  threw away real samples on 5 December.
+- **The resting baseline is the median of the nights before the day** (the 14 days before it), not
+  including the day's own night. Then the latest earlier night, then the first night, then 60. A day
+  is not compared with itself.
+- **No sleep penalty without a sleep session.** A missing night (band off) is not a short night.
+- **No age:** the maximum heart rate is 185 with source `default`, so the model runs before
+  Instellingen is filled in.
+- **The steps factor falls back to 0.003 TRIMP per step** (`Model:DefaultStepsFactor`) while there
+  is no fully covered waking hour.
+- **One maximum heart rate for all days.** A higher measured maximum raises it for the whole
+  history, which keeps the run a pure function of the data (D31).
+- **The status's maximum heart rate** combines the stored profile with the measured value of the
+  last run, so it is right before the first run too.
+- **`RecomputeMetrics` carries a reason** ("on request", "after new data", "after midnight") that
+  the log line names.
+- **The app sends the profile** 2 seconds after the last change, while the app is open and at the
+  start of every sync, but only when it differs from the last one the backend accepted. A failed
+  send is retried that way.
+
+### Gotchas
+
+- **C# 14 binds `array.Contains` to a span overload**, which Marten's LINQ can't translate. Use
+  Marten's `IsOneOf` in queries.
+- **Sonar S4457:** an `async` method with argument checks fails the build. Check in a plain method
+  and `await` in a private one, or leave the check out where binding guarantees the value.
+- **Sonar S2094:** an empty record fails the build; `RecomputeMetrics` got its `Reason`.
+- **CA2213:** the hosted service may not hold an undisposed `IDisposable`. `ModelTrigger` uses a
+  `Channel`, so it has nothing to dispose.
+- **`Clock.SetTimeForCurrentContext` must wrap the `await`**, as in `RecomputeMetrics_specs`.
+  Returning the task out of the `using` block resets the clock before the handler reads it.
+- **Python's `write_text` writes CRLF on Windows.** Check `git ls-files --eol` after scripted edits.
+- **Readiness per row uses the night that ends on that day.** Slice 3 decides which day the planner
+  reads (D29 says yesterday).
+- Log lines show dates in the server's culture (`12/07/2026` in the container).
+
+### File map
+
+`backend/`:
+
+- `GemberFit.core/Model/`: the model as pure functions.
+  - `DailyModel` (the day loop; `Version`), `DayMeter` (coverage, load and the steps factor per
+    day), `Readiness`, `MetricsFingerprint`.
+  - `HeartRateSeries` (per minute, spikes, gaps), `StepCounts`, `StepLock`, `SleepDays`,
+    `RestingHeartRates`, `Trimp`, `MaxHeartRate` (+ `MaxHeartRateSource`), `Minutes`, `Stats`.
+  - `ModelSettings` (every `Model:` key), `Profile`, `HealthHistory`, `DailyMetrics` (the row),
+    `LoadSource`.
+- `GemberFit.application/`:
+  - `Commands/RecomputeMetrics` and `SaveProfile` with their handlers; `IngestBatchHandler` now
+    asks for a run.
+  - `Queries/GetMetrics`; `GetSyncStatusHandler` adds the maximum heart rate.
+  - `Ports/IDailyMetricsStore`, `IProfileStore`, `IModelTrigger`; `IHealthDataStore.HistoryAsync`.
+  - `ReadModels/MetricsPage`, `RecomputeReceipt`.
+- `GemberFit.infrastructure/`: `Adapters/MartenDailyMetricsStore` (replaces all rows in one
+  session), `MartenProfileStore`, `MartenDb/ProfileDocument`; `MartenHealthDataStore.HistoryAsync`.
+- `GemberFit.Api/`:
+  - `Model/`: `ModelConfiguration` (reads `Model:*`), `ModelSchedule`, `ModelTrigger`, `ModelRunner`
+    (the hosted service).
+  - `Endpoints/`: `ProfileEndpoint`, `MetricsEndpoint`, `RecomputeEndpoint`.
+- `GemberFit.test/`: `Model/` (one spec class per part), `Commands/`, `Queries/ModelQueries_specs`,
+  `Postgres/MartenModelStores_specs`, more `Web/Api_specs`; `TestHelpers/ModelFixtures` builds the
+  sample days.
+
+`android/app/src/main/kotlin/nl/gemberkoekje/gemberfit/`:
+
+- `api/Dto` (`MaxHeartRateDto`, `ProfileDto`), `api/GemberFitApi.putProfile`.
+- `AppGraph` (`pushProfile`, `profileChanged`), `settings/Settings` (`profile`, `sentProfile`).
+- `profile/MaxHeartRate.shown` and `ui/settings/SettingsScreen` (the text under the maximum heart
+  rate).
+
+### Next
+
+- Review this PR. After the merge: the image bump in gembernodes, then the cluster steps above.
+- **Slice 3:** the plan and the indoor player. First settle "To settle in slice 3" in PLAN.md, then
+  the mocks (D12).

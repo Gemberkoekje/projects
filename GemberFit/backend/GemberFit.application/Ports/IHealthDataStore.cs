@@ -16,4 +16,9 @@ public interface IHealthDataStore
     /// <param name="cancellationToken">Cancels the query.</param>
     /// <returns>One line per <see cref="RecordType"/> except <see cref="RecordType.None"/>.</returns>
     Task<IReadOnlyList<RecordTypeStatus>> StatusAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Everything the model reads: all heart rate, sleep and steps, without deleted records.</summary>
+    /// <param name="cancellationToken">Cancels the query.</param>
+    /// <returns>The history.</returns>
+    Task<HealthHistory> HistoryAsync(CancellationToken cancellationToken = default);
 }

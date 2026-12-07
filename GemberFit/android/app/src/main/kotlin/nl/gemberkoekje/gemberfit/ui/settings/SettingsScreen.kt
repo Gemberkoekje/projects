@@ -188,22 +188,33 @@ private fun AboutYouCard(ui: SettingsUi, vm: SettingsViewModel) {
     }
     val numeric = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done)
     val numberStyle = GfText.Number.copy(textAlign = TextAlign.Center)
+    val measured = ui.status?.maxHeartRate?.measured ?: 0
     Card("Over jou") {
         SettingRow("Leeftijd") {
             Input(age, modifier = Modifier.width(72.dp), textStyle = numberStyle, keyboardOptions = numeric, inputTransformation = ThreeDigits)
         }
         if (max.text.isNotEmpty()) {
+            val shown = MaxHeartRate.shown(ui.age, ui.maxHrOverride, measured)
             SettingRow("Maximale hartslag") {
                 Input(max, modifier = Modifier.width(72.dp), textStyle = numberStyle, keyboardOptions = numeric, inputTransformation = ThreeDigits)
             }
-            NoteWithLink("Zelf ingevuld.", "Uit leeftijd berekenen") { max.clearText() }
-        } else {
-            val estimate = MaxHeartRate.of(ui.age, 0)
-            SettingRow("Maximale hartslag") {
-                Text(if (estimate > 0) estimate.toString() else "–", style = GfText.Number)
+            val note = when (shown.source) {
+                MaxHeartRate.Source.EnteredButMeasured -> "Zelf ingevuld, maar je bandje mat al ${shown.value}. Die telt."
+                else -> "Zelf ingevuld."
             }
-            NoteWithLink(if (estimate > 0) "Berekend uit je leeftijd." else "Vul je leeftijd in.", "Zelf invullen") {
-                max.setTextAndPlaceCursorAtEnd((if (estimate > 0) estimate else DEFAULT_MAX_HR).toString())
+            NoteWithLink(note, "Uit leeftijd berekenen") { max.clearText() }
+        } else {
+            val shown = MaxHeartRate.shown(ui.age, 0, measured)
+            SettingRow("Maximale hartslag") {
+                Text(if (shown.value > 0) shown.value.toString() else "–", style = GfText.Number)
+            }
+            val note = when (shown.source) {
+                MaxHeartRate.Source.Measured -> "Gemeten door je bandje."
+                MaxHeartRate.Source.AgeMissing -> "Vul je leeftijd in."
+                else -> "Berekend uit je leeftijd. Gaat vanzelf omhoog als je bandje een hogere hartslag meet."
+            }
+            NoteWithLink(note, "Zelf invullen") {
+                max.setTextAndPlaceCursorAtEnd((if (shown.value > 0) shown.value else DEFAULT_MAX_HR).toString())
             }
         }
     }

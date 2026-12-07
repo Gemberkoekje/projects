@@ -19,7 +19,7 @@ says `docs/...` where this copy has `docs/design/...`).
 | 1a | Backend: ingest on Marten, device token, `/healthz`, image workflow | done (projects#313) |
 | 1b | gembernodes: database, 1Password item, Caddy name, deployment | done (gembernodes#342) |
 | 1c | Android app: Instellingen, Health Connect access, backfill, hourly sync | done (projects#314) |
-| 2 | Model: cleaning, step-lock, load, coverage, buffer, fatigue, readiness | planned |
+| 2 | Model: cleaning, step-lock, load, coverage, buffer, fatigue, readiness | built, in review |
 | 3 | Plan and indoor player | planned |
 | 4 | Outdoor player | planned |
 | 5 | Feedback and progression | planned |

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using System.Globalization;
 using System.IO;
 using System.Net;
 using System.Net.Http;
@@ -127,6 +128,115 @@ public sealed class Api_specs
         });
     }
 
+    [Test]
+    public async Task the_model_endpoints_need_the_device_token()
+    {
+        using var api = new ApiFactory();
+        using var client = api.CreateClient();
+
+        using var profile = await PutProfileAsync(client, """{ "age": 40 }""");
+        using var metrics = await client.GetAsync(new Uri("/api/metrics", UriKind.Relative));
+        using var recompute = await client.PostAsync(new Uri("/api/metrics/recompute", UriKind.Relative), content: null);
+
+        profile.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        metrics.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        recompute.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Test]
+    public async Task the_profile_sets_the_maximum_heart_rate_in_the_status()
+    {
+        using var api = new ApiFactory();
+        using var client = Authorized(api);
+
+        using var saved = await PutProfileAsync(client, """{ "age": 40, "maxHeartRateOverride": 0, "strengthPerWeek": 2 }""");
+        using var response = await client.GetAsync(new Uri("/api/status", UriKind.Relative));
+
+        saved.StatusCode.Should().Be(HttpStatusCode.OK);
+        api.Profiles.Profile.Should().Be(new Profile { Age = 40, StrengthPerWeek = 2 });
+        using var status = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var max = status.RootElement.GetProperty("maxHeartRate");
+        max.GetProperty("value").GetInt32().Should().Be(180);
+        max.GetProperty("source").GetString().Should().Be("estimated");
+    }
+
+    [Test]
+    public async Task a_profile_out_of_range_gets_a_400()
+    {
+        using var api = new ApiFactory();
+        using var client = Authorized(api);
+
+        using var response = await PutProfileAsync(client, """{ "age": 4 }""");
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await response.Content.ReadAsStringAsync()).Should().Contain("age");
+        api.Profiles.Saves.Should().Be(0);
+    }
+
+    [Test]
+    public async Task recomputing_twice_answers_with_the_same_fingerprint()
+    {
+        using var api = new ApiFactory();
+        using var client = Authorized(api);
+        using var upload = await PostAsync(client, EveryKind);
+
+        using var first = JsonDocument.Parse(await RecomputeAsync(client));
+        using var second = JsonDocument.Parse(await RecomputeAsync(client));
+
+        first.RootElement.GetProperty("days").GetInt32().Should().BePositive();
+        first.RootElement.GetProperty("from").GetString().Should().Be("2026-12-05");
+        second.RootElement.GetProperty("fingerprint").GetString().Should().Be(first.RootElement.GetProperty("fingerprint").GetString());
+        second.RootElement.GetProperty("modelVersion").GetInt32().Should().Be(DailyModel.Version);
+    }
+
+    [Test]
+    public async Task the_metrics_come_back_per_day()
+    {
+        using var api = new ApiFactory();
+        using var client = Authorized(api);
+        using var upload = await PostAsync(client, EveryKind);
+        await RecomputeAsync(client);
+
+        using var response = await client.GetAsync(new Uri("/api/metrics?from=2026-12-05&to=2026-12-05", UriKind.Relative));
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        using var page = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        using var days = page.RootElement.GetProperty("days").EnumerateArray();
+        var day = days.Single();
+        day.GetProperty("date").GetString().Should().Be("2026-12-05");
+        day.GetProperty("loadSource").GetString().Should().Be("heartRateAndSteps");
+        day.GetProperty("modelVersion").GetInt32().Should().Be(DailyModel.Version);
+    }
+
+    [TestCase("from=5-12-2026")]
+    [TestCase("from=2026-12-06&to=2026-12-05")]
+    public async Task a_range_that_cannot_be_read_gets_a_400(string query)
+    {
+        using var api = new ApiFactory();
+        using var client = Authorized(api);
+
+        using var response = await client.GetAsync(new Uri("/api/metrics?" + query, UriKind.Relative));
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Test]
+    public async Task new_data_runs_the_model_on_its_own()
+    {
+        using var api = new ApiFactory(recomputeDelaySeconds: 0.2);
+        using var client = Authorized(api);
+
+        using var upload = await PostAsync(client, EveryKind);
+
+        for (var wait = 0; wait < 100 && api.Metrics.Replacements == 0; wait++)
+        {
+            await Task.Delay(100);
+        }
+
+        api.Metrics.Replacements.Should().Be(1);
+        api.Metrics.Rows.Should().NotBeEmpty();
+    }
+
     private static HttpClient Authorized(ApiFactory api)
     {
         var client = api.CreateClient();
@@ -140,22 +250,44 @@ public sealed class Api_specs
         return await client.PostAsync(new Uri("/api/ingest", UriKind.Relative), content);
     }
 
+    private static async Task<HttpResponseMessage> PutProfileAsync(HttpClient client, string json)
+    {
+        using var content = new StringContent(json, Encoding.UTF8, "application/json");
+        return await client.PutAsync(new Uri("/api/profile", UriKind.Relative), content);
+    }
+
+    private static async Task<string> RecomputeAsync(HttpClient client)
+    {
+        using var response = await client.PostAsync(new Uri("/api/metrics/recompute", UriKind.Relative), content: null);
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        return await response.Content.ReadAsStringAsync();
+    }
+
     /// <summary>
     /// The real API, with the device token of <see cref="Fixtures.Token"/> and the store in memory.
     /// Any public type of the API assembly can name its entry point; <see cref="DeviceToken"/> does.
     /// </summary>
-    private sealed class ApiFactory : WebApplicationFactory<DeviceToken>
+    private sealed class ApiFactory(double recomputeDelaySeconds = 30) : WebApplicationFactory<DeviceToken>
     {
         public InMemoryHealthDataStore Store { get; } = new InMemoryHealthDataStore();
+
+        public InMemoryProfileStore Profiles { get; } = new InMemoryProfileStore();
+
+        public InMemoryDailyMetricsStore Metrics { get; } = new InMemoryDailyMetricsStore();
 
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
             builder.UseSetting("ConnectionStrings:Postgres", "Host=localhost;Database=never-opened");
             builder.UseSetting("Auth:DeviceToken", Fixtures.Token);
+            builder.UseSetting("Model:RecomputeDelaySeconds", recomputeDelaySeconds.ToString(CultureInfo.InvariantCulture));
             builder.ConfigureServices(services =>
             {
                 services.RemoveAll<IHealthDataStore>();
                 services.AddScoped<IHealthDataStore>(_ => Store);
+                services.RemoveAll<IProfileStore>();
+                services.AddScoped<IProfileStore>(_ => Profiles);
+                services.RemoveAll<IDailyMetricsStore>();
+                services.AddScoped<IDailyMetricsStore>(_ => Metrics);
             });
         }
     }

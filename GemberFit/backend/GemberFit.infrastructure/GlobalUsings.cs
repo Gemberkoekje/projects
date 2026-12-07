@@ -1,6 +1,7 @@
 global using GemberFit.application.Ports;
 global using GemberFit.application.ReadModels;
 global using GemberFit.core.Health;
+global using GemberFit.core.Model;
 global using Qowaiv;
 global using Qowaiv.Validation.Abstractions;
 global using System;
