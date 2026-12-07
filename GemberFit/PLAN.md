@@ -18,7 +18,7 @@ says `docs/...` where this copy has `docs/design/...`).
 | 0 | This plan, the design package, the Instellingen mock | done (projects#312) |
 | 1a | Backend: ingest on Marten, device token, `/healthz`, image workflow | done (projects#313) |
 | 1b | gembernodes: database, 1Password item, Caddy name, deployment | done (gembernodes#342) |
-| 1c | Android app: Instellingen, Health Connect access, backfill, hourly sync | in review (projects#314) |
+| 1c | Android app: Instellingen, Health Connect access, backfill, hourly sync | done (projects#314) |
 | 2 | Model: cleaning, step-lock, load, coverage, buffer, fatigue, readiness | planned |
 | 3 | Plan and indoor player | planned |
 | 4 | Outdoor player | planned |
@@ -26,7 +26,7 @@ says `docs/...` where this copy has `docs/design/...`).
 | 6 | Voortgang and the daily message | planned |
 
 Each slice is one PR (1b in gembernodes). Work stops after each one for review. Slices 1a–1c
-together are the brief's milestone 1; its "Done when" is checked after 1c. Slices 2–6 are the brief's
+together are the brief's milestone 1; its "Done when" was met on 2026-12-07 (NOTES.md). Slices 2–6 are the brief's
 milestones 2–6.
 
 ## Decisions
@@ -254,8 +254,7 @@ with the points below.
       overlaps Gadgetbridge's samples, so slice 2 must count each minute once across records and
       apps.
 
-  Milestone 1's "a week of real heart rate" can only be met for workouts while Mi Fitness is the
-  source.
+  Milestone 1 was checked on 2026-12-07 with Gadgetbridge as the source (NOTES.md).
 
 - **Skipped weeks.** The brief's rules disagree. During a week off, fatigue falls faster than the
   buffer, so readiness rises to "may progress, 1.15×". The session baseline, the median of the last 6

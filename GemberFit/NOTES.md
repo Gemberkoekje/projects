@@ -241,9 +241,18 @@ curl.exe -s https://gemberfit.lan.gemberkoekje.nl/api/status -H "Authorization: 
 
 - **A week of data:** `heartRate`, `steps` and `sleep` have counts, and the card shows "Gegevens
   vanaf" a week or more back.
-- **No duplicates after retries:** note the counts, then make syncs fail and retry (airplane mode
-  during "Nu synchroniseren", or a full re-upload with `adb shell pm clear nl.gemberkoekje.gemberfit`
-  and connecting again). The counts stay the same.
+- **No duplicates after retries:** make the app send everything again and compare the backend
+  before and after. How it was done on 2026-12-07:
+  - Fingerprint the backend: one line per document, its id and
+    `md5((data - 'ReceivedOn')::text)` for `mt_doc_healthrecord` (with `mt_deleted`), and
+    `md5((data->'Minutes')::text)` for `mt_doc_stepshour`, through
+    `kubectl exec -i -n postgresql postgres-1 -c postgres -- psql -U postgres -d gemberfit`.
+  - Clear the sync position without touching the connection: `adb shell am force-stop
+    nl.gemberkoekje.gemberfit`, then run a small script with `adb shell run-as
+    nl.gemberkoekje.gemberfit sh <script>` that deletes the keys `Settings.resetSync()` removes from
+    `shared_prefs/gemberfit.xml` (a `sed -i '/name="<key>"/d'` per key). Then open the app.
+  - For a failed sync: `adb shell svc wifi disable` and `svc data disable` before opening the app,
+    `enable` afterwards. Fingerprint again: only the hour in progress may differ.
 - **A deletion arrives:** delete one entry in Health Connect (Data and access › a kind › an entry ›
   delete), tap "Nu synchroniseren": that kind's count drops by one.
 
@@ -277,6 +286,10 @@ settled.
   `adb shell run-as nl.gemberkoekje.gemberfit cat shared_prefs/gemberfit.xml` (the device token is in
   `gemberfit-vault.xml`, encrypted). Take screenshots with `adb shell screencap -p /sdcard/x.png`
   and `adb pull`: PowerShell's `>` breaks binary output.
+- **Pinging the server from the phone fails even when the API answers**, so `ping` is no test of
+  reachability; the app's own sync is.
+- **Pass anything with quotes or `|` to `adb shell` as a script file**, pushed to `/data/local/tmp`.
+  PowerShell 5.1 mangles such arguments.
 
 ### Checked on the phone (2026-12-06)
 
@@ -288,7 +301,26 @@ On the Galaxy S24 FE (SM-S721B, Android 17):
   record with 174 samples, a second after "Nu synchroniseren".
 - **Mi Fitness writes heart rate only for workouts, and no resting heart rate or HRV.** This is in
   PLAN.md under open questions and "No all-day heart rate".
-- The deletion and retry checks are still to do.
+
+### Checked on the phone (2026-12-07): milestone 1 done
+
+- **Gadgetbridge replaced Mi Fitness** on the band (PLAN.md, "No all-day heart rate"). Its
+  all-day heart rate arrived back to 2026-12-01, and the first night's sleep came with stages.
+- **A week of data:** the user accepted the five days from 2026-12-01 as the week. Heart rate,
+  steps and sleep all arrived; one night is missing because the band was off.
+- **A deletion arrives:** Mi Fitness's workout heart rate (174 samples), deleted in Health Connect,
+  was soft-deleted in the backend at the next sync.
+- **No duplicates after retries:** three full resends of the backfill, done as described above:
+  - a plain resend (16 seconds, back to mid-August, then 8 empty weeks);
+  - a resend with Wi-Fi and mobile data cut after the second week;
+  - a resend with the network off from the start.
+
+  Before and after, the backend held the same 26 records and 371 step hours, with identical
+  content. The deleted record stayed deleted. Only the step hour in progress changed. With the
+  network off, the app showed "unreachable" within 3 seconds and kept its place. Reopened online,
+  it finished in 10 seconds.
+- **A cut in the middle of a request doesn't fail fast.** The upload waits up to the 60-second read
+  timeout. A 25-second Wi-Fi gap didn't fail at all: the open connection carried on afterwards.
 
 ### File map
 
@@ -312,5 +344,6 @@ On the Galaxy S24 FE (SM-S721B, Android 17):
 
 ### Next
 
-- The phone check above, then review.
-- **Slice 2:** the model, starting with the three points under "To settle in slice 2" in PLAN.md.
+- Review and merge projects#314.
+- **Slice 2:** the model. Plan first: record Gadgetbridge as the heart-rate source, then settle the
+  points under "To settle in slice 2" in PLAN.md.
