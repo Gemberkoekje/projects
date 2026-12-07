@@ -22,7 +22,11 @@ import kotlin.math.roundToLong
 
 /** Something for the ear (D42): spoken text, or a beep. The cue mode in Instellingen picks which play. */
 sealed interface Cue {
-    data class Say(val text: String) : Cue
+    /**
+     * [flush]: a new step, so what is still being said or waiting is cut off. [hold]: not 0 for a
+     * warm-up or cool-down being explained; its clock waits for [SessionPlayer.spoken] with this number.
+     */
+    data class Say(val text: String, val flush: Boolean = false, val hold: Int = 0) : Cue
     data object Beep : Cue
     data object LongBeep : Cue
 }
@@ -81,6 +85,14 @@ class SessionPlayer(
     private var activeMs = 0L
     private val played = mutableListOf<PlayedSet>()
 
+    /** The exercises whose "how" the voice has read out this session. */
+    private val explained = mutableSetOf<String>()
+
+    /** The explanation the step's clock waits for, 0 for none; [holds] numbers them. */
+    private var hold = 0
+    private var holds = 0
+    private var heldMs = 0L
+
     var stopReason: StopReason = StopReason.None
         private set
     private var stopAtSecond = 0
@@ -98,10 +110,18 @@ class SessionPlayer(
     /** The first step's cues; call once, after making the player. */
     fun begin(): List<Cue> = if (steps.isEmpty()) finish(SessionOutcome.Completed) else enter()
 
-    /** [ms] of time passed on screen. The clock stands still while paused or on the stop screen. */
+    /**
+     * [ms] of time passed on screen. The clock stands still while paused, on the stop screen, and
+     * while a warm-up or cool-down is explained (at most [MAX_HOLD_MS], should the voice never say so).
+     */
     fun tick(ms: Long): List<Cue> {
         if (phase != Phase.Playing || ms <= 0) return emptyList()
         activeMs += ms
+        if (hold != 0) {
+            heldMs += ms
+            if (heldMs >= MAX_HOLD_MS) hold = 0
+            return emptyList()
+        }
         if (!counting()) return emptyList()
         val before = remainingMs
         remainingMs -= ms
@@ -134,7 +154,8 @@ class SessionPlayer(
     fun startTimed(): List<Cue> {
         if (phase != Phase.Playing || step.kind != PlanStepKind.Set || shown().metric != Metric.Seconds || timedStarted) return emptyList()
         timedStarted = true
-        return listOf(Cue.Say("Start."))
+        // Tapping Start during the explanation means ready: it is cut off.
+        return listOf(Cue.Say("Start.", flush = true))
     }
 
     fun minus() {
@@ -153,7 +174,12 @@ class SessionPlayer(
         timedStarted = false
         count = exercise.target
         remainingMs = exercise.target * MS
-        return listOf(Cue.Say(announce(exercise)))
+        return listOf(Cue.Say(announce(exercise), flush = true))
+    }
+
+    /** The voice finished the words with [hold], or won't say them: the step's clock starts. */
+    fun spoken(hold: Int) {
+        if (hold != 0 && hold == this.hold) this.hold = 0
     }
 
     fun pause() {
@@ -286,18 +312,20 @@ class SessionPlayer(
     private fun enter(): List<Cue> {
         easier = false
         timedStarted = false
+        hold = 0
+        heldMs = 0
         val current = step
         if (current.kind == PlanStepKind.Set) {
             val exercise = shown()
             count = exercise.target
             remainingMs = exercise.target * MS
-            return listOf(Cue.Say(announce(exercise)))
+            return listOf(Cue.Say(announce(exercise), flush = true))
         }
         remainingMs = current.seconds * MS
         return when (current.kind) {
-            PlanStepKind.WarmUp -> listOf(Cue.Say("Opwarmen. ${session.warmUp.name}."))
-            PlanStepKind.CoolDown -> listOf(Cue.Say("Afkoelen. ${session.coolDown.name}."))
-            PlanStepKind.Rest -> listOf(Cue.Say("Even uitblazen. Hierna: ${nextName().replace(" · ", ", ")}."))
+            PlanStepKind.WarmUp -> listOf(clockStep("Opwarmen.", session.warmUp))
+            PlanStepKind.CoolDown -> listOf(clockStep("Afkoelen.", session.coolDown))
+            PlanStepKind.Rest -> listOf(Cue.Say("Even uitblazen. Hierna: ${nextName().replace(" · ", ", ")}.", flush = true))
             else -> advance()
         }
     }
@@ -324,7 +352,7 @@ class SessionPlayer(
             },
             stop = if (how == SessionOutcome.Stopped) SessionStopDto(stopReason, stopAtSecond, stopExerciseId) else SessionStopDto(),
         )
-        return listOf(Cue.Say(if (how == SessionOutcome.Completed) "Klaar. Goed gedaan." else "Klaar."))
+        return listOf(Cue.Say(if (how == SessionOutcome.Completed) "Klaar. Goed gedaan." else "Klaar.", flush = true))
     }
 
     private fun record(done: Int) {
@@ -355,10 +383,28 @@ class SessionPlayer(
         return if (set.easier) item.easier else item.exercise
     }
 
-    private fun announce(exercise: PlanExerciseDto): String = if (exercise.metric == Metric.Seconds) {
-        "${exercise.name}. ${exercise.target} seconden${if (exercise.perSide) " per kant" else ""}. Tik op start."
-    } else {
-        "${exercise.name}. ${exercise.target} herhalingen${if (exercise.perSide) " per kant" else ""}."
+    /** The name and the target, how it's done the first time, and for a set on time the cue to tap Start. */
+    private fun announce(exercise: PlanExerciseDto): String {
+        val side = if (exercise.perSide) " per kant" else ""
+        val timed = exercise.metric == Metric.Seconds
+        return sentences(
+            "${exercise.name}.",
+            if (timed) "${exercise.target} seconden$side." else "${exercise.target} herhalingen$side.",
+            explain(exercise),
+            if (timed) "Tik op start." else "",
+        )
+    }
+
+    /** How an exercise is done, read out the first time it comes up in the session, so the screen can stay out of sight. */
+    private fun explain(exercise: PlanExerciseDto): String = if (exercise.how.isNotBlank() && explained.add(exercise.id)) exercise.how.trim() else ""
+
+    private fun sentences(vararg parts: String): String = parts.filter { it.isNotEmpty() }.joinToString(" ")
+
+    /** A warm-up's or cool-down's words. With an explanation its clock waits until they are spoken. */
+    private fun clockStep(what: String, exercise: PlanExerciseDto): Cue {
+        val how = explain(exercise)
+        if (how.isNotEmpty()) hold = ++holds
+        return Cue.Say(sentences(what, "${exercise.name}.", how), flush = true, hold = hold)
     }
 
     /** The item of the set on screen, or during a rest the set before it; -1 for neither. */
@@ -461,6 +507,9 @@ class SessionPlayer(
         private const val STOP_COOL_DOWN_SECONDS = 120
         private const val LAST_WORDS = 5
         private val LAST_BEEPS = listOf(3, 2, 1)
+
+        /** The longest a clock waits for an explanation; the longest in the library is 162 characters. */
+        const val MAX_HOLD_MS = 30_000L
 
         /** No "halverwege" for a warm-up of 20 seconds or less. */
         private const val HALF_FROM = 10

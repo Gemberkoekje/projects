@@ -127,7 +127,11 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun play(cues: List<Cue>) {
         val session = player ?: return
-        if (!muted.value) cuePlayer?.play(Cues.forMode(cues, graph.settings.cueMode))
+        val voice = cuePlayer
+        val heard = if (muted.value || voice == null) emptyList() else Cues.forMode(cues, graph.settings.cueMode)
+        voice?.play(heard) { hold -> player?.spoken(hold) }
+        // An explanation that won't be spoken (beeps only, or muted) doesn't hold up the clock.
+        for (cue in cues) if (cue is Cue.Say && cue.hold != 0 && cue !in heard) session.spoken(cue.hold)
         if (session.phase == Phase.Finished && logId.value.isEmpty()) {
             ticker?.cancel()
             logId.value = session.log.id
