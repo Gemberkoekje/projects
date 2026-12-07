@@ -24,6 +24,9 @@ public sealed record ProfileDocument
     /// <summary>See <see cref="Profile.HasDoorAnchor"/>.</summary>
     public bool HasDoorAnchor { get; init; }
 
+    /// <summary>See <see cref="Profile.HasRing"/>.</summary>
+    public bool HasRing { get; init; }
+
     /// <summary>See <see cref="Profile.HasMat"/>.</summary>
     public bool HasMat { get; init; }
 
@@ -41,6 +44,7 @@ public sealed record ProfileDocument
             StrengthPerWeek = profile.StrengthPerWeek,
             HasBand = profile.HasBand,
             HasDoorAnchor = profile.HasDoorAnchor,
+            HasRing = profile.HasRing,
             HasMat = profile.HasMat,
         };
     }
@@ -54,6 +58,7 @@ public sealed record ProfileDocument
         StrengthPerWeek = StrengthPerWeek,
         HasBand = HasBand,
         HasDoorAnchor = HasDoorAnchor,
+        HasRing = HasRing,
         HasMat = HasMat,
     };
 }

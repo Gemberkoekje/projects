@@ -47,6 +47,15 @@ public sealed class Planner_specs
     }
 
     [Test]
+    public void with_only_a_fitness_ring_the_pull_is_pulling_it_apart()
+    {
+        var pull = Make(new PlanningHistory { Today = Monday, Gear = Gear.Nothing with { Ring = true } }).Session.Items[2];
+
+        pull.Exercise.Should().BeEquivalentTo(new { Id = "pull-ring-apart", Target = 8, Where = "Staand · fitnessring" });
+        pull.Easier.Should().BeEquivalentTo(new { Id = "pull-prone-y", Target = 8 });
+    }
+
+    [Test]
     public void without_a_band_the_pull_is_done_lying_on_the_bed()
     {
         var pull = Make(new PlanningHistory { Today = Monday }).Session.Items[2];
@@ -79,7 +88,7 @@ public sealed class Planner_specs
     }
 
     [Test]
-    public void on_the_third_day_in_a_row_the_band_row_steps_down_to_the_no_band_rung()
+    public void on_the_third_day_in_a_row_the_band_row_steps_down_to_the_ring()
     {
         var history = new PlanningHistory
         {
@@ -91,7 +100,7 @@ public sealed class Planner_specs
             ],
         };
 
-        Make(history).Session.Items[2].Exercise.Id.Should().Be("pull-prone-y");
+        Make(history).Session.Items[2].Exercise.Id.Should().Be("pull-ring-apart");
     }
 
     [Test]

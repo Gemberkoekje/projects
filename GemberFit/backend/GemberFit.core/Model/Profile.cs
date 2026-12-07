@@ -36,6 +36,9 @@ public sealed record Profile
     /// <summary>True when the user has a door anchor for the band (D46).</summary>
     public bool HasDoorAnchor { get; init; }
 
+    /// <summary>True when the user has a fitness ring that can be pulled apart (D46).</summary>
+    public bool HasRing { get; init; }
+
     /// <summary>True when the user has an exercise mat (D46).</summary>
     public bool HasMat { get; init; }
 

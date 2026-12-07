@@ -169,10 +169,10 @@ public sealed class Api_specs
         using var api = new ApiFactory();
         using var client = Authorized(api);
 
-        using var saved = await PutProfileAsync(client, """{ "age": 40, "strengthPerWeek": 3, "hasBand": true, "hasDoorAnchor": false, "hasMat": true }""");
+        using var saved = await PutProfileAsync(client, """{ "age": 40, "strengthPerWeek": 3, "hasBand": true, "hasDoorAnchor": false, "hasRing": true, "hasMat": true }""");
 
         saved.StatusCode.Should().Be(HttpStatusCode.OK);
-        api.Profiles.Profile.Should().Be(new Profile { Age = 40, StrengthPerWeek = 3, HasBand = true, HasMat = true });
+        api.Profiles.Profile.Should().Be(new Profile { Age = 40, StrengthPerWeek = 3, HasBand = true, HasRing = true, HasMat = true });
         using var body = JsonDocument.Parse(await saved.Content.ReadAsStringAsync());
         body.RootElement.GetProperty("hasBand").GetBoolean().Should().BeTrue();
         body.RootElement.GetProperty("hasDoorAnchor").GetBoolean().Should().BeFalse();

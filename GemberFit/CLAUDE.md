@@ -39,7 +39,7 @@ dotnet test GemberFit.slnx
   ones, never rename.
 - The exercise library is `GemberFit.core/Planning/exercises.json`, embedded in the assembly. Session
   logs refer to its ids, so an id never changes; `ExerciseLibrary_specs` checks the rules.
-- A band, a door anchor and a mat are `Gear` the user switches on (D46). Every ladder keeps a rung
+- A band, a door anchor, a fitness ring and a mat are `Gear` the user switches on (D46). Every ladder keeps a rung
   that needs none of them, and the planner skips rungs whose gear is off.
 
 ## App (`android/`)

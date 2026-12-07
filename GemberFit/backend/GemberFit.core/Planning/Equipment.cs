@@ -29,4 +29,7 @@ public enum Equipment
 
     /// <summary>An exercise mat on the floor (D46).</summary>
     Mat = 8,
+
+    /// <summary>A flexible fitness ring, squeezed or pulled apart (D46).</summary>
+    Ring = 9,
 }

@@ -378,18 +378,21 @@ Decisions marked _(default)_ were not asked; say so if you want one changed.
     lower target than planned, so the log tells them apart without a flag.
   - So each exercise's state comes from the session logs, and D39's `ExerciseState` document isn't
     needed. Like the model (D31), the plan is a pure function of the stored data.
-- **D46 Only the equipment you have** (2026-12-07, the user's wish). A band, a door anchor and a mat
-  are switched on in Instellingen → Materiaal ([mock](mock/instellingen.html)). All three are off
-  until bought, and money is tight, so they stay off for now. Furniture (a chair, the counter, a
-  wall, a table) is always there.
-  - The profile (`PUT /api/profile`, D30) carries `hasBand`, `hasDoorAnchor` and `hasMat`. A change
-    remakes today's plan, as a new age does.
+- **D46 Only the equipment you have** (2026-12-07, the user's wish). A band, a door anchor, a
+  fitness ring and a mat are switched on in Instellingen → Materiaal ([mock](mock/instellingen.html)).
+  All are off until switched on. Money is tight, so the band, the anchor and the mat stay off for
+  now. The user already has a fitness ring (a flexible ring that is squeezed or pulled apart).
+  Furniture (a chair, the counter, a wall, a table) is always there.
+  - The profile (`PUT /api/profile`, D30) carries `hasBand`, `hasDoorAnchor`, `hasRing` and
+    `hasMat`. A change remakes today's plan, as a new age does.
   - The planner skips a rung whose equipment is off. A ladder starts at its marked rung, or else
     at the nearest rung below it that the user can do, or else the nearest above it. "Makkelijker"
     goes to the nearest such rung down. Every ladder keeps a rung that needs nothing.
-  - Rowing needs the band and the anchor. Below it, the pull ladder gained "Armen heffen op je
-    buik", done lying on the bed, which stands in until then. With both, the ladder starts at the
-    light band row as before.
+  - Rowing needs the band and the anchor. Below it, the pull ladder gained two rungs that stand in
+    until then. "Fitnessring uit elkaar trekken" (standing) needs the ring. "Armen heffen op je buik"
+    (lying on the bed) needs nothing. With the band and the anchor, the ladder starts at the light band
+    row as before. The ring can't be fixed to a door, so it can't stand in for the rows themselves,
+    the Pallof press or the good morning.
   - The brief's "never the floor" becomes "the floor only on a mat".
     - With a mat, the moves done lying down move from the bed to the mat (`whereOnMat`): the bridges,
       the dead bug and the arm raise.

@@ -31,6 +31,7 @@ public sealed class SaveProfileHandler(IProfileStore profiles, IModelTrigger tri
             StrengthPerWeek = command.StrengthPerWeek,
             HasBand = command.HasBand,
             HasDoorAnchor = command.HasDoorAnchor,
+            HasRing = command.HasRing,
             HasMat = command.HasMat,
         };
 
@@ -53,12 +54,13 @@ public sealed class SaveProfileHandler(IProfileStore profiles, IModelTrigger tri
         }
 
         logger.LogInformation(
-            "Profile changed: age {Age}, maximum heart rate {MaxHeartRateOverride}, {StrengthPerWeek} strength sessions a week, band {HasBand}, door anchor {HasDoorAnchor}, mat {HasMat}",
+            "Profile changed: age {Age}, maximum heart rate {MaxHeartRateOverride}, {StrengthPerWeek} strength sessions a week, band {HasBand}, door anchor {HasDoorAnchor}, ring {HasRing}, mat {HasMat}",
             profile.Age,
             profile.MaxHeartRateOverride,
             profile.StrengthPerWeek,
             profile.HasBand,
             profile.HasDoorAnchor,
+            profile.HasRing,
             profile.HasMat);
         trigger.Request();
         return profile;

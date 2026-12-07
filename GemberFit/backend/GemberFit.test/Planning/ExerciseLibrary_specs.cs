@@ -16,7 +16,7 @@ public sealed class ExerciseLibrary_specs
         Library.Ladder(Pattern.Push).Should().HaveCount(5);
         Library.Ladder(Pattern.Legs).Should().HaveCount(5);
         Library.Ladder(Pattern.Hinge).Should().HaveCount(4);
-        Library.Ladder(Pattern.Pull).Should().HaveCount(5);
+        Library.Ladder(Pattern.Pull).Should().HaveCount(6);
         Library.Ladder(Pattern.Core).Should().HaveCount(5);
         Library.Ladder(Pattern.Calves).Should().HaveCount(3);
         Library.Ladder(Pattern.Cardio).Should().HaveCount(3);
@@ -43,6 +43,21 @@ public sealed class ExerciseLibrary_specs
         }
 
         Library.StartOf(Pattern.Pull, Gear.Nothing).Id.Should().Be("pull-prone-y");
+    }
+
+    [Test]
+    public void with_a_fitness_ring_and_no_band_pull_starts_at_pulling_the_ring_apart()
+    {
+        Library.StartOf(Pattern.Pull, Gear.Nothing with { Ring = true }).Id.Should().Be("pull-ring-apart");
+    }
+
+    [Test]
+    public void below_the_band_row_comes_the_ring_when_there_is_one_and_else_the_arm_raise()
+    {
+        Library.TryGet("pull-band-row-light", out var row).Should().BeTrue();
+
+        Library.Easier(row, Gear.All).Id.Should().Be("pull-ring-apart");
+        Library.Easier(row, Gear.All with { Ring = false }).Id.Should().Be("pull-prone-y");
     }
 
     [Test]
