@@ -51,6 +51,36 @@ public sealed class SessionLog_specs
     }
 
     [Test]
+    public void a_walk_log_with_its_stretches_is_valid()
+    {
+        var log = Played(Monday, 11, SessionVariant.Walk) with
+        {
+            Stretches = [
+                new StretchLog { Pace = WalkPace.Easy, Seconds = 180, Done = 180 },
+                new StretchLog { Pace = WalkPace.Easy, Seconds = 120, Done = 120 },
+                new StretchLog { Pace = WalkPace.Easy, Seconds = 360, Done = 360 },
+            ],
+            EasyFromSecond = 170,
+        };
+
+        log.Validate().IsValid.Should().BeTrue();
+        log.MinutesDone().Should().Be(11);
+    }
+
+    [Test]
+    public void a_stretch_needs_a_pace_and_no_negative_numbers()
+    {
+        var log = Played(Monday, 11, SessionVariant.Walk);
+        var withoutPace = log with { Stretches = [new StretchLog { Seconds = 180, Done = 180 }] };
+        var negative = log with { Stretches = [new StretchLog { Pace = WalkPace.Brisk, Seconds = 120, Done = -1 }] };
+        var easyBeforeTheStart = log with { EasyFromSecond = -1 };
+
+        withoutPace.Validate().IsValid.Should().BeFalse();
+        negative.Validate().IsValid.Should().BeFalse();
+        easyBeforeTheStart.Validate().Errors.Single().PropertyName.Should().Be(nameof(SessionLog.Stretches));
+    }
+
+    [Test]
     public void a_broken_log_says_what_is_wrong()
     {
         var log = new SessionLog

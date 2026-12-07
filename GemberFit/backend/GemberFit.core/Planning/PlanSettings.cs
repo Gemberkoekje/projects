@@ -1,7 +1,7 @@
 namespace GemberFit.core.Planning;
 
 /// <summary>
-/// The planner's constants (PLAN.md D34–D41). The API reads each one from config under <c>Plan:</c>,
+/// The planner's constants (PLAN.md D34–D41, D53–D55). The API reads each one from config under <c>Plan:</c>,
 /// so they can be tuned without a build.
 /// </summary>
 public sealed record PlanSettings
@@ -89,4 +89,40 @@ public sealed record PlanSettings
 
     /// <summary>"Lichter belast" under this many times the median (D40).</summary>
     public double LighterRatio { get; init; } = 0.5;
+
+    /// <summary>The walk's baseline until there are completed walks (D54).</summary>
+    public int WalkFirstMinutes { get; init; } = 20;
+
+    /// <summary>The shortest walk (D54).</summary>
+    public int WalkMinMinutes { get; init; } = 10;
+
+    /// <summary>The longest walk (D54).</summary>
+    public int WalkMaxMinutes { get; init; } = 60;
+
+    /// <summary>An easy stretch of the walk; the first and the last one are at least this long (D53).</summary>
+    public int WalkEasyMinutes { get; init; } = 3;
+
+    /// <summary>A brisk stretch of the walk (D53).</summary>
+    public int WalkBriskMinutes { get; init; } = 2;
+
+    /// <summary>A walk of this many minutes or more has brisk stretches (D53).</summary>
+    public int WalkBriskFromMinutes { get; init; } = 11;
+
+    /// <summary>"Lichter maken" outdoors: an easy walk (D53).</summary>
+    public int LighterWalkMinutes { get; init; } = 10;
+
+    /// <summary>The day's dry window starts at this hour (D55).</summary>
+    public int DryFromHour { get; init; } = 8;
+
+    /// <summary>…and ends at this hour (D55).</summary>
+    public int DryToHour { get; init; } = 20;
+
+    /// <summary>An hour is dry with less rain than this, in millimetres… (D55).</summary>
+    public double DryMaxMillimetres { get; init; } = 0.1;
+
+    /// <summary>…and a rain chance under this, in percent (D55).</summary>
+    public int DryMaxChance { get; init; } = 40;
+
+    /// <summary>An older forecast counts as none, so the plan stays indoor (D55).</summary>
+    public int ForecastMaxAgeHours { get; init; } = 6;
 }

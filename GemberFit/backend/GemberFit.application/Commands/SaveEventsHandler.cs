@@ -72,13 +72,14 @@ public sealed class SaveEventsHandler(IEventStore store, MakePlanHandler makePla
         };
     }
 
-    /// <summary>Missing lists and a missing stop in the JSON become empty ones, so stored logs are whole.</summary>
+    /// <summary>Missing lists and a missing stop in the JSON become empty ones, so stored logs are whole; an older app sends no stretches.</summary>
     private static SessionLog Normalize(SessionLog log, DateTimeOffset receivedOn) => log with
     {
         Exercises = (log.Exercises ?? [])
             .Where(exercise => exercise is not null)
             .Select(exercise => exercise with { Sets = (exercise.Sets ?? []).Where(set => set is not null).ToArray() })
             .ToArray(),
+        Stretches = (log.Stretches ?? []).Where(stretch => stretch is not null).ToArray(),
         Stop = log.Stop ?? SessionStop.None,
         ReceivedOn = receivedOn,
     };

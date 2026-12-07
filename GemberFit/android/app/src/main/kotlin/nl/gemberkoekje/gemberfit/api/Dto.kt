@@ -150,12 +150,13 @@ data class TypeStatus(val type: String, val count: Int, val latest: String)
 // `GET /api/plan`: today's plan (PLAN.md D40; example in backend/samples/plan.json). Every field has
 // a default, so a plan with fields this app doesn't know yet still reads.
 
-/** Indoor training or rest. Slice 4 adds outdoor. */
+/** Indoor training, rest, or a walk (D56). */
 @Serializable
 enum class PlanKind {
     @SerialName("none") None,
     @SerialName("indoor") Indoor,
     @SerialName("rest") Rest,
+    @SerialName("outdoor") Outdoor,
 }
 
 /** The dot before a reason on Vandaag: ginger lowers readiness, teal is normal, grey is a data note. */
@@ -167,13 +168,43 @@ enum class ReasonTone {
     @SerialName("note") Note,
 }
 
-/** Which of the day's sessions this is (D43): the proposal, the lighter one, or a rest day's option. */
+/**
+ * Which of the day's sessions this is (D43, D60): the indoor proposal, the lighter one, a rest day's
+ * option, the walk, or the lighter walk.
+ */
 @Serializable
 enum class SessionVariant {
     @SerialName("none") None,
     @SerialName("proposal") Proposal,
     @SerialName("lighter") Lighter,
     @SerialName("restOption") RestOption,
+    @SerialName("walk") Walk,
+    @SerialName("lighterWalk") LighterWalk,
+}
+
+/** "Rustig" or "Stevig" (D53). */
+@Serializable
+enum class WalkPace {
+    @SerialName("none") None,
+    @SerialName("easy") Easy,
+    @SerialName("brisk") Brisk,
+}
+
+/** A day in the week row (D58): what was done, or what the week's layout expects (D56). */
+@Serializable
+enum class WeekDayKind {
+    @SerialName("none") None,
+    @SerialName("strength") Strength,
+    @SerialName("walk") Walk,
+    @SerialName("rest") Rest,
+}
+
+/** The forecast's sun or drop for a day from today on (D55); none without a forecast. */
+@Serializable
+enum class DayWeather {
+    @SerialName("none") None,
+    @SerialName("dry") Dry,
+    @SerialName("wet") Wet,
 }
 
 /** Whether an exercise counts repetitions or holds for seconds. */
@@ -206,8 +237,15 @@ data class PlanDto(
     val headline: String = "",
     val reasons: List<PlanReasonDto> = emptyList(),
     val targetMinutes: Int = 0,
+    /** The indoor session: the proposal on an indoor day, "Of binnen" on an outdoor one (D57). */
     val session: PlannedSessionDto = PlannedSessionDto(),
     val lighter: PlannedSessionDto = PlannedSessionDto(),
+    /** The walk: the proposal on an outdoor day, "Of naar buiten" on an indoor one (D57). */
+    val walk: PlannedWalkDto = PlannedWalkDto(),
+    val lighterWalk: PlannedWalkDto = PlannedWalkDto(),
+    /** "Droog de hele dag · 6°C"; empty without a forecast. */
+    val weather: String = "",
+    val week: PlanWeekDto = PlanWeekDto(),
     /** After an unwell stop: rest until "Ik voel me weer goed" (D41). */
     val unwell: Boolean = false,
     /** A session of today is logged. */
@@ -229,6 +267,37 @@ data class PlannedSessionDto(
     val coolDown: PlanExerciseDto = PlanExerciseDto(),
     val items: List<PlanItemDto> = emptyList(),
     val steps: List<PlanStepDto> = emptyList(),
+)
+
+/** A walk (D53): easy and brisk stretches. Slice 4c plays it. */
+@Serializable
+data class PlannedWalkDto(
+    val variant: SessionVariant = SessionVariant.None,
+    val minutes: Int = 0,
+    val seconds: Int = 0,
+    val stretches: List<WalkStretchDto> = emptyList(),
+)
+
+@Serializable
+data class WalkStretchDto(val pace: WalkPace = WalkPace.None, val seconds: Int = 0)
+
+/** The week row on Vandaag (D58), Monday to Sunday. */
+@Serializable
+data class PlanWeekDto(
+    /** Strength sessions a week asked for: "kracht 1 van 3". */
+    val strengthTarget: Int = 0,
+    val strengthDone: Int = 0,
+    val days: List<WeekDayDto> = emptyList(),
+)
+
+@Serializable
+data class WeekDayDto(
+    /** yyyy-MM-dd. */
+    val date: String = "",
+    val kind: WeekDayKind = WeekDayKind.None,
+    /** A session was logged that day: a tick. */
+    val done: Boolean = false,
+    val weather: DayWeather = DayWeather.None,
 )
 
 /** One exercise of a session, with the one "Makkelijker" swaps in. */
@@ -374,8 +443,16 @@ data class SessionLogDto(
     val plannedMinutes: Int = 0,
     val outcome: SessionOutcome = SessionOutcome.None,
     val exercises: List<ExerciseLogDto> = emptyList(),
+    /** A walk's stretches as played (D60); empty indoors. */
+    val stretches: List<StretchLogDto> = emptyList(),
+    /** The second of a walk at which "Verder rustig" was tapped; 0 when it wasn't. */
+    val easyFromSecond: Int = 0,
     val stop: SessionStopDto = SessionStopDto(),
 )
+
+/** A stretch of a walk as played: a brisk one after "Verder rustig" is easy. */
+@Serializable
+data class StretchLogDto(val pace: WalkPace = WalkPace.None, val seconds: Int = 0, val done: Int = 0)
 
 /** One planned exercise: its planned target, and per set what was played and done (D45). */
 @Serializable

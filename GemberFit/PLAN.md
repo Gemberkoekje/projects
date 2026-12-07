@@ -29,8 +29,8 @@ says `docs/...` where this copy has `docs/design/...`).
 | 3d1 | Backend: the written explanations and the library | done (projects#326) |
 | 3d2 | App: the moving figures and the explanations | done (projects#327) |
 | 3d3 | App: Oefeningen | done (projects#329) |
-| 4 | The plan for slice 4 (outdoors, weather, the week balance) and its mock | in review |
-| 4a | Backend: the forecast, the week balance and the walk | planned |
+| 4 | The plan for slice 4 (outdoors, weather, the week balance) and its mock | done (projects#330) |
+| 4a | Backend: the forecast, the week balance and the walk | in review |
 | 4b | App: the player in a foreground service | planned |
 | 4c | App: the walk on Vandaag and the walk player | planned |
 | 5 | Feedback and progression | planned |

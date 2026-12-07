@@ -21,7 +21,7 @@ public sealed record Plan
     /// <summary>Starts at 1 and goes up whenever the plan changes; a session log names it (D43).</summary>
     public int Version { get; init; }
 
-    /// <summary>Indoor or rest.</summary>
+    /// <summary>Indoor, outdoor or rest.</summary>
     public PlanKind Kind { get; init; }
 
     /// <summary>Today's readiness, 0–100 (D37), capped after an unwell stop (D41).</summary>
@@ -33,10 +33,13 @@ public sealed record Plan
     /// <summary>At most four reasons, most important first.</summary>
     public IReadOnlyList<PlanReason> Reasons { get; init; } = [];
 
-    /// <summary>The proposal's minutes before the session was laid out; 0 on a rest day.</summary>
+    /// <summary>The minutes of today's kind before the session was laid out; 0 on a rest day.</summary>
     public int TargetMinutes { get; init; }
 
-    /// <summary>The proposal; <see cref="PlannedSession.None"/> on a rest day.</summary>
+    /// <summary>
+    /// The indoor session: the proposal on an indoor day, "Of binnen" on an outdoor one (D57);
+    /// <see cref="PlannedSession.None"/> on a rest day or when the indoor week cap is used up.
+    /// </summary>
     public PlannedSession Session { get; init; } = PlannedSession.None;
 
     /// <summary>
@@ -44,6 +47,21 @@ public sealed record Plan
     /// <see cref="PlannedSession.None"/> after an unwell stop (D41).
     /// </summary>
     public PlannedSession Lighter { get; init; } = PlannedSession.None;
+
+    /// <summary>
+    /// The walk: the proposal on an outdoor day, "Of naar buiten" on an indoor one (D53, D57);
+    /// <see cref="PlannedWalk.None"/> on a rest day or when the walks' week cap is used up.
+    /// </summary>
+    public PlannedWalk Walk { get; init; } = PlannedWalk.None;
+
+    /// <summary>"Lichter maken" outdoors: 10 minutes of easy walking, whenever there is a walk (D53).</summary>
+    public PlannedWalk LighterWalk { get; init; } = PlannedWalk.None;
+
+    /// <summary>Today's weather between 08:00 and 20:00, such as "Droog de hele dag · 6°C"; empty without a forecast (D57).</summary>
+    public string Weather { get; init; } = string.Empty;
+
+    /// <summary>The week on Vandaag (D58).</summary>
+    public PlanWeek Week { get; init; } = PlanWeek.None;
 
     /// <summary>True from an unwell stop until "Ik voel me weer goed" (D41).</summary>
     public bool Unwell { get; init; }

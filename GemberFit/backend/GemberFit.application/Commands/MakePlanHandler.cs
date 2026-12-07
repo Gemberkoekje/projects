@@ -1,15 +1,17 @@
 namespace GemberFit.application.Commands;
 
 /// <summary>
-/// Makes today's plan (PLAN.md D40) after a model run, after events, and when the phone asks before
-/// there is one. The plan depends only on the stored data (the profile's equipment included, D46) and
-/// today's date, so a run over unchanged data stores nothing.
+/// Makes today's plan (PLAN.md D40) after a model run, after events, after the hourly forecast, and
+/// when the phone asks before there is one. The plan depends only on the stored data (the profile's
+/// equipment and strength target included, D46, D56; the forecast, D55) and the time, so a run over
+/// unchanged data stores nothing.
 /// </summary>
 public sealed class MakePlanHandler(
     IPlanStore plans,
     IEventStore events,
     IDailyMetricsStore metrics,
     IProfileStore profiles,
+    IForecastStore forecasts,
     ExerciseLibrary library,
     PlanSettings settings,
     ModelSettings model,
@@ -19,6 +21,7 @@ public sealed class MakePlanHandler(
     private readonly IEventStore events = events ?? throw new ArgumentNullException(nameof(events));
     private readonly IDailyMetricsStore metrics = metrics ?? throw new ArgumentNullException(nameof(metrics));
     private readonly IProfileStore profiles = profiles ?? throw new ArgumentNullException(nameof(profiles));
+    private readonly IForecastStore forecasts = forecasts ?? throw new ArgumentNullException(nameof(forecasts));
     private readonly ExerciseLibrary library = library ?? throw new ArgumentNullException(nameof(library));
     private readonly PlanSettings settings = settings ?? throw new ArgumentNullException(nameof(settings));
     private readonly ModelSettings model = model ?? throw new ArgumentNullException(nameof(model));
@@ -37,12 +40,14 @@ public sealed class MakePlanHandler(
 
     private async Task<Result<Plan>> MakeAsync(MakePlan command, CancellationToken cancellationToken)
     {
-        var today = Minutes.DayOf(new DateTimeOffset(Clock.UtcNow(), TimeSpan.Zero), model.Zone());
+        var now = new DateTimeOffset(Clock.UtcNow(), TimeSpan.Zero);
+        var today = Minutes.DayOf(now, model.Zone());
 
         // Today, yesterday, and the days yesterday's load is compared with (D40).
         var rows = await metrics.ListAsync(today.AddDays(-(settings.LoadDays + 1)), today, cancellationToken);
         var history = await events.HistoryAsync(cancellationToken);
         var profile = await profiles.GetAsync(cancellationToken);
+        var forecast = await forecasts.GetAsync(cancellationToken);
         var stored = await plans.GetAsync(today, cancellationToken);
         var current = stored.IsValid ? stored.Value : Plan.None;
 
@@ -50,10 +55,13 @@ public sealed class MakePlanHandler(
             new PlanningHistory
             {
                 Today = today,
+                Now = now,
                 Metrics = rows,
                 Sessions = history.Sessions,
                 FeelFines = history.FeelFines,
                 Gear = Gear.Of(profile),
+                StrengthPerWeek = profile == Profile.Empty ? Profile.DefaultStrengthPerWeek : profile.StrengthPerWeek,
+                Forecast = forecast,
             },
             current,
             library,
@@ -77,7 +85,7 @@ public sealed class MakePlanHandler(
             plan.Version,
             command.Reason,
             plan.Kind,
-            plan.Session.Minutes,
+            plan.TargetMinutes,
             plan.Readiness,
             plan.Done);
         return plan;

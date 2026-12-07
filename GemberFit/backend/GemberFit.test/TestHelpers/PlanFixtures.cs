@@ -59,6 +59,10 @@ internal static class PlanFixtures
     public static IEnumerable<SessionLog> Daily(DateOnly last, int days, int minutes = 20)
         => Enumerable.Range(0, days).Select(back => Played(last.AddDays(-back), minutes));
 
+    /// <summary>A completed walk on each of <paramref name="days"/> days up to <paramref name="last"/>.</summary>
+    public static IEnumerable<SessionLog> Walks(DateOnly last, int days, int minutes)
+        => Enumerable.Range(0, days).Select(back => Played(last.AddDays(-back), minutes, SessionVariant.Walk));
+
     /// <summary>An exercise played as planned: one set per done value.</summary>
     public static ExerciseLog Did(string exerciseId, int target, params int[] done) => new ExerciseLog
     {

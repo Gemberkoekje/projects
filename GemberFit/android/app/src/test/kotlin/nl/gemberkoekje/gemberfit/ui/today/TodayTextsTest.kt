@@ -3,8 +3,10 @@ package nl.gemberkoekje.gemberfit.ui.today
 import nl.gemberkoekje.gemberfit.api.PlanDto
 import nl.gemberkoekje.gemberfit.api.PlanExerciseDto
 import nl.gemberkoekje.gemberfit.api.PlanKind
+import nl.gemberkoekje.gemberfit.api.PlannedSessionDto
 import nl.gemberkoekje.gemberfit.api.SessionLogDto
 import nl.gemberkoekje.gemberfit.api.SessionOutcome
+import nl.gemberkoekje.gemberfit.api.SessionVariant
 import nl.gemberkoekje.gemberfit.plan.DayChoice
 import nl.gemberkoekje.gemberfit.plan.LocalDay
 import nl.gemberkoekje.gemberfit.plan.PlanFetch
@@ -37,6 +39,15 @@ class TodayTextsTest {
 
         assertEquals(TodayCard.RestDay, card(rest))
         assertEquals(TodayCard.RestDay, card(rest, DayChoice.Lighter))
+    }
+
+    @Test
+    fun until_4c_an_outdoor_day_shows_its_indoor_session_or_the_rest_day() {
+        val outdoor = indoor.copy(kind = PlanKind.Outdoor, session = PlannedSessionDto(variant = SessionVariant.Proposal, minutes = 10))
+
+        assertEquals(TodayCard.Proposal, card(outdoor))
+        assertEquals(TodayCard.Lighter, card(outdoor, DayChoice.Lighter))
+        assertEquals(TodayCard.RestDay, card(outdoor.copy(session = PlannedSessionDto())))
     }
 
     @Test

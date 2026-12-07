@@ -49,5 +49,8 @@ public static class MartenSetup
         // The phone's training events (D43), keyed by the ids the phone made, so a resend upserts.
         options.Schema.For<SessionLog>().Identity(x => x.Id).DocumentAlias("session_log").Index(x => x.StartedAt);
         options.Schema.For<FeelFine>().Identity(x => x.Id).DocumentAlias("feel_fine");
+
+        // The latest forecast (PLAN.md D55): one document, replaced at every fetch.
+        options.Schema.For<Forecast>().Identity(x => x.Id).DocumentAlias("forecast");
     }
 }

@@ -2,24 +2,24 @@
   "id": "2026-12-07",
   "date": "2026-12-07",
   "version": 2,
-  "kind": "indoor",
-  "readiness": 68,
+  "kind": "outdoor",
+  "readiness": 58,
   "headline": "Gewone training",
   "reasons": [
     {
-      "tone": "lowers",
-      "text": "Korte nacht: 5 uur 53"
-    },
-    {
       "tone": "normal",
       "text": "Rusthartslag 57, normaal voor jou"
+    },
+    {
+      "tone": "lowers",
+      "text": "Korte nacht: 5 uur 53"
     },
     {
       "tone": "note",
       "text": "Bandje gisteren 15 uur gedragen"
     }
   ],
-  "targetMinutes": 10,
+  "targetMinutes": 18,
   "session": {
     "variant": "proposal",
     "minutes": 10,
@@ -712,7 +712,102 @@
       }
     ]
   },
+  "walk": {
+    "variant": "walk",
+    "minutes": 18,
+    "seconds": 1080,
+    "stretches": [
+      {
+        "pace": "easy",
+        "seconds": 180
+      },
+      {
+        "pace": "brisk",
+        "seconds": 120
+      },
+      {
+        "pace": "easy",
+        "seconds": 180
+      },
+      {
+        "pace": "brisk",
+        "seconds": 120
+      },
+      {
+        "pace": "easy",
+        "seconds": 180
+      },
+      {
+        "pace": "brisk",
+        "seconds": 120
+      },
+      {
+        "pace": "easy",
+        "seconds": 180
+      }
+    ]
+  },
+  "lighterWalk": {
+    "variant": "lighterWalk",
+    "minutes": 10,
+    "seconds": 600,
+    "stretches": [
+      {
+        "pace": "easy",
+        "seconds": 600
+      }
+    ]
+  },
+  "weather": "Droog de hele dag · 6°C",
+  "week": {
+    "strengthTarget": 3,
+    "strengthDone": 0,
+    "days": [
+      {
+        "date": "2026-12-07",
+        "kind": "walk",
+        "done": false,
+        "weather": "dry"
+      },
+      {
+        "date": "2026-12-08",
+        "kind": "walk",
+        "done": false,
+        "weather": "dry"
+      },
+      {
+        "date": "2026-12-09",
+        "kind": "strength",
+        "done": false,
+        "weather": "wet"
+      },
+      {
+        "date": "2026-12-10",
+        "kind": "strength",
+        "done": false,
+        "weather": "wet"
+      },
+      {
+        "date": "2026-12-11",
+        "kind": "walk",
+        "done": false,
+        "weather": "dry"
+      },
+      {
+        "date": "2026-12-12",
+        "kind": "walk",
+        "done": false,
+        "weather": "dry"
+      },
+      {
+        "date": "2026-12-13",
+        "kind": "strength",
+        "done": false,
+        "weather": "wet"
+      }
+    ]
+  },
   "unwell": false,
   "done": false,
-  "plannerVersion": 1
+  "plannerVersion": 2
 }
