@@ -27,7 +27,16 @@ class SessionPlayerTest {
     private var now = Instant.parse("2026-12-07T17:00:00Z")
 
     private fun player(variant: SessionVariant = SessionVariant.Proposal): SessionPlayer =
-        SessionPlayer(plan, variant, clock = { now }, newId = { "log-1" }).also { it.begin() }
+        SessionPlayer(plan, variant, clock = { now }, newId = { "log-1" }).also { it.hear(it.begin()) }
+
+    /** How [exerciseId] is done, as the sample plan explains it. */
+    private fun how(exerciseId: String): String = plan.session.items.first { it.exercise.id == exerciseId }.exercise.how
+
+    /** As a voice that says everything at once: an explanation's clock starts straight away. */
+    private fun SessionPlayer.hear(cues: List<Cue>): List<Cue> {
+        for (cue in cues) if (cue is Cue.Say) spoken(cue.hold)
+        return cues
+    }
 
     /** Lets [ms] pass on the wall clock and on screen, a second at a time; returns the cues. */
     private fun SessionPlayer.wait(ms: Long): List<Cue> {
@@ -36,7 +45,7 @@ class SessionPlayerTest {
         while (left > 0) {
             val step = minOf(left, 1000L)
             now = now.plusMillis(step)
-            cues += tick(step)
+            cues += hear(tick(step))
             left -= step
         }
         return cues
@@ -51,7 +60,7 @@ class SessionPlayerTest {
                     startTimed()
                     wait(view.exercise.target * 1000L)
                 }
-                view.kind == PlanStepKind.Set -> next()
+                view.kind == PlanStepKind.Set -> hear(next())
                 else -> wait(1000)
             }
         }
@@ -126,7 +135,7 @@ class SessionPlayerTest {
         assertTrue(player.view().needsStart)
         assertEquals("0:20", player.view().big)
         assertEquals(emptyList<Cue>(), player.next())
-        assertEquals(listOf<Cue>(Cue.Say("Start.")), player.startTimed())
+        assertEquals(listOf<Cue>(Cue.Say("Start.", flush = true)), player.startTimed())
         player.wait(12_000)
         assertEquals("0:08", player.view().big)
         player.next()
@@ -162,7 +171,7 @@ class SessionPlayerTest {
                 Cue.Say("Halverwege."),
                 Cue.Say("Nog vijf seconden."),
                 Cue.LongBeep,
-                Cue.Say("Push-ups tegen de muur. 8 herhalingen."),
+                Cue.Say("Push-ups tegen de muur. 8 herhalingen. ${how("push-wall")}", flush = true),
             ),
             cues,
         )
@@ -176,7 +185,112 @@ class SessionPlayerTest {
 
         val cues = player.wait(30_000)
 
-        assertEquals(listOf(Cue.Beep, Cue.Beep, Cue.Beep, Cue.LongBeep, Cue.Say("Opstaan uit stoel met handen. 8 herhalingen.")), cues)
+        assertEquals(
+            listOf(Cue.Beep, Cue.Beep, Cue.Beep, Cue.LongBeep, Cue.Say("Opstaan uit stoel met handen. 8 herhalingen. ${how("legs-sit-stand-hands")}", flush = true)),
+            cues,
+        )
+    }
+
+    @Test
+    fun the_voice_explains_each_exercise_the_first_time_only() {
+        val player = SessionPlayer(plan, SessionVariant.Proposal, clock = { now })
+
+        assertEquals(listOf<Cue>(Cue.Say("Opwarmen. Marcheren op de plaats. ${plan.session.warmUp.how}", flush = true, hold = 1)), player.begin())
+        assertEquals(listOf<Cue>(Cue.Say("Push-ups tegen de muur. 8 herhalingen. ${how("push-wall")}", flush = true)), player.next())
+        player.skipTo("core-wall-plank")
+        player.startTimed()
+        player.next()
+
+        assertEquals(listOf<Cue>(Cue.Say("Push-ups tegen de muur. 8 herhalingen.", flush = true)), player.next())
+    }
+
+    @Test
+    fun a_timed_set_explains_before_the_cue_to_start() {
+        val player = player()
+        player.skipTo("hinge-bridge")
+        player.next()
+
+        val cues = player.next()
+
+        assertEquals(listOf<Cue>(Cue.Say("Plank tegen de muur. 20 seconden. ${how("core-wall-plank")} Tik op start.", flush = true)), cues)
+    }
+
+    @Test
+    fun makkelijker_explains_the_rung_below_once() {
+        val player = player()
+        player.skipTo("pull-ring-apart")
+        val proneY = plan.session.items[2].easier
+
+        assertEquals(listOf<Cue>(Cue.Say("${proneY.name}. 8 herhalingen. ${proneY.how}", flush = true)), player.toggleEasier())
+        assertEquals(listOf<Cue>(Cue.Say("Fitnessring uit elkaar trekken. 8 herhalingen.", flush = true)), player.toggleEasier())
+        assertEquals(listOf<Cue>(Cue.Say("${proneY.name}. 8 herhalingen.", flush = true)), player.toggleEasier())
+    }
+
+    @Test
+    fun the_cool_down_is_explained_too() {
+        val player = player()
+        player.skipTo("core-wall-plank")
+        player.startTimed()
+        player.next()
+        player.next()
+
+        val cues = player.next()
+
+        assertEquals(listOf<Cue>(Cue.Say("Afkoelen. Rustig marcheren. ${plan.session.coolDown.how}", flush = true, hold = 2)), cues)
+    }
+
+    @Test
+    fun the_warm_up_clock_waits_until_its_explanation_is_spoken() {
+        val player = SessionPlayer(plan, SessionVariant.Proposal, clock = { now })
+        val hold = (player.begin().single() as Cue.Say).hold
+
+        player.wait(10_000)
+        assertEquals("2:00", player.view().big)
+        player.spoken(hold)
+        player.wait(10_000)
+
+        assertEquals("1:50", player.view().big)
+    }
+
+    @Test
+    fun a_clock_waits_for_words_at_most_thirty_seconds() {
+        val player = SessionPlayer(plan, SessionVariant.Proposal, clock = { now })
+        player.begin()
+
+        player.wait(SessionPlayer.MAX_HOLD_MS)
+        assertEquals("2:00", player.view().big)
+        player.wait(10_000)
+
+        assertEquals("1:50", player.view().big)
+    }
+
+    @Test
+    fun the_end_of_an_earlier_explanation_does_not_start_a_later_clock() {
+        val player = SessionPlayer(plan, SessionVariant.Proposal, clock = { now })
+        player.begin()
+        player.skipTo("core-wall-plank")
+        player.startTimed()
+        player.next()
+        player.next()
+        player.next()
+
+        player.spoken(1)
+        player.wait(10_000)
+
+        assertEquals(PlanStepKind.CoolDown, player.view().kind)
+        assertEquals("2:00", player.view().big)
+    }
+
+    @Test
+    fun steps_without_an_explanation_hold_nothing() {
+        val player = player()
+        player.skipTo("push-wall")
+
+        val rest = player.next().single() as Cue.Say
+
+        assertEquals(0, rest.hold)
+        player.wait(10_000)
+        assertEquals(SessionPlayer.clock(plan.session.steps[2].seconds - 10), player.view().big)
     }
 
     @Test
@@ -262,7 +376,7 @@ class SessionPlayerTest {
         player.stop()
         player.choose(StopReason.Muscle)
 
-        player.coolDownAfterStop()
+        player.hear(player.coolDownAfterStop())
 
         assertEquals(Phase.Playing, player.phase)
         assertEquals(PlanStepKind.CoolDown, player.view().kind)

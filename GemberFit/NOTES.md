@@ -1077,6 +1077,10 @@ it, plays its cues, queues its log), `plan/EventQueue.kt` and the events part of
 - **Voice and beeps** follow Instellingen → Signalen: the exercise at each step, "Halverwege." and
   "Nog vijf seconden." in the warm-up and cool-down, three beeps before the end of a rest or a set on
   time, a long beep at 0:00, "Klaar. Goed gedaan." at the end.
+- **The voice explains each exercise the first time it comes up** in the session, so the phone can
+  stay on the floor: the plan's "how" text after the name and target (for a set on time before "Tik
+  op start."), for the warm-up, every exercise, the cool-down and a "Makkelijker" rung. The warm-up
+  and cool-down clocks wait until the explanation has been said.
 - **The session log goes in a queue** on the phone (Room version 2, D43) and is sent at once, with
   every sync and when the app opens. It leaves the queue only after the backend's 200; then the app
   fetches the plan the backend has just made.
@@ -1130,11 +1134,13 @@ Cues need a Dutch voice: Instellingen → Signalen → "Test geluid" says whethe
 
 ### Tests
 
-- App: 115 tests (40 new):
-  - `SessionPlayerTest` (20) plays the backend's sample plan: a full session and its log, fewer
+- App: 123 tests (48 new):
+  - `SessionPlayerTest` (28) plays the backend's sample plan: a full session and its log, fewer
     repetitions, a set on time with and without "Start", "Makkelijker" on a ladder and at its bottom,
     pause, ending, the stop with its second and exercise, the cool-down after a stop, the unwell end,
-    the cues with their order, the header, the bars and "Hierna";
+    the cues with their order, the explanations (once each, before "Tik op start", for a
+    "Makkelijker" rung and the cool-down), the clock waiting for them (and at most 30 seconds), the
+    header, the bars and "Hierna";
   - `EventQueueTest` (with an in-memory DAO): one batch after the 200, nothing lost without the
     server or on a server error, a refused batch one by one, sent events kept a week;
   - `LocalDayTest`: today's session and whether it waits, unwell until "Ik voel me weer goed";
@@ -1142,7 +1148,11 @@ Cues need a Dutch voice: Instellingen → Signalen → "Test geluid" says whethe
   - `ContractTest` reads `backend/samples/events.json` and writes it back unchanged;
     `GemberFitApiTest` posts to `api/events`.
 - On the phone (2026-12-07): the update migrated `gemberfit.db` from version 1 to 2 with the plan
-  kept and an empty `event_queue`.
+  kept and an empty `event_queue`. The player screens were tapped through on today's real plan, then
+  the app was force-stopped, so nothing was logged.
+  [docs/screenshots/slice-3c.png](docs/screenshots/slice-3c.png) shows the player only: Vandaag holds
+  real readings and the repo is public. With the explanations in, the warm-up clock stood at 2:00
+  for the first seconds and started when the words ended.
 
 ### Decisions made in this slice
 
@@ -1169,6 +1179,17 @@ Cues need a Dutch voice: Instellingen → Signalen → "Test geluid" says whethe
 - **The cue modes**: Stem speaks and doesn't beep, Piepjes beeps where the voice would speak, Beide
   does both. Without a Dutch voice words become beeps. The voice button mutes the rest of this
   session only.
+- **Explanations come from the plan's `how`, once per exercise id per session** (asked for on
+  2026-12-07, so the screen can stay out of sight). Set 2 and the easier wall plank (same id) say only
+  name and target. Better texts, pictures or animation belong to the exercise screens (slice 5, D44).
+- **A new step cuts off the words of the step before** (`Cue.Say.flush`): "Klaar, volgende",
+  "Overslaan", "Start" and "Makkelijker" stop an explanation still being read. `CuePlayer` counts
+  generations and skips what was queued before.
+- **The warm-up and cool-down clocks wait for their explanation** (`Cue.Say.hold`): the voice calls
+  `SessionPlayer.spoken` when the words end, are cut off or become a beep; in Piepjes mode or muted
+  the clock starts at once. After 30 seconds it starts anyway, should the voice never report. Rests
+  don't wait: their words are short and the rest is for resting. A set on time already waits for
+  "Start".
 - **Back**: playing pauses, the pause sheet goes on ("Verder"), the stop screen returns to the pause
   sheet, the summary goes to Vandaag. Leaving the app pauses (D42: no service before slice 4).
 - **The summary's minutes are the backend's** `SessionLog.MinutesDone`: the planned minutes when
@@ -1188,7 +1209,11 @@ Cues need a Dutch voice: Instellingen → Signalen → "Test geluid" says whethe
 - **A session lives in an activity-scoped view model.** It survives a rotation and Vandaag, not the
   app being killed: then nothing is logged. Slice 4's foreground service fixes that.
 - **Text-to-speech needs a moment to start.** `CuePlayer` is made when a session starts and waits up
-  to 3 seconds for the first words, else it beeps.
+  to 3 seconds for the first words, else it beeps. `speech.stop()` before then only logs "stop
+  failed", so a cut-off skips it.
+- **`UtteranceProgressListener` runs on the engine's thread**, and its `onError(String)` is abstract
+  but deprecated: the override carries `@Deprecated` so warnings-as-errors passes. `onStop` also
+  fires for words cut off by `stop()`, which is what lets a held clock go on mute.
 - **`am start` on a locked phone still opens the database**, so a migration can be checked without
   unlocking: copy `databases/gemberfit.db` plus `-wal` and `-shm` with `adb exec-out run-as … cat` and
   read `PRAGMA user_version`. The copy holds the cached plan with real readings: delete it straight
@@ -1222,3 +1247,5 @@ Cues need a Dutch voice: Instellingen → Signalen → "Test geluid" says whethe
 - Check milestone 3 on the phone: a full session in airplane mode, then a stopped one on another day.
 - Slice 4: the outdoor player, the weather and the week balance (D4, D33); its mocks come first
   (D44).
+- Asked for on 2026-12-07: a proper explanation per exercise on screen, maybe with a small
+  animation. That is the exercise screens' work (slice 5, D44) and needs a plan and a mock first.

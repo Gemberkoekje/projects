@@ -23,7 +23,8 @@ says `docs/...` where this copy has `docs/design/...`).
 | 3 | The plan for slice 3 and its mocks | done (projects#319) |
 | 3a | Backend: exercise library, planner, plan and events | done (projects#320) |
 | 3b | App: Vandaag and the cached plan | done (projects#322) |
-| 3c | App: indoor player, stop and the offline queue | in review (projects#323) |
+| 3c | App: indoor player, stop and the offline queue | done (projects#323) |
+| 3c+ | App: the voice explains each exercise; the clock waits for it | in review |
 | 4 | Outdoor player, weather and the week balance | planned |
 | 5 | Feedback and progression | planned |
 | 6 | Voortgang and the daily message | planned |
