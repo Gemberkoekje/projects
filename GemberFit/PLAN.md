@@ -26,7 +26,7 @@ says `docs/...` where this copy has `docs/design/...`).
 | 3c | App: indoor player, stop and the offline queue | done (projects#323) |
 | 3c+ | App: the voice explains each exercise; the clock waits for it | done (projects#324) |
 | 3d | The plan for slice 3d (how each exercise is done) and its mock | done (projects#325) |
-| 3d1 | Backend: the written explanations and the library | in review |
+| 3d1 | Backend: the written explanations and the library | in review (projects#326) |
 | 3d2 | App: the moving figures and the explanations | planned |
 | 3d3 | App: Oefeningen | planned |
 | 4 | Outdoor player, weather and the week balance | planned |
