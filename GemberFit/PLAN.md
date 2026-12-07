@@ -234,17 +234,25 @@ with the points below.
       permission so it can't connect. Unpairing in Mi Fitness or a factory reset makes the key
       invalid.
     - All-day heart rate arrives, with the band's history back to 2026-12-01, on the same clock as
-      Mi Fitness's workout. The band measured every 10 minutes at rest and every minute when moving:
-      about 220–360 samples a day. A record breaks at local midnight, at gaps over 15 minutes and
-      at Gadgetbridge's sync slices.
+      Mi Fitness's workout. A record breaks at local midnight, at gaps over 15 minutes and at
+      Gadgetbridge's sync slices.
+    - The band stays on "smart" heart rate (the user's choice, for battery): every 10 minutes at
+      rest and during sleep, every minute when moving, about 220–360 samples a day. Slice 2 lets a
+      sample stand for the minutes up to the next one, at most 15, instead of the brief's
+      every-minute setting.
     - Resting heart rate arrives only as today's value, stamped with the time of each Gadgetbridge
-      sync: two syncs gave two records of 69. Slice 2 takes one value per day, or works resting
-      heart rate out from the night's heart rate.
+      sync: 69 twice on the evening of 2026-12-06, 59 the next morning. Slice 2 takes the last
+      value of each day, or works resting heart rate out from the night's heart rate.
+    - Sleep arrives with stages, but only for nights Gadgetbridge fetched itself; the nights Mi
+      Fitness had already taken stayed with Mi Fitness. The first night (2026-12-07, 00:53–06:47)
+      came out as 107 minutes light, 125 deep and 121 REM: more deep and REM than Mi Fitness's
+      nights. Watch this before readiness leans on stages.
+    - Nothing reaches the backend until Gadgetbridge fetches from the band: by hand, or with
+      Settings → Automations → Auto fetch activity data, which fetches on screen unlock.
     - No HRV for Xiaomi bands, which the brief already treats as optional.
-    - Still open: sleep (Gadgetbridge wrote no sleep session for the past nights; check after a
-      night), measuring every minute, and whether workouts write a second heart-rate series. Mi
-      Fitness's workout already overlaps Gadgetbridge's samples, so slice 2 must count each minute
-      once across records and apps.
+    - Still open: whether workouts write a second heart-rate series. Mi Fitness's workout already
+      overlaps Gadgetbridge's samples, so slice 2 must count each minute once across records and
+      apps.
 
   Milestone 1's "a week of real heart rate" can only be met for workouts while Mi Fitness is the
   source.
