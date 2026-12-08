@@ -21,6 +21,12 @@ public sealed record OnlineStand
     /// <summary>The standings as shown.</summary>
     public StandWeergave Stand { get; init; } = new StandWeergave();
 
+    /// <summary>
+    /// Every evening of the season, for "Alle uitslagen"; empty in standings put online before that
+    /// page existed, until Dad puts the stand online again.
+    /// </summary>
+    public SeizoenWeergave Seizoen { get; init; } = new SeizoenWeergave();
+
     /// <summary>Dad's note above the standings; may be empty.</summary>
     public string Bericht { get; init; } = string.Empty;
 

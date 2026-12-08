@@ -1,0 +1,148 @@
+@page
+@model UitslagenModel
+@{
+    Layout = "_Spelers";
+    var online = Model.Online;
+    var seizoen = online.Seizoen;
+    var kolommen = seizoen.Kolommen;
+    var jaar = Weergave.Getal(seizoen.Jaar);
+    ViewData["Title"] = "Alle uitslagen";
+    ViewData["Jaar"] = seizoen.IsLeeg ? string.Empty : jaar;
+    var invallers = seizoen.Invallers.Select(r => r.SpelerId).ToHashSet();
+
+    // One sheet of the grid: the points with the evening's top 3 coloured, or the pits.
+    void Blad(bool punten)
+    {
+        <table class="stand alles">
+            <thead>
+                <tr>
+                    <th rowspan="2" class="nm">Naam</th>
+                    <th rowspan="2" class="tot">Totaal</th>
+                    @foreach (var maand in kolommen.GroupBy(k => k.Datum.Month))
+                    {
+                        <th colspan="@maand.Count()" class="maand">@Weergave.Maand(maand.First().Datum)</th>
+                    }
+                </tr>
+                <tr>
+                    @foreach (var dag in kolommen.Select(k => k.Datum))
+                    {
+                        <th>wk @Kalender.Week(dag)<br>@Weergave.DagMaand(dag)</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var regel in seizoen.Leden.Concat(seizoen.Invallers))
+                {
+                    var isInvaller = invallers.Contains(regel.SpelerId);
+                    var totaal = punten ? regel.Punten : regel.Pitten;
+                    <tr class="@(isInvaller ? "sub" : string.Empty)">
+                        <td class="nm">@regel.Naam@(isInvaller ? " (invaller)" : string.Empty)</td>
+                        <td class="tot">@(isInvaller ? string.Empty : Weergave.Getal(totaal))</td>
+                        @for (var i = 0; i < kolommen.Count; i++)
+                        {
+                            var cel = regel.Cel(i);
+                            if (kolommen[i].IsVrij)
+                            {
+                                <td class="vrij">@kolommen[i].Vrij</td>
+                            }
+                            else if (cel.IsLeeg)
+                            {
+                                <td></td>
+                            }
+                            else if (cel.IsAfwezig)
+                            {
+                                <td class="ca">@(punten ? Weergave.Getal(cel.Punten) : string.Empty)</td>
+                            }
+                            else if (punten)
+                            {
+                                <td class="@Weergave.PlaatsKlasse(cel.Plaats)">@Weergave.Getal(cel.Punten)</td>
+                            }
+                            else
+                            {
+                                <td>@Weergave.Getal(cel.Pitten)</td>
+                            }
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+}
+
+<p class="terug"><a asp-page="/Index">← Terug naar de stand</a></p>
+
+@if (seizoen.IsLeeg)
+{
+    <h1>Alle uitslagen</h1>
+    <p>@(online.IsLeeg ? "De stand staat nog niet online." : "Alle uitslagen van het seizoen komen hier zodra de stand weer online wordt gezet.") Kijk na de volgende clubavond nog eens.</p>
+    return;
+}
+
+<h1>Alle uitslagen @jaar</h1>
+<p class="muted uitleg">Elke avond van dit seizoen, zoals de uitslagen online staan: punten en pitten van iedereen.</p>
+
+<div class="alleen-telefoon">
+    <form method="get" class="kies">
+        <label for="speler">Kies een naam</label>
+        <select id="speler" name="speler" data-verzend>
+            @if (!Model.HeeftGekozen)
+            {
+                <option value="">…</option>
+            }
+            @foreach (var regel in seizoen.Leden.Concat(seizoen.Invallers))
+            {
+                <option value="@regel.SpelerId" selected="@(regel.SpelerId == Model.Gekozen.SpelerId)">@regel.Naam@(invallers.Contains(regel.SpelerId) ? " (invaller)" : string.Empty)</option>
+            }
+        </select>
+        <button type="submit" class="btn secondary small" data-zonder-script>Tonen</button>
+    </form>
+
+    @if (Model.HeeftGekozen)
+    {
+        var regel = Model.Gekozen;
+        <h2>Alle avonden van @regel.Naam</h2>
+        <table class="ptab">
+            <thead><tr><th>Wk</th><th>Datum</th><th class="r">Punten</th><th class="r">Pitten</th></tr></thead>
+            <tbody>
+                @for (var i = kolommen.Count - 1; i >= 0; i--)
+                {
+                    var kolom = kolommen[i];
+                    var cel = regel.Cel(i);
+                    if (kolom.IsVrij)
+                    {
+                        <tr class="vrijrij"><td>@Kalender.Week(kolom.Datum)</td><td class="dt">@Weergave.DagMaand(kolom.Datum)</td><td colspan="2">@kolom.Vrij: geen klaverjassen</td></tr>
+                    }
+                    else if (!cel.IsLeeg)
+                    {
+                        <tr>
+                            <td>@Kalender.Week(kolom.Datum)</td>
+                            <td class="dt">@Weergave.DagMaand(kolom.Datum)</td>
+                            <td class="r @(cel.IsAfwezig ? "ca" : Weergave.PlaatsKlasse(cel.Plaats))">@Weergave.Getal(cel.Punten)</td>
+                            <td class="r">@(cel.IsAfwezig ? string.Empty : Weergave.Getal(cel.Pitten))</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+            <tfoot><tr><td colspan="2"><b>Totaal</b></td><td class="r"><b>@Weergave.Getal(regel.Punten)</b></td><td class="r"><b>@Weergave.Getal(regel.Pitten)</b></td></tr></tfoot>
+        </table>
+    }
+    <p class="muted klein">Op een computer ziet u alle spelers en alle avonden in één overzicht.</p>
+</div>
+
+<div class="alleen-computer">
+    <div class="knoppen" role="group" aria-label="Punten of pitten" data-knoppen hidden>
+        <button type="button" data-tab="punten" aria-pressed="true">Punten</button>
+        <button type="button" data-tab="pitten" aria-pressed="false">Pitten</button>
+    </div>
+    @* The sheet's title stays above the scrolling grid; in the grid, name and total stay put and only the evenings move. *@
+    <div data-blad="punten"><h2 class="blad-titel">Punten @jaar</h2><div class="alles-scroll">@{ Blad(punten: true); }</div></div>
+    <div data-blad="pitten"><h2 class="blad-titel">Pitten @jaar</h2><div class="alles-scroll">@{ Blad(punten: false); }</div></div>
+    <p class="muted klein schuif">Schuif naar links voor de eerdere maanden; naam en totaal blijven staan.</p>
+    <div class="legend"><span class="c1">1e van de avond</span><span class="c2">2e</span><span class="c3">3e</span><span class="ca">Niet aanwezig</span></div>
+</div>
+
+<p class="muted klein bijgewerkt">Online gezet op @Weergave.Moment(online.OnlineSinds).</p>
+
+@section Scripts {
+    <script src="~/js/uitslagen.js" asp-append-version="true"></script>
+}

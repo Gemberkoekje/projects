@@ -808,3 +808,56 @@ Dad doesn't use the table plan overview printed above the sheets, so the print n
 
 **Checked:** proof prints through Chrome at 16, 20 and 28 players: 6, 8 and 11 pages, sheets only, all A4 portrait.
 "Alle aantallen printen" still gives its 24 overviews.
+
+## Alle uitslagen: every evening for the players (2026-12-08)
+
+_To understand this, start by reading `Klaverjas.core/Standen/SeizoenWeergave.cs`,
+`Klaverjas.application/Online/HuidigeStand.cs` and `Klaverjas.WebApp/Pages/Uitslagen.cshtml`._
+
+Dad wants a page for all players with every score, "so the players know he didn't secretly alter any old scores". It
+is decision D19 in PLAN.md.
+
+**The user's calls:**
+- The mock `mock/alle-uitslagen.html` is approved.
+- No list of corrections.
+- The page shows what's online, not the database.
+- A phone picks a name.
+- The sheet's title must stay put while the evenings scroll (said about the mock).
+
+**How it works**
+- **`SeizoenWeergave`** is new in core: the club days from the season's first entered evening to its latest. Free
+  evenings are included. Every member (by surname) and every substitute who played gets a cell per evening with
+  points, pits, the evening's place and absence.
+- **Its own record:** it is not a wider `StandWeergave`. The fingerprint of standings already online is the
+  serialized `StandWeergave`, so a new property there would make every page put online before the update look
+  changed.
+- **Frozen with the standings:** `OnlineStand.Seizoen` is filled by "Zet de stand online", next to `Stand`.
+- **`HuidigeStand.Bereken`** now returns both (`Huidig`). The fingerprint covers both, so a correction to an old
+  evening (say an old substitute score, which is in no month view) asks for the improved standings.
+- **Old online copies:** a copy put online before this update has no season. `IsGewijzigd` then compares the old
+  month-only fingerprint, so nothing looks changed after the deploy.
+- **After the deploy:** the page says the scores come with the next "Zet de stand online". Dad can do that at once
+  by changing the note: the button then reads "Opnieuw online zetten, met dit bericht". Otherwise it happens with
+  the next evening.
+- **`/uitslagen`:** behind the players' password like `/`, with a button "Alle uitslagen van 2026" next to "Stand
+  printen".
+  - **Computer:** Punten/Pitten buttons. The title sits above the scroll box, Naam and Totaal are sticky inside
+    it, and it opens scrolled to the newest evening.
+  - **Phone:** "Kies een naam" is a GET form, `?speler=<id>`, sent on change.
+  - **Without script:** both sheets show and a "Tonen" button sends the form.
+- **`_Spelers`** now renders a Scripts section.
+
+**Gotchas**
+- **Sticky columns:** name and total stay put with `position: sticky`. The total's `left` must equal the name
+  column's full width: `box-sizing: border-box` with a fixed 11.5rem, total at `calc(11.5rem - 1px)` for the
+  collapsed border. Without that, the scrolled cells peek out between the two.
+- **Analyzers in the view:** `Select` in a header loop (S3267) and no nested ternary (S3358) apply inside
+  `.cshtml` too.
+
+**Checked**
+- 304 specs pass (296 before). New: the season's columns, the order, cells and substitutes; the season going
+  online; a correction to an old evening; and an old online copy not looking changed.
+- Locally, with 23 invented players and 14 evenings put online:
+  - the standings show the new button;
+  - `/uitslagen` shows both sheets on a computer;
+  - "Kies een naam" works at phone width.

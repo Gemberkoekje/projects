@@ -244,6 +244,18 @@ everything else is formulas.
 
   The earlier block (Punten/Roem/Eindtotaal/Pitten rows labelled on the right) confused the players.
   _(Dad's wish 2026-11-23; layout from Dad's printed sheet 2026-12-01.)_
+- **D19** **"Alle uitslagen" for the players**: every evening of the season, each player's points and
+  pits, so they can see for themselves that old scores stay as they were (Dad, 2026-12-08). It sits
+  behind the players' password, reached from "Alle uitslagen van 2026" on the standings.
+  - **What's online, not the database:** the season is frozen with the standings by "Zet de stand
+    online", so a correction reaches the players when Dad puts the stand online again (D2). A change to
+    an old evening counts as a change, so Dad is asked to put the improved standings online.
+  - **No list of corrections** (your call): the page shows the scores only.
+  - **Computer:** one grid per sheet (Punten, Pitten), members by surname, then the substitutes who
+    played. The sheet's title, the names and the totals stay put; only the evenings scroll, opening at
+    the newest. The evening's top 3 coloured, absence green, free evenings named.
+  - **Phone:** "Kies een naam" shows that player's evenings, newest first, with totals.
+  - Mock: `mock/alle-uitslagen.html` (invented names).
 
 ## Lessons from samenspelers.nl (your answer, 2026-11-23)
 
@@ -344,6 +356,7 @@ Follow-ups, relayed by you the same day:
 - **Instellingen:** every setting from D10, and "Briefjes printen" for the players' slips (D5).
 
 Also in the mock: the players' page on a phone (club password first), the email, and the /beheer sign-in.
+The players also get **Alle uitslagen** (D19, its own mock): every evening of the season.
 
 ## Risks
 

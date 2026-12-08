@@ -24,15 +24,15 @@ public sealed class StandOphalenHandler(IAvondStore avonden, ISpelerStore speler
     private async Task<Result<StandOverzicht>> OphalenAsync(CancellationToken cancellationToken)
     {
         var instelling = await instellingen.LadenAsync(cancellationToken);
-        var weergave = HuidigeStand.Bereken(await spelers.AllesAsync(cancellationToken), await avonden.AllesAsync(cancellationToken), instelling);
+        var huidig = HuidigeStand.Bereken(await spelers.AllesAsync(cancellationToken), await avonden.AllesAsync(cancellationToken), instelling);
         var nuOnline = await online.LadenAsync(cancellationToken);
 
         return Result.For(new StandOverzicht
         {
-            Weergave = weergave,
+            Weergave = huidig.Stand,
             Instellingen = instelling,
             Online = nuOnline,
-            IsGewijzigd = HuidigeStand.IsGewijzigd(nuOnline, weergave),
+            IsGewijzigd = HuidigeStand.IsGewijzigd(nuOnline, huidig),
         });
     }
 }

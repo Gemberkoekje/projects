@@ -3,8 +3,9 @@ using Klaverjas.application.Online;
 namespace Klaverjas.application.Commands;
 
 /// <summary>
-/// Freezes the standings as they are now, with Dad's note, as what the players' page shows. A later
-/// correction reaches the players only when he does this again ("Verbeterde stand online zetten").
+/// Freezes the standings as they are now, with Dad's note and every evening of the season, as what
+/// the players' pages show. A later correction reaches the players only when he does this again
+/// ("Verbeterde stand online zetten").
 /// </summary>
 public sealed class StandOnlineZettenHandler(
     IAvondStore avonden,
@@ -40,7 +41,8 @@ public sealed class StandOnlineZettenHandler(
         }
 
         var instelling = await instellingen.LadenAsync(cancellationToken);
-        var weergave = HuidigeStand.Bereken(await spelers.AllesAsync(cancellationToken), await avonden.AllesAsync(cancellationToken), instelling);
+        var huidig = HuidigeStand.Bereken(await spelers.AllesAsync(cancellationToken), await avonden.AllesAsync(cancellationToken), instelling);
+        var weergave = huidig.Stand;
 
         if (weergave.IsLeeg)
         {
@@ -51,9 +53,10 @@ public sealed class StandOnlineZettenHandler(
             new OnlineStand
             {
                 Stand = weergave,
+                Seizoen = huidig.Seizoen,
                 Bericht = bericht,
                 OnlineSinds = Clock.UtcNow(),
-                Vingerafdruk = HuidigeStand.Vingerafdruk(weergave),
+                Vingerafdruk = HuidigeStand.Vingerafdruk(huidig),
             },
             cancellationToken);
 

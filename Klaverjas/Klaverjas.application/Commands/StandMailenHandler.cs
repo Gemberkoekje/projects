@@ -103,7 +103,7 @@ public sealed class StandMailenHandler(
         return Result.For(verzending);
     }
 
-    private string Bezwaar(Instellingen instelling, OnlineStand nuOnline, StandWeergave live)
+    private string Bezwaar(Instellingen instelling, OnlineStand nuOnline, Huidig live)
     {
         if (!mail.IsIngesteld)
         {

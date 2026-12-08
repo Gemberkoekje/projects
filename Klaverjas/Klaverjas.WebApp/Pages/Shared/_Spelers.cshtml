@@ -23,5 +23,6 @@
         @RenderBody()
         <p class="beheer-link"><a href="~/beheer">Beheer</a></p>
     </main>
+    @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
