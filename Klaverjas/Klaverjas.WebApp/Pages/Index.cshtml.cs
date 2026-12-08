@@ -3,7 +3,8 @@ namespace Klaverjas.WebApp.Pages;
 /// <summary>
 /// The players' page (D5): the standings Dad put online, with his note, the evening's winners and
 /// the points and pits rankings; the whole month on a computer. Read-only. "Stand printen" opens the
-/// PDF of the same standings, the sheet Dad mails (Dad, 2026-11-25).
+/// PDF of the same standings, the sheet Dad mails (Dad, 2026-11-25); "Alle uitslagen" every evening
+/// of the season (D19).
 /// </summary>
 public sealed class IndexModel(OnlineStandOphalenHandler ophalen, MailOphalenHandler pdf) : PageModel
 {

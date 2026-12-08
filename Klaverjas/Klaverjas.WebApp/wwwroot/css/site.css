@@ -234,6 +234,34 @@ table.ptab td.pl, table.ptab th.pl { width: 2rem; text-align: center; font-weigh
   .alleen-computer { display: block; margin-top: 1.25rem; }
   .p-body .p-card { max-width: 40rem; }
 }
+
+/* ---------- Alle uitslagen: every evening of the season (Dad, 2026-12-08) ---------- */
+.p-body .printen { display: flex; flex-wrap: wrap; gap: .5rem; }
+.terug { margin: 0 0 .6rem; font-size: 1rem; }
+.terug a { color: var(--accent); }
+.uitleg { max-width: 46rem; }
+.kies label { display: block; font-weight: 700; margin: .8rem 0 .3rem; }
+.kies select { font-size: 1.1rem; }
+table.ptab td.dt { white-space: nowrap; }
+table.ptab tr.vrijrij td { color: var(--ink-soft); font-style: italic; font-size: .9rem; }
+table.ptab tfoot td { border-top: 2px solid var(--line); border-bottom: none; }
+.knoppen { display: flex; gap: .5rem; margin: .4rem 0 .8rem; }
+.knoppen[hidden] { display: none; }
+.knoppen button { font: inherit; font-weight: 700; padding: .35rem 1rem; border: 2px solid var(--accent); border-radius: 8px; background: #fff; color: var(--accent); cursor: pointer; }
+.knoppen button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.blad-titel { margin: .2rem 0 .4rem; font-size: 1.35rem; }
+[data-blad] + [data-blad] { margin-top: 1.5rem; }
+/* Only the evenings scroll: the sheet's title sits above the box, name and total are sticky inside it. */
+.alles-scroll { overflow-x: auto; width: fit-content; max-width: 100%; border: 1px solid var(--line); background: #fff; }
+table.stand.alles { font-size: .9rem; }
+table.stand.alles th.nm, table.stand.alles td.nm { position: sticky; left: 0; z-index: 1; text-align: left; box-sizing: border-box; width: 11.5rem; min-width: 11.5rem; max-width: 11.5rem; overflow: hidden; text-overflow: ellipsis; background: #fff; }
+table.stand.alles th.tot, table.stand.alles td.tot { position: sticky; left: calc(11.5rem - 1px); z-index: 1; box-sizing: border-box; min-width: 4.6rem; background: var(--c-rest); box-shadow: 2px 0 0 #6f7a73; }
+table.stand.alles tr.sub td.nm { background: #f7f7f7; }
+table.stand.alles thead th.nm, table.stand.alles thead th.tot { background: var(--c-head); }
+table.stand.alles th.maand { text-align: left; }
+table.stand.alles td.vrij { font-size: .75rem; }
+.schuif { margin: .4rem 0 0; }
+
 .p-login { max-width: 26rem; }
 .p-login label { display: block; font-weight: 700; margin-bottom: .3rem; }
 .p-login input.text { margin-bottom: 1rem; }
