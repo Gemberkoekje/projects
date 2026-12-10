@@ -82,12 +82,17 @@ won't start.
 |---|---|---|
 | `ConnectionStrings__Postgres` | `Host=postgresql.flux-system.svc.cluster.local;Port=5432;Database=gemberfit;Username=gemberfit;Password=<the 48 characters from step 1>` | slice 1b |
 | `Auth__DeviceToken` | the 64 characters from step 1 | slice 1b; typed into the phone in 1c |
-| `Weather__Latitude` | home latitude in degrees, with a dot (for example `52.37`; two decimals is about 1 km) | slice 3 |
-| `Weather__Longitude` | home longitude, the same way | slice 3 |
+| `Weather__Latitude` | home latitude in degrees, with a dot (for example `52.37`; two decimals is about 1 km) | slice 4a |
+| `Weather__Longitude` | home longitude, the same way | slice 4a |
 | `Anthropic__ApiKey` | an API key from https://console.anthropic.com | slice 6 |
 
 The API refuses to start without `ConnectionStrings__Postgres`, or with an `Auth__DeviceToken`
 under 32 characters. The later fields are ignored until their slice reads them.
+
+The deployment names each key it passes on (`env` with a `secretKeyRef` per key, no `envFrom`), so a
+field in the item reaches the pod only once `apps/gemberfit/deployment.yaml` lists it too. The two
+`Weather__` entries are `optional: true`: without them the backend fetches no forecast and plans
+indoors. With them, the API refuses to start if either isn't a number with a dot, or is out of range.
 
 The 1Password operator copies the item into the Kubernetes secret within 10 minutes, once the
 `OnePasswordItem` from slice 1b exists. Check the keys before the first deploy:

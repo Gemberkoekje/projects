@@ -1,9 +1,10 @@
 using static GemberFit.test.TestHelpers.ModelFixtures;
 using static GemberFit.test.TestHelpers.PlanFixtures;
+using static GemberFit.test.TestHelpers.WeatherFixtures;
 
 namespace GemberFit.test.Commands;
 
-/// <summary>MakePlan, SaveEvents and GetPlan over the ports, at noon on <see cref="PlanFixtures.Monday"/>.</summary>
+/// <summary>MakePlan, SaveEvents, GetPlan and FetchForecast over the ports, at noon on <see cref="PlanFixtures.Monday"/>.</summary>
 [FixtureLifeCycle(LifeCycle.InstancePerTestCase)]
 public sealed class PlanCommands_specs
 {
@@ -11,6 +12,76 @@ public sealed class PlanCommands_specs
     private readonly InMemoryEventStore events = new InMemoryEventStore();
     private readonly InMemoryDailyMetricsStore metrics = new InMemoryDailyMetricsStore();
     private readonly InMemoryProfileStore profiles = new InMemoryProfileStore();
+    private readonly InMemoryForecastStore forecasts = new InMemoryForecastStore();
+    private readonly FakeForecastSource source = new FakeForecastSource();
+
+    [Test]
+    public async Task the_plan_follows_the_stored_forecast()
+    {
+        await forecasts.SaveAsync(DeBilt(At(Monday, 11)));
+
+        var plan = await AtNoon(() => NewMakePlan().HandleAsync(MakePlan.OnRequest));
+
+        plan.Value.Should().BeEquivalentTo(new { Kind = PlanKind.Outdoor, Weather = "Droog de hele dag · 6°C" });
+    }
+
+    [TestCase(0, 0)]
+    [TestCase(5, 5)]
+    public async Task the_strength_target_comes_from_the_profile(int perWeek, int target)
+    {
+        await profiles.SaveAsync(new Profile { Age = 40, StrengthPerWeek = perWeek });
+
+        var plan = await AtNoon(() => NewMakePlan().HandleAsync(MakePlan.OnRequest));
+
+        plan.Value.Week.StrengthTarget.Should().Be(target);
+    }
+
+    [Test]
+    public async Task without_a_profile_the_strength_target_is_3()
+    {
+        var plan = await AtNoon(() => NewMakePlan().HandleAsync(MakePlan.OnRequest));
+
+        plan.Value.Week.StrengthTarget.Should().Be(3);
+    }
+
+    [Test]
+    public async Task a_fetched_forecast_is_stored_and_the_plan_follows_it()
+    {
+        source.Answer = DeBilt(At(Monday, 12));
+
+        var fetched = await AtNoon(() => NewFetchForecast().HandleAsync(FetchForecast.Hourly));
+
+        fetched.IsValid.Should().BeTrue();
+        (await forecasts.GetAsync()).Should().BeSameAs(fetched.Value);
+        (await plans.GetAsync(Monday)).Value.Kind.Should().Be(PlanKind.Outdoor);
+    }
+
+    [Test]
+    public async Task a_failed_fetch_keeps_the_stored_forecast_and_the_plan()
+    {
+        var stored = DeBilt(At(Monday, 11));
+        await forecasts.SaveAsync(stored);
+        source.Answer = Result.WithMessages<Forecast>(ValidationMessage.Error("Open-Meteo answered 503 Service Unavailable."));
+
+        var fetched = await AtNoon(() => NewFetchForecast().HandleAsync(FetchForecast.Hourly));
+
+        fetched.IsValid.Should().BeFalse();
+        (await forecasts.GetAsync()).Should().BeSameAs(stored);
+        plans.Saves.Should().Be(0);
+    }
+
+    [Test]
+    public async Task fetching_the_same_forecast_an_hour_later_stores_no_new_plan()
+    {
+        source.Answer = DeBilt(At(Monday, 11));
+        await AtNoon(() => NewFetchForecast().HandleAsync(FetchForecast.Hourly));
+
+        source.Answer = DeBilt(At(Monday, 12));
+        await AtNoon(() => NewFetchForecast().HandleAsync(FetchForecast.Hourly));
+
+        forecasts.Saves.Should().Be(2, "the time of fetching is kept, for the 6-hour rule");
+        plans.Saves.Should().Be(1);
+    }
 
     [Test]
     public async Task making_the_plan_stores_today_s_first_version()
@@ -157,7 +228,10 @@ public sealed class PlanCommands_specs
     }
 
     private MakePlanHandler NewMakePlan()
-        => new MakePlanHandler(plans, events, metrics, profiles, Library, Numbers, Settings, NullLogger<MakePlanHandler>.Instance);
+        => new MakePlanHandler(plans, events, metrics, profiles, forecasts, Library, Numbers, Settings, NullLogger<MakePlanHandler>.Instance);
+
+    private FetchForecastHandler NewFetchForecast()
+        => new FetchForecastHandler(source, forecasts, NewMakePlan(), NullLogger<FetchForecastHandler>.Instance);
 
     private SaveEventsHandler NewSaveEvents() => new SaveEventsHandler(events, NewMakePlan(), NullLogger<SaveEventsHandler>.Instance);
 

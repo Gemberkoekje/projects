@@ -1817,3 +1817,202 @@ The 4a PR will say when to add them, with the gembernodes bump.
 
 - The user reviews the decisions and the mock. Then **4a**: the backend's forecast, the week balance
   and the walk, with the gembernodes bump and the two 1Password fields.
+
+## Slice 4a: the forecast, the week balance and the walk (2026-12-07)
+
+_To understand this, read PLAN.md D53–D60, then in `backend/GemberFit.core/Planning` read
+`Planner.cs` (`Fresh`), `PlanWeeks.cs`, `WeekLayout.cs`, `DayOutlook.cs` and `SessionSize.cs`. The
+forecast's way in is `application/Commands/FetchForecastHandler.cs` and `Api/Weather/ForecastRunner.cs`.
+`samples/plan.json` shows the result._
+
+### What it does
+
+- **The backend fetches the forecast every hour** from Open-Meteo (`models=knmi_seamless`), but
+  only when `Weather:Latitude` and `Weather:Longitude` are set. It keeps only the latest forecast, as
+  the Marten document `forecast` with id `latest`. A changed forecast remakes today's plan, as new
+  health data does (D40).
+- **The day's outlook (D55):** the hours from 08:00 to 20:00, dry when the rain is under 0.1 mm and
+  the rain chance under 40%. The walk fits a day when a dry stretch is as long as the walk. Today
+  counts only the part of a stretch that is still ahead.
+- **The week's layout (D56):** the days from today to Sunday where the walk doesn't fit are
+  strength days. If they hold fewer than the strength sessions still to do, some dry days become
+  strength days too. The rest are walks. The target is the profile's "kracht per week" (3 without a
+  profile).
+- **The plan has both kinds (D57):**
+  - `kind` is `outdoor` on a walk day;
+  - `session` and `lighter` stay the indoor ones;
+  - `walk` and `lighterWalk` are new: 3 minutes easy, then 2 brisk and 3 easy, repeated (D53), and
+    a lighter walk of 10 minutes easy;
+  - `weather` is the line for today, such as "Droog van 10:00 tot 15:00 · 6°C";
+  - `week` is Monday to Sunday, with each day's kind, a tick for a logged session, its sun or rain,
+    and "kracht 1 van 3" (D58).
+- **The walk has its own length (D54):** the median of the last six completed walks, 20 minutes
+  before there are any, then scaled by readiness like indoor. Each kind has its own week cap; the
+  break after a gap counts all sessions.
+- **`POST /api/events` takes walk logs:** `variant: walk` or `lighterWalk`, with `stretches` (pace,
+  seconds planned, seconds done) and `easyFromSecond` (where "Verder rustig" was tapped).
+- **The app reads it all already**, so its `ContractTest` passes on the new samples. Until 4c shows
+  the walk, an outdoor day shows its indoor session on Vandaag (or the rest day's card when the
+  indoor week cap leaves none).
+
+### Decisions
+
+Beyond D53–D60:
+
+- **An hour's rain is the value labelled at its end.** Open-Meteo's `precipitation` and
+  `precipitation_probability` at 10:00 cover 09:00–10:00, and `temperature_2m` is the reading at the
+  time itself. So the hour 09:00–10:00 takes the rain from 10:00 and the temperature from 09:00, and
+  168 labels give 167 whole hours.
+- **Layout ties go to the fewest strength days in a row, then to the earliest walks**, because the
+  forecast is surest early. Seven days have at most 128 layouts, so the code tries them all.
+- **Strength still to do** is the target minus the days since Monday with an indoor session. A day
+  with both a walk and an indoor session counts as strength.
+- **Without a forecast, or with one over 6 hours old, every day is a strength day.** The plan is
+  indoor as before 4a, and the week shows no weather. A failed fetch keeps the last forecast until
+  then.
+- **Once a session is logged today, today is what was played.** The layout then starts tomorrow,
+  as it does on a rest day.
+- **A rest day stays a rest day:** low readiness, or the week cap of today's kind used up. On an
+  outdoor day whose indoor cap is used up, `session` is empty but the walk stays.
+- **A walk under 11 minutes is all easy**, and the minutes left over go to the last easy stretch.
+- **The coordinates are rounded to two decimals in the code too**, so a more precise value in
+  1Password never reaches Open-Meteo. A value that isn't a number with a dot stops the API at the
+  start, with the key's name in the message.
+- **`Planner.Version` is 2.** The first plan after the deploy is a new version even where nothing
+  else changed.
+- **HttpClient logs at Warning.** At Information it wrote four lines for every fetch.
+
+### Running it
+
+**1Password**, item `gemberfit-secrets` in the Gembercluster vault: the fields `Weather__Latitude`
+and `Weather__Longitude` were already there on 2026-12-07 (the Kubernetes secret has both keys).
+Check that their values look like `52.10` and `5.18`: a dot, not a comma, and two decimals are
+enough. Both fields must be labelled exactly so, not `text`. No other field is new.
+
+**gembernodes** (the PR after this one merges): the image tag in `apps/gemberfit/deployment.yaml`,
+plus two `env` entries, because the deployment passes on each key by name:
+
+```yaml
+            - name: Weather__Latitude
+              valueFrom:
+                secretKeyRef:
+                  name: gemberfit-secrets
+                  key: Weather__Latitude
+                  optional: true
+            - name: Weather__Longitude
+              valueFrom:
+                secretKeyRef:
+                  name: gemberfit-secrets
+                  key: Weather__Longitude
+                  optional: true
+```
+
+**Install the 4a app before the backend goes live.** The 3d3 app doesn't know `kind: outdoor` and
+would show "Geen plan" on a dry day. The 4a app works with the old backend too. From `android/`, with
+the phone on USB and no session running:
+
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Android\Android Studio1\jbr"; .\gradlew.bat test assembleDebug lintDebug
+```
+
+```powershell
+.\gradlew.bat installDebug
+```
+
+No new Room version: the plan is kept as JSON.
+
+After the deploy, the log shows the forecast and the plan made from it:
+
+```powershell
+kubectl -n gemberfit logs deploy/gemberfit | Select-String "Forecast|after the forecast"
+```
+
+```text
+Forecast hourly stored with 167 hours
+Plan 12/07/2026 version 4 made after the forecast: Outdoor, 18 minutes, readiness 65, done False
+```
+
+And the plan's new parts (with the token from the `Auth__DeviceToken` field):
+
+```powershell
+curl.exe -s "https://gemberfit.lan.gemberkoekje.nl/api/plan" -H "Authorization: Bearer <Auth__DeviceToken>"
+```
+
+Locally, set De Bilt's coordinates (or leave them out for no forecast) before
+`dotnet run --project GemberFit.Api`:
+
+```powershell
+$env:Weather__Latitude = "52.10"; $env:Weather__Longitude = "5.18"
+```
+
+### Checked on a copy of the real data (2026-12-07)
+
+The cluster database was restored into a local `postgres:17`. The image was built from this branch
+and run with De Bilt's coordinates (52.10, 5.18), not the home's. The dump was deleted afterwards.
+
+- **The container reaches Open-Meteo:** a 200 in 190 ms and 167 hours stored, from Monday 00:00 to
+  Sunday 22:00. So the aspnet image's certificates are fine. Python's certificate error was this
+  PC's alone.
+- **Today's plan was remade at once:** version 3 (indoor, from planner 1) became version 4: outdoor,
+  readiness 65, a walk of 18 minutes in seven stretches, the indoor session of 10 minutes as "Of
+  binnen", and "Droog de hele dag · 7°C". The reasons were the four of slice 3a's check.
+- **The week:** walk today, strength on Tuesday, a walk on Wednesday, strength on Thursday (wet),
+  walks on Friday and Saturday, strength on Sunday (wet). That makes three strength days and never
+  two in a row, with "kracht 0 van 3".
+- **Stable:** after a restart, the second fetch made no new version.
+
+### Gotchas
+
+- **The old app shows "Geen plan" on an outdoor day.** `coerceInputValues` turns the unknown kind
+  into `None`. That is why 4a already brings the app's DTOs, and why the app goes first.
+- **The 08:00–20:00 window counts from now.** A dry day at 19:45 no longer fits an 18-minute walk,
+  so the next remake (the hourly fetch, or new data) turns today into strength. The walk only stays once it has
+  been logged.
+- **S1075 refuses a hard-coded URI**, so Open-Meteo's address lives in `Weather:BaseAddress` in
+  `appsettings.json`. `OpenMeteoSettings.BaseAddress` has no default.
+- **IDISP004:** `JsonElement.EnumerateArray()` returns a disposable enumerator; `using var` it.
+- **QW0021 wants two-digit time literals** in specs: `new TimeOnly(10, 00, 00)`.
+- **Every part of the plan counts as content** (`Plan.SameContentAs`), the weather line and the
+  week included. A forecast that moves today's top temperature by a degree makes a new version.
+
+### File map
+
+`backend/`:
+
+- `GemberFit.core/Weather/` (new): `Forecast`, `ForecastHour`.
+- `GemberFit.core/Planning/`:
+  - new: `DayOutlook` (an hour's dry or wet, the stretches, the weather line), `DayWeather`,
+    `WeekLayout`, `PlanWeeks` (the outlooks and the week on Vandaag), `PlanWeek`, `WeekDay`,
+    `WeekDayKind`, `WalkBuilder`, `PlannedWalk`, `WalkStretch`;
+  - changed: `Planner` (both kinds, version 2), `SessionSize` (a baseline and cap per kind), `Plan`
+    (walk, lighter walk, weather, week), `PlanKind` (`Outdoor`), `PlanDay` and `PlanningHistory`
+    (now, forecast, strength target), `PlanSettings` (the walk and the dry hours).
+- `GemberFit.core/Training/`: new `WalkPace`, `StretchLog`, `SessionVariants` (`IsWalk`); changed
+  `SessionVariant` (`Walk`, `LighterWalk`) and `SessionLog` (stretches, `easyFromSecond`).
+- `GemberFit.core/Model/Profile.cs`: `DefaultStrengthPerWeek`.
+- `GemberFit.application/`: new `Ports/IForecastStore`, `Ports/IForecastSource`,
+  `Commands/FetchForecast` and its handler; changed `MakePlan` (`AfterForecast`), `MakePlanHandler`
+  (reads the forecast and the target), `SaveEventsHandler` (walk logs).
+- `GemberFit.infrastructure/`: new `OpenMeteo/OpenMeteoSettings`, `OpenMeteo/OpenMeteoForecast` (the
+  parser), `Adapters/OpenMeteoForecastSource`, `Adapters/MartenForecastStore`; `MartenSetup` adds the
+  alias `forecast`.
+- `GemberFit.Api/`: new `Weather/WeatherConfiguration`, `Weather/ForecastSchedule`,
+  `Weather/ForecastRunner` (the hosted service); `Program.cs` registers them when the coordinates
+  are set; `Model/PlanConfiguration` and `appsettings.json` have the new `Plan:` and `Weather:` keys.
+- `samples/plan.json` (an outdoor Monday in De Bilt, made by the planner) and `samples/events.json`
+  (a walk log).
+- Specs (342, all green): new `Planning/DayOutlook_specs` (16), `WeekLayout_specs` (10),
+  `WalkBuilder_specs` (9), `WeekBalance_specs` (19) and `Weather/OpenMeteo_specs` (10), plus
+  `TestHelpers/WeatherFixtures` and `InMemoryForecastStores`; more in `Planner_specs`,
+  `PlanCommands_specs`, `SessionLog_specs`, `MartenPlanStores_specs` and `Api_specs`.
+
+`android/app/src/`: `api/Dto.kt` (the new fields and enums), `ui/today/TodayTexts.kt` (the bridge
+until 4c), and in tests `ContractTest` and `TodayTextsTest` (166 app tests, lint clean).
+
+Elsewhere: `PLAN.md` (status), `DEPLOY.md` (the weather fields are slice 4a's; the deployment lists
+each key).
+
+### Next
+
+- Review, merge, then the gembernodes PR (image and the two `env` entries). Install the 4a app first.
+- Then **4b**: the player in a foreground service (D59).

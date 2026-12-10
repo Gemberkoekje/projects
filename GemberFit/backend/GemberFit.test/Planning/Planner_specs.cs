@@ -415,7 +415,9 @@ public sealed class Planner_specs
         var after = before with { Metrics = Ready(Monday, 30), Sessions = [.. before.Sessions, Played(Monday, stored.Session.Minutes)] };
         var plan = Make(after, stored);
 
-        plan.Should().BeEquivalentTo(stored with { Version = 2, Done = true });
+        plan.Should().BeEquivalentTo(stored with { Version = 2, Done = true }, options => options.Excluding(plan => plan.Week));
+        plan.Week.Days[0].Should().BeEquivalentTo(new { Kind = WeekDayKind.Strength, Done = true }, "only the week follows, to tick today off");
+        plan.Week.StrengthDone.Should().Be(1);
     }
 
     [Test]

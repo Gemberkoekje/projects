@@ -12,7 +12,7 @@ public sealed record SessionLog
     /// <summary>The longest id the backend takes.</summary>
     public const int MaxIdLength = 100;
 
-    /// <summary>The most planned minutes the backend takes; sessions run 10–45 (D34).</summary>
+    /// <summary>The most planned minutes the backend takes; sessions run 10–45 and walks 10–60 (D34, D54).</summary>
     public const int MaxPlannedMinutes = 180;
 
     /// <summary>The phone's id for this session.</summary>
@@ -39,8 +39,14 @@ public sealed record SessionLog
     /// <summary>How it ended.</summary>
     public SessionOutcome Outcome { get; init; }
 
-    /// <summary>Per exercise, the target and the sets played (D45).</summary>
+    /// <summary>Per exercise, the target and the sets played (D45); empty for a walk.</summary>
     public IReadOnlyList<ExerciseLog> Exercises { get; init; } = [];
+
+    /// <summary>A walk's stretches as played (D60); empty for an indoor session.</summary>
+    public IReadOnlyList<StretchLog> Stretches { get; init; } = [];
+
+    /// <summary>The second of a walk at which "Verder rustig" was tapped (D53); 0 when it wasn't.</summary>
+    public int EasyFromSecond { get; init; }
 
     /// <summary>The stop, when <see cref="Outcome"/> is <see cref="SessionOutcome.Stopped"/>; otherwise <see cref="SessionStop.None"/>.</summary>
     public SessionStop Stop { get; init; } = SessionStop.None;
@@ -98,6 +104,11 @@ public sealed record SessionLog
         if (!(Exercises ?? []).All(IsValid))
         {
             messages.Add(ValidationMessage.Error($"The {name} has an exercise or set without an id, or with a negative number.", nameof(Exercises)));
+        }
+
+        if (!(Stretches ?? []).All(stretch => stretch is not null && stretch.Pace != WalkPace.None && stretch.Seconds >= 0 && stretch.Done >= 0) || EasyFromSecond < 0)
+        {
+            messages.Add(ValidationMessage.Error($"The {name} has a stretch without a pace, or a negative number.", nameof(Stretches)));
         }
 
         return Result.WithMessages(messages);

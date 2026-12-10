@@ -18,6 +18,9 @@ public sealed record Profile
     /// <summary>The most strength sessions a week the app offers.</summary>
     public const int MaxStrengthPerWeek = 7;
 
+    /// <summary>Strength sessions per week until the app sends a profile (PLAN.md D56).</summary>
+    public const int DefaultStrengthPerWeek = 3;
+
     /// <summary>A profile with nothing entered yet.</summary>
     public static readonly Profile Empty = new Profile();
 

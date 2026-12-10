@@ -39,6 +39,8 @@
           "sets": [ { "exerciseId": "core-wall-plank", "target": 12, "done": 12 } ]
         }
       ],
+      "stretches": [],
+      "easyFromSecond": 0,
       "stop": { "reason": "none", "atSecond": 0, "exerciseId": "" }
     },
     {
@@ -57,7 +59,31 @@
           "sets": [ { "exerciseId": "push-wall", "target": 5, "done": 5 } ]
         }
       ],
+      "stretches": [],
+      "easyFromSecond": 0,
       "stop": { "reason": "breath", "atSecond": 250, "exerciseId": "legs-sit-stand-hands" }
+    },
+    {
+      "id": "4e8b2c6a-7f13-4d9e-b0a5-1c2d3e4f5a6b",
+      "planDate": "2026-12-09",
+      "planVersion": 1,
+      "variant": "walk",
+      "startedAt": "2026-12-09T12:30:00+01:00",
+      "endedAt": "2026-12-09T12:48:05+01:00",
+      "plannedMinutes": 18,
+      "outcome": "completed",
+      "exercises": [],
+      "stretches": [
+        { "pace": "easy", "seconds": 180, "done": 180 },
+        { "pace": "brisk", "seconds": 120, "done": 120 },
+        { "pace": "easy", "seconds": 180, "done": 180 },
+        { "pace": "brisk", "seconds": 120, "done": 120 },
+        { "pace": "easy", "seconds": 180, "done": 180 },
+        { "pace": "easy", "seconds": 120, "done": 120 },
+        { "pace": "easy", "seconds": 180, "done": 180 }
+      ],
+      "easyFromSecond": 610,
+      "stop": { "reason": "none", "atSecond": 0, "exerciseId": "" }
     }
   ],
   "feelFines": [

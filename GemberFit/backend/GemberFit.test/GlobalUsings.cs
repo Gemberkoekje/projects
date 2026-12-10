@@ -7,6 +7,7 @@ global using GemberFit.core.Health;
 global using GemberFit.core.Model;
 global using GemberFit.core.Planning;
 global using GemberFit.core.Training;
+global using GemberFit.core.Weather;
 global using GemberFit.test.TestHelpers;
 global using Microsoft.Extensions.Logging.Abstractions;
 global using Qowaiv;

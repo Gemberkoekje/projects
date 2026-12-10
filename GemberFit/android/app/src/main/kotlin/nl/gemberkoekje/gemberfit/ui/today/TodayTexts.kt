@@ -38,13 +38,15 @@ object TodayTexts {
     /**
      * An unwell stop comes first, for its safety message, then a logged session; the planner's rest
      * day has no choices; otherwise the user's choice for the day picks the card. The phone's own
-     * events count before the backend has them (D43).
+     * events count before the backend has them (D43). Until slice 4c shows the walk, an outdoor day
+     * shows its indoor session, or the rest day's card when the indoor week cap left none.
      */
     fun card(plan: PlanDto?, choice: DayChoice, fetch: PlanFetch, local: LocalDay = LocalDay()): TodayCard = when {
         plan == null || plan.kind == PlanKind.None -> TodayCard.NoPlan
         plan.unwell || local.unwell -> TodayCard.Unwell
         plan.done || local.session != null -> TodayCard.Done
         plan.kind == PlanKind.Rest -> TodayCard.RestDay
+        plan.kind == PlanKind.Outdoor && plan.session.minutes == 0 -> TodayCard.RestDay
         choice == DayChoice.Lighter -> TodayCard.Lighter
         choice == DayChoice.Rest -> TodayCard.RestChosen
         else -> TodayCard.Proposal

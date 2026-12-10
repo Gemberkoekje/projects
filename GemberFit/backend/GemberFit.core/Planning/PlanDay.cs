@@ -1,5 +1,6 @@
 using GemberFit.core.Model;
 using GemberFit.core.Training;
+using GemberFit.core.Weather;
 
 namespace GemberFit.core.Planning;
 
@@ -19,6 +20,14 @@ internal sealed class PlanDay
         Model = model;
         Zone = model.Zone();
         Today = history.Today;
+        Now = history.Now == default ? Minutes.StartOf(Today, Zone) : history.Now;
+        StrengthPerWeek = Math.Clamp(history.StrengthPerWeek, 0, Profile.MaxStrengthPerWeek);
+
+        // D55: an old forecast counts as none, so the plan stays indoor.
+        var forecast = history.Forecast ?? Forecast.None;
+        Forecast = (forecast.Hours ?? []).Count > 0 && Now - forecast.FetchedAt <= TimeSpan.FromHours(settings.ForecastMaxAgeHours)
+            ? forecast
+            : Forecast.None;
 
         var metrics = history.Metrics ?? [];
         HasToday = metrics.Any(row => row.Date == Today);
@@ -66,6 +75,18 @@ internal sealed class PlanDay
     /// <summary>The day being planned.</summary>
     public DateOnly Today { get; }
 
+    /// <summary>When the plan is made.</summary>
+    public DateTimeOffset Now { get; }
+
+    /// <summary>The Monday of today's week.</summary>
+    public DateOnly Monday => SessionSize.WeekOf(Today);
+
+    /// <summary>The strength sessions a week the user asked for (D56).</summary>
+    public int StrengthPerWeek { get; }
+
+    /// <summary>The forecast, or <see cref="Forecast.None"/> when there is none younger than 6 hours (D55).</summary>
+    public Forecast Forecast { get; }
+
     /// <summary>The model's rows.</summary>
     public IReadOnlyList<DailyMetrics> Metrics { get; }
 
@@ -95,6 +116,17 @@ internal sealed class PlanDay
 
     /// <summary>Today's readiness (D37), capped while unwell (D41).</summary>
     public int Readiness { get; }
+
+    /// <summary>The days this week up to a day with an indoor session, finished or not (D56).</summary>
+    /// <param name="through">The last day counted.</param>
+    /// <returns>The number of days.</returns>
+    public int StrengthDays(DateOnly through)
+        => Sessions.Where(session => !session.Variant.IsWalk()).Select(session => session.Day(Zone)).Where(day => day >= Monday && day <= through).Distinct().Count();
+
+    /// <summary>The sessions logged on a day.</summary>
+    /// <param name="day">The local day.</param>
+    /// <returns>The sessions, oldest first.</returns>
+    public IEnumerable<SessionLog> On(DateOnly day) => Sessions.Where(session => session.Day(Zone) == day);
 
     /// <summary>Whether a set of an exercise was played on a day, in any session.</summary>
     /// <param name="exerciseId">The exercise.</param>

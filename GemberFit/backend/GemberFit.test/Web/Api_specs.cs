@@ -25,7 +25,7 @@ public sealed class Api_specs
     /// </summary>
     private static readonly string EveryKind = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "samples", "ingest.json"));
 
-    /// <summary>A completed and a stopped session and a "Ik voel me weer goed": the example in samples/events.json.</summary>
+    /// <summary>A completed and a stopped session, a walk and a "Ik voel me weer goed": the example in samples/events.json.</summary>
     private static readonly string SampleEvents = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "samples", "events.json"));
 
     /// <summary>A first plan with the fitness ring: the example in samples/plan.json, which the app's ContractTest reads.</summary>
@@ -290,7 +290,7 @@ public sealed class Api_specs
         using var plan = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         var root = plan.RootElement;
         root.GetProperty("version").GetInt32().Should().Be(1);
-        root.GetProperty("kind").GetString().Should().Be("indoor");
+        root.GetProperty("kind").GetString().Should().Be("indoor", "without a forecast every day is indoor");
         root.GetProperty("headline").GetString().Should().Be("Gewone training");
         root.GetProperty("reasons")[0].GetProperty("tone").GetString().Should().Be("note");
         var session = root.GetProperty("session");
@@ -303,6 +303,10 @@ public sealed class Api_specs
         wall.GetProperty("watch").GetArrayLength().Should().Be(2);
         session.GetProperty("steps")[0].GetProperty("kind").GetString().Should().Be("warmUp");
         root.GetProperty("lighter").GetProperty("variant").GetString().Should().Be("lighter");
+        root.GetProperty("walk").GetProperty("variant").GetString().Should().Be("walk");
+        root.GetProperty("walk").GetProperty("stretches")[0].GetProperty("pace").GetString().Should().Be("easy");
+        root.GetProperty("weather").GetString().Should().BeEmpty();
+        root.GetProperty("week").GetProperty("days").GetArrayLength().Should().Be(7);
     }
 
     [Test]
@@ -354,12 +358,12 @@ public sealed class Api_specs
         first.StatusCode.Should().Be(HttpStatusCode.OK);
         second.StatusCode.Should().Be(HttpStatusCode.OK);
         using var receipt = JsonDocument.Parse(await second.Content.ReadAsStringAsync());
-        receipt.RootElement.GetProperty("sessions").GetInt32().Should().Be(2);
+        receipt.RootElement.GetProperty("sessions").GetInt32().Should().Be(3);
         receipt.RootElement.GetProperty("feelFines").GetInt32().Should().Be(1);
         receipt.RootElement.GetProperty("planVersion").GetInt32().Should().BePositive();
 
         var stored = api.Events.Events;
-        stored.Sessions.Should().HaveCount(2);
+        stored.Sessions.Should().HaveCount(3);
         stored.FeelFines.Should().ContainSingle();
         var completed = stored.Sessions[0];
         completed.Variant.Should().Be(SessionVariant.Proposal);
@@ -368,6 +372,11 @@ public sealed class Api_specs
             new SetLog { ExerciseId = "core-wall-plank", Target = 12, Done = 12 });
         completed.ReceivedOn.Should().NotBe(default);
         stored.Sessions[1].Stop.Should().Be(new SessionStop { Reason = StopReason.Breath, AtSecond = 250, ExerciseId = "legs-sit-stand-hands" });
+        var walk = stored.Sessions[2];
+        walk.Should().BeEquivalentTo(new { Variant = SessionVariant.Walk, PlannedMinutes = 18, EasyFromSecond = 610 });
+        walk.Stretches.Select(stretch => stretch.Pace).Should().Equal(
+            WalkPace.Easy, WalkPace.Brisk, WalkPace.Easy, WalkPace.Brisk, WalkPace.Easy, WalkPace.Easy, WalkPace.Easy);
+        walk.Exercises.Should().BeEmpty();
     }
 
     [Test]
@@ -431,6 +440,8 @@ public sealed class Api_specs
 
         public InMemoryEventStore Events { get; } = new InMemoryEventStore();
 
+        public InMemoryForecastStore Forecasts { get; } = new InMemoryForecastStore();
+
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
             builder.UseSetting("ConnectionStrings:Postgres", "Host=localhost;Database=never-opened");
@@ -448,6 +459,8 @@ public sealed class Api_specs
                 services.AddScoped<IPlanStore>(_ => Plans);
                 services.RemoveAll<IEventStore>();
                 services.AddScoped<IEventStore>(_ => Events);
+                services.RemoveAll<IForecastStore>();
+                services.AddScoped<IForecastStore>(_ => Forecasts);
             });
         }
     }

@@ -48,8 +48,8 @@ class ContractTest {
         val plan = ApiJson.decodeFromString(PlanDto.serializer(), planSample)
 
         assertEquals("2026-12-07", plan.date)
-        assertEquals(PlanKind.Indoor, plan.kind)
-        assertEquals(listOf(ReasonTone.Lowers, ReasonTone.Normal, ReasonTone.Note), plan.reasons.map { it.tone })
+        assertEquals(PlanKind.Outdoor, plan.kind)
+        assertEquals(listOf(ReasonTone.Normal, ReasonTone.Lowers, ReasonTone.Note), plan.reasons.map { it.tone })
         assertEquals(SessionVariant.Proposal, plan.session.variant)
         assertEquals(SessionVariant.Lighter, plan.lighter.variant)
         assertEquals("pull-ring-apart", plan.session.items[2].exercise.id)
@@ -57,6 +57,24 @@ class ContractTest {
         assertEquals(Metric.Seconds, plan.session.items[4].exercise.metric)
         assertEquals(PlanStepKind.WarmUp, plan.session.steps.first().kind)
         assertEquals(PlanStepKind.CoolDown, plan.session.steps.last().kind)
+    }
+
+    @Test
+    fun the_backend_plan_sample_reads_with_its_walk_weather_and_week() {
+        val plan = ApiJson.decodeFromString(PlanDto.serializer(), planSample)
+
+        assertEquals(SessionVariant.Walk, plan.walk.variant)
+        assertEquals(18, plan.walk.minutes)
+        assertEquals(listOf(WalkPace.Easy, WalkPace.Brisk), plan.walk.stretches.take(2).map { it.pace })
+        assertEquals(plan.walk.seconds, plan.walk.stretches.sumOf { it.seconds })
+        assertEquals(SessionVariant.LighterWalk, plan.lighterWalk.variant)
+        assertEquals("Droog de hele dag · 6°C", plan.weather)
+        assertEquals(3, plan.week.strengthTarget)
+        assertEquals(
+            listOf(WeekDayKind.Walk, WeekDayKind.Walk, WeekDayKind.Strength, WeekDayKind.Strength, WeekDayKind.Walk, WeekDayKind.Walk, WeekDayKind.Strength),
+            plan.week.days.map { it.kind },
+        )
+        assertEquals(DayWeather.Wet, plan.week.days[2].weather)
     }
 
     @Test
@@ -108,11 +126,13 @@ class ContractTest {
     fun the_backend_events_sample_reads_with_a_completed_and_a_stopped_session() {
         val events = ApiJson.decodeFromString(EventsRequest.serializer(), eventsSample)
 
-        assertEquals(listOf(SessionOutcome.Completed, SessionOutcome.Stopped), events.sessions.map { it.outcome })
-        assertEquals(listOf(SessionVariant.Proposal, SessionVariant.Lighter), events.sessions.map { it.variant })
+        assertEquals(listOf(SessionOutcome.Completed, SessionOutcome.Stopped, SessionOutcome.Completed), events.sessions.map { it.outcome })
+        assertEquals(listOf(SessionVariant.Proposal, SessionVariant.Lighter, SessionVariant.Walk), events.sessions.map { it.variant })
         assertEquals(SetLogDto("core-wall-plank", 12, 12), events.sessions[0].exercises[4].sets.single())
         assertEquals(SessionStopDto(StopReason.Breath, 250, "legs-sit-stand-hands"), events.sessions[1].stop)
         assertEquals("2026-12-08T12:00:00+01:00", events.feelFines.single().at)
+        assertEquals(StretchLogDto(WalkPace.Easy, 120, 120), events.sessions[2].stretches[5])
+        assertEquals(610, events.sessions[2].easyFromSecond)
     }
 
     @Test
@@ -126,7 +146,7 @@ class ContractTest {
 
     @Test
     fun a_plan_kind_this_app_does_not_know_reads_as_none() {
-        val plan = ApiJson.decodeFromString(PlanDto.serializer(), """{"date":"2026-12-08","kind":"outdoor","route":{}}""")
+        val plan = ApiJson.decodeFromString(PlanDto.serializer(), """{"date":"2026-12-08","kind":"cycling","route":{}}""")
 
         assertEquals(PlanKind.None, plan.kind)
         assertEquals("2026-12-08", plan.date)

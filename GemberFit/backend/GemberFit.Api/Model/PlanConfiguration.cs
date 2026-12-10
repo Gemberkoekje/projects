@@ -2,7 +2,7 @@ using Microsoft.Extensions.Configuration;
 
 namespace GemberFit.Api.Model;
 
-/// <summary>Reads the planner's constants from config under <c>Plan:</c> (PLAN.md D34–D41); a missing key keeps its default.</summary>
+/// <summary>Reads the planner's constants from config under <c>Plan:</c> (PLAN.md D34–D41, D53–D55); a missing key keeps its default.</summary>
 public static class PlanConfiguration
 {
     /// <summary>The planner's constants.</summary>
@@ -43,6 +43,18 @@ public static class PlanConfiguration
             HeavierRatio = configuration.GetValue("Plan:HeavierRatio", d.HeavierRatio),
             MuchHeavierRatio = configuration.GetValue("Plan:MuchHeavierRatio", d.MuchHeavierRatio),
             LighterRatio = configuration.GetValue("Plan:LighterRatio", d.LighterRatio),
+            WalkFirstMinutes = configuration.GetValue("Plan:WalkFirstMinutes", d.WalkFirstMinutes),
+            WalkMinMinutes = configuration.GetValue("Plan:WalkMinMinutes", d.WalkMinMinutes),
+            WalkMaxMinutes = configuration.GetValue("Plan:WalkMaxMinutes", d.WalkMaxMinutes),
+            WalkEasyMinutes = configuration.GetValue("Plan:WalkEasyMinutes", d.WalkEasyMinutes),
+            WalkBriskMinutes = configuration.GetValue("Plan:WalkBriskMinutes", d.WalkBriskMinutes),
+            WalkBriskFromMinutes = configuration.GetValue("Plan:WalkBriskFromMinutes", d.WalkBriskFromMinutes),
+            LighterWalkMinutes = configuration.GetValue("Plan:LighterWalkMinutes", d.LighterWalkMinutes),
+            DryFromHour = configuration.GetValue("Plan:DryFromHour", d.DryFromHour),
+            DryToHour = configuration.GetValue("Plan:DryToHour", d.DryToHour),
+            DryMaxMillimetres = configuration.GetValue("Plan:DryMaxMillimetres", d.DryMaxMillimetres),
+            DryMaxChance = configuration.GetValue("Plan:DryMaxChance", d.DryMaxChance),
+            ForecastMaxAgeHours = configuration.GetValue("Plan:ForecastMaxAgeHours", d.ForecastMaxAgeHours),
         };
     }
 }
