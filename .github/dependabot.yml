@@ -68,6 +68,9 @@ updates:
       - { dependency-name: "Npgsql.EntityFrameworkCore.PostgreSQL", update-types: ["version-update:semver-major"] }
       # The Godot SDK must match the Godot editor the game is built with: bump both by hand.
       - { dependency-name: "Godot*" }
+      # CharacterCreator stays on PDFsharp-MigraDoc 6.2.4, the last MIT release: from 6.5.0 it is
+      # AGPL-3.0-only. Never bump it without a licence check.
+      - { dependency-name: "PDFsharp-MigraDoc" }
 
   - package-ecosystem: nuget
     directory: /ByGalacticAccord
@@ -100,6 +103,9 @@ updates:
       - { dependency-name: "Npgsql.EntityFrameworkCore.PostgreSQL", update-types: ["version-update:semver-major"] }
       # The Godot SDK must match the Godot editor the game is built with: bump both by hand.
       - { dependency-name: "Godot*" }
+      # CharacterCreator stays on PDFsharp-MigraDoc 6.2.4, the last MIT release: from 6.5.0 it is
+      # AGPL-3.0-only. Never bump it without a licence check.
+      - { dependency-name: "PDFsharp-MigraDoc" }
 
   - package-ecosystem: nuget
     directory: /CharacterCreator
@@ -132,6 +138,9 @@ updates:
       - { dependency-name: "Npgsql.EntityFrameworkCore.PostgreSQL", update-types: ["version-update:semver-major"] }
       # The Godot SDK must match the Godot editor the game is built with: bump both by hand.
       - { dependency-name: "Godot*" }
+      # CharacterCreator stays on PDFsharp-MigraDoc 6.2.4, the last MIT release: from 6.5.0 it is
+      # AGPL-3.0-only. Never bump it without a licence check.
+      - { dependency-name: "PDFsharp-MigraDoc" }
 
   - package-ecosystem: nuget
     directory: /DatumPrikker
@@ -164,6 +173,9 @@ updates:
       - { dependency-name: "Npgsql.EntityFrameworkCore.PostgreSQL", update-types: ["version-update:semver-major"] }
       # The Godot SDK must match the Godot editor the game is built with: bump both by hand.
       - { dependency-name: "Godot*" }
+      # CharacterCreator stays on PDFsharp-MigraDoc 6.2.4, the last MIT release: from 6.5.0 it is
+      # AGPL-3.0-only. Never bump it without a licence check.
+      - { dependency-name: "PDFsharp-MigraDoc" }
 
   - package-ecosystem: nuget
     directory: /FrontPage
@@ -196,6 +208,9 @@ updates:
       - { dependency-name: "Npgsql.EntityFrameworkCore.PostgreSQL", update-types: ["version-update:semver-major"] }
       # The Godot SDK must match the Godot editor the game is built with: bump both by hand.
       - { dependency-name: "Godot*" }
+      # CharacterCreator stays on PDFsharp-MigraDoc 6.2.4, the last MIT release: from 6.5.0 it is
+      # AGPL-3.0-only. Never bump it without a licence check.
+      - { dependency-name: "PDFsharp-MigraDoc" }
 
   - package-ecosystem: nuget
     directory: /GemberFit/backend
@@ -228,6 +243,9 @@ updates:
       - { dependency-name: "Npgsql.EntityFrameworkCore.PostgreSQL", update-types: ["version-update:semver-major"] }
       # The Godot SDK must match the Godot editor the game is built with: bump both by hand.
       - { dependency-name: "Godot*" }
+      # CharacterCreator stays on PDFsharp-MigraDoc 6.2.4, the last MIT release: from 6.5.0 it is
+      # AGPL-3.0-only. Never bump it without a licence check.
+      - { dependency-name: "PDFsharp-MigraDoc" }
 
   - package-ecosystem: nuget
     directory: /Klaverjas
@@ -260,6 +278,9 @@ updates:
       - { dependency-name: "Npgsql.EntityFrameworkCore.PostgreSQL", update-types: ["version-update:semver-major"] }
       # The Godot SDK must match the Godot editor the game is built with: bump both by hand.
       - { dependency-name: "Godot*" }
+      # CharacterCreator stays on PDFsharp-MigraDoc 6.2.4, the last MIT release: from 6.5.0 it is
+      # AGPL-3.0-only. Never bump it without a licence check.
+      - { dependency-name: "PDFsharp-MigraDoc" }
 
   - package-ecosystem: nuget
     directory: /Kluskat
@@ -292,6 +313,9 @@ updates:
       - { dependency-name: "Npgsql.EntityFrameworkCore.PostgreSQL", update-types: ["version-update:semver-major"] }
       # The Godot SDK must match the Godot editor the game is built with: bump both by hand.
       - { dependency-name: "Godot*" }
+      # CharacterCreator stays on PDFsharp-MigraDoc 6.2.4, the last MIT release: from 6.5.0 it is
+      # AGPL-3.0-only. Never bump it without a licence check.
+      - { dependency-name: "PDFsharp-MigraDoc" }
 
   - package-ecosystem: nuget
     directory: /RayTracer
@@ -324,6 +348,9 @@ updates:
       - { dependency-name: "Npgsql.EntityFrameworkCore.PostgreSQL", update-types: ["version-update:semver-major"] }
       # The Godot SDK must match the Godot editor the game is built with: bump both by hand.
       - { dependency-name: "Godot*" }
+      # CharacterCreator stays on PDFsharp-MigraDoc 6.2.4, the last MIT release: from 6.5.0 it is
+      # AGPL-3.0-only. Never bump it without a licence check.
+      - { dependency-name: "PDFsharp-MigraDoc" }
 
   - package-ecosystem: nuget
     directory: /TheCuratool
@@ -356,6 +383,9 @@ updates:
       - { dependency-name: "Npgsql.EntityFrameworkCore.PostgreSQL", update-types: ["version-update:semver-major"] }
       # The Godot SDK must match the Godot editor the game is built with: bump both by hand.
       - { dependency-name: "Godot*" }
+      # CharacterCreator stays on PDFsharp-MigraDoc 6.2.4, the last MIT release: from 6.5.0 it is
+      # AGPL-3.0-only. Never bump it without a licence check.
+      - { dependency-name: "PDFsharp-MigraDoc" }
 
   - package-ecosystem: nuget
     directory: /sts2_decompiled/sts2_Viewer
@@ -388,6 +418,9 @@ updates:
       - { dependency-name: "Npgsql.EntityFrameworkCore.PostgreSQL", update-types: ["version-update:semver-major"] }
       # The Godot SDK must match the Godot editor the game is built with: bump both by hand.
       - { dependency-name: "Godot*" }
+      # CharacterCreator stays on PDFsharp-MigraDoc 6.2.4, the last MIT release: from 6.5.0 it is
+      # AGPL-3.0-only. Never bump it without a licence check.
+      - { dependency-name: "PDFsharp-MigraDoc" }
 
   - package-ecosystem: nuget
     directory: /the-curator
@@ -420,6 +453,9 @@ updates:
       - { dependency-name: "Npgsql.EntityFrameworkCore.PostgreSQL", update-types: ["version-update:semver-major"] }
       # The Godot SDK must match the Godot editor the game is built with: bump both by hand.
       - { dependency-name: "Godot*" }
+      # CharacterCreator stays on PDFsharp-MigraDoc 6.2.4, the last MIT release: from 6.5.0 it is
+      # AGPL-3.0-only. Never bump it without a licence check.
+      - { dependency-name: "PDFsharp-MigraDoc" }
 
   # Base images in the Dockerfiles. One pull request per image, covering every folder that uses it.
   # Dependabot names images without their registry host: "dotnet/aspnet" for
