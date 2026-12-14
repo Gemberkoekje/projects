@@ -1,0 +1,135 @@
+# Dependabot: weekly pull requests for newer versions, as in gembernodes. Each one is checked by the
+# CI workflow of the folder it touches (every folder below has one that runs on pull requests). A
+# merged bump in an app folder runs its build-and-push workflow, which pushes a new image; deploying
+# that image is still a gembernodes pull request, as for any other change.
+#
+# Not covered here:
+# - SpaceTraders: switched off on 2026-12-14 (gembernodes#354). Add its folders back if it returns.
+# - AiUsageMonitoring: no CI workflow, so nothing would check a bump before it is merged.
+# - Blazor101Repro: a bug reproduction, kept as it is.
+# - IronFlag (Unity packages) and Kris/site: Dependabot can't read either.
+# - The .NET SDK in global.json and the TargetFramework: a new .NET version is a hand job, so the
+#   packages and images whose major version follows .NET are ignored for major updates (below).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Amsterdam
+    commit-message:
+      prefix: "ci"
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # NuGet: per folder, one pull request for build and test tooling and one for the rest, each with
+  # every minor and patch update; a major update gets a pull request of its own. Tooling is split off
+  # because every project builds with TreatWarningsAsErrors: a new analyzer rule can fail the build,
+  # and it shouldn't hold back the packages the app runs on. Tooling changes nothing at runtime.
+  # Dependabot refreshes packages.lock.json too, which CI's locked-mode restore checks.
+  - package-ecosystem: nuget
+    directories:
+      - /AdventureEngine
+      - /ByGalacticAccord
+      - /CharacterCreator
+      - /DatumPrikker
+      - /FrontPage
+      - /GemberFit/backend
+      - /Klaverjas
+      - /Kluskat
+      - /RayTracer
+      - /TheCuratool
+      - /sts2_decompiled/sts2_Viewer
+      - /the-curator
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Amsterdam
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: "deps"
+    groups:
+      # The first group a package matches wins, so tooling comes before the catch-all.
+      tooling:
+        patterns:
+          - "*Analyzers*"
+          - "AsyncFixer"
+          - "SonarAnalyzer.CSharp"
+          - "Microsoft.NET.Test.Sdk"
+          - "coverlet.*"
+          - "NUnit*"
+          - "xunit*"
+          - "MSTest*"
+          - "AwesomeAssertions*"
+          - "NSubstitute*"
+          - "Testcontainers*"
+          - "BenchmarkDotNet*"
+        update-types: ["minor", "patch"]
+      packages:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    ignore:
+      # Their major version follows .NET (10.x for net10.0), and a new one needs the new
+      # TargetFramework. TheCuratool and the sts2 viewer are still on net9.0.
+      - dependency-name: "Microsoft.AspNetCore.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.EntityFrameworkCore*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.Extensions.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.CodeAnalysis.NetAnalyzers"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "System.*"
+        update-types: ["version-update:semver-major"]
+      # Npgsql's EF Core provider has EF Core's major version.
+      - dependency-name: "Npgsql.EntityFrameworkCore.PostgreSQL"
+        update-types: ["version-update:semver-major"]
+      # The Godot SDK must match the Godot editor the game is built with: bump both by hand.
+      - dependency-name: "Godot*"
+
+  # Base images in the Dockerfiles. One pull request per image, covering every folder that uses it.
+  # Dependabot names images without their registry host: "dotnet/aspnet" for
+  # mcr.microsoft.com/dotnet/aspnet.
+  - package-ecosystem: docker
+    directories:
+      - /AdventureEngine/src/AdventureEngine.Web
+      - /ByGalacticAccord
+      - /CharacterCreator
+      - /DatumPrikker
+      - /FrontPage
+      - /GemberFit/backend
+      - /HackerMinigames
+      - /Klaverjas
+      - /Kluskat
+      - /TheCuratool/src/TheCuratool.Web
+      - /sts2_decompiled/sts2_Viewer
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Amsterdam
+    commit-message:
+      prefix: "deps"
+    groups:
+      per-image:
+        group-by: dependency-name
+        patterns: ["*"]
+    ignore:
+      # The .NET images' major version is the TargetFramework's: bumped by hand with it.
+      - dependency-name: "dotnet/*"
+        update-types: ["version-update:semver-major"]
+
+  # The By Galactic Accord browser check (Playwright), run by ci-bygalacticaccord.yml.
+  - package-ecosystem: npm
+    directory: /ByGalacticAccord/tools/client-check
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Amsterdam
+    commit-message:
+      prefix: "deps"
