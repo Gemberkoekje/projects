@@ -29,45 +29,29 @@ updates:
   # every minor and patch update; a major update gets a pull request of its own. Tooling is split off
   # because every project builds with TreatWarningsAsErrors: a new analyzer rule can fail the build,
   # and it shouldn't hold back the packages the app runs on. Tooling changes nothing at runtime.
-  # Dependabot refreshes packages.lock.json too, which CI's locked-mode restore checks.
+  # Dependabot refreshes packages.lock.json too, which CI's locked-mode restore checks. Locked mode
+  # must key on $(CI), not $(GITHUB_ACTIONS): Dependabot's updater sets GITHUB_ACTIONS, and a locked
+  # restore can't change the lock files.
+  #
+  # One entry per folder, each its own Dependabot job: the NuGet updater re-reads the solution for
+  # every package it bumps (about 6 minutes per folder for the tooling group alone), and a single
+  # job for all twelve folders was cancelled after 55 minutes without opening a pull request.
+  # The twelve entries are the same apart from their directory: change them together.
   - package-ecosystem: nuget
-    directories:
-      - /AdventureEngine
-      - /ByGalacticAccord
-      - /CharacterCreator
-      - /DatumPrikker
-      - /FrontPage
-      - /GemberFit/backend
-      - /Klaverjas
-      - /Kluskat
-      - /RayTracer
-      - /TheCuratool
-      - /sts2_decompiled/sts2_Viewer
-      - /the-curator
+    directory: /AdventureEngine
     schedule:
       interval: weekly
       day: monday
       time: "06:00"
       timezone: Europe/Amsterdam
-    open-pull-requests-limit: 10
     commit-message:
       prefix: "deps"
     groups:
       # The first group a package matches wins, so tooling comes before the catch-all.
       tooling:
-        patterns:
-          - "*Analyzers*"
-          - "AsyncFixer"
-          - "SonarAnalyzer.CSharp"
-          - "Microsoft.NET.Test.Sdk"
-          - "coverlet.*"
-          - "NUnit*"
-          - "xunit*"
-          - "MSTest*"
-          - "AwesomeAssertions*"
-          - "NSubstitute*"
-          - "Testcontainers*"
-          - "BenchmarkDotNet*"
+        patterns: ["*Analyzers*", "AsyncFixer", "SonarAnalyzer.CSharp", "Microsoft.NET.Test.Sdk",
+          "coverlet.*", "NUnit*", "xunit*", "MSTest*", "AwesomeAssertions*", "NSubstitute*",
+          "Testcontainers*", "BenchmarkDotNet*"]
         update-types: ["minor", "patch"]
       packages:
         patterns: ["*"]
@@ -75,21 +59,367 @@ updates:
     ignore:
       # Their major version follows .NET (10.x for net10.0), and a new one needs the new
       # TargetFramework. TheCuratool and the sts2 viewer are still on net9.0.
-      - dependency-name: "Microsoft.AspNetCore.*"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "Microsoft.EntityFrameworkCore*"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "Microsoft.Extensions.*"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "Microsoft.CodeAnalysis.NetAnalyzers"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "System.*"
-        update-types: ["version-update:semver-major"]
+      - { dependency-name: "Microsoft.AspNetCore.*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.EntityFrameworkCore*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.Extensions.*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.CodeAnalysis.NetAnalyzers", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "System.*", update-types: ["version-update:semver-major"] }
       # Npgsql's EF Core provider has EF Core's major version.
-      - dependency-name: "Npgsql.EntityFrameworkCore.PostgreSQL"
-        update-types: ["version-update:semver-major"]
+      - { dependency-name: "Npgsql.EntityFrameworkCore.PostgreSQL", update-types: ["version-update:semver-major"] }
       # The Godot SDK must match the Godot editor the game is built with: bump both by hand.
-      - dependency-name: "Godot*"
+      - { dependency-name: "Godot*" }
+
+  - package-ecosystem: nuget
+    directory: /ByGalacticAccord
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Amsterdam
+    commit-message:
+      prefix: "deps"
+    groups:
+      # The first group a package matches wins, so tooling comes before the catch-all.
+      tooling:
+        patterns: ["*Analyzers*", "AsyncFixer", "SonarAnalyzer.CSharp", "Microsoft.NET.Test.Sdk",
+          "coverlet.*", "NUnit*", "xunit*", "MSTest*", "AwesomeAssertions*", "NSubstitute*",
+          "Testcontainers*", "BenchmarkDotNet*"]
+        update-types: ["minor", "patch"]
+      packages:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    ignore:
+      # Their major version follows .NET (10.x for net10.0), and a new one needs the new
+      # TargetFramework. TheCuratool and the sts2 viewer are still on net9.0.
+      - { dependency-name: "Microsoft.AspNetCore.*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.EntityFrameworkCore*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.Extensions.*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.CodeAnalysis.NetAnalyzers", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "System.*", update-types: ["version-update:semver-major"] }
+      # Npgsql's EF Core provider has EF Core's major version.
+      - { dependency-name: "Npgsql.EntityFrameworkCore.PostgreSQL", update-types: ["version-update:semver-major"] }
+      # The Godot SDK must match the Godot editor the game is built with: bump both by hand.
+      - { dependency-name: "Godot*" }
+
+  - package-ecosystem: nuget
+    directory: /CharacterCreator
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Amsterdam
+    commit-message:
+      prefix: "deps"
+    groups:
+      # The first group a package matches wins, so tooling comes before the catch-all.
+      tooling:
+        patterns: ["*Analyzers*", "AsyncFixer", "SonarAnalyzer.CSharp", "Microsoft.NET.Test.Sdk",
+          "coverlet.*", "NUnit*", "xunit*", "MSTest*", "AwesomeAssertions*", "NSubstitute*",
+          "Testcontainers*", "BenchmarkDotNet*"]
+        update-types: ["minor", "patch"]
+      packages:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    ignore:
+      # Their major version follows .NET (10.x for net10.0), and a new one needs the new
+      # TargetFramework. TheCuratool and the sts2 viewer are still on net9.0.
+      - { dependency-name: "Microsoft.AspNetCore.*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.EntityFrameworkCore*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.Extensions.*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.CodeAnalysis.NetAnalyzers", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "System.*", update-types: ["version-update:semver-major"] }
+      # Npgsql's EF Core provider has EF Core's major version.
+      - { dependency-name: "Npgsql.EntityFrameworkCore.PostgreSQL", update-types: ["version-update:semver-major"] }
+      # The Godot SDK must match the Godot editor the game is built with: bump both by hand.
+      - { dependency-name: "Godot*" }
+
+  - package-ecosystem: nuget
+    directory: /DatumPrikker
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Amsterdam
+    commit-message:
+      prefix: "deps"
+    groups:
+      # The first group a package matches wins, so tooling comes before the catch-all.
+      tooling:
+        patterns: ["*Analyzers*", "AsyncFixer", "SonarAnalyzer.CSharp", "Microsoft.NET.Test.Sdk",
+          "coverlet.*", "NUnit*", "xunit*", "MSTest*", "AwesomeAssertions*", "NSubstitute*",
+          "Testcontainers*", "BenchmarkDotNet*"]
+        update-types: ["minor", "patch"]
+      packages:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    ignore:
+      # Their major version follows .NET (10.x for net10.0), and a new one needs the new
+      # TargetFramework. TheCuratool and the sts2 viewer are still on net9.0.
+      - { dependency-name: "Microsoft.AspNetCore.*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.EntityFrameworkCore*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.Extensions.*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.CodeAnalysis.NetAnalyzers", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "System.*", update-types: ["version-update:semver-major"] }
+      # Npgsql's EF Core provider has EF Core's major version.
+      - { dependency-name: "Npgsql.EntityFrameworkCore.PostgreSQL", update-types: ["version-update:semver-major"] }
+      # The Godot SDK must match the Godot editor the game is built with: bump both by hand.
+      - { dependency-name: "Godot*" }
+
+  - package-ecosystem: nuget
+    directory: /FrontPage
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Amsterdam
+    commit-message:
+      prefix: "deps"
+    groups:
+      # The first group a package matches wins, so tooling comes before the catch-all.
+      tooling:
+        patterns: ["*Analyzers*", "AsyncFixer", "SonarAnalyzer.CSharp", "Microsoft.NET.Test.Sdk",
+          "coverlet.*", "NUnit*", "xunit*", "MSTest*", "AwesomeAssertions*", "NSubstitute*",
+          "Testcontainers*", "BenchmarkDotNet*"]
+        update-types: ["minor", "patch"]
+      packages:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    ignore:
+      # Their major version follows .NET (10.x for net10.0), and a new one needs the new
+      # TargetFramework. TheCuratool and the sts2 viewer are still on net9.0.
+      - { dependency-name: "Microsoft.AspNetCore.*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.EntityFrameworkCore*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.Extensions.*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.CodeAnalysis.NetAnalyzers", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "System.*", update-types: ["version-update:semver-major"] }
+      # Npgsql's EF Core provider has EF Core's major version.
+      - { dependency-name: "Npgsql.EntityFrameworkCore.PostgreSQL", update-types: ["version-update:semver-major"] }
+      # The Godot SDK must match the Godot editor the game is built with: bump both by hand.
+      - { dependency-name: "Godot*" }
+
+  - package-ecosystem: nuget
+    directory: /GemberFit/backend
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Amsterdam
+    commit-message:
+      prefix: "deps"
+    groups:
+      # The first group a package matches wins, so tooling comes before the catch-all.
+      tooling:
+        patterns: ["*Analyzers*", "AsyncFixer", "SonarAnalyzer.CSharp", "Microsoft.NET.Test.Sdk",
+          "coverlet.*", "NUnit*", "xunit*", "MSTest*", "AwesomeAssertions*", "NSubstitute*",
+          "Testcontainers*", "BenchmarkDotNet*"]
+        update-types: ["minor", "patch"]
+      packages:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    ignore:
+      # Their major version follows .NET (10.x for net10.0), and a new one needs the new
+      # TargetFramework. TheCuratool and the sts2 viewer are still on net9.0.
+      - { dependency-name: "Microsoft.AspNetCore.*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.EntityFrameworkCore*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.Extensions.*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.CodeAnalysis.NetAnalyzers", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "System.*", update-types: ["version-update:semver-major"] }
+      # Npgsql's EF Core provider has EF Core's major version.
+      - { dependency-name: "Npgsql.EntityFrameworkCore.PostgreSQL", update-types: ["version-update:semver-major"] }
+      # The Godot SDK must match the Godot editor the game is built with: bump both by hand.
+      - { dependency-name: "Godot*" }
+
+  - package-ecosystem: nuget
+    directory: /Klaverjas
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Amsterdam
+    commit-message:
+      prefix: "deps"
+    groups:
+      # The first group a package matches wins, so tooling comes before the catch-all.
+      tooling:
+        patterns: ["*Analyzers*", "AsyncFixer", "SonarAnalyzer.CSharp", "Microsoft.NET.Test.Sdk",
+          "coverlet.*", "NUnit*", "xunit*", "MSTest*", "AwesomeAssertions*", "NSubstitute*",
+          "Testcontainers*", "BenchmarkDotNet*"]
+        update-types: ["minor", "patch"]
+      packages:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    ignore:
+      # Their major version follows .NET (10.x for net10.0), and a new one needs the new
+      # TargetFramework. TheCuratool and the sts2 viewer are still on net9.0.
+      - { dependency-name: "Microsoft.AspNetCore.*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.EntityFrameworkCore*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.Extensions.*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.CodeAnalysis.NetAnalyzers", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "System.*", update-types: ["version-update:semver-major"] }
+      # Npgsql's EF Core provider has EF Core's major version.
+      - { dependency-name: "Npgsql.EntityFrameworkCore.PostgreSQL", update-types: ["version-update:semver-major"] }
+      # The Godot SDK must match the Godot editor the game is built with: bump both by hand.
+      - { dependency-name: "Godot*" }
+
+  - package-ecosystem: nuget
+    directory: /Kluskat
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Amsterdam
+    commit-message:
+      prefix: "deps"
+    groups:
+      # The first group a package matches wins, so tooling comes before the catch-all.
+      tooling:
+        patterns: ["*Analyzers*", "AsyncFixer", "SonarAnalyzer.CSharp", "Microsoft.NET.Test.Sdk",
+          "coverlet.*", "NUnit*", "xunit*", "MSTest*", "AwesomeAssertions*", "NSubstitute*",
+          "Testcontainers*", "BenchmarkDotNet*"]
+        update-types: ["minor", "patch"]
+      packages:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    ignore:
+      # Their major version follows .NET (10.x for net10.0), and a new one needs the new
+      # TargetFramework. TheCuratool and the sts2 viewer are still on net9.0.
+      - { dependency-name: "Microsoft.AspNetCore.*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.EntityFrameworkCore*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.Extensions.*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.CodeAnalysis.NetAnalyzers", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "System.*", update-types: ["version-update:semver-major"] }
+      # Npgsql's EF Core provider has EF Core's major version.
+      - { dependency-name: "Npgsql.EntityFrameworkCore.PostgreSQL", update-types: ["version-update:semver-major"] }
+      # The Godot SDK must match the Godot editor the game is built with: bump both by hand.
+      - { dependency-name: "Godot*" }
+
+  - package-ecosystem: nuget
+    directory: /RayTracer
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Amsterdam
+    commit-message:
+      prefix: "deps"
+    groups:
+      # The first group a package matches wins, so tooling comes before the catch-all.
+      tooling:
+        patterns: ["*Analyzers*", "AsyncFixer", "SonarAnalyzer.CSharp", "Microsoft.NET.Test.Sdk",
+          "coverlet.*", "NUnit*", "xunit*", "MSTest*", "AwesomeAssertions*", "NSubstitute*",
+          "Testcontainers*", "BenchmarkDotNet*"]
+        update-types: ["minor", "patch"]
+      packages:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    ignore:
+      # Their major version follows .NET (10.x for net10.0), and a new one needs the new
+      # TargetFramework. TheCuratool and the sts2 viewer are still on net9.0.
+      - { dependency-name: "Microsoft.AspNetCore.*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.EntityFrameworkCore*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.Extensions.*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.CodeAnalysis.NetAnalyzers", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "System.*", update-types: ["version-update:semver-major"] }
+      # Npgsql's EF Core provider has EF Core's major version.
+      - { dependency-name: "Npgsql.EntityFrameworkCore.PostgreSQL", update-types: ["version-update:semver-major"] }
+      # The Godot SDK must match the Godot editor the game is built with: bump both by hand.
+      - { dependency-name: "Godot*" }
+
+  - package-ecosystem: nuget
+    directory: /TheCuratool
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Amsterdam
+    commit-message:
+      prefix: "deps"
+    groups:
+      # The first group a package matches wins, so tooling comes before the catch-all.
+      tooling:
+        patterns: ["*Analyzers*", "AsyncFixer", "SonarAnalyzer.CSharp", "Microsoft.NET.Test.Sdk",
+          "coverlet.*", "NUnit*", "xunit*", "MSTest*", "AwesomeAssertions*", "NSubstitute*",
+          "Testcontainers*", "BenchmarkDotNet*"]
+        update-types: ["minor", "patch"]
+      packages:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    ignore:
+      # Their major version follows .NET (10.x for net10.0), and a new one needs the new
+      # TargetFramework. TheCuratool and the sts2 viewer are still on net9.0.
+      - { dependency-name: "Microsoft.AspNetCore.*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.EntityFrameworkCore*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.Extensions.*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.CodeAnalysis.NetAnalyzers", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "System.*", update-types: ["version-update:semver-major"] }
+      # Npgsql's EF Core provider has EF Core's major version.
+      - { dependency-name: "Npgsql.EntityFrameworkCore.PostgreSQL", update-types: ["version-update:semver-major"] }
+      # The Godot SDK must match the Godot editor the game is built with: bump both by hand.
+      - { dependency-name: "Godot*" }
+
+  - package-ecosystem: nuget
+    directory: /sts2_decompiled/sts2_Viewer
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Amsterdam
+    commit-message:
+      prefix: "deps"
+    groups:
+      # The first group a package matches wins, so tooling comes before the catch-all.
+      tooling:
+        patterns: ["*Analyzers*", "AsyncFixer", "SonarAnalyzer.CSharp", "Microsoft.NET.Test.Sdk",
+          "coverlet.*", "NUnit*", "xunit*", "MSTest*", "AwesomeAssertions*", "NSubstitute*",
+          "Testcontainers*", "BenchmarkDotNet*"]
+        update-types: ["minor", "patch"]
+      packages:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    ignore:
+      # Their major version follows .NET (10.x for net10.0), and a new one needs the new
+      # TargetFramework. TheCuratool and the sts2 viewer are still on net9.0.
+      - { dependency-name: "Microsoft.AspNetCore.*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.EntityFrameworkCore*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.Extensions.*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.CodeAnalysis.NetAnalyzers", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "System.*", update-types: ["version-update:semver-major"] }
+      # Npgsql's EF Core provider has EF Core's major version.
+      - { dependency-name: "Npgsql.EntityFrameworkCore.PostgreSQL", update-types: ["version-update:semver-major"] }
+      # The Godot SDK must match the Godot editor the game is built with: bump both by hand.
+      - { dependency-name: "Godot*" }
+
+  - package-ecosystem: nuget
+    directory: /the-curator
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Amsterdam
+    commit-message:
+      prefix: "deps"
+    groups:
+      # The first group a package matches wins, so tooling comes before the catch-all.
+      tooling:
+        patterns: ["*Analyzers*", "AsyncFixer", "SonarAnalyzer.CSharp", "Microsoft.NET.Test.Sdk",
+          "coverlet.*", "NUnit*", "xunit*", "MSTest*", "AwesomeAssertions*", "NSubstitute*",
+          "Testcontainers*", "BenchmarkDotNet*"]
+        update-types: ["minor", "patch"]
+      packages:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    ignore:
+      # Their major version follows .NET (10.x for net10.0), and a new one needs the new
+      # TargetFramework. TheCuratool and the sts2 viewer are still on net9.0.
+      - { dependency-name: "Microsoft.AspNetCore.*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.EntityFrameworkCore*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.Extensions.*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.CodeAnalysis.NetAnalyzers", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "System.*", update-types: ["version-update:semver-major"] }
+      # Npgsql's EF Core provider has EF Core's major version.
+      - { dependency-name: "Npgsql.EntityFrameworkCore.PostgreSQL", update-types: ["version-update:semver-major"] }
+      # The Godot SDK must match the Godot editor the game is built with: bump both by hand.
+      - { dependency-name: "Godot*" }
 
   # Base images in the Dockerfiles. One pull request per image, covering every folder that uses it.
   # Dependabot names images without their registry host: "dotnet/aspnet" for
