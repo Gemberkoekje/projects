@@ -18,7 +18,10 @@ public sealed record SeizoenWeergave
     /// <summary>The club days from the season's first entered evening to its latest, perhaps without play.</summary>
     public IReadOnlyList<Kolom> Kolommen { get; init; } = [];
 
-    /// <summary>The members in the standings, by surname as in Dad's own member list.</summary>
+    /// <summary>
+    /// The members in the standings, by surname as in Dad's own member list (a phone picks a name from
+    /// it). The grid shows them by total: <see cref="LedenOpPunten"/> and <see cref="LedenOpPitten"/>.
+    /// </summary>
     public IReadOnlyList<SeizoenRegel> Leden { get; init; } = [];
 
     /// <summary>The substitutes who played an evening this season, by surname; never ranked (R4).</summary>
@@ -26,6 +29,21 @@ public sealed record SeizoenWeergave
 
     /// <summary>Whether there is nothing to show: no evening yet, or standings put online before this page existed.</summary>
     public bool IsLeeg => Kolommen.Count == 0;
+
+    /// <summary>
+    /// The members for the points sheet (Dad, 2026-12-14): most season points first, equal points by
+    /// surname, as the standings rank them.
+    /// </summary>
+    /// <returns>The members, highest total first.</returns>
+    /// <remarks>
+    /// Methods rather than properties, and sorted when shown rather than when put online: a stored or
+    /// serialized property would change the fingerprint and make the standings online look changed.
+    /// </remarks>
+    public IReadOnlyList<SeizoenRegel> LedenOpPunten() => OpTotaal(r => r.Punten);
+
+    /// <summary>The members for the pits sheet: most season pits first, equal pits by surname.</summary>
+    /// <returns>The members, most pits first.</returns>
+    public IReadOnlyList<SeizoenRegel> LedenOpPitten() => OpTotaal(r => r.Pitten);
 
     /// <summary>Builds every evening of the season from the computed standings.</summary>
     /// <param name="stand">The standings.</param>
@@ -73,6 +91,9 @@ public sealed record SeizoenWeergave
                 .OrderBy(r => r.Naam, StandBerekening.NaamVolgorde)],
         };
     }
+
+    private List<SeizoenRegel> OpTotaal(Func<SeizoenRegel, int> totaal)
+        => [.. Leden.OrderByDescending(totaal).ThenBy(r => r.Naam, StandBerekening.NaamVolgorde)];
 
     private static SeizoenRegel Regel(StandRegel regel, List<DateOnly> dagen) => new SeizoenRegel
     {
