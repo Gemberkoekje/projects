@@ -251,8 +251,9 @@ everything else is formulas.
     online", so a correction reaches the players when Dad puts the stand online again (D2). A change to
     an old evening counts as a change, so Dad is asked to put the improved standings online.
   - **No list of corrections** (your call): the page shows the scores only.
-  - **Computer:** one grid per sheet (Punten, Pitten), members by surname, then the substitutes who
-    played. The sheet's title, the names and the totals stay put; only the evenings scroll, opening at
+  - **Computer:** one grid per sheet (Punten, Pitten), members by that sheet's total, highest first,
+    equal totals by surname (Dad, 2026-12-14; it was by surname at first), then the substitutes who
+    played, by surname. The sheet's title, the names and the totals stay put; only the evenings scroll, opening at
     the newest. The evening's top 3 coloured, absence green, free evenings named.
   - **Phone:** "Kies een naam" shows that player's evenings, newest first, with totals.
   - Mock: `mock/alle-uitslagen.html` (invented names).

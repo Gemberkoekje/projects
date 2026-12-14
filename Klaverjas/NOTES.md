@@ -861,3 +861,27 @@ is decision D19 in PLAN.md.
   - the standings show the new button;
   - `/uitslagen` shows both sheets on a computer;
   - "Kies een naam" works at phone width.
+
+## Alle uitslagen by total (2026-12-14)
+
+_To understand this, start by reading `Klaverjas.core/Standen/SeizoenWeergave.cs` (`LedenOpPunten`,
+`LedenOpPitten`) and `Klaverjas.WebApp/Pages/Uitslagen.cshtml` (`Blad`)._
+
+Dad prefers the full list by total score rather than by name (D19 updated).
+
+**What changed**
+- **Each sheet by its own total:** the Punten sheet most points first, the Pitten sheet most pits first, as the
+  standings rank them. Equal totals go by surname.
+- **Unchanged:** the substitutes stay below the members, by surname, because they are never ranked (R4). The
+  phone's "Kies een naam" stays by surname, so a name is easy to find.
+
+**Sorted when shown, not when put online:** `Leden` is still stored by surname. `LedenOpPunten()` and
+`LedenOpPitten()` sort it when the page is drawn. They are methods, not properties, because the fingerprint is the
+serialized `SeizoenWeergave`; a new property would make the standings online look changed. So the new order shows on
+the standings already online, without Dad putting them online again. A spec guards that the serialized season
+stays the same.
+
+**Checked**
+- 307 specs pass (3 new: points order, pits order, nothing new serialized).
+- Locally, with invented players and 14 evenings: both sheets run from the highest total down, equal pits by
+  surname, substitutes below.

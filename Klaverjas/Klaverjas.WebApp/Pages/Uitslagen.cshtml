@@ -10,9 +10,11 @@
     ViewData["Jaar"] = seizoen.IsLeeg ? string.Empty : jaar;
     var invallers = seizoen.Invallers.Select(r => r.SpelerId).ToHashSet();
 
-    // One sheet of the grid: the points with the evening's top 3 coloured, or the pits.
+    // One sheet of the grid: the points with the evening's top 3 coloured, or the pits. Members by the
+    // sheet's own total, highest first (Dad, 2026-12-14); the substitutes below, by surname (never ranked).
     void Blad(bool punten)
     {
+        var leden = punten ? seizoen.LedenOpPunten() : seizoen.LedenOpPitten();
         <table class="stand alles">
             <thead>
                 <tr>
@@ -31,7 +33,7 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach (var regel in seizoen.Leden.Concat(seizoen.Invallers))
+                @foreach (var regel in leden.Concat(seizoen.Invallers))
                 {
                     var isInvaller = invallers.Contains(regel.SpelerId);
                     var totaal = punten ? regel.Punten : regel.Pitten;

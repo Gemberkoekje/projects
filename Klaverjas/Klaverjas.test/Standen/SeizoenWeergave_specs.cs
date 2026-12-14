@@ -1,3 +1,4 @@
+using System.Text.Json;
 using static Klaverjas.test.TestHelpers.Fixtures;
 
 namespace Klaverjas.test.Standen;
@@ -6,6 +7,7 @@ public sealed class SeizoenWeergave_specs
 {
     private readonly Speler annie = Lid("Annie de Graaf");
     private readonly Speler kees = Lid("Kees Bakker");
+    private readonly Speler joop = Lid("Joop Jansen");
     private readonly Speler bert = Invaller("Bert van Loon");
     private readonly Speler mien = Invaller("Mien Schouten");
 
@@ -38,6 +40,44 @@ public sealed class SeizoenWeergave_specs
 
         seizoen.Leden.Select(r => (r.Naam, r.Punten, r.Pitten)).Should().Equal(
             ("Kees Bakker", 4000 + Standaard.PuntenAfwezig, 1), ("Annie de Graaf", 9500, 2));
+    }
+
+    [Test]
+    public void the_points_sheet_puts_the_most_season_points_first_and_equal_points_by_surname()
+    {
+        var seizoen = Seizoen(
+            [annie, kees, joop],
+            Standaard,
+            Avond(Oktober19, Speelt(joop, 4000), Speelt(annie, 5000), Speelt(kees, 4000)));
+
+        seizoen.LedenOpPunten().Select(r => r.Naam).Should().Equal("Annie de Graaf", "Kees Bakker", "Joop Jansen");
+        seizoen.Leden.Select(r => r.Naam).Should().Equal("Kees Bakker", "Annie de Graaf", "Joop Jansen");
+    }
+
+    [Test]
+    public void the_pits_sheet_puts_the_most_season_pits_first_and_equal_pits_by_surname()
+    {
+        var seizoen = Seizoen(
+            [annie, kees, joop],
+            Standaard,
+            Avond(Oktober19, Speelt(joop, 4000, pitten: 1), Speelt(annie, 5000, pitten: 1), Speelt(kees, 3000, pitten: 3)));
+
+        seizoen.LedenOpPitten().Select(r => r.Naam).Should().Equal("Kees Bakker", "Annie de Graaf", "Joop Jansen");
+    }
+
+    [Test]
+    public void sorting_by_total_leaves_what_goes_online_as_it_was()
+    {
+        var seizoen = Seizoen(
+            [annie, kees],
+            Standaard,
+            Avond(Oktober19, Speelt(annie, 5000), Speelt(kees, 4000)));
+        var voor = JsonSerializer.Serialize(seizoen);
+
+        seizoen.LedenOpPunten();
+        seizoen.LedenOpPitten();
+
+        JsonSerializer.Serialize(seizoen).Should().Be(voor).And.NotContain("LedenOp");
     }
 
     [Test]
