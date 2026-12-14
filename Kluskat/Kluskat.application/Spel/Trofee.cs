@@ -4,13 +4,13 @@ namespace Kluskat.application.Spel;
 public sealed record Trofee
 {
     /// <summary>Stable identity; never rename one, or earned badges would seem to vanish.</summary>
-    required public string Id { get; init; }
+    public required string Id { get; init; }
 
     /// <summary>The Dutch name on the badge.</summary>
-    required public string Naam { get; init; }
+    public required string Naam { get; init; }
 
     /// <summary>What earns it, in one Dutch sentence.</summary>
-    required public string Omschrijving { get; init; }
+    public required string Omschrijving { get; init; }
 
     /// <summary>The rule. Internal: callers ask <see cref="Spelregels"/> for the earned set.</summary>
     internal Func<Statistiek, bool> Behaald { get; init; } = _ => false;

@@ -11,10 +11,10 @@ namespace CharacterCreator.WebApp.Client.Words;
 public sealed record SummaryValue
 {
     /// <summary>The label, in the screen's language.</summary>
-    required public string Label { get; init; }
+    public required string Label { get; init; }
 
     /// <summary>The value, written out.</summary>
-    required public string Value { get; init; }
+    public required string Value { get; init; }
 }
 
 /// <summary>A group of tiles in the summary: one skill's spells or recipes, or a category's common recipes.</summary>
@@ -23,10 +23,10 @@ public sealed record SummaryValue
 public sealed record TileGroup<TItem>
 {
     /// <summary>What the group is: the skill's name, or the category with "(algemeen)".</summary>
-    required public LocalizedText Title { get; init; }
+    public required LocalizedText Title { get; init; }
 
     /// <summary>Its tiles, each once in the whole summary.</summary>
-    required public IReadOnlyList<TItem> Items { get; init; }
+    public required IReadOnlyList<TItem> Items { get; init; }
 }
 
 /// <summary>
@@ -88,9 +88,11 @@ public static class PlanSummary
         ArgumentNullException.ThrowIfNull(content);
         ArgumentNullException.ThrowIfNull(plan);
 
-        return [.. plan.All.Skills
+        return [
+            .. plan.All.Skills
             .SelectMany(key => content.TryGet(key, out var skill) ? skill.Spells : [])
-            .DistinctBy(spell => spell.Id)];
+            .DistinctBy(spell => spell.Id),
+        ];
     }
 
     /// <summary>The plan's skills' recipes, and a category's common recipes once the plan has a skill in it.</summary>
@@ -104,9 +106,11 @@ public static class PlanSummary
 
         var skills = Skills(content, plan);
         var categories = skills.Select(skill => skill.Category.Nl).ToHashSet(StringComparer.Ordinal);
-        return [.. skills.SelectMany(skill => skill.Recipes)
+        return [
+            .. skills.SelectMany(skill => skill.Recipes)
             .Concat(content.CommonRecipes.Where(group => categories.Contains(group.Category.Nl)).SelectMany(group => group.Recipes))
-            .DistinctBy(recipe => recipe.Id)];
+            .DistinctBy(recipe => recipe.Id),
+        ];
     }
 
     /// <summary>
@@ -119,9 +123,11 @@ public static class PlanSummary
     public static IReadOnlyList<TileGroup<SpellContent>> SpellGroups(ContentBook content, Plan plan)
     {
         var seen = new HashSet<int>();
-        return [.. Skills(content, plan)
+        return [
+            .. Skills(content, plan)
             .Select(skill => new TileGroup<SpellContent> { Title = skill.Name, Items = [.. skill.Spells.Where(spell => seen.Add(spell.Id))] })
-            .Where(group => group.Items.Count > 0)];
+            .Where(group => group.Items.Count > 0),
+        ];
     }
 
     /// <summary>
@@ -178,5 +184,5 @@ public static class PlanSummary
 
     private static SkillContent? Find(ContentBook content, SkillKey key) => content.TryGet(key, out var skill) ? skill : null;
 
-    private static SummaryValue Value(string label, int value) => new () { Label = label, Value = value.ToString(CultureInfo.InvariantCulture) };
+    private static SummaryValue Value(string label, int value) => new() { Label = label, Value = value.ToString(CultureInfo.InvariantCulture) };
 }

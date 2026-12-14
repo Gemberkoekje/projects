@@ -9,16 +9,16 @@ namespace CharacterCreator.WebApp.Client.Words;
 public sealed record SearchHit
 {
     /// <summary>No match.</summary>
-    public static SearchHit None { get; } = new () { Matched = false, Via = string.Empty };
+    public static SearchHit None { get; } = new() { Matched = false, Via = string.Empty };
 
     /// <summary>A match on the skill's own name or category.</summary>
-    public static SearchHit Direct { get; } = new () { Matched = true, Via = string.Empty };
+    public static SearchHit Direct { get; } = new() { Matched = true, Via = string.Empty };
 
     /// <summary>Whether the skill matched.</summary>
-    required public bool Matched { get; init; }
+    public required bool Matched { get; init; }
 
     /// <summary>What matched when it wasn't the name, such as "via Heal Wounds"; empty otherwise.</summary>
-    required public string Via { get; init; }
+    public required string Via { get; init; }
 }
 
 /// <summary>
@@ -104,5 +104,5 @@ public sealed class SkillSearch(Ui ui, IEnumerable<LegacySkill> legacy)
 
     private static bool Contains(string text, string folded) => Fold(text).Contains(folded, StringComparison.Ordinal);
 
-    private SearchHit Via(string name) => new () { Matched = true, Via = ui.T($"via {name}", $"via {name}") };
+    private SearchHit Via(string name) => new() { Matched = true, Via = ui.T($"via {name}", $"via {name}") };
 }

@@ -3,7 +3,7 @@ namespace GemberFit.test.TestHelpers;
 /// <summary>An <see cref="IDailyMetricsStore"/> in memory, with the Marten store's rules.</summary>
 internal sealed class InMemoryDailyMetricsStore : IDailyMetricsStore
 {
-    private readonly object gate = new object();
+    private readonly Lock gate = new();
     private DailyMetrics[] rows = [];
 
     public IReadOnlyList<DailyMetrics> Rows

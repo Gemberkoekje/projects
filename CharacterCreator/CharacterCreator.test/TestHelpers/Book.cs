@@ -9,28 +9,28 @@ namespace CharacterCreator.test.TestHelpers;
 /// </summary>
 internal static class Book
 {
-    public static readonly SkillKey Literacy = new ("literacy");
-    public static readonly SkillKey LifeforceA = new ("lifeforce-a");
-    public static readonly SkillKey LifeforceB = new ("lifeforce-b");
-    public static readonly SkillKey ArmourI = new ("armour-i");
-    public static readonly SkillKey ArmourII = new ("armour-ii");
-    public static readonly SkillKey ArmourIII = new ("armour-iii");
-    public static readonly SkillKey HealerAElemental = new ("healer-a-elemental");
-    public static readonly SkillKey HealerASpiritual = new ("healer-a-spiritual");
-    public static readonly SkillKey Paladin = new ("paladin");
-    public static readonly SkillKey HerbLore = new ("herb-lore");
-    public static readonly SkillKey BrewPoisonA = new ("brew-poison-a");
-    public static readonly SkillKey BrewExpertise = new ("brew-expertise");
-    public static readonly SkillKey ElementalRitualism = new ("elemental-ritualism");
-    public static readonly SkillKey SpiritualRitualism = new ("spiritual-ritualism");
-    public static readonly SkillKey GroupRitualSpecialist = new ("group-ritual-specialist");
-    public static readonly SkillKey RitualMaster = new ("ritual-master");
-    public static readonly SkillKey Perseverance = new ("perseverance");
-    public static readonly SkillKey StrengthB = new ("strength-b");
-    public static readonly SkillKey TeachingExpertise = new ("teaching-expertise");
-    public static readonly SkillKey GlyphUse = new ("glyph-use");
-    public static readonly SkillKey OldSkill = new ("old-skill");
-    public static readonly SkillKey Unknown = new ("not-in-the-book");
+    public static readonly SkillKey Literacy = new("literacy");
+    public static readonly SkillKey LifeforceA = new("lifeforce-a");
+    public static readonly SkillKey LifeforceB = new("lifeforce-b");
+    public static readonly SkillKey ArmourI = new("armour-i");
+    public static readonly SkillKey ArmourII = new("armour-ii");
+    public static readonly SkillKey ArmourIII = new("armour-iii");
+    public static readonly SkillKey HealerAElemental = new("healer-a-elemental");
+    public static readonly SkillKey HealerASpiritual = new("healer-a-spiritual");
+    public static readonly SkillKey Paladin = new("paladin");
+    public static readonly SkillKey HerbLore = new("herb-lore");
+    public static readonly SkillKey BrewPoisonA = new("brew-poison-a");
+    public static readonly SkillKey BrewExpertise = new("brew-expertise");
+    public static readonly SkillKey ElementalRitualism = new("elemental-ritualism");
+    public static readonly SkillKey SpiritualRitualism = new("spiritual-ritualism");
+    public static readonly SkillKey GroupRitualSpecialist = new("group-ritual-specialist");
+    public static readonly SkillKey RitualMaster = new("ritual-master");
+    public static readonly SkillKey Perseverance = new("perseverance");
+    public static readonly SkillKey StrengthB = new("strength-b");
+    public static readonly SkillKey TeachingExpertise = new("teaching-expertise");
+    public static readonly SkillKey GlyphUse = new("glyph-use");
+    public static readonly SkillKey OldSkill = new("old-skill");
+    public static readonly SkillKey Unknown = new("not-in-the-book");
 
     public static RuleBook Standard { get; } = RuleBook.Create(Skills()).Value;
 
@@ -69,8 +69,8 @@ internal static class Book
     }
 
     private static RuleSkill Skill(SkillKey key, int cost, int baseMax = 1, int timesMax = 1)
-        => new () { Key = key, Cost = cost, BaseMax = baseMax, TimesMax = timesMax };
+        => new() { Key = key, Cost = cost, BaseMax = baseMax, TimesMax = timesMax };
 
     private static EnergyGrant Grant(EnergyKind kind, string type, int amount)
-        => new () { Kind = kind, Type = type, Amount = amount };
+        => new() { Kind = kind, Type = type, Amount = amount };
 }

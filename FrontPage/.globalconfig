@@ -40,11 +40,14 @@ dotnet_diagnostic.NUnit1001.severity = none       # The individual arguments pro
 dotnet_diagnostic.NUnit1003.severity = none       # The TestCaseAttribute provided too few arguments [Justification: Too many false positives.]
 
 dotnet_diagnostic.Proj0039.severity = none       # Treat all warnings as errors is considered a bad practice [Justification: projects/ house style is warnings-as-errors.]
+dotnet_diagnostic.Proj0055.severity = none       # Enable nullability analysis [Justification: nullable reference types are not used in this workspace (CLAUDE.md: no nullable annotations).]
 dotnet_diagnostic.Proj0241.severity = none       # Enable package baseline validation [Justification: Baseline validation is not supported on Azure DevOps.]
 
 dotnet_diagnostic.QW0001.severity   = none       # Use a testable Time Provider [Justification: Similar to S6354.]
 dotnet_diagnostic.QW0015.severity   = none       # Define global using statements in single file [Justification: Too many false positives.]
 dotnet_diagnostic.QW0018.severity   = none       # Use Qowaiv.Clock.TimeProvider [Justification: System.TimeProvider is injected everywhere, so it is testable already; FrontPage has no Qowaiv core dependency.]
+dotnet_diagnostic.QW0028.severity   = none       # Use a strongly typed identifier instead [Justification: Marten document ids; changing them changes stored documents. Planned in projects#339.]
+dotnet_diagnostic.QW0029.severity   = none       # Use a strongly typed identifier instead [Justification: Marten document ids; changing them changes stored documents. Planned in projects#339.]
 
 dotnet_diagnostic.S100.severity     = none       # Methods and properties should be named in PascalCase [Justification: Sometimes underscores increase readability.]
 dotnet_diagnostic.S101.severity     = none       # Types should be named in PascalCase [Justification: This is not written in stone.]

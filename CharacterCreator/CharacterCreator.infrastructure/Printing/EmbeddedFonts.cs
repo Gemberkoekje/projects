@@ -24,10 +24,10 @@ internal sealed class EmbeddedFonts : IFontResolver
     public const string Display = "Inknut Antiqua";
 
     /// <summary>The one instance PDFsharp is given.</summary>
-    public static readonly EmbeddedFonts Instance = new ();
+    public static readonly EmbeddedFonts Instance = new();
 
-    private static readonly Lock Gate = new ();
-    private readonly ConcurrentDictionary<string, byte[]> faces = new (StringComparer.Ordinal);
+    private static readonly Lock Gate = new();
+    private readonly ConcurrentDictionary<string, byte[]> faces = new(StringComparer.Ordinal);
 
     private EmbeddedFonts()
     {

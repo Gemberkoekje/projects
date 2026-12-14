@@ -83,8 +83,8 @@ public sealed class KubernetesClusterFactsReader(IKubernetes kubernetes, ILogger
                 && artifact.TryGetProperty("revision", out var revision)
                 && artifact.TryGetProperty("lastUpdateTime", out var fetched)
                 && fetched.TryGetDateTimeOffset(out var fetchedAt)
-                ? GitVersion.FromFluxRevision(revision.GetString() ?? string.Empty, fetchedAt)
-                : GitVersion.Unknown;
+                    ? GitVersion.FromFluxRevision(revision.GetString() ?? string.Empty, fetchedAt)
+                    : GitVersion.Unknown;
         }
         catch (Exception ex) when (IsClusterFailure(ex))
         {

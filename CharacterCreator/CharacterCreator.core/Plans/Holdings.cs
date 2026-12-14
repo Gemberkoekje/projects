@@ -20,7 +20,7 @@ public sealed class Holdings : IEnumerable<KeyValuePair<SkillKey, int>>
     }
 
     /// <summary>No skills.</summary>
-    public static Holdings None { get; } = new ([], []);
+    public static Holdings None { get; } = new([], []);
 
     /// <summary>The skills held, in the order they were first added.</summary>
     public IReadOnlyList<SkillKey> Skills => order;

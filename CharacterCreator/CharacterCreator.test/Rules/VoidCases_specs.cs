@@ -19,7 +19,7 @@ public sealed class VoidCases_specs
     private static readonly string CasesPath = Path.Combine(Folder, "skill-rules-cases.json");
     private static readonly string SourcePath = Path.Combine(Folder, "skill-rules-cases.source");
 
-    private static readonly JsonSerializerOptions Json = new () { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower };
+    private static readonly JsonSerializerOptions Json = new() { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower };
     private static readonly CasesFile Cases = JsonSerializer.Deserialize<CasesFile>(File.ReadAllText(CasesPath), Json)!;
 
     public static IEnumerable<TestCaseData> MissingCases()
@@ -72,7 +72,7 @@ public sealed class VoidCases_specs
         hash.Should().Be(recorded, "the copy is only ever changed by scripts/sync-void-cases.ps1, which records VOID's commit and the hash");
     }
 
-    private static SkillKey Key(int id) => new (id.ToString(System.Globalization.CultureInfo.InvariantCulture));
+    private static SkillKey Key(int id) => new(id.ToString(System.Globalization.CultureInfo.InvariantCulture));
 
     private sealed record CasesFile
     {

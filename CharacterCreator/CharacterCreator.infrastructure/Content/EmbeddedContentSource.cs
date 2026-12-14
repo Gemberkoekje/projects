@@ -19,18 +19,20 @@ public sealed class EmbeddedContentSource : IContentSource
 {
     private const string Prefix = "Content/";
 
-    private static readonly JsonSerializerOptions Json = new (JsonSerializerDefaults.Web);
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
     private readonly Assembly assembly = typeof(EmbeddedContentSource).Assembly;
-    private readonly Dictionary<string, Result<ContentBook>> loaded = new (StringComparer.OrdinalIgnoreCase);
-    private readonly Lock gate = new ();
+    private readonly Dictionary<string, Result<ContentBook>> loaded = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Lock gate = new();
 
     /// <inheritdoc />
-    public IReadOnlyList<string> Rulesets
-        => [.. ResourceNames()
+    public IReadOnlyList<string> Rulesets()
+        => [
+            .. ResourceNames()
             .Select(name => name[Prefix.Length..].Split('/')[0])
             .Distinct(StringComparer.OrdinalIgnoreCase)
-            .Order(StringComparer.OrdinalIgnoreCase)];
+            .Order(StringComparer.OrdinalIgnoreCase),
+        ];
 
     /// <inheritdoc />
     public Task<Result<ContentBook>> LoadAsync(string ruleset, CancellationToken cancellationToken)

@@ -27,7 +27,7 @@ public sealed class AccessoireKiezenHandler(
     {
         var gegevens = await Spelgegevens.LadenAsync(voltooiingen, overzichten, profielen, cancellationToken);
 
-        if (command.Accessoire != Accessoire.None && !gegevens.Spelstand(Clock.UtcNow()).Accessoires.Contains(command.Accessoire))
+        if (command.Accessoire != Accessoire.None && !gegevens.Spelstand(Clock.UtcNow()).Accessoires().Contains(command.Accessoire))
         {
             return Result.WithMessages(ValidationMessage.Error("Die is nog niet verdiend."));
         }

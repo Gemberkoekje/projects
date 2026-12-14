@@ -14,16 +14,16 @@ namespace CharacterCreator.WebApp.Client.Services;
 public sealed record LoadedRuleset
 {
     /// <summary>The ruleset as published.</summary>
-    required public PublishedRuleset Ruleset { get; init; }
+    public required PublishedRuleset Ruleset { get; init; }
 
     /// <summary>Its rules, for the engine.</summary>
-    required public RuleBook Rules { get; init; }
+    public required RuleBook Rules { get; init; }
 
     /// <summary>Its content, for the screen.</summary>
-    required public ContentBook Content { get; init; }
+    public required ContentBook Content { get; init; }
 
     /// <summary>What the picker offers, in the book's order.</summary>
-    required public IReadOnlyList<core.Skills.SkillKey> Offered { get; init; }
+    public required IReadOnlyList<core.Skills.SkillKey> Offered { get; init; }
 }
 
 /// <summary>
@@ -35,7 +35,7 @@ public sealed record LoadedRuleset
 public sealed class RulesetClient(HttpClient http)
 {
     private readonly HttpClient http = http ?? throw new ArgumentNullException(nameof(http));
-    private readonly SemaphoreSlim gate = new (1, 1);
+    private readonly SemaphoreSlim gate = new(1, 1);
     private Result<LoadedRuleset> loaded = Result.WithMessages<LoadedRuleset>(ValidationMessage.Error("Not loaded yet."));
 
     /// <summary>The current ruleset; loaded on the first call, and again after a failure.</summary>

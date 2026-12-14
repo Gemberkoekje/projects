@@ -15,7 +15,7 @@ namespace CharacterCreator.WebApp.Client.Services;
 public sealed class Browser(IJSRuntime js) : IUiLanguage, IAsyncDisposable
 {
     private readonly IJSRuntime js = js ?? throw new ArgumentNullException(nameof(js));
-    private readonly SemaphoreSlim gate = new (1, 1);
+    private readonly SemaphoreSlim gate = new(1, 1);
     private IJSObjectReference module = default!;
     private bool imported;
 

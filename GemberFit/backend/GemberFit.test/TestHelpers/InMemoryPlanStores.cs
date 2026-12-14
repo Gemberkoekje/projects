@@ -3,7 +3,7 @@ namespace GemberFit.test.TestHelpers;
 /// <summary>An <see cref="IPlanStore"/> in memory, with the Marten store's rules.</summary>
 internal sealed class InMemoryPlanStore : IPlanStore
 {
-    private readonly object gate = new object();
+    private readonly Lock gate = new();
     private readonly Dictionary<string, Plan> plans = new Dictionary<string, Plan>(StringComparer.Ordinal);
 
     /// <summary>How often <see cref="SaveAsync"/> ran.</summary>
@@ -35,7 +35,7 @@ internal sealed class InMemoryPlanStore : IPlanStore
 /// <summary>An <see cref="IEventStore"/> in memory: one event per id, as in Marten.</summary>
 internal sealed class InMemoryEventStore : IEventStore
 {
-    private readonly object gate = new object();
+    private readonly Lock gate = new();
     private readonly Dictionary<string, SessionLog> sessions = new Dictionary<string, SessionLog>(StringComparer.Ordinal);
     private readonly Dictionary<string, FeelFine> fines = new Dictionary<string, FeelFine>(StringComparer.Ordinal);
 

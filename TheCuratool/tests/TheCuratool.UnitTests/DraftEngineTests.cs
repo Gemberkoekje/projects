@@ -928,7 +928,7 @@ public sealed class DraftEngineTests
             new[] { "lordoftyphon" },
             new HiddenFlags(false, false));
 
-        Assert.Empty(session.Players.Where(slot => slot.IsStAssigned));
+        Assert.DoesNotContain(session.Players, slot => slot.IsStAssigned);
     }
 
     [Fact]

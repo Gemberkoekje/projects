@@ -116,7 +116,7 @@ public sealed class Phase8ApiTests : IClassFixture<Phase8ApiTests.CuratoolWebApp
         var updated = await choiceResponse.Content.ReadFromJsonAsync<SessionApiResponse>(JsonOptions);
         Assert.NotNull(updated);
         Assert.NotEqual(sessionBeforeMutation.CurrentPlayerSlot, updated.CurrentPlayerSlot);
-        var chosenSlot = Assert.Single(updated.Players.Where(slot => slot.DraftOrder == sessionBeforeMutation.CurrentPlayerSlot));
+        var chosenSlot = Assert.Single(updated.Players, slot => slot.DraftOrder == sessionBeforeMutation.CurrentPlayerSlot);
         Assert.True(chosenSlot.IsChosen);
         Assert.Equal(chosenId, chosenSlot.Choice.CharacterId);
     }

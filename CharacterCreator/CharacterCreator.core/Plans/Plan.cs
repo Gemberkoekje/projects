@@ -27,7 +27,7 @@ public enum PlanMode
 public sealed record Plan
 {
     /// <summary>Which rules apply.</summary>
-    required public PlanMode Mode { get; init; }
+    public required PlanMode Mode { get; init; }
 
     /// <summary>
     /// The XP total: the character's XP for <see cref="PlanMode.Existing"/>, the chosen total for
@@ -48,7 +48,7 @@ public sealed record Plan
     /// <summary>A new character with these purchases.</summary>
     /// <param name="planned">The purchases.</param>
     /// <returns>The plan.</returns>
-    public static Plan NewCharacter(Holdings planned) => new () { Mode = PlanMode.NewCharacter, Planned = planned ?? Holdings.None };
+    public static Plan NewCharacter(Holdings planned) => new() { Mode = PlanMode.NewCharacter, Planned = planned ?? Holdings.None };
 
     /// <summary>An existing character with its XP and skills, and purchases on top.</summary>
     /// <param name="xp">The character's XP total.</param>
@@ -56,13 +56,13 @@ public sealed record Plan
     /// <param name="planned">The purchases.</param>
     /// <returns>The plan.</returns>
     public static Plan Existing(decimal xp, Holdings held, Holdings planned)
-        => new () { Mode = PlanMode.Existing, Xp = xp, Held = held ?? Holdings.None, Planned = planned ?? Holdings.None };
+        => new() { Mode = PlanMode.Existing, Xp = xp, Held = held ?? Holdings.None, Planned = planned ?? Holdings.None };
 
     /// <summary>Free planning against a total.</summary>
     /// <param name="xp">The total.</param>
     /// <param name="planned">The purchases.</param>
     /// <returns>The plan.</returns>
-    public static Plan Free(decimal xp, Holdings planned) => new () { Mode = PlanMode.Free, Xp = xp, Planned = planned ?? Holdings.None };
+    public static Plan Free(decimal xp, Holdings planned) => new() { Mode = PlanMode.Free, Xp = xp, Planned = planned ?? Holdings.None };
 
     /// <summary>This plan with <paramref name="n"/> more purchases of <paramref name="skill"/>.</summary>
     /// <param name="skill">The skill.</param>
