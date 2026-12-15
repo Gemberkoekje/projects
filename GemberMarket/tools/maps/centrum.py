@@ -363,8 +363,10 @@ def write_files():
     dump(MAP_PATH, [("id", "region"), ("name", "GemberMarket region"), ("placeholder", True)],
          [("nodes", nodes), ("segments", segments), ("areas", areas), ("lots", lots), ("sites", sites)])
 
-    # --- The scripted feed: Tom's e-van delivers to Centrum along the canal; Sanne drives up Parkweg.
+    # --- The scripted feed: Tom's e-van delivers to Centrum along the canal; Sanne drives up Parkweg. It stands in
+    # for the simulation (BUILD_BRIEF §2) until J1, so it also gives every road around the old town its traffic.
     SPEED = {"oldTown": 5.5, "cityStreet": 8.0, "mainRoad": 11.0}
+    SLOWING = 0.5                # a slowing move's share of the road's pace
     by_id = {s["id"]: s for s in segments}
 
 
@@ -373,10 +375,12 @@ def write_files():
         return sum(dist(line[i], line[i + 1]) for i in range(len(line) - 1))
 
 
-    def drive(seg_id, reverse=False, motion="driving", part=(0.0, 1.0)):
+    def drive(seg_id, reverse=False, motion="driving", part=(0.0, 1.0), pace=1.0):
         a, b = part
         frm, to = (1 - a, 1 - b) if reverse else (a, b)
-        seconds = max(1, round(length(seg_id) * (b - a) / SPEED[by_id[seg_id]["roadType"]]))
+        if motion == "slowing":
+            pace *= SLOWING
+        seconds = max(1, round(length(seg_id) * (b - a) / (SPEED[by_id[seg_id]["roadType"]] * pace)))
         return {"segment": seg_id, "from": round(frm, 3), "to": round(to, 3), "seconds": seconds, "motion": motion}
 
 
@@ -389,36 +393,55 @@ def write_files():
 
     after_store = next(s["id"] for s in segments if s["from"] == "centrum-stop")
     gasthuis_singel = next(s["id"] for s in segments if s["to"] == "singel-gasthuissteeg" and s["name"] == "Singel")
+    # Into town through the Oosterpoort; on the Oosterstraat Tom brakes and waits at the line to zip in with the
+    # Buitenkade's traffic where the two meet, then brakes to a stop at the store. He waits again at the Parkweg on
+    # the way out. Both waits are at the junction's line: the world stops its traffic a few metres short of the node.
     tom = [
         drive("parkweg-2", reverse=True),
         drive("oosterstraat-5", reverse=True, part=(0.0, 0.7)),
         drive("oosterstraat-5", reverse=True, motion="slowing", part=(0.7, 1.0)),
         drive("oosterstraat-4", reverse=True),
-        drive("oosterstraat-3", reverse=True),
-        drive(store_seg, part=(0.0, 0.8)),
-        drive(store_seg, motion="slowing", part=(0.8, 1.0)),
+        drive("oosterstraat-3", reverse=True, part=(0.0, 0.62)),
+        drive("oosterstraat-3", reverse=True, motion="slowing", part=(0.62, 0.92)),
+        wait("oosterstraat-3", 0.08, 12, "queuing"),
+        drive("oosterstraat-3", reverse=True, part=(0.92, 1.0), pace=0.6),
+        drive(store_seg, part=(0.0, 0.7)),
+        drive(store_seg, motion="slowing", part=(0.7, 1.0)),
         wait(store_seg, 1, 8, "stopped"),
         wait(store_seg, 1, 240, "unloading", doors=True),
         wait(store_seg, 1, 6, "stopped"),
-        drive(after_store),
+        drive(after_store, pace=0.8),
         drive("gasthuissteeg-3"),
         drive(gasthuis_singel, reverse=True),
         drive("oosterstraat-4"),
-        drive("oosterstraat-5", motion="slowing", part=(0.0, 0.6)),
-        wait("oosterstraat-5", 0.6, 15, "queuing"),
-        drive("oosterstraat-5", part=(0.6, 1.0)),
+        drive("oosterstraat-5", motion="slowing", part=(0.0, 0.75)),
+        wait("oosterstraat-5", 0.75, 15, "queuing"),
+        drive("oosterstraat-5", part=(0.75, 1.0), pace=0.6),
         drive("parkweg-2"),
     ]
     sanne = [drive("parkweg-2", reverse=True), drive("parkweg-1", reverse=True)]
     end = 7 * 3600 + 40 * 60 + max(sum(m["seconds"] for m in tom), 60 + sum(m["seconds"] for m in sanne))
     end_text = f"{end // 3600:02d}:{end % 3600 // 60 + 1:02d}"
-    traffic = [
-        {"segment": "parkweg-2", "start": "07:40", "end": end_text, "density": 0.5, "speedFactor": 0.7, "congestion": 1},
-        {"segment": "parkweg-1", "start": "07:40", "end": end_text, "density": 0.4, "speedFactor": 0.8, "congestion": 1},
-        {"segment": "oosterstraat-5", "start": "07:40", "end": end_text, "density": 0.6, "speedFactor": 0.5, "congestion": 2},
-        {"segment": store_seg, "start": "07:40", "end": end_text, "density": 0.15, "speedFactor": 1, "congestion": 0},
-        {"segment": after_store, "start": "07:40", "end": end_text, "density": 0.15, "speedFactor": 1, "congestion": 0},
-    ]
+
+    # Traffic on every road within reach of the old town, by road type, busier on the roads Tom takes. Density is
+    # how full a lane is (0 to 1); the world's decorative cars, cyclists and their speeds follow it.
+    AMBIENT = {"oldTown": (0.12, 1.0, 0), "cityStreet": (0.3, 0.9, 0), "mainRoad": (0.4, 0.8, 1), "motorway": (0.45, 0.9, 1)}
+    BUSIER = {
+        "parkweg-2": (0.5, 0.7, 1), "parkweg-1": (0.4, 0.8, 1), "oosterstraat-5": (0.6, 0.5, 2),
+        "oosterstraat-4": (0.35, 0.8, 1), "oosterstraat-3": (0.35, 0.8, 1), "oosterstraat-2": (0.35, 0.9, 0),
+        "buitenkade-8": (0.35, 1.0, 0), store_seg: (0.3, 1.0, 0), after_store: (0.3, 1.0, 0),
+    }
+    REACH = 900.0                # metres from the canal's centre
+
+    def near(seg_id):
+        return any(dist(p, (CX, CY)) < REACH for p in seg_line[seg_id])
+
+    traffic = []
+    for s in segments:
+        if s["id"] not in BUSIER and not near(s["id"]):
+            continue
+        density, speed, congestion = BUSIER.get(s["id"], AMBIENT[s["roadType"]])
+        traffic.append({"segment": s["id"], "start": "07:40", "end": end_text, "density": density, "speedFactor": speed, "congestion": congestion})
     vehicles = [
         {"id": "tom", "name": "Tom de Vries", "livery": "gemberMarketEVan", "start": "07:40", "moves": tom},
         {"id": "sanne", "name": "Sanne", "livery": "gemberMarketVan", "start": "07:41", "moves": sanne},

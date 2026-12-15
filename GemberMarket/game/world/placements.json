@@ -1,10 +1,6 @@
 {
   "placeholder": true,
   "placements": [
-    {"id": "e-van-centrum", "model": "e-van", "segment": "buitenkade-1", "at": 0.03, "offset": -0.5, "doors": 100},
-    {"id": "cage-centrum-van", "model": "roll-cage", "segment": "buitenkade-9", "at": 0.965, "offset": -0.6, "load": "ambient"},
-    {"id": "cage-centrum-quay", "model": "roll-cage", "segment": "buitenkade-1", "at": 0.0, "offset": -4.2, "turn": -80, "load": "chilled"},
-    {"id": "cage-centrum-door", "model": "roll-cage", "segment": "buitenkade-1", "at": 0.06, "offset": -5.0, "turn": -90, "load": "empty"},
     {"id": "van-ringweg", "model": "van", "segment": "ringweg-3", "at": 0.3, "offset": 4.9},
     {"id": "truck-ringweg", "model": "truck", "segment": "ringweg-3", "at": 0.33, "offset": 1.6},
     {"id": "chilled-van-ringweg", "model": "chilled-van", "segment": "ringweg-3", "at": 0.36, "offset": -4.9, "turn": 180},

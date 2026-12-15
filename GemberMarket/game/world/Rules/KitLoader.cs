@@ -1,8 +1,10 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using GemberMarket.Core.Content;
+using GemberMarket.Core.Game;
 using GemberMarket.Core.Map;
 using GemberMarket.Presentation.World.Buildings;
+using GemberMarket.Presentation.World.Traffic;
 
 namespace GemberMarket.Presentation.World.Rules;
 
@@ -27,10 +29,16 @@ internal static class KitLoader
     /// <summary>The screenshot views' file, relative to the world folder.</summary>
     public const string ShotsFile = "shots.json";
 
+    /// <summary>The decorative traffic's file, relative to the world folder.</summary>
+    public const string TrafficFile = "kit/traffic.json";
+
+    /// <summary>The living street's file, relative to the world folder.</summary>
+    public const string StreetFile = "street.json";
+
     /// <summary>The largest angle the e-van's rear doors open to, in degrees.</summary>
     public const double MaxDoorAngle = 260;
 
-    /// <summary>Loads and checks all five files.</summary>
+    /// <summary>Loads and checks all seven files.</summary>
     /// <param name="source">The world folder, e.g. res://world/.</param>
     /// <returns>The kit.</returns>
     /// <exception cref="InvalidDataException">A file is missing, malformed or breaks a rule; lists every problem.</exception>
@@ -66,13 +74,24 @@ internal static class KitLoader
             Check(shots, placementIds, placements is not null, problems);
         }
 
+        if (TryRead<TrafficRules>(source, TrafficFile, problems, out var traffic))
+        {
+            Check(traffic, problems);
+        }
+
+        var shotIds = shots is null ? [] : shots.Shots.Select(s => s.Id).ToHashSet(StringComparer.Ordinal);
+        if (TryRead<LivingStreetRules>(source, StreetFile, problems, out var street))
+        {
+            Check(street, modelIds, models is not null, shotIds, shots is not null, problems);
+        }
+
         if (problems.Count > 0)
         {
             throw new InvalidDataException("The world's rules have problems:\n  " + string.Join("\n  ", problems));
         }
 
         // No problems means every file was read.
-        return new Kit(buildings!, streets!, models!, placements!, shots!);
+        return new Kit(buildings!, streets!, models!, placements!, shots!, traffic!, street!);
     }
 
     private static bool TryRead<T>(IContentSource source, string path, List<string> problems, [MaybeNullWhen(false)] out T value)
@@ -223,9 +242,10 @@ internal static class KitLoader
         Require(list.Shots.Count > 0, $"{file}: shots is empty", problems);
         foreach (var shot in list.Shots)
         {
-            var targets = new[] { shot.Site, shot.Area, shot.Segment, shot.Placement }.Count(t => t.Length > 0);
+            var targets = new[] { shot.Site, shot.Area, shot.Segment, shot.Placement, shot.Vehicle }.Count(t => t.Length > 0);
             Require(IsId(shot.Id), $"{file}: shot id '{shot.Id}' must be lowercase letters, digits and hyphens", problems);
-            Require(targets == 1, $"{file}: shot '{shot.Id}' needs exactly one of site, area, segment and placement", problems);
+            Require(targets == 1, $"{file}: shot '{shot.Id}' needs exactly one of site, area, segment, placement and vehicle", problems);
+            Require(shot.Time.Length == 0 || ClockTime.TryParse(shot.Time, out _), $"{file}: shot '{shot.Id}' time must be \"HH:mm\" or \"HH:mm:ss\"", problems);
             Require(shot.Placement.Length == 0 || !checkPlacements || placements.Contains(shot.Placement), $"{file}: shot '{shot.Id}' looks at placement '{shot.Placement}', which {PlacementsFile} lacks", problems);
             Require(shot.Pitch is > 5 and <= 90, $"{file}: shot '{shot.Id}' pitch must be 5–90°", problems);
             Require(shot.Distance > 1, $"{file}: shot '{shot.Id}' distance must be positive", problems);
@@ -233,6 +253,94 @@ internal static class KitLoader
         }
 
         Unique(file, "shot id", list.Shots.Select(s => s.Id), problems);
+    }
+
+    private static void Check(TrafficRules rules, List<string> problems)
+    {
+        var file = TrafficFile;
+        Require(rules.Step is > 0.005 and <= 0.25, $"{file}: step must be 0.005–0.25 s", problems);
+        Require(rules.JamSpacing is >= 3 and <= 20, $"{file}: jamSpacing must be 3–20 m", problems);
+        Require(rules.BikeLaneShare is >= 0 and <= 2, $"{file}: bikeLaneShare must be 0–2", problems);
+        Require(rules.BrakeLight is > 0 and <= 5, $"{file}: brakeLight must be 0–5 m/s²", problems);
+        Require(rules.CrankTurn is >= 1 and <= 10, $"{file}: crankTurn must be 1–10 m", problems);
+        foreach (var type in Enum.GetValues<RoadType>().Where(t => t != RoadType.None))
+        {
+            Require(rules.Speeds.TryGetValue(type, out var speed) && speed is > 0 and <= 130, $"{file}: speeds needs '{type}', 1–130 km/h", problems);
+            Require(rules.CarShare.TryGetValue(type, out var share) && share is >= 0 and <= 1, $"{file}: carShare needs '{type}', 0–1", problems);
+            Require(rules.Pedestrians.PerMetre.TryGetValue(type, out var perMetre) && perMetre is >= 0 and <= 1, $"{file}: pedestrians.perMetre needs '{type}', 0–1", problems);
+        }
+
+        foreach (var (name, driver) in new[] { ("cars", rules.Cars), ("bikes", rules.Bikes) })
+        {
+            Require(driver.Speed is >= 0 and <= 130, $"{file}: {name}.speed must be 0–130 km/h", problems);
+            Require(driver.Accel is > 0.1 and <= 6 && driver.Brake is > 0.1 and <= 9, $"{file}: {name}.accel and brake must be 0.1–6 and 0.1–9 m/s²", problems);
+            Require(driver.Headway is > 0 and <= 4 && driver.MinGap is > 0 and <= 10, $"{file}: {name}.headway and minGap must be positive", problems);
+            Require(driver.Spread is >= 0 and < 0.5, $"{file}: {name}.spread must be 0–0.5", problems);
+            Require(Math.Abs(driver.Kerb) <= 2, $"{file}: {name}.kerb must be within 2 m of the lane's middle", problems);
+            Require(driver.Trip.IsValid(10, 100000), $"{file}: {name}.trip must be within 10–100000 m", problems);
+        }
+
+        Require(rules.Bikes.Speed > 0, $"{file}: bikes.speed must be set", problems);
+        var junctions = rules.Junctions;
+        Require(junctions.Look > 0 && junctions.GiveWay >= 0 && junctions.VanReach > 0 && junctions.Corner > 0 && junctions.Escort >= 0, $"{file}: junctions' distances and times must be positive", problems);
+        Require(junctions.Squeeze is > 0 and <= 50 && junctions.SqueezeShift is >= 0 and <= 2, $"{file}: junctions.squeeze must be 1–50 km/h and squeezeShift 0–2 m", problems);
+        Require(junctions.Stuck >= 10, $"{file}: junctions.stuck must be at least 10 s", problems);
+        var people = rules.Pedestrians;
+        Require(people.Speed.IsValid(0.3, 3) && people.Walk.IsValid(1, 2000), $"{file}: pedestrians.speed must be within 0.3–3 m/s and walk within 1–2000 m", problems);
+        Require(people.Stride is > 0.3 and <= 3 && people.Reach is > 0 and <= 60 && people.Inset is >= 0 and <= 3, $"{file}: pedestrians.stride, reach or inset out of range", problems);
+        Require(rules.Models.Count > 0, $"{file}: models is empty", problems);
+        foreach (var model in rules.Models)
+        {
+            var at = $"{file}: model '{model.Id}'";
+            Require(IsId(model.Id), $"{at}: id must be lowercase letters, digits and hyphens", problems);
+            Require(model.Shape != CarShape.None, $"{at}: shape is none", problems);
+            Require(model.Length is >= 2.5 and <= 8 && model.Width is >= 1.2 and <= 2.6 && model.Height is >= 1 and <= 3.2, $"{at}: size out of range", problems);
+            Require(model.Weight > 0, $"{at}: weight must be positive", problems);
+        }
+
+        Unique(file, "model id", rules.Models.Select(m => m.Id), problems);
+        var colours = rules.Colours;
+        foreach (var (name, list) in new[] { ("paints", colours.Paints), ("bikes", colours.Bikes), ("shirts", colours.Shirts), ("trousers", colours.Trousers), ("skins", colours.Skins), ("hairs", colours.Hairs) })
+        {
+            Colours($"{file}: colours.{name}", list, problems);
+            Require(list.Count < DecorPalette.Size, $"{file}: colours.{name} has more than {DecorPalette.Size - 1} colours (one is kept for the driver)", problems);
+        }
+    }
+
+    private static void Check(LivingStreetRules rules, HashSet<string> models, bool checkModels, HashSet<string> shots, bool checkShots, List<string> problems)
+    {
+        var file = StreetFile;
+        Require(IsId(rules.Feed), $"{file}: feed must be a feed id", problems);
+        Require(rules.Pace is > 0 and <= 600, $"{file}: pace must be 0–600 game seconds per second", problems);
+        Require(rules.WarmUp is >= 0 and <= 3600, $"{file}: warmUp must be 0–3600 s", problems);
+        Require(ClockTime.TryParse(rules.ShotTime, out _), $"{file}: shotTime must be \"HH:mm\" or \"HH:mm:ss\"", problems);
+        Require(rules.Liveries.Count > 0, $"{file}: liveries is empty", problems);
+        foreach (var (livery, model) in rules.Liveries)
+        {
+            Require(!checkModels || models.Contains(model), $"{file}: livery '{livery}' wears model '{model}', which {ModelsFile} lacks", problems);
+        }
+
+        var follow = rules.Follow;
+        Require(follow.Vehicle.Length > 0, $"{file}: follow.vehicle is empty", problems);
+        Require(follow.Pitch is > 5 and <= 90 && follow.Distance > 1, $"{file}: follow.pitch must be 5–90° and distance positive", problems);
+        Require(follow.Lag is >= 0 and <= 10 && follow.Lead is >= 0 and <= 30, $"{file}: follow.lag must be 0–10 s and lead 0–30 s", problems);
+        var delivery = rules.Delivery;
+        Require(delivery.PullOver is >= 0 and <= 3 && delivery.PullDistance is > 1 and <= 60, $"{file}: delivery.pullOver must be 0–3 m and pullDistance 1–60 m", problems);
+        Require(delivery.DoorAngle is >= 0 and <= MaxDoorAngle && delivery.DoorSeconds is > 0 and <= 30, $"{file}: delivery.doorAngle must be 0–{MaxDoorAngle}° and doorSeconds 0–30 s", problems);
+        Require(delivery.Blink is > 0.1 and <= 5 && delivery.Walk is > 0.2 and <= 3 && delivery.Load > 0 && delivery.Inside >= 0, $"{file}: delivery's blink, walk, load or inside out of range", problems);
+        Require(delivery.Cages.Count is > 0 and <= 5 && delivery.Cages.All(c => c is CargoLoad.Ambient or CargoLoad.Chilled), $"{file}: delivery.cages must hold 1–5 ambient or chilled cages (Q45)", problems);
+        Colours($"{file}: delivery", [delivery.BrakeLight, delivery.Hazard, delivery.CrewShirt, delivery.CrewTrousers], problems);
+        var capture = rules.Capture;
+        Require(ClockTime.TryParse(capture.Start, out _), $"{file}: capture.start must be \"HH:mm\" or \"HH:mm:ss\"", problems);
+        Require(capture.Seconds is > 0 and <= 600 && capture.Pace is > 0 and <= 600 && capture.Fps is >= 1 and <= 120 && capture.Distance > 1, $"{file}: capture's seconds, pace, fps or distance out of range", problems);
+        var perf = rules.Perf;
+        Require(ClockTime.TryParse(perf.Start, out _), $"{file}: perf.start must be \"HH:mm\" or \"HH:mm:ss\"", problems);
+        Require(perf.Frames is >= 10 and <= 100000 && perf.WarmUpFrames >= 0 && perf.StepPerFrame is >= 0 and <= 10, $"{file}: perf's frames, warmUpFrames or stepPerFrame out of range", problems);
+        Require(perf.Views.Count >= 2, $"{file}: perf.views needs at least two views to fly between", problems);
+        foreach (var view in perf.Views)
+        {
+            Require(!checkShots || shots.Contains(view), $"{file}: perf.views names '{view}', which {ShotsFile} lacks", problems);
+        }
     }
 
     private static bool IsId(string id) => id.Length > 0 && id.All(c => char.IsAsciiLetterLower(c) || char.IsAsciiDigit(c) || c == '-');

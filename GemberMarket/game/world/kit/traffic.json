@@ -1,0 +1,36 @@
+{
+  "placeholder": true,
+  "step": 0.05,
+  "jamSpacing": 6.5,
+  "speeds": {"oldTown": 20, "cityStreet": 30, "mainRoad": 50, "motorway": 100},
+  "carShare": {"oldTown": 0.35, "cityStreet": 0.6, "mainRoad": 1.0, "motorway": 1.0},
+  "bikeLaneShare": 0.9,
+  "brakeLight": 0.8,
+  "crankTurn": 4.5,
+  "cars": {"speed": 0, "accel": 1.6, "brake": 2.4, "headway": 1.2, "minGap": 1.8, "spread": 0.12, "kerb": 0, "trip": [250, 1400]},
+  "bikes": {"speed": 17, "accel": 1.0, "brake": 2.0, "headway": 0.8, "minGap": 0.8, "spread": 0.15, "kerb": 0.6, "trip": [600, 3000]},
+  "junctions": {"look": 6, "giveWay": 3.5, "vanReach": 4, "corner": 2.2, "escort": 30, "squeeze": 8, "squeezeShift": 0.5, "stuck": 90},
+  "pedestrians": {
+    "perMetre": {"oldTown": 0.035, "cityStreet": 0.02, "mainRoad": 0.012, "motorway": 0},
+    "speed": [1.1, 1.5],
+    "stride": 0.7,
+    "walk": [30, 200],
+    "reach": 14,
+    "inset": 0.6
+  },
+  "models": [
+    {"id": "hatchback", "shape": "hatchback", "length": 4.05, "width": 1.76, "height": 1.47, "weight": 4},
+    {"id": "sedan", "shape": "sedan", "length": 4.65, "width": 1.8, "height": 1.44, "weight": 2},
+    {"id": "estate", "shape": "estate", "length": 4.7, "width": 1.8, "height": 1.5, "weight": 3},
+    {"id": "city-car", "shape": "cityCar", "length": 3.6, "width": 1.65, "height": 1.52, "weight": 2},
+    {"id": "small-van", "shape": "van", "length": 4.75, "width": 1.88, "height": 1.95, "weight": 1.5}
+  ],
+  "colours": {
+    "paints": ["#E9E7E1", "#1F2226", "#8E9399", "#5A6066", "#2F4A6B", "#6E8FAE", "#7A2E2A", "#B8433A", "#4A5A3A", "#C9B48A", "#2B3A55", "#A9ADB0", "#D8D2C4"],
+    "bikes": ["#1E2124", "#1E2124", "#2C3E57", "#6B1F24", "#D9D4C7", "#4D6B5A", "#8A8F94", "#B9A27A"],
+    "shirts": ["#2F4E7A", "#C9C4B8", "#8B2E3C", "#D8B04A", "#5B6E8C", "#E6E2D8", "#33363B", "#9C5B7A", "#6C8B9E", "#4C3F5E", "#7E8B5A", "#C7A0A0"],
+    "trousers": ["#1F2A3D", "#3B4E6E", "#2B2B2E", "#6B6255", "#4A4F55", "#8E8574"],
+    "skins": ["#F1C9A5", "#E0AC86", "#C68A62", "#9C6644", "#6E4530", "#4A2E22"],
+    "hairs": ["#2A1E17", "#4B3221", "#7A5636", "#B08A5A", "#D9C3A0", "#8C8C8C", "#1A1A1A"]
+  }
+}
