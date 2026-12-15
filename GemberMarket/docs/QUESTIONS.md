@@ -2,7 +2,7 @@
 
 Design questions the GDD leaves open for the MVP. Each open one has the default the build brief uses until the designer decides; `BUILD_BRIEF.md` marks the places with **[Qn]**. When one is answered, write the answer under it, update the brief, and mark it **Decided**.
 
-**Q1–Q19 and Q21 are decided (2026-12-15).** Q20 (from M0) and Q22–Q25 (from S1) are open; new ones start at Q26.
+**Q1–Q19 and Q21 are decided (2026-12-15).** Q20 (from M0), Q22–Q25 (from S1) and Q30–Q34 (from W1) are open. Q26–Q29 were left unused while the two tracks ran side by side; new ones start at Q35.
 
 ## Scope review, 2026-12-15
 The designer moved three things from the MVP to the next phase: the whole region in 3D with the smooth street-to-map zoom, fatigue errors, and the hero assets other than the e-van, roll cage and store front. The council stays in the MVP. The brief's §12 lists everything that comes later. The designer welcomes challenges to MVP scope: propose moving something to a later phase here rather than building it.
@@ -125,3 +125,23 @@ Affects how much an accident costs an uninformed driver, and S2's call-ins.
 Raised in S1. A delay is split by cause over the roads driven: time beyond free flow on each segment. A driver who turns off for an accident drives further, but the extra distance isn't delay on any segment, so in S1 it carries no cause.
 Default: S2 judges a late delivery against the plan with the what-if test the brief already uses for force majeure: drive the trip again without the incident; the difference is the incident's (or `DriverUninformed`'s, when they could have known). The per-segment split stays for the label's "+ 9 min delay".
 Affects S2's causes and the review's numbers.
+
+## Q30. Should the side streets get buildings?
+Raised in W1. The map has lots on both quays, round the Grote Markt and along the Singel. The side streets (Oosterstraat, Zuiderstraat, Molenstraat, Kerkstraat and the steegjes) have none, so the blocks between the Buitenkade and the Singel are open gardens and the overview looks thin for an old town.
+Default: W1 builds only the map's lots and fills the gardens with trees. Before W3, add lots along the side streets in `tools/maps/centrum.py` (most could be `terrace` or `shopWithHomes`); the kit builds them with no code change.
+
+## Q31. A gate at every moat crossing?
+Raised in W1. The map has no gates, so the world puts one wherever a street crosses the old town's outline: four, at the Ooster-, Zuider-, Molen- and Kerkpoort, all alike. Delft has one gate left, Breda one.
+Default: all four, alike. If only some should stand, or one should be a landmark, the map needs a way to say so (a gate flag on a node, a track contract change).
+
+## Q32. Flat or humped bridges?
+Raised in W1. Bridges are found where a street crosses water and are drawn level with the street, on brick arches. Dutch canal bridges are often humped, but the map and the frame buffer have no heights, so a van would drive through the hump.
+Default: flat. Humped bridges need a deck height along the segment that both tracks use; a later phase if wanted.
+
+## Q33. Morning or afternoon light?
+Raised in W1. The deliveries happen in the morning, when the sun is in the east, but the store's front faces west-north-west and would be in shade. W1 uses a low afternoon sun from the west-south-west so the store and most fronts in the three views are lit.
+Default: the afternoon sun, fixed. W3 could move the sun with the clock, at the cost of a shaded store front in the morning.
+
+## Q34. A landmark on the Grote Markt?
+Raised in W1. The market is lined with shops with homes; Dutch market squares usually have a church or a town hall. The map's lot kinds have no landmark.
+Default: no landmark in the MVP. If wanted, a lot kind such as `church` or `townHall` (a contract change) and a Blender hero asset or a kit rule for it.

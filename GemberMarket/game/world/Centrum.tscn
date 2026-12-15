@@ -1,0 +1,60 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://world/Neighbourhood.cs" id="1_neighbourhood"]
+[ext_resource type="Script" path="res://world/StreetCamera.cs" id="2_camera"]
+
+[sub_resource type="ProceduralSkyMaterial" id="Sky_material"]
+sky_top_color = Color(0.42, 0.57, 0.74, 1)
+sky_horizon_color = Color(0.78, 0.84, 0.88, 1)
+ground_bottom_color = Color(0.36, 0.42, 0.33, 1)
+ground_horizon_color = Color(0.78, 0.84, 0.88, 1)
+
+[sub_resource type="Sky" id="Sky_main"]
+sky_material = SubResource("Sky_material")
+
+[sub_resource type="Environment" id="Environment_main"]
+background_mode = 2
+sky = SubResource("Sky_main")
+ambient_light_source = 3
+ambient_light_sky_contribution = 1.0
+ambient_light_energy = 0.75
+reflected_light_source = 2
+tonemap_mode = 2
+tonemap_white = 6.0
+ssr_enabled = true
+ssao_enabled = true
+ssao_radius = 1.6
+ssao_intensity = 2.4
+ssao_power = 1.6
+ssao_light_affect = 0.2
+adjustment_enabled = true
+adjustment_brightness = 1.02
+adjustment_contrast = 1.06
+adjustment_saturation = 1.12
+
+[sub_resource type="CameraAttributesPractical" id="Attributes_street"]
+dof_blur_far_enabled = true
+dof_blur_near_enabled = true
+dof_blur_amount = 0.12
+
+[node name="Centrum" type="Node3D"]
+script = ExtResource("1_neighbourhood")
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_main")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-32, -60, 0)
+light_color = Color(1, 0.94, 0.84, 1)
+light_energy = 1.25
+light_angular_distance = 1.2
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1.0
+directional_shadow_max_distance = 300.0
+
+[node name="StreetCamera" type="Camera3D" parent="."]
+attributes = SubResource("Attributes_street")
+fov = 32.0
+current = true
+script = ExtResource("2_camera")

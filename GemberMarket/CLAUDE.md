@@ -2,7 +2,7 @@
 
 A logistics game: you plan deliveries for a growing supermarket chain and run a fleet through believable traffic. Godot 4 and C#. Current goal: the MVP, which tests whether planning is fun.
 
-**Status: S1 (roads and traffic) done (2026-12-15).** M0 set up the solution, the track contract (map format, frame buffer, scripted feed) and an empty 3D scene. S1 drew the rest of the region around the Centrum old town and built the traffic model, incidents, the radio, time-dependent routing with drivers' knowledge and archetypes, the delay split by cause, and the CLI `route`. Next: S2 (the day simulation) and W1 (look and building kit). `docs/PROGRESS.md` says what each milestone built and where it differs from the brief.
+**Status: S1 (roads and traffic) and W1 (look and building kit) done (2026-12-15).** M0 set up the solution, the track contract (map format, frame buffer, scripted feed) and an empty 3D scene. S1 drew the rest of the region around the Centrum old town and built the traffic model, incidents, the radio, time-dependent routing with drivers' knowledge and archetypes, the delay split by cause, and the CLI `route`. W1 builds the Centrum neighbourhood in 3D from the procedural building kit, under a low sun with SSAO and a tilt-shift blur. Next: S2 (the day simulation) and W2 (hero assets), one per track. `docs/PROGRESS.md` says what each milestone built and where it differs from the brief.
 
 ## Read first
 1. `docs/BUILD_BRIEF.md`: what to build, the architecture, the rules, the two tracks and the milestones. Start here.
@@ -11,7 +11,7 @@ A logistics game: you plan deliveries for a growing supermarket chain and run a 
 4. `docs/PROGRESS.md`: what each milestone built and how it differs from the brief, including every change to the track contract.
 5. `docs/reference/street-and-map-prototype.dc.html`: the designer's street/map prototype from the design canvas (https://claude.ai/artifact/HU2hdrja97xxPvpvPYFfSx). The visual reference for the camera, the labels, the zoom between street and map, and the colours.
 
-## Commands (verified in S1)
+## Commands (verified in S1 and W1)
 Run from this folder (`GemberMarket/`).
 
 ```bash
@@ -24,9 +24,9 @@ dotnet run --project src/GemberMarket.Cli -- route --from depot --to noordijk --
 python3 tools/maps/region.py                                   # redraws region.json and the centrum-morning feed; don't edit those by hand
 godot --headless --path game --import                          # once after cloning: creates game/.godot
 godot --path game                                              # play (run dotnet build first; the editor's Play button builds for you)
-godot --headless --path game --quit-after 5                    # smoke run: prints the map it loaded through Core
+godot --headless --path game --quit-after 5                    # smoke run: prints the map it loaded through Core and what the world built
 # Screenshots need a display. In a cloud session, with the software Vulkan driver:
-VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json xvfb-run -a -s "-screen 0 1920x1080x24" godot --path game --audio-driver Dummy -- --shots out/shots   # writes out/shots/main.png
+VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json xvfb-run -a -s "-screen 0 1920x1080x24" godot --path game --audio-driver Dummy -- --shots out/shots   # writes out/shots/<view>.png for each view in game/world/shots.json (about a minute)
 ```
 
 Planned in later milestones (BUILD_BRIEF §8.6): CLI `run` and `bots`; Godot `--scenario`, `--seed`, `--clicktest`, `--autoplay` and `--feed scripted`.
@@ -42,6 +42,7 @@ Planned in later milestones (BUILD_BRIEF §8.6): CLI `run` and `bots`; Godot `--
 - Map format: `src/GemberMarket.Core/Content/Map*.cs` (records), `MapLoader` and `MapValidator`; compiled into `Map/RoadMap`. The map: `game/content/maps/region.json`, drawn by `tools/maps/region.py` (the old town comes from its module `centrum.py`), x east and y south in metres; Godot places (x, y) at (x, 0, y).
 - Frame buffer: `src/GemberMarket.Core/Visual/`. Track W's scripted feeds: `game/world/feeds/<id>.json`, loaded by `FeedLoader`.
 - Change either only with a note in `docs/PROGRESS.md` (rule 7).
+- Not contract, Track W's own data: the building kit's rules in `game/world/kit/` (buildings per lot kind, streets per road type) and the screenshot views in `game/world/shots.json`, read strictly like content.
 
 ## Golden rules
 1. Rules and state live in `GemberMarket.Core`, which never references Godot. Godot sends commands and renders projections.
