@@ -2,7 +2,7 @@
 
 Design questions the GDD leaves open for the MVP. Each open one has the default the build brief uses until the designer decides; `BUILD_BRIEF.md` marks the places with **[Qn]**. When one is answered, write the answer under it, update the brief, and mark it **Decided**.
 
-**Q1–Q19 and Q21 are decided (2026-12-15).** Q20 (from M0), Q22–Q25 (from S1) and Q30–Q34 (from W1) are open. Q26–Q29 were left unused while the two tracks ran side by side; new ones start at Q35.
+**Q1–Q19 and Q21 are decided (2026-12-15).** Q20 (from M0), Q22–Q25 (from S1), Q30–Q34 (from W1) and Q45–Q49 (from W2) are open. Q26–Q29 were left unused while the two tracks ran side by side; Q35–Q44 are S2's; new ones start at Q50.
 
 ## Scope review, 2026-12-15
 The designer moved three things from the MVP to the next phase: the whole region in 3D with the smooth street-to-map zoom, fatigue errors, and the hero assets other than the e-van, roll cage and store front. The council stays in the MVP. The brief's §12 lists everything that comes later. The designer welcomes challenges to MVP scope: propose moving something to a later phase here rather than building it.
@@ -147,3 +147,24 @@ Default: the afternoon sun, fixed. W3 could move the sun with the clock, at the 
 ## Q34. A landmark on the Grote Markt?
 Raised in W1. The market is lined with shops with homes; Dutch market squares usually have a church or a town hall. The map's lot kinds have no landmark.
 Default: no landmark in the MVP. If wanted, a lot kind such as `church` or `townHall` (a contract change) and a Blender hero asset or a kit rule for it.
+
+## Q45. How many roll cages does the e-van carry?
+Raised in W2. The e-van is modelled as a short-wheelbase high-roof van, 4.96 m long, 2.02 m wide and 2.45 m tall (the brief says about 4.5–5 m), so roll containers (0.72 × 0.81 × 1.70 m) stand upright inside. Its 2.8 m hold takes five: four ahead of the rear wheel arches, two abreast, and one between them.
+Default: five roll cages for the e-van in `balance.json` when S2 sets capacities. If the balance wants another number, change the van in `tools/blender/e_van.py` (its hold's constants) rather than let the picture disagree with the numbers.
+Affects S2's e-van capacity and how many cages W3 wheels out.
+
+## Q46. Where is the store's door, and do deliveries use it?
+Raised in W2. The store front is a kit of modules that fits any lot width: end pilasters, display bays stretched to fill the front, one door bay with a canopy, the name and the mark over the door, and a hanging sign at one end. The map doesn't say where a store's entrance is.
+Default: the door bay sits in the middle of the front (with an odd number of bays, half a bay left of it, or right on a mirrored building), the hanging sign at the left end (right when mirrored), and deliveries go in through the customer entrance, as in most old-town supermarkets. If a store should have its entrance at one end, or a separate goods door, the kit needs a rule for it, or the map a marker on the lot (a contract change).
+
+## Q47. Should the placeholder vehicles look like GemberMarket's?
+Raised in W2. The van, chilled van and truck are CC0 placeholders from Kenney's Car Kit in the kit's own colours: a blue van, and one green box van for both the chilled van (smaller) and the truck (larger). So the chilled van reads as a small box truck, and only the e-van wears the livery.
+Default: leave them as they are until a later phase models them in Blender (BUILD_BRIEF §12). A cheap step meanwhile, if wanted: tint them in Godot with a livery material, so the fleet reads as GemberMarket's on the map.
+
+## Q48. Where should the depot be shown?
+Raised in W2. The depot's lot is in Gemberhaven, about 1.2 km south of the old town, outside the built area (Centrum plus 120 m). W2 places the depot placeholder on its real lot, with a paved yard and the fleet at its loading doors, but the business park and Havenweg around it aren't built, so it stands on open meadow.
+Default: leave it so; building the region beyond the old town is a later phase (BUILD_BRIEF §12). The `depot` view shows the asset only.
+
+## Q49. How far do the e-van's doors open at a store?
+Raised in W2. The rear doors open to any angle up to 260°, where they fold along the sides. The delivery view opens them to 100°, standing out behind the van, which reads best from the street camera; vans in narrow streets often fold them flat to keep out of the way.
+Default: about 100° when W3 animates a delivery, 260° only where a placement asks for it (as at the depot).

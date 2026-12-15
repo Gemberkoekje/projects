@@ -1,0 +1,12 @@
+{
+  "placeholder": true,
+  "models": [
+    {"id": "e-van", "scene": "res://art/models/e-van.glb"},
+    {"id": "roll-cage", "scene": "res://art/models/roll-cage.glb"},
+    {"id": "store-front", "scene": "res://art/models/store-front.glb"},
+    {"id": "van", "scene": "res://art/third_party/kenney-car-kit/van.glb", "scale": [1.37, 1.85, 1.96]},
+    {"id": "chilled-van", "scene": "res://art/third_party/kenney-car-kit/delivery.glb", "scale": [1.4, 1.64, 1.82]},
+    {"id": "truck", "scene": "res://art/third_party/kenney-car-kit/delivery.glb", "scale": [1.65, 2.2, 2.45]},
+    {"id": "depot", "scene": "res://art/third_party/kenney-city-kit-industrial/building-s.glb", "scale": [26, 14, 40], "turn": 180}
+  ]
+}

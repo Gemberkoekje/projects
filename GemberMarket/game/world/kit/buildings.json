@@ -5,7 +5,8 @@
     "name": "GemberMarket",
     "green": "#1F5C4A",
     "orange": "#E8772E",
-    "sign": "#FFFFFF"
+    "sign": "#FFFFFF",
+    "font": "res://fonts/SpaceGrotesk/SpaceGrotesk-Bold.ttf"
   },
   "lots": [
     {
