@@ -31,6 +31,8 @@ internal sealed class InMemoryContentSource : IContentSource
 
     public void Set(string relativePath, string text) => files[relativePath] = text;
 
+    public void Remove(string relativePath) => files.Remove(relativePath);
+
     public void Edit(string relativePath, Action<JsonNode> edit)
     {
         var node = JsonNode.Parse(files[relativePath]) ?? throw new InvalidOperationException($"{relativePath} is empty.");

@@ -7,10 +7,11 @@ Singelgracht (the old moat) with the Singel along its inside, following the cana
 varies and widens in the north-west for the Stadspark. Side streets cross the rings at angles that
 don't line up, so they kink at every quay, and leave the old town through gates.
 
-The two JSON files are generated: change this script and run it again, then check the map with
-`dotnet run --project src/GemberMarket.Cli -- map-svg region`. Run from the GemberMarket folder:
+This module draws Centrum; `region.py` imports it, draws the rest of the region around it and writes
+both JSON files. They are generated: change the scripts and run region.py again, then check the map
+with `dotnet run --project src/GemberMarket.Cli -- map-svg region`. Run from the GemberMarket folder:
 
-    python3 tools/maps/centrum.py
+    python3 tools/maps/region.py
 
 Coordinates are metres, x east and y south (BUILD_BRIEF §5.8). Angles are degrees clockwise from east
 as seen on the map (0 east, 90 south, 180 west, 270 north), each measured around its ring's own centre.
@@ -154,8 +155,14 @@ def add_node(node_id, p):
     node_pos[node_id] = (round(p[0], 1), round(p[1], 1))
 
 
-def add_segment(seg_id, name, a, b, road, bends=(), one_way=False, bike=False, access=None):
+def add_segment(seg_id, name, a, b, road, bends=(), one_way=False, bike=False, access=None, lanes=1, speed=0, curve=""):
     s = {"id": seg_id, "name": name, "from": a, "to": b, "roadType": road}
+    if lanes != 1:
+        s["lanesPerDirection"] = lanes
+    if speed:
+        s["speedLimit"] = speed
+    if curve:
+        s["curve"] = curve
     if one_way:
         s["oneWay"] = True
     if bike:
@@ -351,81 +358,87 @@ def dump(path, head, lists):
         f.write("\n".join(lines) + "\n")
 
 
-dump(MAP_PATH, [("id", "region"), ("name", "GemberMarket region"), ("placeholder", True)],
-     [("nodes", nodes), ("segments", segments), ("areas", areas), ("lots", lots), ("sites", sites)])
+def write_files():
+    """Writes region.json with everything drawn so far, then the centrum-morning feed."""
+    dump(MAP_PATH, [("id", "region"), ("name", "GemberMarket region"), ("placeholder", True)],
+         [("nodes", nodes), ("segments", segments), ("areas", areas), ("lots", lots), ("sites", sites)])
 
-# --- The scripted feed: Tom's e-van delivers to Centrum along the canal; Sanne drives up Parkweg.
-SPEED = {"oldTown": 5.5, "cityStreet": 8.0, "mainRoad": 11.0}
-by_id = {s["id"]: s for s in segments}
-
-
-def length(seg_id):
-    line = seg_line[seg_id]
-    return sum(dist(line[i], line[i + 1]) for i in range(len(line) - 1))
+    # --- The scripted feed: Tom's e-van delivers to Centrum along the canal; Sanne drives up Parkweg.
+    SPEED = {"oldTown": 5.5, "cityStreet": 8.0, "mainRoad": 11.0}
+    by_id = {s["id"]: s for s in segments}
 
 
-def drive(seg_id, reverse=False, motion="driving", part=(0.0, 1.0)):
-    a, b = part
-    frm, to = (1 - a, 1 - b) if reverse else (a, b)
-    seconds = max(1, round(length(seg_id) * (b - a) / SPEED[by_id[seg_id]["roadType"]]))
-    return {"segment": seg_id, "from": round(frm, 3), "to": round(to, 3), "seconds": seconds, "motion": motion}
+    def length(seg_id):
+        line = seg_line[seg_id]
+        return sum(dist(line[i], line[i + 1]) for i in range(len(line) - 1))
 
 
-def wait(seg_id, at, seconds, motion, doors=False):
-    move = {"segment": seg_id, "from": at, "to": at, "seconds": seconds, "motion": motion}
-    if doors:
-        move["doorsOpen"] = True
-    return move
+    def drive(seg_id, reverse=False, motion="driving", part=(0.0, 1.0)):
+        a, b = part
+        frm, to = (1 - a, 1 - b) if reverse else (a, b)
+        seconds = max(1, round(length(seg_id) * (b - a) / SPEED[by_id[seg_id]["roadType"]]))
+        return {"segment": seg_id, "from": round(frm, 3), "to": round(to, 3), "seconds": seconds, "motion": motion}
 
 
-after_store = next(s["id"] for s in segments if s["from"] == "centrum-stop")
-gasthuis_singel = next(s["id"] for s in segments if s["to"] == "singel-gasthuissteeg" and s["name"] == "Singel")
-tom = [
-    drive("parkweg-2", reverse=True),
-    drive("oosterstraat-5", reverse=True, part=(0.0, 0.7)),
-    drive("oosterstraat-5", reverse=True, motion="slowing", part=(0.7, 1.0)),
-    drive("oosterstraat-4", reverse=True),
-    drive("oosterstraat-3", reverse=True),
-    drive(store_seg, part=(0.0, 0.8)),
-    drive(store_seg, motion="slowing", part=(0.8, 1.0)),
-    wait(store_seg, 1, 8, "stopped"),
-    wait(store_seg, 1, 240, "unloading", doors=True),
-    wait(store_seg, 1, 6, "stopped"),
-    drive(after_store),
-    drive("gasthuissteeg-3"),
-    drive(gasthuis_singel, reverse=True),
-    drive("oosterstraat-4"),
-    drive("oosterstraat-5", motion="slowing", part=(0.0, 0.6)),
-    wait("oosterstraat-5", 0.6, 15, "queuing"),
-    drive("oosterstraat-5", part=(0.6, 1.0)),
-    drive("parkweg-2"),
-]
-sanne = [drive("parkweg-2", reverse=True), drive("parkweg-1", reverse=True)]
-end = 7 * 3600 + 40 * 60 + max(sum(m["seconds"] for m in tom), 60 + sum(m["seconds"] for m in sanne))
-end_text = f"{end // 3600:02d}:{end % 3600 // 60 + 1:02d}"
-traffic = [
-    {"segment": "parkweg-2", "start": "07:40", "end": end_text, "density": 0.5, "speedFactor": 0.7, "congestion": 1},
-    {"segment": "parkweg-1", "start": "07:40", "end": end_text, "density": 0.4, "speedFactor": 0.8, "congestion": 1},
-    {"segment": "oosterstraat-5", "start": "07:40", "end": end_text, "density": 0.6, "speedFactor": 0.5, "congestion": 2},
-    {"segment": store_seg, "start": "07:40", "end": end_text, "density": 0.15, "speedFactor": 1, "congestion": 0},
-    {"segment": after_store, "start": "07:40", "end": end_text, "density": 0.15, "speedFactor": 1, "congestion": 0},
-]
-vehicles = [
-    {"id": "tom", "name": "Tom de Vries", "livery": "gemberMarketEVan", "start": "07:40", "moves": tom},
-    {"id": "sanne", "name": "Sanne", "livery": "gemberMarketVan", "start": "07:41", "moves": sanne},
-]
-lines = ["{", '  "id": "centrum-morning",', '  "map": "region",', '  "placeholder": true,', '  "loop": true,', '  "vehicles": [']
-for k, v in enumerate(vehicles):
-    lines.append("    {")
-    lines += [f'      "{key}": {json.dumps(v[key])},' for key in ("id", "name", "livery", "start")]
-    lines.append('      "moves": [')
-    lines += ["        " + json.dumps(m, separators=(", ", ": ")) + ("," if j < len(v["moves"]) - 1 else "") for j, m in enumerate(v["moves"])]
-    lines += ["      ]", "    }" + ("," if k < len(vehicles) - 1 else "")]
-lines += ["  ],", '  "traffic": [']
-lines += ["    " + json.dumps(t, separators=(", ", ": ")) + ("," if j < len(traffic) - 1 else "") for j, t in enumerate(traffic)]
-lines += ["  ]", "}"]
-with open(FEED_PATH, "w", newline="\n") as f:
-    f.write("\n".join(lines) + "\n")
+    def wait(seg_id, at, seconds, motion, doors=False):
+        move = {"segment": seg_id, "from": at, "to": at, "seconds": seconds, "motion": motion}
+        if doors:
+            move["doorsOpen"] = True
+        return move
 
-print(f"{len(nodes)} nodes, {len(segments)} segments, {len(areas)} areas, {len(lots)} lots; feed ends {end_text}")
-print("narrowest blocks: " + ", ".join(f"{a} to {b} {g:.0f} m" for (a, b), g in GAPS.items()))
+
+    after_store = next(s["id"] for s in segments if s["from"] == "centrum-stop")
+    gasthuis_singel = next(s["id"] for s in segments if s["to"] == "singel-gasthuissteeg" and s["name"] == "Singel")
+    tom = [
+        drive("parkweg-2", reverse=True),
+        drive("oosterstraat-5", reverse=True, part=(0.0, 0.7)),
+        drive("oosterstraat-5", reverse=True, motion="slowing", part=(0.7, 1.0)),
+        drive("oosterstraat-4", reverse=True),
+        drive("oosterstraat-3", reverse=True),
+        drive(store_seg, part=(0.0, 0.8)),
+        drive(store_seg, motion="slowing", part=(0.8, 1.0)),
+        wait(store_seg, 1, 8, "stopped"),
+        wait(store_seg, 1, 240, "unloading", doors=True),
+        wait(store_seg, 1, 6, "stopped"),
+        drive(after_store),
+        drive("gasthuissteeg-3"),
+        drive(gasthuis_singel, reverse=True),
+        drive("oosterstraat-4"),
+        drive("oosterstraat-5", motion="slowing", part=(0.0, 0.6)),
+        wait("oosterstraat-5", 0.6, 15, "queuing"),
+        drive("oosterstraat-5", part=(0.6, 1.0)),
+        drive("parkweg-2"),
+    ]
+    sanne = [drive("parkweg-2", reverse=True), drive("parkweg-1", reverse=True)]
+    end = 7 * 3600 + 40 * 60 + max(sum(m["seconds"] for m in tom), 60 + sum(m["seconds"] for m in sanne))
+    end_text = f"{end // 3600:02d}:{end % 3600 // 60 + 1:02d}"
+    traffic = [
+        {"segment": "parkweg-2", "start": "07:40", "end": end_text, "density": 0.5, "speedFactor": 0.7, "congestion": 1},
+        {"segment": "parkweg-1", "start": "07:40", "end": end_text, "density": 0.4, "speedFactor": 0.8, "congestion": 1},
+        {"segment": "oosterstraat-5", "start": "07:40", "end": end_text, "density": 0.6, "speedFactor": 0.5, "congestion": 2},
+        {"segment": store_seg, "start": "07:40", "end": end_text, "density": 0.15, "speedFactor": 1, "congestion": 0},
+        {"segment": after_store, "start": "07:40", "end": end_text, "density": 0.15, "speedFactor": 1, "congestion": 0},
+    ]
+    vehicles = [
+        {"id": "tom", "name": "Tom de Vries", "livery": "gemberMarketEVan", "start": "07:40", "moves": tom},
+        {"id": "sanne", "name": "Sanne", "livery": "gemberMarketVan", "start": "07:41", "moves": sanne},
+    ]
+    lines = ["{", '  "id": "centrum-morning",', '  "map": "region",', '  "placeholder": true,', '  "loop": true,', '  "vehicles": [']
+    for k, v in enumerate(vehicles):
+        lines.append("    {")
+        lines += [f'      "{key}": {json.dumps(v[key])},' for key in ("id", "name", "livery", "start")]
+        lines.append('      "moves": [')
+        lines += ["        " + json.dumps(m, separators=(", ", ": ")) + ("," if j < len(v["moves"]) - 1 else "") for j, m in enumerate(v["moves"])]
+        lines += ["      ]", "    }" + ("," if k < len(vehicles) - 1 else "")]
+    lines += ["  ],", '  "traffic": [']
+    lines += ["    " + json.dumps(t, separators=(", ", ": ")) + ("," if j < len(traffic) - 1 else "") for j, t in enumerate(traffic)]
+    lines += ["  ]", "}"]
+    with open(FEED_PATH, "w", newline="\n") as f:
+        f.write("\n".join(lines) + "\n")
+
+    print(f"{len(nodes)} nodes, {len(segments)} segments, {len(areas)} areas, {len(lots)} lots; feed ends {end_text}")
+    print("narrowest blocks: " + ", ".join(f"{a} to {b} {g:.0f} m" for (a, b), g in GAPS.items()))
+
+
+if __name__ == "__main__":
+    raise SystemExit("Run tools/maps/region.py: it draws the whole region around Centrum and writes the files.")

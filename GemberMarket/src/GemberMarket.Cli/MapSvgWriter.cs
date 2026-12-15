@@ -9,30 +9,67 @@ namespace GemberMarket.Cli;
 
 /// <summary>
 /// Draws a map as SVG to check it by eye (BUILD_BRIEF §8.6): areas, lots, roads by type and width,
-/// one-way arrows, access-restricted streets, nodes, sites and street names, with a 100 m scale bar.
-/// One SVG unit is one metre.
+/// one-way arrows, access-restricted streets, nodes, sites and street names, with a scale bar. One SVG
+/// unit is one metre. The picture is at most <see cref="MaximumPixels"/> across: a close-up of one area
+/// is drawn at 2 pixels per metre, the whole region smaller, with roads, labels and markers kept at a
+/// legible size in pixels.
 /// </summary>
-internal static class MapSvgWriter
+internal sealed class MapSvgWriter
 {
-    private const double Margin = 40;
+    private const double MaximumPixels = 2400;
+    private const double CloseUpScale = 2;
     private const double LaneWidth = 3.2;
     private const double BikeLaneWidth = 1.8;
+    private readonly RoadMap map;
+    private readonly double scale;
+    private readonly StringBuilder svg = new();
 
-    public static string Write(RoadMap map)
+    private MapSvgWriter(RoadMap map, double scale)
+    {
+        this.map = map;
+        this.scale = scale;
+    }
+
+    /// <summary>Draws the whole map, or a close-up of one area and its surroundings.</summary>
+    /// <param name="map">The map.</param>
+    /// <param name="areaId">The id of the area to draw a close-up of; "" for the whole map.</param>
+    /// <returns>The SVG document.</returns>
+    public static string Write(RoadMap map, string areaId)
     {
         var file = map.File;
-        var points = file.Nodes.Select(n => new MapPoint(n.X, n.Y))
-            .Concat(file.Areas.SelectMany(a => a.Polygon))
-            .Concat(file.Lots.SelectMany(l => l.Polygon))
-            .Concat(file.Segments.SelectMany(s => s.Bends))
-            .ToList();
-        var minX = points.Min(p => p.X) - Margin;
-        var minY = points.Min(p => p.Y) - Margin - 30;
-        var width = points.Max(p => p.X) + Margin - minX;
-        var height = points.Max(p => p.Y) + Margin + 30 - minY;
+        IEnumerable<MapPoint> points;
+        double margin;
+        if (areaId.Length > 0)
+        {
+            var area = file.Areas.FirstOrDefault(a => a.Id == areaId)
+                ?? throw new ArgumentException($"The map has no area '{areaId}'.", nameof(areaId));
+            points = area.Polygon;
+            margin = 120;
+        }
+        else
+        {
+            points = file.Nodes.Select(n => new MapPoint(n.X, n.Y))
+                .Concat(file.Areas.SelectMany(a => a.Polygon))
+                .Concat(file.Lots.SelectMany(l => l.Polygon))
+                .Concat(file.Segments.SelectMany(s => s.Bends));
+            margin = 0;
+        }
 
-        var svg = new StringBuilder();
-        svg.Append(Invariant($"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"{F(minX)} {F(minY)} {F(width)} {F(height)}\" width=\"{F(width * 2)}\" height=\"{F(height * 2)}\" font-family=\"Inter, Arial, sans-serif\">\n"));
+        var all = points.ToList();
+        var minX = all.Min(p => p.X);
+        var minY = all.Min(p => p.Y);
+        var maxX = all.Max(p => p.X);
+        var maxY = all.Max(p => p.Y);
+        var scale = Math.Min(CloseUpScale, MaximumPixels / Math.Max(maxX - minX + 2 * margin, maxY - minY + 2 * margin));
+        var writer = new MapSvgWriter(map, scale);
+        var pad = writer.Px(areaId.Length > 0 ? 40 : 110);
+        return writer.Draw(minX - margin - pad, minY - margin - pad - writer.Px(50), maxX - minX + 2 * (margin + pad), maxY - minY + 2 * (margin + pad) + writer.Px(50));
+    }
+
+    private string Draw(double minX, double minY, double width, double height)
+    {
+        var file = map.File;
+        svg.Append(Invariant($"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"{F(minX)} {F(minY)} {F(width)} {F(height)}\" width=\"{F(width * scale)}\" height=\"{F(height * scale)}\" font-family=\"Inter, Arial, sans-serif\">\n"));
         svg.Append(Invariant($"<rect x=\"{F(minX)}\" y=\"{F(minY)}\" width=\"{F(width)}\" height=\"{F(height)}\" fill=\"#eeeae2\"/>\n"));
 
         foreach (var area in file.Areas.OrderBy(a => a.Kind == AreaKind.Water ? 1 : 0))
@@ -42,54 +79,66 @@ internal static class MapSvgWriter
 
         foreach (var lot in file.Lots)
         {
-            svg.Append(Invariant($"<polygon points=\"{Points(lot.Polygon)}\" fill=\"{LotColour(lot.Kind)}\" stroke=\"#8c8270\" stroke-width=\"0.6\"><title>{Escape(lot.Id)} ({lot.Kind}, faces {Escape(lot.Faces)})</title></polygon>\n"));
+            svg.Append(Invariant($"<polygon points=\"{Points(lot.Polygon)}\" fill=\"{LotColour(lot.Kind)}\" stroke=\"#8c8270\" stroke-width=\"{F(Math.Max(0.6, Px(0.5)))}\"><title>{Escape(lot.Id)} ({lot.Kind}, faces {Escape(lot.Faces)})</title></polygon>\n"));
         }
 
         for (var s = 0; s < map.SegmentCount; s++)
         {
             var segment = map.Segment(s);
-            svg.Append(Invariant($"<polyline points=\"{Points(map.CentreLine(s))}\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"{F(RoadWidth(segment) + 2)}\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n"));
+            svg.Append(Invariant($"<polyline points=\"{Points(map.CentreLine(s))}\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"{F(RoadWidth(segment) + Math.Max(2, Px(1.5)))}\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n"));
         }
 
         for (var s = 0; s < map.SegmentCount; s++)
         {
             var segment = map.Segment(s);
             var line = Points(map.CentreLine(s));
-            svg.Append(Invariant($"<polyline points=\"{line}\" fill=\"none\" stroke=\"{RoadColour(segment.RoadType)}\" stroke-width=\"{F(RoadWidth(segment))}\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><title>{Escape(segment.Id)}: {Escape(segment.Name)}, {segment.RoadType}, {map.SegmentLength(s):0} m</title></polyline>\n"));
+            var speed = segment.SpeedLimit > 0 ? Invariant($", {segment.SpeedLimit} km/h") : "";
+            svg.Append(Invariant($"<polyline points=\"{line}\" fill=\"none\" stroke=\"{RoadColour(segment.RoadType)}\" stroke-width=\"{F(RoadWidth(segment))}\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><title>{Escape(segment.Id)}: {Escape(segment.Name)}, {segment.RoadType}{speed}, {map.SegmentLength(s):0} m</title></polyline>\n"));
             if (segment.Access.ZeroEmissionOnly || segment.Access.MaxSize != SizeClass.L || segment.Access.Hours.Count > 0)
             {
-                svg.Append(Invariant($"<polyline points=\"{line}\" fill=\"none\" stroke=\"#2F8A57\" stroke-width=\"1.2\" stroke-dasharray=\"4 3\"/>\n"));
+                svg.Append(Invariant($"<polyline points=\"{line}\" fill=\"none\" stroke=\"#2F8A57\" stroke-width=\"{F(Math.Max(1.2, Px(1)))}\" stroke-dasharray=\"{F(Math.Max(4, Px(4)))} {F(Math.Max(3, Px(3)))}\"/>\n"));
             }
 
             if (segment.BikeLane)
             {
-                svg.Append(Invariant($"<polyline points=\"{line}\" fill=\"none\" stroke=\"#a5503c\" stroke-width=\"0.8\" stroke-dasharray=\"1 2\"/>\n"));
+                svg.Append(Invariant($"<polyline points=\"{line}\" fill=\"none\" stroke=\"#a5503c\" stroke-width=\"{F(Math.Max(0.8, Px(0.6)))}\" stroke-dasharray=\"{F(Math.Max(1, Px(1)))} {F(Math.Max(2, Px(2)))}\"/>\n"));
             }
 
-            DrawArrows(svg, map, s, segment);
+            DrawArrows(s, segment);
         }
 
         for (var n = 0; n < map.NodeCount; n++)
         {
             var p = map.NodePosition(n);
-            svg.Append(Invariant($"<circle cx=\"{F(p.X)}\" cy=\"{F(p.Y)}\" r=\"2\" fill=\"#1b2a25\"><title>{Escape(file.Nodes[n].Id)}</title></circle>\n"));
+            svg.Append(Invariant($"<circle cx=\"{F(p.X)}\" cy=\"{F(p.Y)}\" r=\"{F(Math.Max(2, Px(1.5)))}\" fill=\"#1b2a25\"><title>{Escape(file.Nodes[n].Id)}</title></circle>\n"));
         }
 
-        DrawStreetNames(svg, map);
-        DrawAreaNames(svg, file);
-        DrawSites(svg, map, file);
+        DrawAreaNames(file);
+        DrawStreetNames();
+        DrawSites(file);
 
-        var barX = minX + 16;
-        var barY = minY + height - 14;
-        svg.Append(Invariant($"<path d=\"M{F(barX)} {F(barY)}h100\" stroke=\"#1b2a25\" stroke-width=\"2\"/>"));
-        svg.Append(Invariant($"<text x=\"{F(barX + 104)}\" y=\"{F(barY + 3)}\" font-size=\"9\" fill=\"#1b2a25\">100 m</text>\n"));
-        svg.Append(Invariant($"<text x=\"{F(minX + 16)}\" y=\"{F(minY + 22)}\" font-size=\"14\" font-weight=\"600\" fill=\"#1F5C4A\">{Escape(file.Name)} ({Escape(file.Id)}){(file.Placeholder ? " · placeholder" : "")}</text>\n"));
-        svg.Append(Invariant($"<text x=\"{F(minX + 16)}\" y=\"{F(minY + 36)}\" font-size=\"8\" fill=\"#44524c\">dashed green: restricted access · dotted brown: bike lane · arrows: one-way</text>\n"));
+        var bar = ScaleBar();
+        var barX = minX + Px(16);
+        var barY = minY + height - Px(14);
+        svg.Append(Invariant($"<path d=\"M{F(barX)} {F(barY)}h{F(bar)}\" stroke=\"#1b2a25\" stroke-width=\"{F(Px(3))}\"/>"));
+        svg.Append(Invariant($"<text x=\"{F(barX + bar + Px(8))}\" y=\"{F(barY + Px(5))}\" font-size=\"{F(Px(16))}\" fill=\"#1b2a25\">{(bar >= 1000 ? Invariant($"{bar / 1000:0} km") : Invariant($"{bar:0} m"))}</text>\n"));
+        svg.Append(Invariant($"<text x=\"{F(minX + Px(16))}\" y=\"{F(minY + Px(30))}\" font-size=\"{F(Px(26))}\" font-weight=\"600\" fill=\"#1F5C4A\">{Escape(file.Name)} ({Escape(file.Id)}){(file.Placeholder ? " · placeholder" : "")}</text>\n"));
+        svg.Append(Invariant($"<text x=\"{F(minX + Px(16))}\" y=\"{F(minY + Px(54))}\" font-size=\"{F(Px(15))}\" fill=\"#44524c\">dashed green: restricted access · dotted brown: bike lane · arrows: one-way · hover a road for its id, type and length</text>\n"));
         svg.Append("</svg>\n");
         return svg.ToString();
     }
 
-    private static void DrawArrows(StringBuilder svg, RoadMap map, int s, MapSegment segment)
+    // A round length for the scale bar, about 100 to 250 pixels long.
+    private double ScaleBar()
+    {
+        double[] lengths = [10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000];
+        return lengths.FirstOrDefault(l => l * scale >= 100, lengths[^1]);
+    }
+
+    // A size in pixels, as metres at this picture's scale.
+    private double Px(double pixels) => pixels / scale;
+
+    private void DrawArrows(int s, MapSegment segment)
     {
         if (!segment.OneWay)
         {
@@ -97,23 +146,32 @@ internal static class MapSvgWriter
         }
 
         var length = map.SegmentLength(s);
-        var count = Math.Max(1, (int)(length / 60));
+        var count = Math.Max(1, (int)(length * scale / 120));
+        var size = Math.Max(1, Px(2));
         for (var i = 0; i < count; i++)
         {
             var pose = map.PoseAt(s, (i + 0.5) / count);
             var angle = Math.Atan2(pose.DirectionY, pose.DirectionX) * 180 / Math.PI;
-            svg.Append(Invariant($"<path d=\"M-3 -2.5L2 0L-3 2.5\" fill=\"none\" stroke=\"#1b2a25\" stroke-width=\"1\" transform=\"translate({F(pose.Position.X)} {F(pose.Position.Y)}) rotate({F(angle)})\"/>\n"));
+            svg.Append(Invariant($"<path d=\"M-3 -2.5L2 0L-3 2.5\" fill=\"none\" stroke=\"#1b2a25\" stroke-width=\"1\" transform=\"translate({F(pose.Position.X)} {F(pose.Position.Y)}) rotate({F(angle)}) scale({F(size)})\"/>\n"));
         }
     }
 
-    // One label per street name, on its longest segment, turned to read left to right.
-    private static void DrawStreetNames(StringBuilder svg, RoadMap map)
+    // One label per street name, on its longest segment, turned to read left to right; left out where
+    // the segment is too short in the picture to carry it.
+    private void DrawStreetNames()
     {
+        var size = Px(12);
         var longest = Enumerable.Range(0, map.SegmentCount)
             .GroupBy(s => map.Segment(s).Name, StringComparer.Ordinal)
             .Select(g => g.MaxBy(map.SegmentLength));
         foreach (var s in longest)
         {
+            var name = map.Segment(s).Name;
+            if (map.SegmentLength(s) < name.Length * size * 0.6 + Px(40))
+            {
+                continue;
+            }
+
             var pose = map.PoseAt(s, 0.5);
             var angle = Math.Atan2(pose.DirectionY, pose.DirectionX) * 180 / Math.PI;
             if (angle > 90 || angle <= -90)
@@ -121,32 +179,47 @@ internal static class MapSvgWriter
                 angle += 180;
             }
 
-            svg.Append(Invariant($"<text transform=\"translate({F(pose.Position.X)} {F(pose.Position.Y)}) rotate({F(angle)})\" dy=\"-5\" text-anchor=\"middle\" font-size=\"7\" fill=\"#1b2a25\" paint-order=\"stroke\" stroke=\"#ffffff\" stroke-width=\"2\">{Escape(map.Segment(s).Name)}</text>\n"));
+            svg.Append(Invariant($"<text transform=\"translate({F(pose.Position.X)} {F(pose.Position.Y)}) rotate({F(angle)})\" dy=\"{F(-Math.Max(5, RoadWidth(map.Segment(s)) / 2 + Px(3)))}\" text-anchor=\"middle\" font-size=\"{F(size)}\" fill=\"#1b2a25\" paint-order=\"stroke\" stroke=\"#ffffff\" stroke-width=\"{F(Px(3))}\">{Escape(name)}</text>\n"));
         }
     }
 
-    // One label per water or park name, inside its largest piece: along the bank where the water
-    // is narrow, level where there is room.
-    private static void DrawAreaNames(StringBuilder svg, MapFile file)
+    // One label per named area (water, parks, neighbourhoods, villages), inside its largest piece: along
+    // the bank where the water is narrow, level where there is room. Left out when the area is too
+    // small in the picture to carry it.
+    private void DrawAreaNames(MapFile file)
     {
+        var size = Px(13);
         var largest = file.Areas
-            .Where(a => a.Name.Length > 0 && a.Kind is AreaKind.Water or AreaKind.Park)
+            .Where(a => a.Name.Length > 0 && a.Kind is not AreaKind.OldTown and not AreaKind.Square)
             .GroupBy(a => a.Name, StringComparer.Ordinal)
             .Select(g => g.OrderByDescending(a => Math.Abs(SignedArea(a.Polygon))).First());
         foreach (var area in largest)
         {
+            var width = area.Polygon.Max(p => p.X) - area.Polygon.Min(p => p.X);
+            var height = area.Polygon.Max(p => p.Y) - area.Polygon.Min(p => p.Y);
+            if (Math.Max(width, height) < area.Name.Length * size * 0.6)
+            {
+                continue;
+            }
+
             var (spot, angle) = LabelSpot(area.Polygon);
-            var colour = area.Kind == AreaKind.Water ? "#3d6f99" : "#4f7a3a";
-            svg.Append(Invariant($"<text transform=\"translate({F(spot.X)} {F(spot.Y)}) rotate({F(angle)})\" dy=\"2.5\" text-anchor=\"middle\" font-size=\"7\" font-style=\"italic\" fill=\"{colour}\">{Escape(area.Name)}</text>\n"));
+            var colour = area.Kind switch
+            {
+                AreaKind.Water => "#3d6f99",
+                AreaKind.Park => "#4f7a3a",
+                _ => "#6b6252",
+            };
+            var weight = area.Kind is AreaKind.Water or AreaKind.Park ? "normal" : "600";
+            svg.Append(Invariant($"<text transform=\"translate({F(spot.X)} {F(spot.Y)}) rotate({F(angle)})\" dy=\"{F(size * 0.35)}\" text-anchor=\"middle\" font-size=\"{F(size)}\" font-style=\"italic\" font-weight=\"{weight}\" fill=\"{colour}\">{Escape(area.Name)}</text>\n"));
         }
     }
 
     // The point inside the polygon furthest from its edges (to the nearest metre), nearest the middle
     // among equals, found on a 2 m grid; turned along the nearest edge when that edge is close.
-    private static (MapPoint Spot, double Angle) LabelSpot(IReadOnlyList<MapPoint> polygon)
+    private (MapPoint Spot, double Angle) LabelSpot(IReadOnlyList<MapPoint> polygon)
     {
-        const double step = 2;
-        const double levelClearance = 25;
+        var step = Math.Max(2, Math.Max(polygon.Max(p => p.X) - polygon.Min(p => p.X), polygon.Max(p => p.Y) - polygon.Min(p => p.Y)) / 150);
+        var levelClearance = Px(50);
         var middle = new MapPoint(polygon.Average(p => p.X), polygon.Average(p => p.Y));
         var spot = polygon[0];
         var bestScore = double.MinValue;
@@ -163,7 +236,7 @@ internal static class MapSvgWriter
                 }
 
                 var (clearance, edge) = NearestEdge(polygon, candidate);
-                var score = Math.Floor(clearance) * 100_000 - candidate.DistanceTo(middle);
+                var score = Math.Floor(clearance / step) * 100_000_000 - candidate.DistanceTo(middle);
                 if (score > bestScore)
                 {
                     (spot, bestScore, bestClearance, bestEdge) = (candidate, score, clearance, edge);
@@ -242,18 +315,29 @@ internal static class MapSvgWriter
         return sum / 2;
     }
 
-    private static void DrawSites(StringBuilder svg, RoadMap map, MapFile file)
+    private void DrawSites(MapFile file)
     {
         foreach (var site in file.Sites)
         {
             map.TryGetNode(site.Node, out var node);
             var p = map.NodePosition(node);
-            svg.Append(Invariant($"<circle cx=\"{F(p.X)}\" cy=\"{F(p.Y)}\" r=\"4.5\" fill=\"#E8772E\" stroke=\"#ffffff\" stroke-width=\"1.2\"><title>{Escape(site.Id)}</title></circle>\n"));
-            svg.Append(Invariant($"<text x=\"{F(p.X)}\" y=\"{F(p.Y + 40)}\" text-anchor=\"middle\" font-size=\"8\" font-weight=\"600\" fill=\"#1F5C4A\" paint-order=\"stroke\" stroke=\"#ffffff\" stroke-width=\"2.5\">{Escape(site.Name)}</text>\n"));
+            var colour = site.Kind == SiteKind.Depot ? "#1b2a25" : "#E8772E";
+            svg.Append(Invariant($"<circle cx=\"{F(p.X)}\" cy=\"{F(p.Y)}\" r=\"{F(Math.Max(4.5, Px(5)))}\" fill=\"{colour}\" stroke=\"#ffffff\" stroke-width=\"{F(Math.Max(1.2, Px(1.5)))}\"><title>{Escape(site.Id)} ({site.Kind})</title></circle>\n"));
+            svg.Append(Invariant($"<text x=\"{F(p.X)}\" y=\"{F(p.Y + Math.Max(40, Px(22)))}\" text-anchor=\"middle\" font-size=\"{F(Px(14))}\" font-weight=\"600\" fill=\"#1F5C4A\" paint-order=\"stroke\" stroke=\"#ffffff\" stroke-width=\"{F(Px(3.5))}\">{Escape(site.Name)}</text>\n"));
         }
     }
 
-    private static double RoadWidth(MapSegment segment)
+    private double RoadWidth(MapSegment segment) => Math.Max(RoadWidthMetres(segment), Px(MinimumPixels(segment.RoadType)));
+
+    private static double MinimumPixels(RoadType type) => type switch
+    {
+        RoadType.Motorway => 5,
+        RoadType.MainRoad => 3.5,
+        RoadType.CityStreet => 2,
+        _ => 1.5,
+    };
+
+    private static double RoadWidthMetres(MapSegment segment)
     {
         var directions = segment.OneWay ? 1 : 2;
         var width = segment.LanesPerDirection * directions * LaneWidth;

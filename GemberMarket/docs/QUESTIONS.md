@@ -2,7 +2,7 @@
 
 Design questions the GDD leaves open for the MVP. Each open one has the default the build brief uses until the designer decides; `BUILD_BRIEF.md` marks the places with **[Qn]**. When one is answered, write the answer under it, update the brief, and mark it **Decided**.
 
-**Q1–Q19 and Q21 are decided (2026-12-15).** Q20 (from M0) is open; new ones start at Q22.
+**Q1–Q19 and Q21 are decided (2026-12-15).** Q20 (from M0) and Q22–Q25 (from S1) are open; new ones start at Q26.
 
 ## Scope review, 2026-12-15
 The designer moved three things from the MVP to the next phase: the whole region in 3D with the smooth street-to-map zoom, fatigue errors, and the hero assets other than the e-van, roll cage and store front. The council stays in the MVP. The brief's §12 lists everything that comes later. The designer welcomes challenges to MVP scope: propose moving something to a later phase here rather than building it.
@@ -106,3 +106,22 @@ Raised in M0. The Centrum neighbourhood in `region.json` is a regular grid: a st
 Default: keep the grid for S1 and W1; before W3, give the Gembergracht and its quays a gentle curve and break up the blocks' lines so the street view looks like an old town, not a plan. Tell me if you'd rather have it now, or keep the canal straight.
 
 **Decided (2026-12-15):** no, and now rather than before W3. "European centers are seldom straight, so I expect concentric irregular circles etc." and "Or at least not straight.", with Delft and Breda as references: an old town longer north–south inside an irregular moat, canals that curve, streets that leave the market at uneven angles, a park inside the moat. The Centrum neighbourhood is redrawn that way (PROGRESS.md, M0), from `tools/maps/centrum.py`.
+
+## Q22. Can a driver take a road they don't know?
+Raised in S1. The GDD says experience adds city streets and back roads to what a driver knows, but not what happens on the rest.
+Default: they can, as with a satnav, but route choice counts those roads at 1.5 × their time (`balance.json`), so drivers stick to what they know unless the gain is large. A rookie who knows only the motorway, the main roads and the depot's street still reaches every store. The alternative, forbidding unknown roads, makes the roster matter more but can leave a rookie unable to reach a store at all.
+Affects route choice from S1 on, and how much a driver's experience is worth.
+
+## Q23. When does a driver hear the radio?
+Raised in S1. Q4's answer says who listens to what, not when.
+Default: only while driving, in the van. A driver who leaves the depot at 08:20 missed the 08:15 news, and only the control room's warning (S3) or the 09:00 advisory reaches them; if they then drive into the queue, the delay is `DriverUninformed`. The hourly advisory airs on both stations, so a news listener hears both at the hour. An advisory that leaves out an incident the listener knew of tells them it has cleared; that's how music listeners learn it.
+Affects S1's drivers and S3's warnings: how often warning a driver at the depot is worth it.
+
+## Q24. How far does an accident's queue reach, and when does a driver see it?
+Raised in S1. Default: the queue covers the accident's road for 800 m either way, in whole segments, at 3 × the normal time (6 × on the accident's own segment); numbers in `balance.json`. A driver sees it on driving onto it, not from the junction before, so an uninformed driver always loses some time in it before turning off at its end. Seeing it, they radio it in, and from then on the control room knows too (Q17).
+Affects how much an accident costs an uninformed driver, and S2's call-ins.
+
+## Q25. Is a detour's extra time the incident's fault?
+Raised in S1. A delay is split by cause over the roads driven: time beyond free flow on each segment. A driver who turns off for an accident drives further, but the extra distance isn't delay on any segment, so in S1 it carries no cause.
+Default: S2 judges a late delivery against the plan with the what-if test the brief already uses for force majeure: drive the trip again without the incident; the difference is the incident's (or `DriverUninformed`'s, when they could have known). The per-segment split stays for the label's "+ 9 min delay".
+Affects S2's causes and the review's numbers.

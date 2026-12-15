@@ -34,6 +34,12 @@ public sealed record MapSegment
     /// <summary>The id of a congestion curve that overrides the road type's (roadTypes.json, S1); "" for the road type's own.</summary>
     public string Curve { get; init; } = "";
 
+    /// <summary>
+    /// The speed limit in km/h where it differs from the road type's base speed (roadTypes.json), such as
+    /// 80 on a provincial road that is a main road; 0 for the road type's own.
+    /// </summary>
+    public int SpeedLimit { get; init; }
+
     /// <summary>Who may enter and when; open to every vehicle at every hour when left out.</summary>
     public SegmentAccess Access { get; init; } = SegmentAccess.Open;
 

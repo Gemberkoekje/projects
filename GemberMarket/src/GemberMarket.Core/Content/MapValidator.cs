@@ -9,6 +9,8 @@ internal sealed class MapValidator
     private const double MinimumPieceLength = 0.01;
     private const double MinimumPolygonArea = 1;
     private const int MaximumLanes = 4;
+    private const int MinimumSpeedLimit = 5;
+    private const int MaximumSpeedLimit = 130;
     private readonly MapFile map;
     private readonly string file;
     private readonly List<ContentProblem> problems = [];
@@ -129,6 +131,11 @@ internal sealed class MapValidator
         if (segment.LanesPerDirection < 1 || segment.LanesPerDirection > MaximumLanes)
         {
             Error($"{path}.lanesPerDirection", $"lanes per direction must be 1 to {MaximumLanes}");
+        }
+
+        if (segment.SpeedLimit != 0 && (segment.SpeedLimit < MinimumSpeedLimit || segment.SpeedLimit > MaximumSpeedLimit))
+        {
+            Error($"{path}.speedLimit", $"a speed limit is {MinimumSpeedLimit} to {MaximumSpeedLimit} km/h, or 0 for the road type's");
         }
 
         if (segment.Access.MaxSize == SizeClass.None)

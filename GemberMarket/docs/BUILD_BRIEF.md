@@ -175,7 +175,7 @@ Godot copies the buffer once per frame. Never one call per object. `ScriptedFeed
 - **lots:** id, polygon, the segment it faces, kind (`Terrace`, `ShopWithHomes`, `CanalHouse`, `BigBox`, `Office`, `Depot`, `Store`), store id where it is one.
 - **sites:** the depot and each store, with the node where vans stop.
 
-*As built in M0:* the records in `src/GemberMarket.Core/Content/Map*.cs`, with the refinements listed in `PROGRESS.md` (M0): one-way segments, bends between the nodes, quiet hours, lots that name their site, and a `Square` area kind.
+*As built in M0:* the records in `src/GemberMarket.Core/Content/Map*.cs`, with the refinements listed in `PROGRESS.md` (M0): one-way segments, bends between the nodes, quiet hours, lots that name their site, and a `Square` area kind. S1 added a per-segment `speedLimit` (`PROGRESS.md`, S1).
 
 ### 5.9 Performance rules (GDD Technical notes)
 Flat arrays of structs in hot paths, preallocated buffers, no allocations per tick, so the garbage collector never causes a hitch. Bulk data crosses into Godot as one buffer per frame. Rendering many objects uses `MultiMeshInstance3D`, not one node per car or building.
@@ -202,6 +202,8 @@ For a van entering segment *s* at time *t*:
 
 The planner's **typical** and **worst-case** durations come from the same model: the 50th and 90th percentiles of *v* at the expected entry times, with announced incidents and without unforeseeable ones. The map's congestion colour comes from *m* × incident factors. Weather affects demand only in the MVP. All behind `ITrafficModel`, so the GDD's flow model can replace it after the MVP without the rest of the simulation noticing.
 
+*As built in S1:* `src/GemberMarket.Core/Traffic/`, with the numbers in `roadTypes.json` and `balance.json`; the queue and the delay split per segment as `PROGRESS.md` (S1) describes.
+
 ### 6.4 Routing and drivers' road choice
 The player orders the stops; the driver picks the roads (GDD Staff).
 - Every driver knows the motorway and main roads. Experience adds city streets and back roads; content lists each driver's extra knowledge.
@@ -213,6 +215,8 @@ The player orders the stops; the driver picks the roads (GDD Staff).
 - **The control room** (the player) listens to the news radio and hears its own drivers' call-ins, and learns of an incident from whichever comes first (designer's answer, 2026-12-15). From that moment the incident is on the player's map and auto-pause can fire. Live traffic data, which shows incidents the moment they start, is a later contracted service (§12). The key move after a bulletin is to warn the drivers who only hear the hourly advisory before they reach the queue; who you put on the road decides how much warning there is to give.
 - Each choice produces a note from a template in content, shown in the planner before departure and on the label during the trip: "Kevin: via the ring road, about 35 min", "Tom: skipping the ring road, there's a jam".
 - `RequestRoute` before departure costs a little trust; `AskReroute` on the road costs more, more for veterans and more when it happens often. A veteran whose own estimate beats the player's route by more than a margin pushes back once; asking again overrules them at a higher trust cost.
+
+*As built in S1:* `src/GemberMarket.Core/Routing/` and `Traffic/TrafficRadio.cs`. Open points on unknown roads, when drivers hear the radio, the queue and detours are Q22–Q25.
 
 ### 6.5 Goods, stock and demand
 - **Lines** (content): for example off-brand cola, crisps and toilet paper (ambient); milk and yoghurt (chilled). Each has a temperature class, cases per roll cage and, for chilled, a shelf life in days. All brands fictional.
@@ -308,6 +312,8 @@ Start from the design canvas's layout (`docs/reference/`) and widen it:
 The **Centrum neighbourhood** (the canal street with GemberMarket Centrum and the blocks around it) is the mood-test block and the MVP's only 3D area. M0 draws it first; S1 builds the rest of the region around it.
 
 Names beyond the canvas's (Centrum, Oosterwijk, the depot, the mega mall, the ring road, drivers Tom de Vries, Kevin and Sanne) are placeholders.
+
+*As built in S1:* `tools/maps/region.py`; the layout is in `PROGRESS.md` (S1). The route-choice balance above is a test (§9.4) and holds for both villages.
 
 ### 7.3 Scenarios
 The GDD's six, plus "Six stores", the only one that asks the wear-out question. Each isolates one mechanic and will later double as the tutorial. Goals per scenario: §6.12.

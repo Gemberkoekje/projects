@@ -86,6 +86,13 @@ public sealed class MapLoaderTests
     public void LanesPerDirectionIsOneToFour(int lanes) =>
         AssertProblem(m => Segment(m, 0)["lanesPerDirection"] = lanes, "$.segments[0].lanesPerDirection");
 
+    [Theory]
+    [InlineData(-10)]
+    [InlineData(4)]
+    [InlineData(131)]
+    public void ASpeedLimitIsFiveTo130OrLeftOut(int limit) =>
+        AssertProblem(m => Segment(m, 0)["speedLimit"] = limit, "$.segments[0].speedLimit", "km/h");
+
     [Fact]
     public void ACentreLineNeverRepeatsAPoint() =>
         AssertProblem(
@@ -135,8 +142,9 @@ public sealed class MapLoaderTests
 
     [Fact]
     public void EveryNodeReachesEveryOtherAlongTheOneWayStreets() =>
-        // park-ring hangs off parkweg-2 alone: made one-way, vans could drive to it but never back.
-        AssertProblem(m => SegmentById(m, "parkweg-2")["oneWay"] = true, $"$.nodes[{NodeIndex("park-ring")}]", "can't be reached from node 'park-ring'");
+        // noordijk-kerk, the Noordijk store's node, hangs off kerkweg-1 alone: made one-way, vans could drive
+        // to it but never back.
+        AssertProblem(m => SegmentById(m, "kerkweg-1")["oneWay"] = true, $"$.nodes[{NodeIndex("noordijk-kerk")}]", "can't be reached from node 'noordijk-kerk'");
 
     [Fact]
     public void LoadThrowsWithEveryProblem()
