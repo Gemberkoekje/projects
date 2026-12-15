@@ -2,7 +2,7 @@
 
 A logistics game: you plan deliveries for a growing supermarket chain and run a fleet through believable traffic. Godot 4 and C#. Current goal: the MVP, which tests whether planning is fun.
 
-**Status: M0 (setup) done (2026-12-15).** The solution builds, the track contract (map format, frame buffer, scripted feed) is in Core with tests, the Centrum neighbourhood is drawn, and the Godot project opens an empty 3D scene. Next: S1 (roads and traffic) and W1 (look and building kit), one per track. `docs/PROGRESS.md` says what M0 built and where it differs from the brief.
+**Status: M0 (setup) done (2026-12-15).** The solution builds, the track contract (map format, frame buffer, scripted feed) is in Core with tests, the Centrum neighbourhood is drawn (an irregular old town inside a moat, after Delft and Breda), and the Godot project opens an empty 3D scene. Next: S1 (roads and traffic) and W1 (look and building kit), one per track. `docs/PROGRESS.md` says what M0 built and where it differs from the brief.
 
 ## Read first
 1. `docs/BUILD_BRIEF.md`: what to build, the architecture, the rules, the two tracks and the milestones. Start here.
@@ -18,6 +18,7 @@ Run from this folder (`GemberMarket/`).
 dotnet build                                                   # Core, tests, CLI and the Godot project (into game/.godot/mono/temp/bin)
 dotnet test                                                    # 83 tests at M0
 dotnet run --project src/GemberMarket.Cli -- map-svg region    # writes out/region.svg; open it in a browser to check the map
+python3 tools/maps/centrum.py                                  # redraws region.json and the centrum-morning feed; don't edit those by hand
 godot --headless --path game --import                          # once after cloning: creates game/.godot
 godot --path game                                              # play (run dotnet build first; the editor's Play button builds for you)
 godot --headless --path game --quit-after 5                    # smoke run: prints the map it loaded through Core
@@ -35,7 +36,7 @@ Planned in later milestones (BUILD_BRIEF §8.6): CLI `route`, `run` and `bots`; 
 - **Cloud sessions** start without .NET or Godot: install them as `../the-curator/CLAUDE.md` says, and check Godot's zip against `GODOT_EDITOR_SHA512` in `../.github/workflows/ci-the-curator.yml`. Xvfb is installed; the software Vulkan driver is `/opt/lavapipe/lvp_icd.json` (or install `mesa-vulkan-drivers`).
 
 ## Where the track contract lives
-- Map format: `src/GemberMarket.Core/Content/Map*.cs` (records), `MapLoader` and `MapValidator`; compiled into `Map/RoadMap`. The map: `game/content/maps/region.json`, x east and y south in metres; Godot places (x, y) at (x, 0, y).
+- Map format: `src/GemberMarket.Core/Content/Map*.cs` (records), `MapLoader` and `MapValidator`; compiled into `Map/RoadMap`. The map: `game/content/maps/region.json`, drawn by `tools/maps/centrum.py`, x east and y south in metres; Godot places (x, y) at (x, 0, y).
 - Frame buffer: `src/GemberMarket.Core/Visual/`. Track W's scripted feeds: `game/world/feeds/<id>.json`, loaded by `FeedLoader`.
 - Change either only with a note in `docs/PROGRESS.md` (rule 7).
 

@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using GemberMarket.Core.Content;
+using GemberMarket.Core.Map;
 
 namespace GemberMarket.Core.Tests;
 
@@ -25,8 +26,11 @@ public sealed class MapLoaderTests
         Assert.Equal("region", map.Id);
         Assert.Equal(map.File.Nodes.Count, map.NodeCount);
         Assert.Equal(map.File.Segments.Count, map.SegmentCount);
-        Assert.True(map.TryGetSegment("zuidkade-2", out var zuidkade));
-        Assert.Equal(138, map.SegmentLength(zuidkade), 6);
+        foreach (var segment in map.File.Segments)
+        {
+            Assert.True(map.TryGetSegment(segment.Id, out var index));
+            Assert.Equal(PolylineLength(map.File, segment), map.SegmentLength(index), 6);
+        }
     }
 
     [Fact]
@@ -83,11 +87,15 @@ public sealed class MapLoaderTests
         AssertProblem(m => Segment(m, 0)["lanesPerDirection"] = lanes, "$.segments[0].lanesPerDirection");
 
     [Fact]
-    public void ACentreLineNeverRepeatsAPoint()
-    {
-        // kerkstraat-1 starts at singel-kerk (30, 182).
-        AssertProblem(m => Segment(m, 0)["bends"] = new JsonArray(new JsonArray(30, 182)), "$.segments[0].bends", "same place");
-    }
+    public void ACentreLineNeverRepeatsAPoint() =>
+        AssertProblem(
+            m =>
+            {
+                var start = NodeById(m, Segment(m, 0)["from"]!.GetValue<string>());
+                Segment(m, 0)["bends"] = new JsonArray(new JsonArray(start["x"]!.GetValue<double>(), start["y"]!.GetValue<double>()));
+            },
+            "$.segments[0].bends",
+            "same place");
 
     [Fact]
     public void AccessHoursAreWindows() =>
@@ -111,7 +119,7 @@ public sealed class MapLoaderTests
 
     [Fact]
     public void ASiteStandsOnALotThatNamesIt() =>
-        AssertProblem(m => List(m, "sites")[0]!["lot"] = "b2-south", "$.sites[0].lot", "doesn't name this site");
+        AssertProblem(m => List(m, "sites")[0]!["lot"] = OtherLot(m), "$.sites[0].lot", "doesn't name this site");
 
     [Fact]
     public void ASiteStandsOnALotOfItsKind() =>
@@ -123,12 +131,12 @@ public sealed class MapLoaderTests
 
     [Fact]
     public void EveryNodeIsOnASegment() =>
-        AssertProblem(m => List(m, "nodes").Add(new JsonObject { ["id"] = "lonely", ["x"] = 0, ["y"] = 0 }), "$.nodes[17]", "not on any segment");
+        AssertProblem(m => List(m, "nodes").Add(new JsonObject { ["id"] = "lonely", ["x"] = 0, ["y"] = 0 }), "$.nodes[", "node 'lonely' is not on any segment");
 
     [Fact]
     public void EveryNodeReachesEveryOtherAlongTheOneWayStreets() =>
-        // park-ring hangs off parkweg-5 alone: made one-way, vans could drive to it but never back.
-        AssertProblem(m => Segment(m, 23)["oneWay"] = true, "$.nodes[16]", "can't be reached from node 'park-ring'");
+        // park-ring hangs off parkweg-2 alone: made one-way, vans could drive to it but never back.
+        AssertProblem(m => SegmentById(m, "parkweg-2")["oneWay"] = true, $"$.nodes[{NodeIndex("park-ring")}]", "can't be reached from node 'park-ring'");
 
     [Fact]
     public void LoadThrowsWithEveryProblem()
@@ -178,8 +186,27 @@ public sealed class MapLoaderTests
 
     private static JsonNode Segment(JsonNode map, int index) => List(map, "segments")[index]!;
 
-    private static JsonNode Lot(JsonNode map, string id) =>
-        List(map, "lots").First(l => l!["id"]!.GetValue<string>() == id)!;
+    private static JsonNode Lot(JsonNode map, string id) => ById(map, "lots", id);
+
+    private static JsonNode NodeById(JsonNode map, string id) => ById(map, "nodes", id);
+
+    private static JsonNode SegmentById(JsonNode map, string id) => ById(map, "segments", id);
+
+    private static JsonNode ById(JsonNode map, string list, string id) =>
+        List(map, list).First(item => item!["id"]!.GetValue<string>() == id)!;
+
+    private static string OtherLot(JsonNode map) =>
+        List(map, "lots").Select(l => l!["id"]!.GetValue<string>()).First(id => id != List(map, "sites")[0]!["lot"]!.GetValue<string>());
+
+    private static int NodeIndex(string id) =>
+        MapLoader.Load(new DirectoryContentSource(RepoPaths.GameContent), "region").File.Nodes.ToList().FindIndex(n => n.Id == id);
+
+    private static double PolylineLength(MapFile file, MapSegment segment)
+    {
+        MapPoint At(string node) => file.Nodes.Where(n => n.Id == node).Select(n => new MapPoint(n.X, n.Y)).Single();
+        var points = segment.Bends.Prepend(At(segment.From)).Append(At(segment.To)).ToList();
+        return points.Zip(points.Skip(1), (a, b) => a.DistanceTo(b)).Sum();
+    }
 
     private static JsonArray Points(params (double X, double Y)[] points) =>
         new(points.Select(p => (JsonNode)new JsonArray(p.X, p.Y)).ToArray());

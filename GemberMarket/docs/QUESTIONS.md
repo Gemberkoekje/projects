@@ -2,7 +2,7 @@
 
 Design questions the GDD leaves open for the MVP. Each open one has the default the build brief uses until the designer decides; `BUILD_BRIEF.md` marks the places with **[Qn]**. When one is answered, write the answer under it, update the brief, and mark it **Decided**.
 
-**Q1–Q19 are decided (2026-12-15).** Q20 and Q21 (from M0) are open; new ones start at Q22.
+**Q1–Q19 and Q21 are decided (2026-12-15).** Q20 (from M0) is open; new ones start at Q22.
 
 ## Scope review, 2026-12-15
 The designer moved three things from the MVP to the next phase: the whole region in 3D with the smooth street-to-map zoom, fatigue errors, and the hero assets other than the e-van, roll cage and store front. The council stays in the MVP. The brief's §12 lists everything that comes later. The designer welcomes challenges to MVP scope: propose moving something to a later phase here rather than building it.
@@ -104,3 +104,5 @@ Affects W3 and J1, and how S3's flat map feels at 1×.
 ## Q21. Is a straight canal right for the mood-test block?
 Raised in M0. The Centrum neighbourhood in `region.json` is a regular grid: a straight canal, straight quays, rectangular blocks. It follows the canvas, and maps support bends, so the canal and its quays can curve.
 Default: keep the grid for S1 and W1; before W3, give the Gembergracht and its quays a gentle curve and break up the blocks' lines so the street view looks like an old town, not a plan. Tell me if you'd rather have it now, or keep the canal straight.
+
+**Decided (2026-12-15):** no, and now rather than before W3. "European centers are seldom straight, so I expect concentric irregular circles etc." and "Or at least not straight.", with Delft and Breda as references: an old town longer north–south inside an irregular moat, canals that curve, streets that leave the market at uneven angles, a park inside the moat. The Centrum neighbourhood is redrawn that way (PROGRESS.md, M0), from `tools/maps/centrum.py`.

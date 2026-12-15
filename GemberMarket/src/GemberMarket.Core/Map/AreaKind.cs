@@ -11,4 +11,7 @@ public enum AreaKind
     Water,
     BusinessPark,
     Rural,
+
+    /// <summary>An open, paved square such as a market square: no buildings, no traffic across it.</summary>
+    Square,
 }

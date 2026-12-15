@@ -125,15 +125,121 @@ internal static class MapSvgWriter
         }
     }
 
+    // One label per water or park name, inside its largest piece: along the bank where the water
+    // is narrow, level where there is room.
     private static void DrawAreaNames(StringBuilder svg, MapFile file)
     {
-        foreach (var area in file.Areas.Where(a => a.Name.Length > 0 && a.Kind == AreaKind.Water))
+        var largest = file.Areas
+            .Where(a => a.Name.Length > 0 && a.Kind is AreaKind.Water or AreaKind.Park)
+            .GroupBy(a => a.Name, StringComparer.Ordinal)
+            .Select(g => g.OrderByDescending(a => Math.Abs(SignedArea(a.Polygon))).First());
+        foreach (var area in largest)
         {
-            var x = area.Polygon.Average(p => p.X);
-            var y = area.Polygon.Average(p => p.Y);
-            var wide = area.Polygon.Max(p => p.X) - area.Polygon.Min(p => p.X) >= area.Polygon.Max(p => p.Y) - area.Polygon.Min(p => p.Y);
-            svg.Append(Invariant($"<text transform=\"translate({F(x)} {F(y)}) rotate({(wide ? 0 : 90)})\" dy=\"2.5\" text-anchor=\"middle\" font-size=\"7\" font-style=\"italic\" fill=\"#3d6f99\">{Escape(area.Name)}</text>\n"));
+            var (spot, angle) = LabelSpot(area.Polygon);
+            var colour = area.Kind == AreaKind.Water ? "#3d6f99" : "#4f7a3a";
+            svg.Append(Invariant($"<text transform=\"translate({F(spot.X)} {F(spot.Y)}) rotate({F(angle)})\" dy=\"2.5\" text-anchor=\"middle\" font-size=\"7\" font-style=\"italic\" fill=\"{colour}\">{Escape(area.Name)}</text>\n"));
         }
+    }
+
+    // The point inside the polygon furthest from its edges (to the nearest metre), nearest the middle
+    // among equals, found on a 2 m grid; turned along the nearest edge when that edge is close.
+    private static (MapPoint Spot, double Angle) LabelSpot(IReadOnlyList<MapPoint> polygon)
+    {
+        const double step = 2;
+        const double levelClearance = 25;
+        var middle = new MapPoint(polygon.Average(p => p.X), polygon.Average(p => p.Y));
+        var spot = polygon[0];
+        var bestScore = double.MinValue;
+        var bestClearance = 0.0;
+        var bestEdge = 0;
+        for (var x = polygon.Min(p => p.X); x <= polygon.Max(p => p.X); x += step)
+        {
+            for (var y = polygon.Min(p => p.Y); y <= polygon.Max(p => p.Y); y += step)
+            {
+                var candidate = new MapPoint(x, y);
+                if (!Contains(polygon, candidate))
+                {
+                    continue;
+                }
+
+                var (clearance, edge) = NearestEdge(polygon, candidate);
+                var score = Math.Floor(clearance) * 100_000 - candidate.DistanceTo(middle);
+                if (score > bestScore)
+                {
+                    (spot, bestScore, bestClearance, bestEdge) = (candidate, score, clearance, edge);
+                }
+            }
+        }
+
+        if (bestClearance >= levelClearance)
+        {
+            return (spot, 0);
+        }
+
+        var from = polygon[bestEdge];
+        var to = polygon[(bestEdge + 1) % polygon.Count];
+        var angle = Math.Atan2(to.Y - from.Y, to.X - from.X) * 180 / Math.PI;
+        if (angle > 90)
+        {
+            angle -= 180;
+        }
+        else if (angle <= -90)
+        {
+            angle += 180;
+        }
+
+        return (spot, angle);
+    }
+
+    private static bool Contains(IReadOnlyList<MapPoint> polygon, MapPoint point)
+    {
+        var inside = false;
+        for (int i = 0, j = polygon.Count - 1; i < polygon.Count; j = i++)
+        {
+            var a = polygon[i];
+            var b = polygon[j];
+            if ((a.Y > point.Y) != (b.Y > point.Y) && point.X < (b.X - a.X) * (point.Y - a.Y) / (b.Y - a.Y) + a.X)
+            {
+                inside = !inside;
+            }
+        }
+
+        return inside;
+    }
+
+    private static (double Distance, int Edge) NearestEdge(IReadOnlyList<MapPoint> polygon, MapPoint point)
+    {
+        var nearest = double.MaxValue;
+        var edge = 0;
+        for (var i = 0; i < polygon.Count; i++)
+        {
+            var a = polygon[i];
+            var b = polygon[(i + 1) % polygon.Count];
+            var dx = b.X - a.X;
+            var dy = b.Y - a.Y;
+            var lengthSquared = dx * dx + dy * dy;
+            var t = lengthSquared == 0 ? 0 : Math.Clamp(((point.X - a.X) * dx + (point.Y - a.Y) * dy) / lengthSquared, 0, 1);
+            var distance = point.DistanceTo(new MapPoint(a.X + t * dx, a.Y + t * dy));
+            if (distance < nearest)
+            {
+                (nearest, edge) = (distance, i);
+            }
+        }
+
+        return (nearest, edge);
+    }
+
+    private static double SignedArea(IReadOnlyList<MapPoint> polygon)
+    {
+        var sum = 0.0;
+        for (var i = 0; i < polygon.Count; i++)
+        {
+            var a = polygon[i];
+            var b = polygon[(i + 1) % polygon.Count];
+            sum += a.X * b.Y - b.X * a.Y;
+        }
+
+        return sum / 2;
     }
 
     private static void DrawSites(StringBuilder svg, RoadMap map, MapFile file)
@@ -177,6 +283,7 @@ internal static class MapSvgWriter
         AreaKind.Water => "#aecbe4",
         AreaKind.BusinessPark => "#e6e3dc",
         AreaKind.Rural => "#e1e9cf",
+        AreaKind.Square => "#d9d0bf",
         _ => "#ff00ff",
     };
 

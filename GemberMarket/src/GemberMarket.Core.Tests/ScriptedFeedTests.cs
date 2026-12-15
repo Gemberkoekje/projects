@@ -207,7 +207,7 @@ public sealed class ScriptedFeedTests
         Assert.Equal("tom", buffer.VehicleInfos[0].Id);
         Assert.Equal(VehicleMotion.Unloading, tom.Motion);
         Assert.True(tom.DoorsOpen);
-        Assert.Equal(map.SegmentIndexOf("zuidkade-2"), tom.Segment);
+        Assert.Equal(map.SegmentIndexOf(map.File.Lots.Single(l => l.Site == "centrum").Faces), tom.Segment);
         Assert.Equal(1, tom.Fraction, 9);
     }
 

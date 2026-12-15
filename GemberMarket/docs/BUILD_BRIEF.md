@@ -175,7 +175,7 @@ Godot copies the buffer once per frame. Never one call per object. `ScriptedFeed
 - **lots:** id, polygon, the segment it faces, kind (`Terrace`, `ShopWithHomes`, `CanalHouse`, `BigBox`, `Office`, `Depot`, `Store`), store id where it is one.
 - **sites:** the depot and each store, with the node where vans stop.
 
-*As built in M0:* the records in `src/GemberMarket.Core/Content/Map*.cs`, with the refinements listed in `PROGRESS.md` (M0): one-way segments, bends between the nodes, quiet hours, lots that name their site.
+*As built in M0:* the records in `src/GemberMarket.Core/Content/Map*.cs`, with the refinements listed in `PROGRESS.md` (M0): one-way segments, bends between the nodes, quiet hours, lots that name their site, and a `Square` area kind.
 
 ### 5.9 Performance rules (GDD Technical notes)
 Flat arrays of structs in hot paths, preallocated buffers, no allocations per tick, so the garbage collector never causes a hitch. Bulk data crosses into Godot as one buffer per frame. Rendering many objects uses `MultiMeshInstance3D`, not one node per car or building.
