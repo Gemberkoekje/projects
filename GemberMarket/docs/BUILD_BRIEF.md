@@ -1,0 +1,421 @@
+# GemberMarket Logistics — Build Brief
+
+For Claude Code. Read `CLAUDE.md` first, then this, then `GDD.md` for intent.
+
+> **Status: first draft, 2026-12-15. This is a plan; nothing is built yet.** Where the GDD doesn't decide something, this brief picks a reading and marks it **[Qn]**. Those are proposals, not the designer's decisions: they are listed in `QUESTIONS.md` with the proposed default. Until the designer answers, build the default and keep it easy to change (behind an interface or a number in `balance.json`).
+
+## 1. Goal
+
+Build the MVP described in GDD "MVP scope and scenarios": a fixed region, 3–6 stores, ambient and chilled goods, vans and one truck type, named drivers, the traffic model, the planning timeline, the live overlay, interventions and the end-of-day review. Windows desktop, Godot 4 with C#.
+
+The MVP exists to answer the GDD's three questions. Done means:
+1. The designer can play every scenario (§7.3) through plan, watch, adjust and review, by mouse, in the 3D world.
+2. **Trade-offs are measurable:** strategy bots (§9.4) show that no plan wins on cost, service and waste at once, in every scenario.
+3. **Every failure is traceable:** every missed slot, empty shelf, short delivery and spoiled batch has a typed cause chain, reachable in at most two clicks from the review (§9.5).
+4. **The wear-out question can be asked:** a six-store scenario exists, so the designer can feel whether manual planning starts to wear at around six stores.
+5. **The world is worth watching:** the street-block mood test (W3) has passed the designer's review.
+6. **Deterministic:** the same seed and the same commands give the same days, headless or rendered, at any game speed.
+7. **Data-driven:** a vehicle, product line, store, owner, driver, road, congestion curve, scenario or number can change without a code change.
+
+## 2. Two tracks
+
+The work runs in two tracks that meet at the end. The simulation track proves that planning is fun; the world track proves the world is worth watching.
+
+```
+           ┌─ S1 Roads & traffic ─ S2 Day simulation ─ S3 Scenarios & bots ─ S4 Planning UI ─ S5 Adjust & review ─┐
+M0 Setup ──┤                                                                                                       ├─ J1 One world ─ J2 Hand-off
+           └─ W1 Look & building kit ─ W2 Hero assets ─ W3 Living street (mood test) ─ W4 Region & zoom ──────────┘
+```
+
+- **Ownership.** Track S owns `src/` and `game/scripts/Planning/`. Track W owns `game/world/`, `game/art/` and `tools/blender/`. The two can run in separate sessions and branches without touching each other's files.
+- **The contract** between them is fixed in M0 and lives in Core: the map format (§5.8) and the frame buffer (§5.7). Track W only reads these. Change them only with a note in `PROGRESS.md` saying what changed and why, and update both sides in the same change.
+- **Track W never waits for the simulation.** Until J1 it drives its vans and traffic from a `ScriptedFeed` that fills the same frame buffer the simulation will.
+- **Track W's map.** W1–W3 use a small hand-made block, `content/maps/mood-block.json`, in the same format as the region. W4 builds the full region that S1 wrote.
+- **One session at a time?** Then alternate: M0, S1, W1, S2, W2, S3, W3 (designer reviews the mood test), S4, W4, S5, J1, J2.
+
+## 3. Stack
+
+| | |
+|---|---|
+| Engine | Godot 4.6.3 stable, .NET build, the version The Curator uses on the designer's PC. Record the exact version in `CLAUDE.md` in M0. Renderer: Forward+ (it has SSAO, soft shadows and depth of field; the Compatibility renderer lacks SSAO). |
+| Language | C# throughout. .NET 10, every project `net10.0`. |
+| Core | `GemberMarket.Core`: a plain class library with no Godot reference, enforced by project references. It also runs headless for tests, bots, balancing and replays. |
+| CLI | `GemberMarket.Cli`: a console app over Core for headless runs, bot reports, route queries and map previews (§8.6). |
+| Tests | xUnit via `dotnet test`. No commercially licensed packages (e.g. FluentAssertions 8+). |
+| Content | JSON, camelCase, `System.Text.Json`, strict: unknown properties are errors. |
+| Hero assets | Blender, run from its command line by scripts in `tools/blender/`. Record the Blender version in `CLAUDE.md` when W2 starts. |
+| Fonts | Inter and Space Grotesk (SIL Open Font License), as in the design canvas. Bundle the font files with their licence files. |
+| Platform | Windows desktop. Godot 4 had no C# web export as of mid-2026; don't plan on one. |
+
+C# follows the workspace rules in `../instructions.md`: no implicit usings, warnings are errors, suppressions only in `.globalconfig` with a reason, enums have an empty value, no nullable annotations.
+
+## 4. Repository layout
+
+```
+GemberMarket/
+├─ CLAUDE.md
+├─ GemberMarket.sln
+├─ Directory.Build.props  .editorconfig  .globalconfig  .gitignore  .gitattributes
+├─ docs/
+│  ├─ GDD.md               ← snapshot of the designer's Claude Doc; never edited by hand
+│  ├─ BUILD_BRIEF.md  QUESTIONS.md
+│  ├─ PROGRESS.md          ← milestone log, created in M0
+│  └─ reference/           ← the design canvas's street-and-map prototype
+├─ src/
+│  ├─ GemberMarket.Core/
+│  │  ├─ Content/          ← records mirroring the JSON, loader, validation
+│  │  ├─ Map/              ← road graph, lots, areas, access rules
+│  │  ├─ Traffic/          ← ITrafficModel, CurveTrafficModel, incidents
+│  │  ├─ Routing/          ← time-dependent shortest paths, driver road choice
+│  │  ├─ Goods/            ← lines, stock, batches, demand, orders, depot
+│  │  ├─ Fleet/            ← vehicles, loading, trips
+│  │  ├─ Staff/            ← drivers, driving-time rules, fatigue, trust
+│  │  ├─ Stores/           ← stores, owners, goodwill, credibility
+│  │  ├─ Causes/           ← cause records and chains
+│  │  ├─ Commands/  Events/  Projections/
+│  │  ├─ Visual/           ← the frame buffer and ScriptedFeed (the track contract)
+│  │  └─ Game/             ← GameSession, clock, PRNG, scenario loading, saves
+│  ├─ GemberMarket.Core.Tests/
+│  └─ GemberMarket.Cli/
+├─ game/                   ← Godot project: project.godot, GemberMarket.Godot.csproj (references Core)
+│  ├─ content/             ← JSON content (§7.1)
+│  ├─ world/               ← Track W: building kit rules, world builder, decorative traffic, shaders
+│  ├─ art/
+│  │  ├─ models/           ← .glb built by tools/blender; never edited by hand
+│  │  └─ third_party/      ← CC0 placeholders (e.g. Kenney) with their licence files
+│  ├─ fonts/
+│  ├─ scenes/
+│  └─ scripts/             ← C# presentation code only; Planning/ is Track S's UI
+├─ tools/
+│  ├─ blender/             ← one Python script per hero asset, plus build.sh
+│  └─ packaging/
+└─ out/                    ← gitignored: screenshots, reports, logs, map previews
+```
+
+`game/GemberMarket.Godot.sln` exists only because Godot's editor build and export look for a solution beside the project, as in The Curator.
+
+## 5. Architecture
+
+### 5.1 Principles
+- **Core owns every rule and all state.** Godot renders projections and sends commands. No game rule in a Godot script; no `Godot` namespace in Core.
+- **The macro simulation is the only truth** (GDD Traffic model). Everything on screen that moves on its own, cars, cyclists, pedestrians and the van's braking, is decoration driven by the simulation's numbers. The camera never changes an outcome.
+- **Commands are validated, then produce events.** `GameSession.Handle(command)` returns events or a rejection with a reason (`ExceedsDrivingTime`, `VehicleTooLargeForStore`, `WrongTemperatureClass`, `DriverDoesntKnowRoad`, …). Godot shows rejections as plain messages beside the thing that was refused, never as errors.
+- **Every failure carries a cause** (§5.4). There is no `Unknown` cause.
+- **Deterministic.** Same scenario, seed and timestamped commands, same events. No wall-clock time, no `System.Random`, no iteration over unordered collections in rules.
+
+### 5.2 Time and the clock
+- Game time is an integer count of game seconds since the scenario's first midnight.
+- Core advances only through `Advance(to)`. It processes every due happening in (time, sequence) order and stops early when an auto-pause trigger fires (§6.1), reporting where it stopped.
+- Godot turns real time into game time: 1× is 1.5 game minutes per real second (the canvas prototype's pace), then 2× and 4×, plus pause. All in `balance.json`. The speed is presentation only.
+- Vans are scheduled, not stepped. When a van enters a road segment, the simulation fixes its exit time from the traffic model. An incident that starts while it is on the segment re-fixes the remaining part. A van's position between entry and exit is a projection, so frame rate and game speed never change an outcome.
+- Demand and sales run in blocks of 15 game minutes, the GDD's time block.
+
+### 5.3 Commands
+Plan phase (the clock is stopped at the day's plan time):
+
+| Command | Notes |
+|---|---|
+| `StartScenario(scenarioId, seed)` | loads content and the scenario, starts day 1's plan phase |
+| `CreateTrip(vehicleId, driverId, departAt)` | returns a trip id; a vehicle can run several trips a day |
+| `AddStop(tripId, storeId, index)` · `MoveStop` · `RemoveStop` | the player orders the stops; the driver picks the roads (§6.4) |
+| `SetLoad(tripId, stopIndex, lineId, cases)` | what is dropped at that stop; checked against the order, depot stock, vehicle class and capacity |
+| `SetDeparture(tripId, time)` · `AssignDriver(tripId, driverId)` · `DeleteTrip(tripId)` | |
+| `RequestRoute(tripId, legIndex, viaSegmentIds)` | a note to the driver before departure; cheaper in trust than a reroute on the road (GDD Staff) |
+| `OrderDepotStock(lineId, cases)` | **[Q2]** arrives after the line's lead time |
+| `StartDay` | validates the whole plan (driving-time rules, access, capacity, temperature class, electric range); rejected with every reason at once |
+
+Watch and adjust (stamped with the current game time):
+
+| Command | Notes |
+|---|---|
+| `AskReroute(tripId, viaSegmentIds)` | only roads the driver knows; a veteran may push back (§6.4) |
+| `SwapStops(tripId, i, j)` · `SkipStop(tripId, stopIndex)` | |
+| `AskLaterSlot(storeId, until, claimForceMajeure)` | judged by the owner (§6.11) |
+| `AskCouncilException(storeId, kind)` | the answer arrives later (§6.11) |
+| `SendSpareVan(vehicleId, driverId, fromTripId, stopIndexes)` | only with an idle vehicle and driver at the depot |
+| `SetAutoPause(eventKinds)` | allowed in any phase |
+| `EndDay` | once every trip is back; opens the review |
+| `NextDay` | after the review |
+| `Debug…` | debug builds only: `DebugSkipTo`, `DebugTriggerIncident`, `DebugSetStock`; logged |
+
+### 5.4 Events and causes
+Domain events are appended to the day's log. Minimum set: `ScenarioStarted`, `DayStarted`, `PlanCommitted`, `DepotStockOrdered`, `DepotStockArrived`, `TripLoaded`, `TripDeparted`, `RouteChosen(note)`, `DelayAccrued(tripId, segmentId, seconds, causeId)`, `IncidentStarted`, `IncidentEnded`, `IncidentAnnounced`, `StopArrived`, `Delivered`, `DeliveryRefused`, `SlotMissed`, `ShortDelivered`, `ShelfEmptied`, `ShelfRestocked`, `BatchSpoiled`, `BreakTaken`, `FatigueChanged`, `DriverError`, `TrustChanged`, `GoodwillChanged`, `CredibilityChanged`, `InterventionMade`, `InterventionAnswered`, `CouncilAnswered`, `AutoPauseTriggered`, `StaffCommented`, `TripReturned`, `DayEnded`, `ScenarioEnded`, `DebugCheatUsed`. Add events as needed; never fold several facts into one.
+
+A **cause** is a record: id, kind, foreseeable (yes/no), where (segment, store or vehicle), when, size (seconds, cases) and the causes it came from. Kinds for the MVP: `RushHour`, `TripVariation`, `Accident`, `Roadworks`, `LocalEvent`, `LateDeparture`, `DriverRouteChoice`, `DriverBreak`, `DriverFatigue`, `DriverError`, `Loading`, `PlayerIntervention`, `NotPlanned`, `DepotStockout`, `BackroomFull`, `NoReceivingStaff`, `OwnerOverOrder`, `DemandSpike` (heatwave, holiday, payday, promotion), `ShelfLife`.
+
+Chain example: *empty milk shelf at Centrum from 14:10* ← *delivery arrived after the slot and was refused* ← *18 min late on the ring road* ← *rush hour 11 min (foreseeable) + accident 7 min (unforeseeable)*.
+
+Delay is split into causes in a fixed order: rush hour (the congestion curve), then incidents, then trip variation; each gets the time its own factor added (§6.3). The review, force majeure (§6.11), owner reactions and staff comments all read from these records.
+
+### 5.5 Randomness
+Counter-based, as the GDD says: every draw is `Hash(worldSeed, stream, a, b, c)`, a SplitMix64-style mix, so the variation for segment X in block T is the same whoever asks and in whatever order. Streams: `TrafficVariation(segment, block)`, `Demand(store, line, block)`, `Incident(day, n)`, `Staff(driver, day, kind)`, `Council(request)`. Because draws are keyed by place and time, not by what the player did, a different plan meets the same traffic and demand: the GDD's "replay the same week to test whether a different plan would have worked". No stateful generator in Core. Rendering uses Godot's own random source; Core never hands its seed to Godot.
+
+### 5.6 Saving and replay
+A save holds the format version, scenario id, seed and the timestamped command log, plus presentation settings beside it. Loading re-simulates headless to the saved time (budget in §9.8). The replay test (§9.2) relies on this.
+
+### 5.7 Projections and the frame buffer
+Projections Godot needs: `TimelineView` (lanes per vehicle: loading, trips with typical and worst-case durations, stops with slot windows, breaks, rule warnings), `MapView` (segments with congestion level, stores, depot, incidents), `VanLabelView(tripId)` (§6.10), `StoreView(storeId)` (stock and forecast per line, orders, backroom, slot, owner), `DriverView(driverId)` (hours, fatigue and its risk band, trust, archetype, known roads), `DepotView`, `ReviewView` (failures with cause chains, staff comments, totals), `ScenarioSummary`, `DebugView`.
+
+The **frame buffer** is the track contract. On every `Advance`, Core fills preallocated arrays:
+- vehicles: id, segment id, fraction along it, lane, motion (`Driving`, `Slowing`, `Queuing`, `Stopped`, `Unloading`), doors open, livery id;
+- segments: traffic density 0–1, speed factor, congestion level 0–3 (for map colours).
+
+Godot copies the buffer once per frame. Never one call per object. `ScriptedFeed` fills the same arrays from a short script of moves, for Track W.
+
+### 5.8 Map format
+`content/maps/<id>.json`, metres, flat ground:
+- **nodes:** id, x, y.
+- **segments:** id, from, to, road type (`Motorway`, `MainRoad`, `CityStreet`, `OldTown`), lanes per direction, name, centre-line points, optional congestion-curve override, access (max size class, zero-emission only, allowed hours, night-noise rule), bike lane yes/no.
+- **areas:** id, kind (`OldTown`, `Suburb`, `Village`, `Park`, `Water`, `BusinessPark`, `Rural`), polygon. Track W fills them by rules.
+- **lots:** id, polygon, the segment it faces, kind (`Terrace`, `ShopWithHomes`, `CanalHouse`, `BigBox`, `Office`, `Depot`, `Store`), store id where it is one.
+- **sites:** the depot and each store, with the node where vans stop.
+
+### 5.9 Performance rules (GDD Technical notes)
+Flat arrays of structs in hot paths, preallocated buffers, no allocations per tick, so the garbage collector never causes a hitch. Bulk data crosses into Godot as one buffer per frame. Rendering many objects uses `MultiMeshInstance3D`, not one node per car or building.
+
+## 6. Rules (MVP)
+
+Numbers named here are defaults in `game/content/balance.json`; code reads them from there.
+
+### 6.1 Day flow
+1. **Plan.** The clock stops at the plan time (05:00). The player sees yesterday's review, every store's stock, forecast and orders, depot stock, vehicles, drivers, the weather forecast and announced events (roadworks, market day, promotions). They build trips and press Start.
+2. **Watch.** The clock runs. Vans load at the depot, drive, unload and return.
+3. **Adjust.** Interventions at any moment (§6.11). Auto-pause stops the clock at the exact game time of a chosen event kind: `IncidentStarted`, `LabelTurnedOrange`, `LabelTurnedRed`, `CouncilRefused`, `DriverSuggestion`. Defaults: red and incidents on.
+4. **Review.** When every trip is back and the stores have closed, the day ends and the review opens (§6.12). Stores sell between opening and closing; nothing sells overnight.
+
+### 6.2 Map and access
+Each vehicle has a size class (S, M, L) and a power type. A segment's access rules decide which vehicles may enter it and when. A store is reachable by a vehicle when a legal route exists; every store must be reachable by at least one vehicle class in its scenario (validated). The restricted centre is zero-emission, size S only, open for deliveries in its slot hours.
+
+### 6.3 Traffic (curve model)
+For a van entering segment *s* at time *t*:
+- free-flow time = length ÷ base speed of the road type;
+- × rush-hour factor *m(t)* ≥ 1, a piecewise-linear curve per road type, with per-segment overrides (the ring road peaks 07:30–09:00 and 16:30–18:30; city streets are busy all day; motorways are empty at night);
+- × incident factors active on *s* at *t* (accident: capacity cut, sudden, unforeseeable; roadworks: announced days ahead, foreseeable; local event: market day or football, foreseeable);
+- × trip variation *v*: a right-skewed draw per (segment, 15-minute block) with a spread per road type (small on motorways, large in the old town), always within the pattern.
+
+The planner's **typical** and **worst-case** durations come from the same model: the 50th and 90th percentiles of *v* at the expected entry times, with announced incidents and without unforeseeable ones. The map's congestion colour comes from *m* × incident factors. Weather affects demand only in the MVP **[Q11]**. All behind `ITrafficModel`, so the GDD's flow model can replace it after the MVP without the rest of the simulation noticing.
+
+### 6.4 Routing and drivers' road choice
+The player orders the stops; the driver picks the roads (GDD Staff).
+- Every driver knows the motorway and main roads. Experience adds city streets and back roads; content lists each driver's extra knowledge.
+- Route cost = expected time + λ × spread, with λ by archetype: **cautious** high, **daredevil** 0, **rookie** plans on free-flow times (the satnav into rush hour), **veteran** uses the true curves and hears about incidents sooner.
+- Time-dependent shortest path, using expected entry times on each segment.
+- Drivers re-plan at each junction with what they know now. An accident becomes known when it starts (veteran) or when the driver reaches the queue (rookie) **[Q4]**.
+- Each choice produces a note from a template in content, shown in the planner before departure and on the label during the trip: "Kevin: via the ring road, about 35 min", "Tom: skipping the ring road, there's a jam".
+- `RequestRoute` before departure costs a little trust; `AskReroute` on the road costs more, more for veterans and more when it happens often. A veteran whose own estimate beats the player's route by more than a margin pushes back once; asking again overrules them at a higher trust cost.
+
+### 6.5 Goods, stock and demand
+- **Lines** (content): for example off-brand cola, crisps and toilet paper (ambient); milk and yoghurt (chilled). Each has a temperature class, cases per roll cage and, for chilled, a shelf life in days. All brands fictional.
+- **Store stock** per line, in cases, with shelf plus backroom capacity per temperature class.
+- **Demand** per 15-minute block = base × weekday × time-of-day profile × drivers (heatwave sensitivity per line, holiday, payday, promotion) × noise (counter-based draw). Sales = min(demand, stock). Unmet demand is lost sales, recorded with the cause of the empty shelf.
+- **Chilled batches** carry an expiry date and sell oldest first. A batch past its date is removed at opening as spoilage, with its cause (which delivery, which order).
+- **The forecast** the player sees is expected demand from the known drivers: the weather forecast and announced promotions, without the noise.
+
+### 6.6 Orders and the depot [Q1] [Q2]
+The GDD says stores are franchise customers who order (the over-orderer), while the player plans "orders, vehicle loads and routes". Proposed reading:
+- Each owner places an order per line for each delivery day, from their own forecast and target stock, skewed by personality (the over-orderer orders far more). Today's and tomorrow's orders are known at plan time.
+- The player decides how each order is delivered: which trip, split into several drops (the city store's tiny backroom), or brought forward a day when the backroom has room (full trucks against shelf life, the chilled scenario's trade-off). Delivering less than ordered is a short delivery: it costs goodwill unless its cause is unforeseeable. Delivering more than ordered isn't allowed.
+- The depot holds stock per line. `OrderDepotStock` arrives after the line's lead time (ambient 2 days, chilled 1 day) at a fixed unit cost, with no supplier limits (suppliers are out of MVP scope). A depot stockout is a foreseeable cause.
+- Return flows (deposit bottles, empty roll cages) are out of the MVP **[Q12]**.
+
+### 6.7 Vehicles and loading
+- Types (content), MVP set: e-van (S, electric, range-limited, zero-emission, quiet), van (M, diesel), chilled van (M, diesel, chilled only), truck (L, diesel, cannot enter the centre). One temperature class per vehicle; multi-temperature trailers come later.
+- Capacity in roll cages. Each stop's load is rounded up to whole roll cages per temperature class.
+- Loading at the depot takes minutes per roll cage, shown on the timeline. Warehouse staff aren't modelled in the MVP **[Q15]**. Unloading at a store takes minutes per roll cage, faster for a driver who knows the store and slower when tired.
+- An electric trip longer than the range can't be planned. Charging between trips takes time at the depot **[Q13]**.
+- Costs: per km by power type, and a day rate per vehicle, idle or not. Lease against buy is out of the MVP: each scenario's fleet is fixed.
+
+### 6.8 Drivers
+- A name, an archetype (§6.4), known roads, store familiarity, driving time today, fatigue 0–100, trust 0–100.
+- **Driving-time rules** (modelled on EU rules, GDD): at most 9 hours of driving a day, a 45-minute break after 4.5 hours. The planner inserts breaks; a plan that can't fit them is rejected. If delays push a driver past 4.5 hours on the road, they take the break there, with its cause.
+- **Fatigue** rises with starts before 06:00, shifts over 8 hours, consecutive early starts and last-minute changes to their trip; it recovers on days off. Above a first threshold, the driver unloads more slowly. Above a second, errors become possible (a roll cage left at the wrong store, damaged goods) **[Q16]**. Below that threshold the chance is zero, and the driver card shows the band, so errors come from a readable state, never from pure dice.
+- **Trust** drops when the player overrules the driver (more when the driver was right) and rises when a suggestion is accepted and works. Driver suggestions ("Better if I do store Y before store X") are a stretch goal for S5 **[Q5]**.
+- Team leads, planners, vacancies, the career ladder and policies are out of the MVP **[Q5]**.
+
+### 6.9 Stores and owners
+- A store has a location type, delivery slot(s), access rules, backroom capacity per temperature class, receiving staff hours and opening hours.
+- An owner has a name, a personality and two meters, goodwill and credibility (0–100). Personalities for the MVP: the complainer, the over-orderer, the shop owner who wants night deliveries, and an easy-going owner.
+- Goodwill drops with missed slots (scaled by how late and by personality), empty-shelf hours, short deliveries and spoilage they blame on the chain (the over-orderer blames you for waste they ordered). It recovers slowly with on-time deliveries.
+- Credibility drops with each force majeure claim, more when the cause was foreseeable and more for each claim in the last 30 days.
+- Owners don't leave the chain in the MVP; low goodwill shows as warnings and messages **[Q6]**. The night-delivery owner's requests appear as messages only **[Q14]**.
+
+### 6.10 The live label
+Format from the GDD: *Left 07:52 · travel time 24 min + 9 min delay · arrival 08:25 · slot closes 11:00*.
+- **Travel time** is the free-flow time of the remaining route; **delay** is everything above it, with its causes on hover. This follows the canvas prototype **[Q7]**.
+- The arrival time updates live. Green while the margin to the slot's end is at least 10 minutes, orange below that, red once the arrival is past the slot's end. The jump to red is the natural moment to pause.
+- **Scaling:** up to 4 vans, every van has a full label. Beyond that, vans on schedule shrink to dots and only orange and red vans keep a label.
+
+### 6.11 Interventions, force majeure and the council
+The GDD's table, made concrete:
+
+| Intervention | Effect | Cost and limit |
+|---|---|---|
+| Ask the driver to reroute | the driver re-plans via the given roads | trust (§6.4); only known roads; a veteran may push back |
+| Swap the order of stops | the trip re-plans | free; can push the problem to another store |
+| Skip a stop | the stop's load stays on the van and goes back to the depot | goodwill with that store; it waits for the next delivery |
+| Ask the owner for a later slot | the slot end moves if the owner agrees | goodwill, or credibility when claiming force majeure; depends on personality |
+| Ask the council for a one-time exception | access outside the rules or the slot, once | the answer comes 20–60 game minutes later and may be no; 2 per week |
+| Send a spare van | an idle vehicle and driver take over stops | only if one is idle at the depot; its day rate and the driver's hours |
+
+**Force majeure.** A claim is judged on the delay's largest cause. Unforeseeable (accident, sudden closure): accepted while credibility holds; the first claim in 30 days always, the third gets a raised eyebrow even when it really wasn't the player's fault. Foreseeable (rush hour, roadworks announced weeks ago): rejected, with a line that says so ("That road has been closed for a fortnight."). The council grants an exception only for an unforeseeable cause and only within its limit.
+
+### 6.12 Cost and the review [Q3]
+The MVP has no bank balance and no bankruptcy. Each day reports:
+- **cost** in euros: km driven, driver hours with an overtime premium, vehicle day rates (idle spares included), spoiled goods, and a holding cost per case-day of depot stock (money tied up in ambient stock);
+- **service:** slots hit and missed, empty-shelf hours per line, lost sales, short deliveries;
+- **relationships:** goodwill and credibility per owner, trust and fatigue per driver.
+
+The review lists every failure. One click opens its cause chain, with the place lit on the map and the trip on the timeline; a second click opens the root cause. Staff comment in their own voice on the day and on the player's interventions, from templates in content: "I was about to radio him when you turned up." Each scenario ends with a summary against its goals **[Q8]**.
+
+## 7. Content and the MVP region
+
+### 7.1 Files
+Under `game/content/`: `balance.json`, `roadTypes.json` (base speeds, curves, spread), `maps/region.json`, `maps/mood-block.json`, `lines.json`, `vehicleTypes.json`, `stores.json`, `owners.json`, `drivers.json`, `scenarios/<id>.json` (stores, fleet, drivers, start stock, weather, scripted incidents, promotions, goals, number of days), `text/` (driver notes, owner lines, staff comments, newspaper headlines). Track W keeps its building kit rules in `game/world/kit/`. Every entry has optional `availableFrom` and `availableUntil` fields (unused in the MVP, validated when present), as the GDD asks. Content written by Claude Code gets `"placeholder": true`.
+
+### 7.2 The region
+Start from the design canvas's layout (`docs/reference/`) and widen it **[Q9]**:
+- **Old town** in the west: canal, narrow streets, shops with homes above; restricted, zero-emission centre with GemberMarket Centrum (slot 07:00–11:00, tiny backroom).
+- **Park** in the middle with a pond and a couple of office blocks.
+- **Oosterwijk** in the east: brick terraced streets with GemberMarket Oosterwijk on a corner.
+- **The ring road** between town and the south, which jams in the rush hours, with main roads crossing it.
+- **The south:** a business park with the depot, the mega mall with its car park, big boxes.
+- **Outside town:** a motorway and a provincial road to one or two villages with small stores, and an out-of-town big store. This gives the GDD's route-choice trade-off (the motorway is longer but reliable; the shortcut through town is faster on paper but more variable) and up to six store sites.
+
+Names beyond the canvas's (Centrum, Oosterwijk, the depot, the mega mall, the ring road, drivers Tom de Vries, Kevin and Sanne) are placeholders.
+
+### 7.3 Scenarios
+The GDD's six, plus one to ask the wear-out question **[Q10]**. Each isolates one mechanic and will later double as the tutorial. The lengths in days are proposals **[Q8]**.
+
+| Scenario | Setup | Tests | Days |
+|---|---|---|---|
+| Baseline | Two stores, ambient only, one van | The basic loop | 3 |
+| The city store | Centrum: slot 07:00–11:00, e-vans only, tiny backroom | Timing, access rules, small frequent deliveries | 3 |
+| Heatwave week | Forecast on Monday, drink demand triples from Thursday | Planning ahead on a warning | 7 |
+| Chilled goods | Dairy enters the range | Shelf life against full trucks | 5 |
+| Marketing strikes | An unplanned buy-one-get-one-free deal starts next Tuesday | Reacting to a demand spike from inside the company | 5 |
+| Accident | A seeded accident blocks the main route mid-morning | Interventions and force majeure | 1 |
+| Six stores | Six stores, ambient and chilled, the full MVP fleet, an ordinary week | Whether manual planning starts to wear | 5 |
+
+## 8. Presentation
+
+### 8.1 Planning UI (Track S, flat first)
+Built in S4 on a flat 2D map drawn from the road graph; J1 moves it onto the 3D world's map view.
+- **Timeline** at the bottom, the main view: one lane per vehicle. Loading blocks, trip bars with the typical duration solid and the worst case as a lighter tail ("usually 35 min, worst case 60"), stops with their store's slot drawn as a band, breaks, and rule warnings inline.
+- **Map** above it: congestion-coloured roads, stores, depot, incidents, van dots with labels.
+- **Side panel:** a store (stock against forecast per line, orders, backroom, slot, owner and their goodwill and credibility) or a driver (hours, fatigue band, trust, archetype, known roads lit on the map).
+- **Actions:** drag a store onto a lane to add a stop, drag stops to reorder, drag a trip to move its departure, edit loads per stop, pick a driver, hover a leg to see the driver's intended route and note.
+- **Watch and adjust:** speed controls (pause, 1×, 2×, 4×) and the Street/Map toggle as in the canvas, the labels (§6.10), an intervention menu on each van, stop and store, an event feed, auto-pause settings.
+- **Look:** from the canvas: Inter for text, Space Grotesk for headings and numbers, white cards with soft shadows, GemberMarket green `#1F5C4A` with the orange accent `#E8772E`, status colours green `#2F8A57`, orange `#D9822B`, red `#D0402F`. Text contrast at least 4.5:1, controls at least 44 px.
+
+### 8.2 The world (Track W)
+- **Building kit:** buildings assembled in code from modular parts (gable types, window rows, shop fronts, roof shapes, doors, canal-house necks, terrace bays) by rules per area and lot kind. The art direction sets the parts and rules; code assembles them (GDD Asset pipeline). Bevelled edges in the generated meshes.
+- **Streets:** road meshes, pavements, bike lanes, canal walls, bridges and street furniture generated from the map's segments and areas.
+- **Life:** decorative cars with a car-following model and zipper merging, cyclists, pedestrians. Their density comes from the frame buffer's segment densities.
+- **Vans and deliveries:** the van brakes, queues and waits as decoration, while its time at the end of each segment stays the simulation's. At a store, the rear doors open and roll cages are wheeled in. A follow camera rides along with one van.
+
+### 8.3 Rendering and look
+A low sun with soft shadows, SSAO, a gentle colour grade (the canvas raises saturation and contrast slightly), and a real depth-of-field tilt-shift from `CameraAttributesPractical`, with a custom post-process shader as the fallback if that doesn't read as miniature. The default street camera matches the canvas: pitched about 46°, turned about −20°. The miniature look comes mainly from rendering, not from asset detail (GDD).
+
+### 8.4 Asset pipeline
+- **No generative AI** for any image, texture, model or sound (GDD Visual direction). This is a hard rule.
+- Hero assets (e-van, van, chilled van, truck, roll cage, depot, GemberMarket store front) are modelled in code: one Python script each in `tools/blender/`, run with `blender --background --python`, exported as `.glb` into `game/art/models/`. `tools/blender/build.sh` rebuilds them all.
+- CC0 kits such as Kenney's are allowed as placeholders, with their licence files in `game/art/third_party/`.
+- Vans and trucks in bright GemberMarket livery, easy to spot in traffic. All other brands are fictional.
+
+### 8.5 One world: zoom and overlay (J1)
+As in the canvas prototype: scrolling moves the camera continuously between street and map. On the way up, the camera's pitch flattens to top-down, buildings shrink to their footprints, the ground takes the map palette, roads take congestion colours, and labels go from floating above the vans to map cards. The planning UI sits on the map view. The live label floats above its van at both heights.
+
+### 8.6 Command-line modes
+- Godot: `-- --scenario <id> --seed <n>` (straight into a scenario), `--shots <dir>` (screenshot sequence), `--clicktest` (plays scripted clicks; exit 0 when every step works), `--autoplay <bot>` (a bot plays through the UI; exit 0 with no logged errors), `--feed scripted` (Track W: the world with the scripted feed).
+- CLI: `run <scenario> --seed <n> --bot <name>` (writes the day reports), `bots <scenario>` (the trade-off report), `route --from <site> --to <site> --depart <hh:mm> --driver <id>` (route, typical and worst-case time, delay by cause), `map-svg <map>` (writes `out/<map>.svg` to check a map by eye).
+
+### 8.7 Menus, settings, saving, export
+Title screen, scenario choice, continue, settings (auto-pause defaults, label scaling, volume). Saves in `user://`. Windows export and CI beta builds as The Curator does (`.github/workflows/ci-gembermarket.yml`).
+
+## 9. Verification
+
+### 9.1 Core unit tests
+Every rule in §6, edges included: rush-hour curves and per-segment overrides; incident windows; delay split by cause; typical and worst-case estimates; access rules by size class, power and hours; route choice per archetype; driving-time rules and break insertion; fatigue thresholds; trust changes; demand drivers; chilled expiry; orders and short deliveries; depot lead times; every intervention; force majeure acceptance and rejection; council limits and late answers; label colours.
+
+### 9.2 Determinism and replay
+- Play a scenario with a bot, save, reload by re-simulation, and compare the event logs (hash) and every projection.
+- Run the same scenario at different `Advance` step sizes (one big step, many small ones): identical logs.
+- Random draws give the same values whatever the order they are asked in.
+- J1 adds: a run with the 3D world rendering and one headless give the same log hash.
+
+### 9.3 Content validation
+Runs on load and as tests: strict JSON, unique ids, file names match ids; references resolve (lines, vehicle types, stores, owners, drivers, segments, nodes, lots, sites, text templates); every curve covers 24 hours; every store site is reachable by a vehicle class in each scenario that uses it; every scenario's fleet can carry each temperature class it needs; segment geometry starts and ends at its nodes; Claude-written content has `"placeholder": true`.
+
+### 9.4 Bots and trade-off guardrails
+Bots plan and play through commands only:
+- **naive:** one trip per vehicle, stores in list order, leaves at opening, ignores forecasts and traffic, never intervenes;
+- **safe:** plans on worst-case durations, uses every vehicle, orders depot stock generously;
+- **tight:** plans on typical durations, fills each van to capacity, as few trips and as little stock as possible;
+- **clever:** orders stores around the rush hour, acts on warnings and forecasts, and takes the cheapest intervention that turns a red label orange.
+
+Guardrails, as tests (tune `balance.json` until they pass and record the changes in `PROGRESS.md`):
+- in every scenario no bot is at least as good as every other on cost, service and waste together;
+- tight costs less than safe; safe misses fewer slots and has fewer empty-shelf hours than tight;
+- clever beats naive on service in every scenario;
+- heatwave: ordering on Monday's warning means fewer empty drink shelves than not ordering (the warning can still be acted on);
+- accident: intervening misses fewer slots than not, force majeure is accepted for the accident and rejected for rush hour.
+
+`out/balance-report.md` lists each bot's cost, service, waste and relationships per scenario.
+
+### 9.5 Cause coverage
+In every bot run, every failure event has a cause chain whose roots are typed causes, at most two steps from the failure to a root (the review's two clicks). A failure without a cause fails the test.
+
+### 9.6 Godot smoke tests
+`dotnet build`, then each `--autoplay` bot headless; all exit 0. `--clicktest` exits 0.
+
+### 9.7 Screenshot review
+After any change to what's on screen, run `--shots` and look at every image: labels legible, nothing overlapping or clipped, timeline readable, the miniature look holding (sun, shadows, tilt-shift), the vans easy to spot, the street-to-map transition at five heights.
+
+### 9.8 Performance budgets
+- Headless: the six-store scenario, five days, simulates in under 2 seconds on CI; `Advance` allocates nothing in steady state (checked with `GC.GetAllocatedBytesForCurrentThread`).
+- Rendering: W4 and J1 log frame times over a fixed camera path across the region. Target 60 fps at 1080p on the designer's PC; the designer measures it. Cloud sessions render with a software Vulkan driver, so their numbers only compare runs with each other.
+
+### 9.9 Review passes
+After S3, W3, S5 and J1, start a fresh review agent with only the docs and the repository, not your reasoning. Ask for deviations from the GDD and this brief, rule bugs, missing causes, and anything that breaks the art rules. Fix what's clear; put design questions in `QUESTIONS.md`.
+
+## 10. Milestones
+
+Each milestone ends with its acceptance checks passing, `PROGRESS.md` updated and open questions logged.
+
+**M0 — Setup (both tracks).** Solution with Core, Core.Tests, Cli and the Godot project (Godot .NET 4.6.3, referencing Core); `.gitignore`, `.editorconfig`, `.globalconfig`; CI build-and-test workflow; the track contract: map format records and loader, frame buffer, `ScriptedFeed`; `mood-block.json`. *Accept:* `dotnet build` and `dotnet test` pass; the Godot project opens an empty 3D scene; `CLAUDE.md` holds the verified commands and versions; `map-svg mood-block` draws the block.
+
+**Track S**
+
+**S1 — Roads and traffic.** `region.json` (§7.2), road types and curves, `CurveTrafficModel` with incidents and trip variation, typical and worst-case estimates, time-dependent routing with driver knowledge and archetypes, counter-based random numbers, delay causes. *Accept:* unit tests; `route` shows the ring road at 08:00 slower than at 10:00, with the delay split by cause; a rookie and a veteran pick different routes at 08:00; `map-svg region` passes a look.
+
+**S2 — Day simulation.** Clock and `Advance`, trips (load, drive, unload, return), stores and demand, chilled batches, orders and the depot, driving-time rules and fatigue, trust, goodwill and credibility, causes on every failure, the event log, saves and replay. *Accept:* unit and replay tests pass; `run baseline --bot naive` plays three days headless and writes a day report listing every failure with its cause chain.
+
+**S3 — Scenarios and bots.** All seven scenarios as content, the four bots, guardrails (§9.4), cause coverage (§9.5), the performance budget (§9.8), `out/balance-report.md`. *Accept:* the tests pass, or the report names the scenario where one strategy dominates and the question is logged; review pass 1. The designer gets the first answer to "does every plan involve a real trade-off?" before any UI exists.
+
+**S4 — Planning UI.** The flat map, the timeline, the side panels, all plan commands, Start, speed controls, van dots with labels. *Accept:* Baseline can be planned and watched by mouse; `--clicktest` exits 0; screenshots pass §9.7.
+
+**S5 — Adjust and review.** Live label colours and scaling, auto-pause, every intervention with force majeure and the council, the review with cause chains in two clicks, staff comments, scenario summaries; driver suggestions if time allows. *Accept:* every scenario plays end to end in the flat view; every `--autoplay` bot exits 0; screenshots pass; review pass 3.
+
+**Track W**
+
+**W1 — Look and building kit.** Forward+ setup, sun, shadows, SSAO, colour grade, tilt-shift, the street camera; the procedural building kit and street generator on `mood-block.json`; CC0 placeholders where needed. *Accept:* `--shots` of the static block from three angles pass §9.7; the designer reviews the look.
+
+**W2 — Hero assets.** Blender scripts for the e-van, van, chilled van, truck, roll cage, depot and store front, in livery; `build.sh`; licences recorded. *Accept:* `build.sh` regenerates every `.glb` from nothing; screenshots of each asset in the block.
+
+**W3 — Living street (the mood test).** One street block at target quality: a GemberMarket store and its neighbours, the canal, cars, cyclists and pedestrians, a van arriving through traffic, braking and queuing, doors opening, roll cages wheeled in, the follow camera. Driven by `ScriptedFeed`. *Accept:* a screenshot sequence and a short capture for the designer; review pass 2; **the designer's verdict on the look is the gate** for W4.
+
+**W4 — Region and zoom.** The whole `region.json` built by the kit's rules; instancing and level of detail; the street-to-map transition (§8.5) with congestion colours from the frame buffer. *Accept:* frame times logged on the camera path; the transition screenshotted at five heights.
+
+**Join**
+
+**J1 — One world.** The simulation drives the world: the frame buffer feeds vans and decorative traffic density; the planning UI moves onto the 3D map view; labels float above vans at both heights; the flat map stays only as a debug view. *Accept:* every scenario plays in 3D; every `--autoplay` bot exits 0; the rendered and headless log hashes match (§9.2); review pass 4.
+
+**J2 — Hand-off.** Title and menus, save and continue, settings, Windows export and CI beta releases, the final balance report, `docs/PLAYTEST_NOTES.md` for the designer: how to run it, what to look for (the three MVP questions), known issues, open questions.
+
+## 11. Working agreements
+- Never stall on a design question: take the most reasonable reading, record it in `QUESTIONS.md` with what you chose, carry on.
+- The GDD is the designer's. Propose changes in `QUESTIONS.md`; don't edit `GDD.md` except to replace it with a fresh snapshot of the Claude Doc.
+- Stay inside your track's folders (§2). The track contract changes only with a `PROGRESS.md` note and both sides updated together.
+- No generative AI for art, ever (§8.4). Fictional brands only.
+- Numbers live in `balance.json`, text in `content/text/`. Neither belongs in code.
+- Keep `PROGRESS.md` short: per milestone, what was built, what differs from this brief and why, what's open.

@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GemberMarket street and map view</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.root{background:#8fb168;transition:background-color 1.2s}.root.mode-map{background:#e9e5dc}
+.vp{position:absolute;inset:0;perspective:1400px;perspective-origin:50% 55%;overflow:hidden}
+.world{position:absolute;left:0;top:0;width:1600px;height:1000px;transform-style:preserve-3d;transition:transform 1.6s cubic-bezier(.65,.05,.25,1),transform-origin 1.6s cubic-bezier(.65,.05,.25,1)}
+.world sc-for,.world sc-if{display:contents}
+.layer{position:absolute;left:0;top:0;width:1600px;height:1000px;transform-style:preserve-3d}.gnd{position:absolute;left:0;top:0}.gm{transform:translateZ(.5px)}
+.streeto{transition:opacity .7s}.mode-map .streeto{opacity:0}.mapo{opacity:0;transition:opacity .8s .5s}.mode-map .mapo{opacity:1}.pins{transform:translateZ(4px)}
+.bld,.bx,.trk,.van,.vb{position:absolute;transform-style:preserve-3d}.roof,.vroof{position:absolute;left:0;top:0;width:100%;height:100%}
+.roof,.vroof,.fs,.fe,.fw{transition:transform 1.4s cubic-bezier(.65,.05,.25,1)}
+.fs{position:absolute;left:0;transform-origin:center bottom;transform:rotateX(-90deg);overflow:hidden}.fe{position:absolute;top:0;transform-origin:right center;transform:rotateY(90deg)}.fw{position:absolute;left:0;top:0;transform-origin:left center;transform:rotateY(-90deg)}
+.mode-map .fs{transform:rotateX(-90deg) scaleY(.01)}.mode-map .fe{transform:rotateY(90deg) scaleX(.01)}.mode-map .fw{transform:rotateY(-90deg) scaleX(.01)}
+.mode-map .roof{transform:translateZ(1px)!important;background:#d9d3c7!important;box-shadow:inset 0 0 0 1px #c9c2b4}.mode-map .t .roof{background:#b7d39d!important;box-shadow:none}
+.t .roof{border-radius:45%}.vroof{transform:translateZ(15px);border-radius:2px}.mode-map .vroof{transform:translateZ(2px)}
+.sign{position:absolute;left:0;right:0;bottom:3px;text-align:center;font:700 7px/1 Inter,sans-serif;color:#fff;white-space:nowrap}
+.van{width:0;height:0}.vb{left:-15px;top:-7px;width:30px;height:14px}
+.trk{animation-timing-function:linear;animation-iteration-count:infinite}.paused .trk{animation-play-state:paused}
+.kw{animation-name:kw}.ke{animation-name:ke}.ks{animation-name:ks}.kn{animation-name:kn}.kc{animation-name:kc}
+@keyframes kw{to{transform:translateX(-1760px)}}@keyframes ke{to{transform:translateX(1720px)}}@keyframes ks{to{transform:translateY(1100px)}}@keyframes kn{to{transform:translateY(-1100px)}}@keyframes kc{to{transform:translateX(600px)}}
+.la{position:absolute;width:0;height:0;transform-style:preserve-3d}
+.lab{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform 1.6s cubic-bezier(.65,.05,.25,1);transform:translateZ(30px) rotateZ(20deg) rotateX(-46deg) translateZ(110px) scale(.42) translate(-50%,-100%)}
+.mode-map .lab{transform:translateZ(6px) rotateZ(0deg) rotateX(0deg) translateZ(0px) scale(1.35) translate(-50%,-100%)}
+.pin{position:absolute;transform:translate(-50%,-100%)}.hudmap{opacity:0;transition:opacity .6s}.mode-map .hudmap{opacity:1}
+.vp{filter:saturate(1.35) contrast(1.06) brightness(1.03);transition:filter 1.2s}.mode-map .vp{filter:none}
+.tilt{position:absolute;left:0;right:0;pointer-events:none;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);transition:opacity 1s}.mode-map .tilt{opacity:0}
+.tiltT{top:0;height:310px;mask-image:linear-gradient(to bottom,#000 0%,#000 30%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 30%,transparent 100%)}
+.tiltB{bottom:0;height:270px;mask-image:linear-gradient(to top,#000 0%,#000 30%,transparent 100%);-webkit-mask-image:linear-gradient(to top,#000 0%,#000 30%,transparent 100%)}
+</style>
+</helmet>
+<div class="root mode-{{mode}} {{pausedCls}}" style="position: relative; width: 1280px; height: 800px; overflow: hidden; font-family: Inter, system-ui, sans-serif; color: #1b2a25;">
+<div class="vp" onWheel="{{onWheel}}">
+<div class="world" style="transform-origin: {{ox}}px {{oy}}px; transform: {{worldT}};">
+<svg class="gnd streeto" width="1600" height="1000" viewBox="0 0 1600 1000" aria-hidden="true">
+<rect width="1600" height="1000" fill="#8fb168"></rect>
+<rect x="0" y="0" width="520" height="590" fill="#c7b59a"></rect>
+<rect x="560" y="0" width="540" height="590" fill="#84ab5c"></rect>
+<rect x="1140" y="0" width="460" height="590" fill="#9cbc70"></rect>
+<rect x="0" y="670" width="1600" height="330" fill="#a3a98c"></rect>
+<rect x="90" y="830" width="380" height="150" fill="#6c7178"></rect>
+<path d="M110 870H450M110 910H450M110 950H450" stroke="#e6e6e2" stroke-width="1.5" stroke-dasharray="1.5 12"></path>
+<rect x="1390" y="690" width="210" height="300" fill="#787d84"></rect>
+<ellipse cx="960" cy="440" rx="105" ry="58" fill="#5b8db4"></ellipse>
+<path d="M560 360C680 330 760 380 840 470S1010 560 1100 530" stroke="#d9ccb0" stroke-width="7" fill="none"></path>
+<rect x="0" y="280" width="520" height="40" fill="#4f81aa"></rect>
+<path d="M0 280H520M0 320H520" stroke="#7a6853" stroke-width="3"></path>
+<g fill="#5c6067">
+<rect x="0" y="590" width="1600" height="80"></rect><rect x="520" y="0" width="40" height="1000"></rect><rect x="1100" y="0" width="40" height="1000"></rect>
+<rect x="0" y="170" width="520" height="24"></rect><rect x="0" y="400" width="520" height="24"></rect><rect x="250" y="0" width="24" height="590"></rect>
+<rect x="1140" y="230" width="460" height="24"></rect><rect x="1140" y="440" width="460" height="24"></rect><rect x="1364" y="0" width="24" height="1000"></rect>
+</g>
+<g fill="#a5503c"><rect x="1092" y="0" width="7" height="590"></rect><rect x="1141" y="0" width="7" height="590"></rect><rect x="1092" y="670" width="7" height="330"></rect><rect x="1141" y="670" width="7" height="330"></rect></g>
+<path d="M0 630H1600" stroke="#f0ead9" stroke-width="2.5"></path>
+<path d="M0 610H1600M0 650H1600M540 0V590M540 670V1000M1120 0V590M1120 670V1000" stroke="#f0ead9" stroke-width="1.5" stroke-dasharray="12 12"></path>
+<path d="M470 402V422M476 402V422M482 402V422M488 402V422" stroke="#f2f2ee" stroke-width="3"></path>
+</svg>
+<svg class="gnd gm mapo" width="1600" height="1000" viewBox="0 0 1600 1000" aria-hidden="true">
+<rect width="1600" height="1000" fill="#eeeae2"></rect>
+<rect x="0" y="0" width="520" height="590" fill="#e6dfd2"></rect>
+<rect x="560" y="0" width="540" height="590" fill="#d4e6c4"></rect>
+<rect x="1140" y="0" width="460" height="590" fill="#e8ebdd"></rect>
+<rect x="0" y="670" width="1600" height="330" fill="#e6e3dc"></rect>
+<rect x="90" y="830" width="380" height="150" fill="#dcd8d0"></rect>
+<ellipse cx="960" cy="440" rx="105" ry="58" fill="#aecbe4"></ellipse>
+<rect x="0" y="280" width="520" height="40" fill="#aecbe4"></rect>
+<g fill="#ffffff" stroke="#d2cbbd" stroke-width="1">
+<rect x="0" y="590" width="1600" height="80"></rect><rect x="520" y="0" width="40" height="1000"></rect><rect x="1100" y="0" width="40" height="1000"></rect>
+<rect x="0" y="170" width="520" height="24"></rect><rect x="0" y="400" width="520" height="24"></rect><rect x="250" y="0" width="24" height="590"></rect>
+<rect x="1140" y="230" width="460" height="24"></rect><rect x="1140" y="440" width="460" height="24"></rect><rect x="1364" y="0" width="24" height="1000"></rect>
+</g>
+<g fill="none" stroke-linecap="round">
+<path d="M8 630H520" stroke="#2F8A57" stroke-width="12"></path>
+<path d="M560 630H1100" stroke="#D0402F" stroke-width="12"></path>
+<path d="M1140 630H1592" stroke="#E48A1E" stroke-width="12"></path>
+<path d="M540 8V992M1120 8V992" stroke="#2F8A57" stroke-width="8"></path>
+<path d="M8 182H512M8 412H512M262 8V582" stroke="#E48A1E" stroke-width="5"></path>
+<path d="M1148 242H1592M1148 452H1592M1376 8V992" stroke="#2F8A57" stroke-width="5"></path>
+<path d="M1376 880V620H548V412H400" stroke="#1F5C4A" stroke-width="4" stroke-dasharray="10 9" stroke-linecap="butt"></path>
+</g>
+</svg>
+<div class="layer">
+<sc-for list="{{buildings}}" as="b" hint-placeholder-count="0">
+<div class="bld {{b.kind}}" style="left: {{b.x}}px; top: {{b.y}}px; width: {{b.w}}px; height: {{b.d}}px;">
+<div class="roof" style="background: {{b.roof}}; transform: translateZ({{b.h}}px);"></div>
+<div class="fs" style="top: {{b.fsTop}}px; width: {{b.w}}px; height: {{b.h}}px; background: {{b.south}};"><sc-if value="{{b.hasSign}}" hint-placeholder-val="{{false}}"><span class="sign">{{b.sign}}</span></sc-if></div>
+<div class="fw" style="width: {{b.h}}px; height: {{b.d}}px; background: {{b.west}};"></div>
+</div>
+</sc-for>
+</div>
+<div class="layer streeto">
+<sc-for list="{{cars}}" as="c" hint-placeholder-count="0">
+<div class="trk {{c.anim}}" style="left: {{c.x}}px; top: {{c.y}}px; animation-duration: {{c.dur}}s; animation-delay: {{c.delay}}s;">
+<div class="bx" style="width: {{c.w}}px; height: {{c.dd}}px;">
+<div class="roof" style="background: {{c.roof}}; transform: translateZ({{c.h}}px); border-radius: 2px;"></div>
+<div class="fs" style="top: {{c.fsTop}}px; width: {{c.w}}px; height: {{c.h}}px; background: {{c.col}};"></div>
+<div class="fw" style="width: {{c.h}}px; height: {{c.dd}}px; background: {{c.colD}};"></div>
+</div>
+</div>
+</sc-for>
+</div>
+<div class="layer">
+<sc-for list="{{vans}}" as="v" hint-placeholder-count="0">
+<div class="van" style="left: {{v.x}}px; top: {{v.y}}px; transform: rotateZ({{v.a}}deg);">
+<div class="vb">
+<div class="vroof" style="background: {{v.roof}};"></div>
+<div class="fs" style="top: -1px; width: 30px; height: 15px; background: {{v.side}};"></div>
+<div class="fs" style="top: -15px; width: 30px; height: 15px; background: {{v.side}};"></div>
+<div class="fe" style="left: 15px; width: 15px; height: 14px; background: {{v.front}};"></div>
+<div class="fw" style="width: 15px; height: 14px; background: {{v.back}};"></div>
+</div>
+</div>
+</sc-for>
+</div>
+<div class="layer pins mapo">
+<div class="pin" style="left: 400px; top: 312px;"><div style="background: #ffffff; border: 1px solid #cfc8ba; border-radius: 8px; padding: 6px 10px; white-space: nowrap; box-shadow: 0 3px 10px rgba(20,30,25,.16);"><div style="font: 600 17px/1.2 'Space Grotesk', sans-serif; color: #1F5C4A;">GemberMarket Centrum</div><div style="font: 500 14px/1.3 Inter, sans-serif; color: #44524c;">Delivery slot 07:00–08:35</div></div></div>
+<div class="pin" style="left: 1182px; top: 380px;"><div style="background: #ffffff; border: 1px solid #cfc8ba; border-radius: 8px; padding: 6px 10px; white-space: nowrap; box-shadow: 0 3px 10px rgba(20,30,25,.16);"><div style="font: 600 17px/1.2 'Space Grotesk', sans-serif; color: #1F5C4A;">GemberMarket Oosterwijk</div><div style="font: 500 14px/1.3 Inter, sans-serif; color: #44524c;">Next delivery 10:30</div></div></div>
+<div class="pin" style="left: 1490px; top: 712px;"><div style="background: #1F5C4A; border-radius: 8px; padding: 6px 12px; white-space: nowrap; font: 600 17px/1.2 'Space Grotesk', sans-serif; color: #ffffff;">Depot</div></div>
+<div class="pin" style="left: 280px; top: 694px;"><div style="background: #ffffff; border: 1px solid #cfc8ba; border-radius: 8px; padding: 6px 12px; white-space: nowrap; font: 600 17px/1.2 'Space Grotesk', sans-serif; color: #44524c;">Megamall</div></div>
+<div class="pin" style="left: 1000px; top: 714px;"><div style="background: #FAD4CF; border: 1px solid #D0402F; border-radius: 999px; padding: 5px 12px; white-space: nowrap; font: 600 14px/1.2 Inter, sans-serif; color: #8E1B12;">Ring road · jam, about +9 min</div></div>
+</div>
+<div class="layer">
+<sc-if value="{{accident}}" hint-placeholder-val="{{false}}">
+<div class="la" style="left: 800px; top: 600px;"><div class="lab"><div style="display: flex; align-items: center; gap: 6px; padding: 7px 12px; background: #B3261E; color: #ffffff; border-radius: 999px; font: 600 13px/1 Inter, sans-serif; white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,.25);"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 21h20L12 3z"></path><path d="M12 10v5M12 18v.5"></path></svg>Accident · lane closed</div></div></div>
+</sc-if>
+<sc-for list="{{minis}}" as="m" hint-placeholder-count="0">
+<div class="la" style="left: {{m.x}}px; top: {{m.y}}px;"><div class="lab"><div style="display: flex; align-items: center; gap: 6px; padding: 5px 6px 5px 10px; background: #ffffff; border: 1px solid #cfc8ba; border-radius: 999px; white-space: nowrap; box-shadow: 0 3px 10px rgba(20,30,25,.2);"><span style="font: 600 12px/1 Inter, sans-serif; color: #1b2a25;">{{m.name}}</span><span style="padding: 3px 7px; border-radius: 999px; background: #D9F0E1; color: #14532F; font: 600 11px/1 Inter, sans-serif;">On time</span></div></div></div>
+</sc-for>
+<div class="la" style="left: {{lx}}px; top: {{ly}}px;">
+<div class="lab">
+<div style="width: 240px; box-sizing: border-box; background: #ffffff; border: 2px solid {{stBorder}}; border-radius: 12px; padding: 9px 11px; box-shadow: 0 8px 22px rgba(20,30,25,.28); display: flex; flex-direction: column; gap: 4px;">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+<span style="font: 600 13px/1.2 'Space Grotesk', sans-serif; color: #1b2a25; white-space: nowrap;">Van 1 · Tom</span>
+<span style="padding: 3px 8px; border-radius: 999px; font: 600 11px/1.2 Inter, sans-serif; background: {{stBg}}; color: {{stFg}}; white-space: nowrap;">{{stText}}</span>
+</div>
+<div style="font: 400 12px/1.35 Inter, sans-serif; color: #44524c;">{{line2}}</div>
+<div style="font: 400 12px/1.35 Inter, sans-serif; color: #44524c;"><b style="color: #1b2a25; font-weight: 700;">{{etaTxt}}</b> · slot closes 08:35</div>
+<div style="font: italic 400 11.5px/1.35 Inter, sans-serif; color: #55635d; border-top: 1px solid #ebe7df; padding-top: 4px;">{{note}}</div>
+</div>
+<div style="width: 0; height: 0; margin: 0 auto; border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 9px solid {{stBorder}};"></div>
+<div style="width: 2px; height: 26px; margin: 0 auto; background: {{stBorder}};"></div>
+<div style="width: 22px; height: 22px; box-sizing: border-box; margin: -2px auto 0; border-radius: 50%; border: 4px solid {{accent}}; background: rgba(255,255,255,.55); box-shadow: 0 0 0 2px #ffffff;"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="tilt tiltT" aria-hidden="true"></div>
+<div class="tilt tiltB" aria-hidden="true"></div>
+<div style="position: absolute; top: 16px; left: 16px; display: flex; align-items: center; gap: 12px; background: #ffffff; border: 1px solid #e3ded4; border-radius: 14px; padding: 8px 16px 8px 10px; box-shadow: 0 6px 18px rgba(20,30,25,.14);">
+<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#1F5C4A"></rect><path d="M9 23v-9l8-5 8 5v9" stroke="{{accent}}" stroke-width="2.6" fill="none" stroke-linejoin="round"></path><path d="M14 23v-6h6v6" stroke="#ffffff" stroke-width="2" fill="none"></path></svg>
+<div style="display: flex; flex-direction: column; gap: 1px;"><span style="font: 700 15px/1.1 'Space Grotesk', sans-serif;">GemberMarket</span><span style="font: 500 12px/1.2 Inter, sans-serif; color: #55635d;">Logistics · Day 3</span></div>
+<div style="width: 1px; height: 30px; background: #e3ded4;"></div>
+<div style="display: flex; flex-direction: column; gap: 1px;"><span style="font: 500 12px/1.2 Inter, sans-serif; color: #55635d;">Monday</span><span style="font: 700 20px/1.1 'Space Grotesk', sans-serif; font-variant-numeric: tabular-nums;">{{clock}}</span></div>
+</div>
+<div role="group" aria-label="Game speed" style="position: absolute; top: 16px; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; background: #ffffff; border: 1px solid #e3ded4; border-radius: 14px; padding: 6px; box-shadow: 0 6px 18px rgba(20,30,25,.14);">
+<sc-for list="{{speeds}}" as="sp" hint-placeholder-count="4"><button type="button" onClick="{{sp.pick}}" aria-pressed="{{sp.pressed}}" aria-label="{{sp.aria}}" style="min-width: 48px; height: 44px; padding: 0 12px; border: 0; border-radius: 10px; font: 600 14px/1 Inter, sans-serif; cursor: pointer; background: {{sp.bg}}; color: {{sp.fg}};">{{sp.label}}</button></sc-for>
+</div>
+<div role="group" aria-label="View" style="position: absolute; top: 16px; right: 16px; display: flex; gap: 4px; background: #ffffff; border: 1px solid #e3ded4; border-radius: 14px; padding: 6px; box-shadow: 0 6px 18px rgba(20,30,25,.14);">
+<button type="button" onClick="{{toStreet}}" aria-pressed="{{isStreet}}" style="height: 44px; padding: 0 18px; border: 0; border-radius: 10px; font: 600 14px/1 Inter, sans-serif; cursor: pointer; background: {{streetBg}}; color: {{streetFg}};">Street</button>
+<button type="button" onClick="{{toMap}}" aria-pressed="{{isMap}}" style="height: 44px; padding: 0 18px; border: 0; border-radius: 10px; font: 600 14px/1 Inter, sans-serif; cursor: pointer; background: {{mapBg}}; color: {{mapFg}};">Map</button>
+</div>
+<div style="position: absolute; left: 16px; bottom: 16px; width: 330px; box-sizing: border-box; background: #ffffff; border: 1px solid #e3ded4; border-radius: 14px; padding: 14px 16px; box-shadow: 0 6px 18px rgba(20,30,25,.14); display: flex; flex-direction: column; gap: 10px;">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px;"><span style="font: 600 15px/1.2 'Space Grotesk', sans-serif;">Van 1 · Tom de Vries</span><span style="font: 500 12px/1.2 Inter, sans-serif; color: #55635d;">Driver · 6 years</span></div>
+<div style="font: 400 13px/1.45 Inter, sans-serif; color: #44524c;">Depot → GemberMarket Centrum<br>2 roll cages ambient · 1 roll cage chilled</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap;">
+<button type="button" onClick="{{triggerAccident}}" disabled="{{accDisabled}}" style="height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #D0402F; background: #ffffff; color: #9E2A1E; font: 600 13px/1 Inter, sans-serif; cursor: pointer; opacity: {{accOpacity}};">Simulate accident</button>
+<button type="button" onClick="{{restart}}" style="height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #cfc8ba; background: #f4f1ea; color: #1b2a25; font: 600 13px/1 Inter, sans-serif; cursor: pointer;">Restart trip</button>
+</div>
+</div>
+<div style="position: absolute; right: 16px; bottom: 16px; background: rgba(27,42,37,.88); color: #ffffff; border-radius: 10px; padding: 8px 12px; font: 500 12px/1.3 Inter, sans-serif;">Scroll over the scene to zoom between street and map</div>
+<div style="position: absolute; right: 16px; top: 88px;">
+<div class="hudmap" style="background: #ffffff; border: 1px solid #e3ded4; border-radius: 14px; padding: 12px 14px; box-shadow: 0 6px 18px rgba(20,30,25,.14); display: flex; flex-direction: column; gap: 7px; font: 500 12px/1.2 Inter, sans-serif; color: #44524c;">
+<span style="font: 600 12px/1.2 Inter, sans-serif; color: #1b2a25;">Traffic</span>
+<span style="display: flex; align-items: center; gap: 8px;"><span style="width: 22px; height: 5px; border-radius: 3px; background: #2F8A57;"></span>Free flow</span>
+<span style="display: flex; align-items: center; gap: 8px;"><span style="width: 22px; height: 5px; border-radius: 3px; background: #E48A1E;"></span>Busy</span>
+<span style="display: flex; align-items: center; gap: 8px;"><span style="width: 22px; height: 5px; border-radius: 3px; background: #D0402F;"></span>Jam</span>
+<span style="display: flex; align-items: center; gap: 8px;"><span style="width: 22px; height: 0; border-top: 3px dashed #1F5C4A;"></span>Planned route</span>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#E8772E","options":["#E8772E","#D94F30","#2F7DBF"]},"startView":{"editor":"enum","default":"street","options":["street","map"]},"$preview":{"width":1280,"height":800}}'>
+var START = 472, SLOT = 515, V = 62, J0 = 31, JA = 16;
+var PATH = [[1376,880],[1376,620],[548,620],[548,412],[400,412]];
+var SEG = [], TOTAL = 0;
+(function () {
+  for (var i = 0; i < PATH.length - 1; i++) {
+    var a = PATH[i], b = PATH[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    SEG.push({ a: a, b: b, L: L, s0: TOTAL, ang: Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI });
+    TOTAL += L;
+  }
+})();
+var JAM0 = 260 + (1376 - 1100), JAM1 = 260 + 828;
+function posAt(s) {
+  for (var i = 0; i < SEG.length; i++) {
+    var g = SEG[i];
+    if (s <= g.s0 + g.L || i === SEG.length - 1) {
+      var f = Math.min(1, Math.max(0, (s - g.s0) / g.L));
+      return { x: g.a[0] + (g.b[0] - g.a[0]) * f, y: g.a[1] + (g.b[1] - g.a[1]) * f, a: g.ang };
+    }
+  }
+}
+function fmt(m) { m = Math.round(m); var h = Math.floor(m / 60) % 24, mm = m % 60; return (h < 10 ? '0' : '') + h + ':' + (mm < 10 ? '0' : '') + mm; }
+function shade(hex, f) { var n = parseInt(hex.slice(1), 16); return 'rgb(' + Math.round(((n >> 16) & 255) * f) + ',' + Math.round(((n >> 8) & 255) * f) + ',' + Math.round((n & 255) * f) + ')'; }
+function facS(base, band, glass) {
+  var w = 'repeating-linear-gradient(to top, ' + base + ' 0 6px, transparent 6px 15px), repeating-linear-gradient(to right, ' + base + ' 0 4px, transparent 4px 10px), ' + glass;
+  return band ? 'linear-gradient(to top, ' + band + ' 0 13px, ' + shade(base, 0.8) + ' 13px 15px, transparent 15px), ' + w : w;
+}
+function facW(base, glass) { return 'repeating-linear-gradient(to right, ' + base + ' 0 6px, transparent 6px 15px), repeating-linear-gradient(to bottom, ' + base + ' 0 5px, transparent 5px 12px), ' + glass; }
+function buildWorld(acc) {
+  var seed = 11;
+  function r() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+  function pick(a) { return a[Math.floor(r() * a.length)]; }
+  var B = [], C = [];
+  function add(o) { o.fsTop = o.d - o.h; o.kind = o.kind || 'b'; o.sign = o.sign || ''; o.hasSign = !!o.sign; B.push(o); }
+  var bricks = ['#9c4a35', '#b5654a', '#874033', '#c08a5e', '#8d5a44', '#a9705a', '#6f4436', '#d4bf98', '#b9a07c'];
+  var shops = ['#2f6f8f', '#3c7d4f', '#8f3b52', '#b8901c', '#4a4f8c', '#2d6b6b'];
+  var roofs = ['#4e4440', '#5b4f49', '#463d3a', '#62554d'];
+  var greens = ['#5e8f45', '#6f9e4f', '#4f7f3c', '#7aa957'];
+  var glass = '#34444f';
+  function row(x0, x1, y, d, hMin, hMax, shopP) {
+    var x = x0;
+    while (x1 - x >= 16) {
+      var w = 22 + Math.floor(r() * 14); if (x1 - x - w < 16) w = x1 - x;
+      var base = pick(bricks), band = r() < shopP ? pick(shops) : null;
+      add({ x: x, y: y, w: w - 1, d: d, h: hMin + Math.floor(r() * (hMax - hMin)), roof: pick(roofs), south: facS(base, band, glass), west: facW(shade(base, 0.78), '#2a363e') });
+      x += w;
+    }
+  }
+  function tree(x, y) { var g = pick(greens), s = 16 + Math.floor(r() * 10); add({ x: x, y: y, w: s, d: s, h: 18 + Math.floor(r() * 16), roof: 'radial-gradient(circle at 40% 35%, ' + shade(g, 1.25) + ', ' + g + ')', south: shade(g, 0.75), west: shade(g, 0.6), kind: 't' }); }
+  [[2, 248], [276, 518]].forEach(function (c) {
+    row(c[0], c[1], 2, 46, 56, 84, 0);
+    row(c[0], c[1], 122, 46, 52, 78, 0.6);
+    row(c[0], c[1], 196, 82, 48, 72, 0.4);
+    if (c[0] === 276) { row(276, 358, 322, 76, 46, 66, 0.7); row(442, 518, 322, 76, 46, 66, 0.7); }
+    else row(c[0], c[1], 322, 76, 46, 66, 0.7);
+    row(c[0], c[1], 426, 46, 48, 70, 0);
+    row(c[0], c[1], 542, 46, 44, 64, 0.5);
+    for (var i = 0; i < 3; i++) { tree(c[0] + 30 + i * 70, 62 + Math.floor(r() * 30)); tree(c[0] + 50 + i * 70, 486 + Math.floor(r() * 30)); }
+  });
+  add({ x: 360, y: 322, w: 80, d: 76, h: 60, roof: '#3f3733', south: 'linear-gradient(to top, #1F5C4A 0 15px, ' + acc + ' 15px 19px, transparent 19px), ' + facS('#8a3f2d', null, glass), west: facW('#6c3224', '#2a363e'), sign: 'GemberMarket' });
+  var conc = '#d8d2c4';
+  add({ x: 640, y: 40, w: 170, d: 48, h: 150, roof: '#9a958c', south: facS(conc, null, '#3f5060'), west: facW(shade(conc, 0.8), '#33424d') });
+  add({ x: 870, y: 110, w: 48, d: 170, h: 120, roof: '#9a958c', south: facS(conc, null, '#3f5060'), west: facW(shade(conc, 0.8), '#33424d') });
+  var placed = 0, tries = 0;
+  while (placed < 26 && tries < 400) {
+    tries++;
+    var tx = 570 + Math.floor(r() * 510), ty = 10 + Math.floor(r() * 560);
+    if (tx > 620 && tx < 830 && ty < 110) continue;
+    if (tx > 850 && tx < 930 && ty > 90 && ty < 300) continue;
+    if (Math.pow((tx + 10 - 960) / 120, 2) + Math.pow((ty + 10 - 440) / 72, 2) < 1) continue;
+    tree(tx, ty); placed++;
+  }
+  var sb = ['#a1442f', '#8e3a28', '#b65a3c', '#7f3a2d', '#c26b4a'];
+  var tile = 'repeating-linear-gradient(to bottom, #7a3428 0 4px, #64291f 4px 6px)';
+  function terrace(x0, x1, y) {
+    var x = x0;
+    while (x1 - x >= 40) {
+      var w = 70 + Math.floor(r() * 40); if (x1 - x - w < 40) w = x1 - x;
+      var base = pick(sb);
+      add({ x: x, y: y, w: w - 2, d: 34, h: 30, roof: tile, south: facS(base, null, '#2f3d47'), west: facW(shade(base, 0.78), '#26323a') });
+      x += w;
+    }
+  }
+  [[1150, 1358], [1394, 1596]].forEach(function (c) {
+    terrace(c[0], c[1], 20); terrace(c[0], c[1], 172); terrace(c[0], c[1], 278);
+    if (c[0] === 1150) terrace(1222, c[1], 382); else terrace(c[0], c[1], 382);
+    terrace(c[0], c[1], 474); terrace(c[0], c[1], 540);
+    for (var i = 0; i < 4; i++) { tree(c[0] + 20 + i * 50, 72 + Math.floor(r() * 50)); tree(c[0] + 30 + i * 50, 320 + Math.floor(r() * 30)); }
+  });
+  add({ x: 1150, y: 386, w: 64, d: 50, h: 30, roof: '#4a403b', south: 'linear-gradient(to top, #1F5C4A 0 14px, ' + acc + ' 14px 17px, transparent 17px), ' + facS('#b5654a', null, glass), west: facW('#8d4f3a', '#2a363e'), sign: 'GemberMarket' });
+  add({ x: 1400, y: 720, w: 180, d: 230, h: 46, roof: 'repeating-linear-gradient(to right, #b8bec4 0 10px, #aab0b7 10px 12px)', south: 'linear-gradient(to top, #1F5C4A 0 15px, transparent 15px), repeating-linear-gradient(to right, #d5d9dd 0 3px, #c4cad0 3px 6px)', west: 'repeating-linear-gradient(to bottom, #cfd4d9 0 16px, #4b5560 16px 36px)', sign: 'GemberMarket Depot' });
+  add({ x: 110, y: 700, w: 340, d: 110, h: 34, roof: '#c9c6bf', south: 'linear-gradient(to top, #4f5f6b 0 13px, transparent 13px), linear-gradient(#e3ded4, #e3ded4)', west: '#cfc9bd', sign: 'MEGAMALL' });
+  add({ x: 600, y: 720, w: 180, d: 120, h: 36, roof: '#8f9aa3', south: 'repeating-linear-gradient(to right, #b4bec6 0 4px, #a5b0b9 4px 8px)', west: '#8c97a0' });
+  add({ x: 830, y: 760, w: 200, d: 140, h: 30, roof: '#a39a8c', south: 'repeating-linear-gradient(to right, #c9c0b2 0 4px, #bbb2a3 4px 8px)', west: '#a69d8f' });
+  var cols = ['#e9e9e6', '#3b4a5a', '#a83a35', '#2f5d8a', '#d9c36a', '#55595d', '#f4f4f2', '#6f8f60', '#c46d2c'];
+  function car(anim, x, y, dur, delay, horiz, dir) {
+    var col = pick(cols), w = horiz ? 22 : 11, dd = horiz ? 11 : 22, h = 9, gl = '#22303a';
+    var gd = horiz ? (dir < 0 ? 'to right' : 'to left') : (dir < 0 ? 'to bottom' : 'to top');
+    C.push({ anim: anim, x: x - w / 2, y: y - dd / 2, dur: dur, delay: delay, w: w, dd: dd, h: h, fsTop: dd - h,
+      roof: 'linear-gradient(' + gd + ', ' + gl + ' 0 5px, ' + col + ' 5px 14px, ' + gl + ' 14px 16px, ' + col + ' 16px)',
+      col: 'linear-gradient(to top, #1d2327 0 3px, ' + col + ' 3px)', colD: 'linear-gradient(to right, #1d2327 0 3px, ' + shade(col, 0.75) + ' 3px)' });
+  }
+  var i;
+  for (i = 0; i < 12; i++) car('kw', 1660, 600, 110, -(i * 110 / 12) - r() * 3, true, -1);
+  for (i = 0; i < 6; i++) car('ke', -60, 640, 16, -(i * 16 / 6) - r(), true, 1);
+  for (i = 0; i < 5; i++) car('ke', -60, 660, 19, -(i * 19 / 5) - r(), true, 1);
+  for (i = 0; i < 4; i++) car('ks', 1110, -40, 15, -(i * 15 / 4) - r(), false, 1);
+  for (i = 0; i < 3; i++) car('kn', 1130, 1060, 17, -(i * 17 / 3) - r() * 2, false, -1);
+  for (i = 0; i < 3; i++) car('ks', 530, -40, 20, -(i * 20 / 3) - r() * 2, false, 1);
+  for (i = 0; i < 2; i++) car('kc', -40, 188, 26, -(i * 13) - r() * 2, true, 1);
+  return { buildings: B, cars: C };
+}
+function vanLook(acc) {
+  return {
+    roof: 'linear-gradient(to left, #22303a 0 7px, ' + acc + ' 7px 28px, #b8461a 28px)',
+    side: 'linear-gradient(to top, #23292d 0 3px, #1F5C4A 3px 6px, ' + acc + ' 6px)',
+    front: 'linear-gradient(to left, #23292d 0 3px, ' + acc + ' 3px 6px, #22303a 6px 13px, ' + acc + ' 13px)',
+    back: 'linear-gradient(to right, #23292d 0 3px, ' + acc + ' 3px)'
+  };
+}
+class Component extends DCLogic {
+  constructor(...args) {
+    super(...args);
+    this.state = { mode: null, t: 0, s: 0, k: 300, q: 400, speed: 1, accident: false, done: false, arr: 0 };
+    var self = this;
+    this.h = {
+      onWheel: function (e) { var m = e.deltaY > 0 ? 'map' : 'street'; if (self.curMode() !== m) self.setState({ mode: m }); },
+      toStreet: function () { self.setState({ mode: 'street' }); },
+      toMap: function () { self.setState({ mode: 'map' }); },
+      accident: function () { self.setState({ accident: true }); },
+      restart: function () { self.setState({ t: 0, s: 0, accident: false, done: false, arr: 0 }); },
+      sp: [0, 1, 2, 4].map(function (v) { return function () { self.setState({ speed: v }); }; })
+    };
+  }
+  curMode() { return this.state.mode || this.props.startView || 'street'; }
+  componentDidMount() { var self = this; this.timer = setInterval(function () { self.tick(); }, 50); }
+  componentWillUnmount() { clearInterval(this.timer); }
+  tick() {
+    var st = this.state;
+    if (!st.speed) return;
+    var dt = 0.05 * 1.5 * st.speed;
+    var n = { t: st.t + dt, k: (st.k + 80 * dt) % 1100, q: (st.q + 95 * dt) % 1720 };
+    if (!st.done) {
+      var J = st.accident ? JA : J0;
+      var v = (st.s >= JAM0 && st.s < JAM1) ? J : V;
+      var s = st.s + v * dt;
+      if (s >= TOTAL) { s = TOTAL; n.done = true; n.arr = START + st.t + dt; }
+      n.s = s;
+    }
+    this.setState(n);
+  }
+  renderVals() {
+    var acc = this.props.accent ?? '#E8772E';
+    if (!this._w || this._acc !== acc) { this._w = buildWorld(acc); this._acc = acc; }
+    var st = this.state, mode = this.curMode(), p = posAt(st.s), look = vanLook(acc);
+    var J = st.accident ? JA : J0;
+    var rj = st.s >= JAM1 ? 0 : (JAM1 - Math.max(st.s, JAM0));
+    var remN = Math.max(0, (TOTAL - st.s) / V), remD = rj * (1 / J - 1 / V);
+    var eta = st.done ? st.arr : START + st.t + remN + remD;
+    var spare = SLOT - eta;
+    var S = spare >= 10 ? ['#D9F0E1', '#14532F', '#2F8A57', (st.done ? 'Delivered · ' : 'On time · ') + Math.round(spare) + ' min spare']
+      : spare >= 0 ? ['#FCE4C6', '#7A3E00', '#D9822B', (st.done ? 'Delivered · ' : 'Tight · ') + Math.round(spare) + ' min spare']
+      : ['#FAD4CF', '#8E1B12', '#D0402F', (st.done ? 'Delivered late · ' : 'Late · ') + Math.round(-spare) + ' min'];
+    var note = st.done ? 'Tom: unloading at Centrum.'
+      : st.s < JAM0 - 140 ? 'Tom: taking the ring road, the old town is slower at this hour.'
+      : st.s < JAM0 ? 'Tom: ring road ahead looks busy.'
+      : st.s < JAM1 ? (st.accident ? 'Tom: accident ahead, we are crawling.' : 'Tom: jam on the ring road, no faster way in.')
+      : 'Tom: off the ring road, nearly there.';
+    var ox, oy, T;
+    if (mode === 'street') { ox = p.x; oy = p.y; T = 'translate(' + (640 - p.x).toFixed(1) + 'px, ' + (440 - p.y).toFixed(1) + 'px) rotateX(46deg) rotateZ(-20deg) scale(2)'; }
+    else { ox = 800; oy = 500; T = 'translate(-160px, -86px) rotateX(0deg) rotateZ(0deg) scale(0.66)'; }
+    var kx = 1130, ky = 1040 - st.k, qx = -40 + st.q, qy = 652;
+    function vn(x, y, a) { return { x: x, y: y, a: a, roof: look.roof, side: look.side, front: look.front, back: look.back }; }
+    var on = '#1F5C4A', off = '#f1efe9';
+    var self = this;
+    var speeds = [['Pause', 'Pause'], ['1×', 'Normal speed'], ['2×', 'Double speed'], ['4×', 'Four times speed']].map(function (l, i) {
+      var v = [0, 1, 2, 4][i], pr = st.speed === v;
+      return { label: l[0], aria: l[1], pressed: pr, bg: pr ? on : off, fg: pr ? '#ffffff' : '#1b2a25', pick: self.h.sp[i] };
+    });
+    var accDisabled = st.accident || st.done || st.s >= JAM1 - 40;
+    return {
+      accent: acc, mode: mode, pausedCls: st.speed === 0 ? 'paused' : '',
+      ox: ox.toFixed(1), oy: oy.toFixed(1), worldT: T,
+      buildings: this._w.buildings, cars: this._w.cars,
+      vans: [vn(p.x, p.y, p.a), vn(kx, ky, -90), vn(qx, qy, 0)],
+      minis: [{ x: kx, y: ky, name: 'Van 2 · Kevin' }, { x: qx, y: qy, name: 'Van 3 · Sanne' }],
+      lx: p.x.toFixed(1), ly: p.y.toFixed(1),
+      stBg: S[0], stFg: S[1], stBorder: S[2], stText: S[3],
+      line2: st.done ? 'Left 07:52 · arrived ' + fmt(st.arr) : 'Left 07:52 · ' + Math.round(remN) + ' min + ' + Math.round(remD) + ' min delay',
+      etaTxt: st.done ? 'Arrived ' + fmt(st.arr) : 'ETA ' + fmt(eta),
+      note: note, accident: st.accident, clock: fmt(START + st.t),
+      speeds: speeds,
+      onWheel: this.h.onWheel, toStreet: this.h.toStreet, toMap: this.h.toMap,
+      isStreet: mode === 'street', isMap: mode === 'map',
+      streetBg: mode === 'street' ? on : off, streetFg: mode === 'street' ? '#ffffff' : '#1b2a25',
+      mapBg: mode === 'map' ? on : off, mapFg: mode === 'map' ? '#ffffff' : '#1b2a25',
+      triggerAccident: this.h.accident, restart: this.h.restart,
+      accDisabled: accDisabled, accOpacity: accDisabled ? 0.45 : 1
+    };
+  }
+}
+</script>
+</body>
+</html>
