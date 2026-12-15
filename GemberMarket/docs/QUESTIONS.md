@@ -2,7 +2,7 @@
 
 Design questions the GDD leaves open for the MVP. Each open one has the default the build brief uses until the designer decides; `BUILD_BRIEF.md` marks the places with **[Qn]**. When one is answered, write the answer under it, update the brief, and mark it **Decided**.
 
-**All questions below are decided (2026-12-15).** New ones start at Q19.
+**All questions below are decided (2026-12-15).** New ones start at Q20.
 
 ## Scope review, 2026-12-15
 The designer moved three things from the MVP to the next phase: the whole region in 3D with the smooth street-to-map zoom, fatigue errors, and the hero assets other than the e-van, roll cage and store front. The council stays in the MVP. The brief's §12 lists everything that comes later. The designer welcomes challenges to MVP scope: propose moving something to a later phase here rather than building it.
@@ -88,3 +88,10 @@ Default was: yes. The player's map shows an incident the moment it starts, so te
 With a balance (Q3), money is the number players watch. A missed slot costs money only when the delivery is refused; an empty shelf costs the store sales but costs the chain only goodwill.
 Default was: no penalty in the MVP. Goodwill counts through scenario goals and owners' willingness to grant later slots. If bots or playtests show players ignoring empty shelves because they don't hurt the balance, add a penalty per missed slot, set per store in content (a service agreement).
 **Decided (2026-12-15).** No penalty. Goodwill in the scenario goals (Q6) is the lighter way to make empty shelves hurt. Revisit only if bots or playtests show players ignoring empty shelves.
+
+## Q19. Can unpaid stock crowd out what a store needs?
+Raised by the designer after the review. Early and extra stock take room that the day's ordered goods may need: toilet paper filling the space the cola needs.
+**Decided (2026-12-15).** Both a cap and a fallback:
+- A delivery fills today's order first, then tomorrow's (an early delivery counts against tomorrow's order, in full or in part), and only the rest is extra.
+- Extra stock of a line is capped at half a day of that line's forecast (`balance.json`), within free room.
+- When ordered goods still don't fit, the store throws out unpaid stock to make room, extra before early, oldest first. It is never paid, the chain takes the loss, and the owner blames you. Paid stock is never thrown out.
