@@ -1,0 +1,53 @@
+{
+  "id": "centrum-morning",
+  "map": "region",
+  "placeholder": true,
+  "loop": true,
+  "vehicles": [
+    {
+      "id": "tom",
+      "name": "Tom de Vries",
+      "livery": "gemberMarketEVan",
+      "start": "07:40",
+      "moves": [
+        {"segment": "parkweg-5", "from": 1, "to": 0, "seconds": 8, "motion": "driving"},
+        {"segment": "parkweg-4", "from": 1, "to": 0, "seconds": 12, "motion": "driving"},
+        {"segment": "molenstraat-2", "from": 1, "to": 0.15, "seconds": 43, "motion": "driving"},
+        {"segment": "molenstraat-2", "from": 0.15, "to": 0, "seconds": 10, "motion": "slowing"},
+        {"segment": "brugstraat-3", "from": 1, "to": 0, "seconds": 16, "motion": "driving"},
+        {"segment": "zuidkade-2", "from": 0, "to": 0.8, "seconds": 20, "motion": "driving"},
+        {"segment": "zuidkade-2", "from": 0.8, "to": 1, "seconds": 7, "motion": "slowing"},
+        {"segment": "zuidkade-2", "from": 1, "to": 1, "seconds": 8, "motion": "stopped"},
+        {"segment": "zuidkade-2", "from": 1, "to": 1, "seconds": 240, "motion": "unloading", "doorsOpen": true},
+        {"segment": "zuidkade-2", "from": 1, "to": 1, "seconds": 6, "motion": "stopped"},
+        {"segment": "zuidkade-3", "from": 0, "to": 1, "seconds": 25, "motion": "driving"},
+        {"segment": "parkweg-3", "from": 0, "to": 0.5, "seconds": 8, "motion": "slowing"},
+        {"segment": "parkweg-3", "from": 0.5, "to": 0.5, "seconds": 15, "motion": "queuing"},
+        {"segment": "parkweg-3", "from": 0.5, "to": 1, "seconds": 5, "motion": "driving"},
+        {"segment": "parkweg-4", "from": 0, "to": 1, "seconds": 12, "motion": "driving"},
+        {"segment": "parkweg-5", "from": 0, "to": 1, "seconds": 8, "motion": "driving"}
+      ]
+    },
+    {
+      "id": "sanne",
+      "name": "Sanne",
+      "livery": "gemberMarketVan",
+      "start": "07:41",
+      "moves": [
+        {"segment": "parkweg-5", "from": 1, "to": 0, "seconds": 8, "motion": "driving"},
+        {"segment": "parkweg-4", "from": 1, "to": 0, "seconds": 12, "motion": "driving"},
+        {"segment": "parkweg-3", "from": 1, "to": 0, "seconds": 8, "motion": "driving"},
+        {"segment": "parkweg-2", "from": 1, "to": 0, "seconds": 4, "motion": "driving"},
+        {"segment": "parkweg-1", "from": 1, "to": 0, "seconds": 9, "motion": "driving"}
+      ]
+    }
+  ],
+  "traffic": [
+    {"segment": "parkweg-3", "start": "07:40", "end": "07:48", "density": 0.6, "speedFactor": 0.5, "congestion": 2},
+    {"segment": "parkweg-4", "start": "07:40", "end": "07:48", "density": 0.5, "speedFactor": 0.7, "congestion": 1},
+    {"segment": "parkweg-5", "start": "07:40", "end": "07:48", "density": 0.5, "speedFactor": 0.7, "congestion": 1},
+    {"segment": "molenstraat-2", "start": "07:40", "end": "07:48", "density": 0.3, "speedFactor": 0.8, "congestion": 1},
+    {"segment": "zuidkade-2", "start": "07:40", "end": "07:48", "density": 0.15, "speedFactor": 1, "congestion": 0},
+    {"segment": "zuidkade-3", "start": "07:40", "end": "07:48", "density": 0.15, "speedFactor": 1, "congestion": 0}
+  ]
+}

@@ -2,29 +2,42 @@
 
 A logistics game: you plan deliveries for a growing supermarket chain and run a fleet through believable traffic. Godot 4 and C#. Current goal: the MVP, which tests whether planning is fun.
 
-**Status: planning.** Nothing is built yet. The designer has answered every open question, set the MVP's scope and reviewed the brief (2026-12-15). M0 (setup) is the next step; it replaces the planned commands below with verified ones.
+**Status: M0 (setup) done (2026-12-15).** The solution builds, the track contract (map format, frame buffer, scripted feed) is in Core with tests, the Centrum neighbourhood is drawn, and the Godot project opens an empty 3D scene. Next: S1 (roads and traffic) and W1 (look and building kit), one per track. `docs/PROGRESS.md` says what M0 built and where it differs from the brief.
 
 ## Read first
 1. `docs/BUILD_BRIEF.md`: what to build, the architecture, the rules, the two tracks and the milestones. Start here.
 2. `docs/GDD.md`: design intent. It wins on questions of intent; `game/content/balance.json` will win on numbers. It is a snapshot of the designer's Claude Doc (https://claude.ai/artifact/JLCtE3qD99SBQJwekUMzfR), which is the master copy.
 3. `docs/QUESTIONS.md`: open design questions and the defaults the brief uses until they're answered.
-4. `docs/reference/street-and-map-prototype.dc.html`: the designer's street/map prototype from the design canvas (https://claude.ai/artifact/HU2hdrja97xxPvpvPYFfSx). The visual reference for the camera, the labels, the zoom between street and map, and the colours.
+4. `docs/PROGRESS.md`: what each milestone built and how it differs from the brief, including every change to the track contract.
+5. `docs/reference/street-and-map-prototype.dc.html`: the designer's street/map prototype from the design canvas (https://claude.ai/artifact/HU2hdrja97xxPvpvPYFfSx). The visual reference for the camera, the labels, the zoom between street and map, and the colours.
 
-## Commands (planned; verify in M0)
+## Commands (verified in M0)
 Run from this folder (`GemberMarket/`).
 
 ```bash
-dotnet build
-dotnet test
-dotnet run --project src/GemberMarket.Cli -- route --from depot --to centrum --depart 08:00 --driver tom
-dotnet run --project src/GemberMarket.Cli -- bots heatwave-week           # writes out/balance-report.md
-godot --path game -- --scenario baseline --seed 1
-xvfb-run -a -s "-screen 0 1920x1080x24" godot --path game --audio-driver Dummy -- --shots out/shots --seed 1
+dotnet build                                                   # Core, tests, CLI and the Godot project (into game/.godot/mono/temp/bin)
+dotnet test                                                    # 83 tests at M0
+dotnet run --project src/GemberMarket.Cli -- map-svg region    # writes out/region.svg; open it in a browser to check the map
+godot --headless --path game --import                          # once after cloning: creates game/.godot
+godot --path game                                              # play (run dotnet build first; the editor's Play button builds for you)
+godot --headless --path game --quit-after 5                    # smoke run: prints the map it loaded through Core
+# Screenshots need a display. In a cloud session, with the software Vulkan driver:
+VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json xvfb-run -a -s "-screen 0 1920x1080x24" godot --path game --audio-driver Dummy -- --shots out/shots   # writes out/shots/main.png
 ```
 
-- Godot version: **4.6.3 stable, .NET build**, as in `../the-curator`. .NET SDK **10.0**; every project targets **`net10.0`**.
+Planned in later milestones (BUILD_BRIEF §8.6): CLI `route`, `run` and `bots`; Godot `--scenario`, `--seed`, `--clicktest`, `--autoplay` and `--feed scripted`.
+
+- Versions: Godot **4.6.3 stable, .NET build** (`v4.6.3.stable.mono.official.7d41c59c4`, the project's `Godot.NET.Sdk/4.6.3`), as in `../the-curator`; keep to the 4.6 API. .NET SDK **10.0** (10.0.405 at M0); every project targets **`net10.0`**. xUnit 2.9.3.
+- `GemberMarket.sln` is the solution for building and testing. `game/GemberMarket.Godot.sln` exists only because Godot's editor build and export look for a solution beside the project.
+- Godot's C# namespace is `GemberMarket.Presentation` (the assembly is `GemberMarket.Godot`): a namespace ending in `.Godot` would hide Godot's own.
+- Relative output folders given to Godot (`--shots out/shots`) are taken from this folder, not from `game/`.
 - C# follows the workspace rules in `../instructions.md` (no implicit usings, warnings are errors, suppressions only in `.globalconfig` with a reason).
-- **Cloud sessions** start without .NET, Godot or Blender. `../the-curator/CLAUDE.md` has the install steps for .NET and Godot that worked there.
+- **Cloud sessions** start without .NET or Godot: install them as `../the-curator/CLAUDE.md` says, and check Godot's zip against `GODOT_EDITOR_SHA512` in `../.github/workflows/ci-the-curator.yml`. Xvfb is installed; the software Vulkan driver is `/opt/lavapipe/lvp_icd.json` (or install `mesa-vulkan-drivers`).
+
+## Where the track contract lives
+- Map format: `src/GemberMarket.Core/Content/Map*.cs` (records), `MapLoader` and `MapValidator`; compiled into `Map/RoadMap`. The map: `game/content/maps/region.json`, x east and y south in metres; Godot places (x, y) at (x, 0, y).
+- Frame buffer: `src/GemberMarket.Core/Visual/`. Track W's scripted feeds: `game/world/feeds/<id>.json`, loaded by `FeedLoader`.
+- Change either only with a note in `docs/PROGRESS.md` (rule 7).
 
 ## Golden rules
 1. Rules and state live in `GemberMarket.Core`, which never references Godot. Godot sends commands and renders projections.

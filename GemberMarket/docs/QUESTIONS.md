@@ -2,7 +2,7 @@
 
 Design questions the GDD leaves open for the MVP. Each open one has the default the build brief uses until the designer decides; `BUILD_BRIEF.md` marks the places with **[Qn]**. When one is answered, write the answer under it, update the brief, and mark it **Decided**.
 
-**All questions below are decided (2026-12-15).** New ones start at Q20.
+**Q1–Q19 are decided (2026-12-15).** Q20 and Q21 (from M0) are open; new ones start at Q22.
 
 ## Scope review, 2026-12-15
 The designer moved three things from the MVP to the next phase: the whole region in 3D with the smooth street-to-map zoom, fatigue errors, and the hero assets other than the e-van, roll cage and store front. The council stays in the MVP. The brief's §12 lists everything that comes later. The designer welcomes challenges to MVP scope: propose moving something to a later phase here rather than building it.
@@ -95,3 +95,12 @@ Raised by the designer after the review. Early and extra stock take room that th
 - A delivery fills today's order first, then tomorrow's (an early delivery counts against tomorrow's order, in full or in part), and only the rest is extra.
 - Extra stock of a line is capped at half a day of that line's forecast (`balance.json`), within free room.
 - When ordered goods still don't fit, the store throws out unpaid stock to make room, extra before early, oldest first. It is never paid, the chain takes the loss, and the owner blames you. Paid stock is never thrown out.
+
+## Q20. How fast does time run in the street view?
+Raised in M0. At 1× the clock runs 1.5 game minutes per real second (the canvas's pace). A van at 30 km/h then covers about 750 m per real second, and the whole Centrum neighbourhood is about 500 m across: in the street view it would cross the neighbourhood in under a second. The canvas hides this because its van is a loop, not the simulation's.
+Default: the street view has its own pace. Opening it drops the clock to street speed (about 3 game seconds per real second, so a van moves at a believable pace), and the usual speed controls work from there; going back to the map restores the speed you had. Speed is presentation only, so outcomes don't change. The cost is that watching the street makes the morning pass slowly; the auto-pauses still fire. W3 runs the scripted feed at this pace and J1 adds the switch. The alternative is to keep the clock and compress distances in 3D, which breaks the map's metres and the frame buffer's positions.
+Affects W3 and J1, and how S3's flat map feels at 1×.
+
+## Q21. Is a straight canal right for the mood-test block?
+Raised in M0. The Centrum neighbourhood in `region.json` is a regular grid: a straight canal, straight quays, rectangular blocks. It follows the canvas, and maps support bends, so the canal and its quays can curve.
+Default: keep the grid for S1 and W1; before W3, give the Gembergracht and its quays a gentle curve and break up the blocks' lines so the street view looks like an old town, not a plan. Tell me if you'd rather have it now, or keep the canal straight.
