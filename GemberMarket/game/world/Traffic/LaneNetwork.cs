@@ -167,8 +167,11 @@ internal sealed class LaneNetwork
 
             var points = reverse ? segment.Line.Points.Reverse() : segment.Line.Points;
             var centre = new Polyline(points).Slice(trimStart, full - trimEnd);
+            var bikeHalf = (profile.OuterHalf - profile.CarriageHalf) / 2;
             Edge Lane(EdgeKind kind, int lane, float offset, float laneSpeed) => new(edges.Count, kind, new Polyline(Polyline.Offset(centre, offset)))
             {
+                RoomRight = kind == EdgeKind.BikeLane ? bikeHalf : profile.CarriageHalf - offset,
+                RoomLeft = kind == EdgeKind.BikeLane ? bikeHalf : profile.CarriageHalf + offset,
                 Segment = segment.Index,
                 Reverse = reverse,
                 LaneIndex = lane,

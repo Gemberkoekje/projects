@@ -42,6 +42,28 @@
         {"segment": "parkweg-2", "from": 1.0, "to": 0.0, "seconds": 27, "motion": "driving"},
         {"segment": "parkweg-1", "from": 1.0, "to": 0.0, "seconds": 36, "motion": "driving"}
       ]
+    },
+    {
+      "id": "kevin",
+      "name": "Kevin",
+      "livery": "gemberMarketTruck",
+      "start": "07:42:16",
+      "moves": [
+        {"segment": "ringweg-2", "from": 0.0, "to": 1.0, "seconds": 37, "motion": "driving"},
+        {"segment": "ringweg-3", "from": 0.0, "to": 1.0, "seconds": 22, "motion": "driving"},
+        {"segment": "ringweg-4", "from": 0.0, "to": 1.0, "seconds": 63, "motion": "driving"}
+      ]
+    },
+    {
+      "id": "dewi",
+      "name": "Dewi",
+      "livery": "gemberMarketChilledVan",
+      "start": "07:41:43",
+      "moves": [
+        {"segment": "ringweg-4", "from": 1.0, "to": 0.0, "seconds": 63, "motion": "driving"},
+        {"segment": "ringweg-3", "from": 1.0, "to": 0.0, "seconds": 22, "motion": "driving"},
+        {"segment": "ringweg-2", "from": 1.0, "to": 0.0, "seconds": 37, "motion": "driving"}
+      ]
     }
   ],
   "traffic": [

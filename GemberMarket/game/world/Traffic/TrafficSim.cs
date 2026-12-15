@@ -11,7 +11,8 @@ namespace GemberMarket.Presentation.World.Traffic;
 /// merging); where paths cross, a smaller road gives way to a busier one. Vehicles come in where lanes enter the
 /// built area and leave where they leave it, as many as the frame buffer's segment densities ask for.
 /// The feed's vans move on their own (golden rule 2): traffic queues behind them, keeps out of the paths they
-/// are about to take across junctions, keeps ahead of them, and squeezes past one stopped at the kerb.
+/// are about to take across junctions, keeps ahead of them, and squeezes past one stopped at the kerb where there's
+/// room beside it, or keeps out of its lane where there isn't.
 /// Deterministic: a fixed step and one seeded random stream, so the same start gives the same street.
 /// </summary>
 internal sealed class TrafficSim
@@ -46,6 +47,10 @@ internal sealed class TrafficSim
     private readonly double modelWeight;
     private readonly string seed;
     private readonly List<Dictionary<int, double>> escorts = [];
+    private readonly bool[] closedToCars;
+    private readonly bool[] closedToBikes;
+    private readonly float widestCar;
+    private IReadOnlyList<FeedVan> vans = [];
     private StableRandom random;
     private int made;
 
@@ -73,6 +78,9 @@ internal sealed class TrafficSim
         nextCar = new double[n];
         nextBike = new double[n];
         modelWeight = rules.Models.Sum(m => m.Weight);
+        closedToCars = new bool[n];
+        closedToBikes = new bool[n];
+        widestCar = (float)rules.Models.Max(m => m.Width);
         Array.Fill(pendingSince, double.MaxValue);
         Array.Fill(pendingPriority, int.MinValue);
         random = StableRandom.For(seed, 0, "traffic");
@@ -115,11 +123,13 @@ internal sealed class TrafficSim
         ArgumentNullException.ThrowIfNull(frame);
         ArgumentNullException.ThrowIfNull(vans);
         Time += dt;
+        this.vans = vans;
         ReadFrame(frame);
-        Occupy(vans);
-        Reserve(vans);
-        Grant(vans);
-        Drive((float)dt, vans);
+        Occupy();
+        Close();
+        Reserve();
+        Grant();
+        Drive((float)dt);
         Spawn();
     }
 
@@ -151,7 +161,7 @@ internal sealed class TrafficSim
     }
 
     // Who is where: every vehicle on the edge its front is on, and on the edge behind while its back is still there.
-    private void Occupy(IReadOnlyList<FeedVan> vans)
+    private void Occupy()
     {
         foreach (var e in touched)
         {
@@ -223,8 +233,57 @@ internal sealed class TrafficSim
         list.Add(occupant);
     }
 
+    // Lanes where a van is about to stand at the kerb, or stands, for longer than it takes to squeeze past, and too
+    // far out for a car (or a bicycle) to get by: traffic takes other ways until it has gone.
+    private void Close()
+    {
+        Array.Clear(closedToCars);
+        Array.Clear(closedToBikes);
+        foreach (var van in vans)
+        {
+            if (!van.OnStreet || van.StopAt < 0 || van.StopEndsIn <= SqueezeTime(van.Length))
+            {
+                continue;
+            }
+
+            // Every lane it will stand on (a stop at a node spans the lanes either side), once it's near.
+            var half = van.Length / 2;
+            foreach (var (edge, _, _) in van.Route.EdgesBetween(van.StopAt - half, van.StopAt + half))
+            {
+                var lane = LaneOf(edge);
+                if (van.StopAt - van.Distance > lane.Length + rules.Junctions.Escort)
+                {
+                    continue;
+                }
+
+                closedToCars[lane.Index] |= !Fits(van, lane, van.StopLateral, widestCar, out _);
+                closedToBikes[lane.Index] |= !Fits(van, lane, van.StopLateral, BikeWidth, out _);
+            }
+        }
+    }
+
+    // A lane itself, or the lane a connector comes from.
+    private Edge LaneOf(int edge) => edges[edge].IsLane ? edges[edge] : edges[edges[edge].FromLane];
+
+    private bool IsClosed(int lane, DecorKind kind) => kind == DecorKind.Car ? closedToCars[lane] : closedToBikes[lane];
+
+    // Whether a lane is closed to a vehicle: not to one already inside the closed stretch, which drives on out of it.
+    private bool Closed(int lane, Mover m) => IsClosed(lane, m.Kind) && !IsClosed(LaneOf(m.Edge).Index, m.Kind);
+
+    // Whether something this wide gets past a van standing pulled in by a lateral offset, with room to spare on both
+    // sides, and how far from the lane's middle it then drives (positive to the right).
+    private bool Fits(FeedVan van, Edge lane, float lateral, float width, out float passAt)
+    {
+        var away = lateral < 0 ? 1 : -1;
+        var room = away > 0 ? lane.RoomRight : lane.RoomLeft;
+        var gap = (float)rules.Junctions.SqueezeGap;
+        var vanSide = (van.Width / 2) - Math.Abs(lateral);
+        passAt = away * (vanSide + gap + (width / 2));
+        return vanSide + gap + width + gap <= room;
+    }
+
     // The connectors each van is on or will be on within a few seconds: traffic keeps off the paths crossing them.
-    private void Reserve(IReadOnlyList<FeedVan> vans)
+    private void Reserve()
     {
         Array.Clear(reserved);
         for (var v = 0; v < vans.Count; v++)
@@ -247,7 +306,7 @@ internal sealed class TrafficSim
     }
 
     // Vehicles near the end of their lane choose where to go and ask to cross; the longest-waiting go first.
-    private void Grant(IReadOnlyList<FeedVan> vans)
+    private void Grant()
     {
         var junctions = rules.Junctions;
         var asking = new List<Mover>();
@@ -264,6 +323,11 @@ internal sealed class TrafficSim
             if (edge.Length - m.Position > look)
             {
                 continue;
+            }
+
+            if (m.Next >= 0 && Closed(edges[m.Next].ToLane, m))
+            {
+                m.Next = -1;
             }
 
             if (m.Next < 0)
@@ -313,7 +377,7 @@ internal sealed class TrafficSim
         foreach (var m in asking)
         {
             var c = edges[m.Next];
-            if (!Clear(m, c, vans))
+            if (!Clear(m, c))
             {
                 continue;
             }
@@ -335,11 +399,11 @@ internal sealed class TrafficSim
         }
     }
 
-    private bool Clear(Mover m, Edge c, IReadOnlyList<FeedVan> vans)
+    private bool Clear(Mover m, Edge c)
     {
         foreach (var x in c.Crossings)
         {
-            if (held[x] > 0 || (reserved[x] > 0 && !AheadOf(m, reserved[x] - 1, vans)))
+            if (held[x] > 0 || (reserved[x] > 0 && !AheadOf(m, reserved[x] - 1)))
             {
                 return false;
             }
@@ -353,7 +417,7 @@ internal sealed class TrafficSim
 
         foreach (var x in c.Merges)
         {
-            if (held[x] > 0 || (reserved[x] > 0 && !AheadOf(m, reserved[x] - 1, vans)))
+            if (held[x] > 0 || (reserved[x] > 0 && !AheadOf(m, reserved[x] - 1)))
             {
                 return false;
             }
@@ -369,16 +433,22 @@ internal sealed class TrafficSim
     }
 
     // Whether a vehicle is on a van's path just in front of it, where it keeps ahead of the van.
-    private bool AheadOf(Mover m, int van, IReadOnlyList<FeedVan> vans) =>
+    private bool AheadOf(Mover m, int van) =>
         van < escorts.Count && vans[van].OnStreet && escorts[van].TryGetValue(m.Edge, out var start) && m.Position - m.Length > start;
 
-    // Whether the start of a lane is clear enough to drive onto: a van parked at the kerb there can be squeezed past.
+    // Whether the start of a lane is clear enough to drive onto: a van parked at the kerb there can be squeezed past
+    // where there's room beside it.
     private bool HasRoom(int lane, Mover m)
     {
+        if (Closed(lane, m))
+        {
+            return false;
+        }
+
         var room = m.Length + Driver(m).MinGap;
         foreach (var o in occupants[lane])
         {
-            if (o.Van >= 0 && o.Parked && o.DepartsIn > SqueezeTime(o.Size))
+            if (o.Van >= 0 && o.Parked && o.DepartsIn > SqueezeTime(o.Size) && Fits(vans[o.Van], edges[lane], vans[o.Van].Lateral, m.Width, out _))
             {
                 continue;
             }
@@ -402,6 +472,13 @@ internal sealed class TrafficSim
         {
             // A cyclist takes the bike lane where the road ahead has one.
             options = options.Where(c => edges[c].BikesOnly || !options.Any(o => edges[o].BikesOnly && edges[edges[o].ToLane].Segment == edges[edges[c].ToLane].Segment)).ToList();
+        }
+
+        // Not into a lane a parked van blocks, unless there's no other way.
+        var open = options.Where(c => !Closed(edges[c].ToLane, m)).ToList();
+        if (open.Count > 0)
+        {
+            options = open;
         }
 
         if (options.Count == 0)
@@ -432,7 +509,7 @@ internal sealed class TrafficSim
     private DriverRules Driver(Mover m) => m.Kind == DecorKind.Car ? rules.Cars : rules.Bikes;
 
     // The intelligent driver model, then along the lanes and across the junctions.
-    private void Drive(float dt, IReadOnlyList<FeedVan> vans)
+    private void Drive(float dt)
     {
         var junctions = rules.Junctions;
         var squeezeSpeed = (float)(junctions.Squeeze / 3.6);
@@ -449,7 +526,7 @@ internal sealed class TrafficSim
             }
 
             var accel = (float)driver.Accel;
-            var (gap, leaderSpeed, squeeze) = Leader(m);
+            var (gap, leaderSpeed, squeeze, passAt) = Leader(m);
             var lateralTarget = m.Kind == DecorKind.Bike && edge.Kind != EdgeKind.BikeLane && edge.IsLane ? (float)driver.Kerb : 0;
             if (squeeze >= 0)
             {
@@ -458,13 +535,13 @@ internal sealed class TrafficSim
                     desired = Math.Min(desired, squeezeSpeed);
                 }
 
-                lateralTarget = -Math.Sign(vans[squeeze].Lateral) * (float)junctions.SqueezeShift;
+                lateralTarget = passAt > 0 ? Math.Max(lateralTarget, passAt) : Math.Min(lateralTarget, passAt);
             }
 
             // Keep ahead of a van coming up behind.
             for (var v2 = 0; v2 < vans.Count; v2++)
             {
-                if (AheadOf(m, v2, vans) && escorts[v2].TryGetValue(m.Edge, out var start))
+                if (AheadOf(m, v2) && escorts[v2].TryGetValue(m.Edge, out var start))
                 {
                     desired = Math.Max(desired, vans[v2].Speed + 2);
                     accel = Math.Max(accel, 2.5f);
@@ -515,12 +592,15 @@ internal sealed class TrafficSim
         return Math.Max(a, -3 * brake);
     }
 
-    // The gap to whatever is ahead (a vehicle, a van, or the line where it waits to cross) and how fast that moves.
-    private (float Gap, float Speed, int Squeeze) Leader(Mover m)
+    // The gap to whatever is ahead (a vehicle, a van, or the line where it waits to cross) and how fast that moves;
+    // and a van parked at the kerb close ahead that this vehicle squeezes past, with where it passes it (−1 and 0
+    // when none).
+    private (float Gap, float Speed, int Squeeze, float PassAt) Leader(Mover m)
     {
         var gap = float.MaxValue;
         var speed = 0f;
         var squeeze = -1;
+        var passAt = 0f;
         var edge = m.Edge;
         var offset = -m.Position;
         for (var step = 0; step < 4 && offset < Horizon; step++)
@@ -536,11 +616,12 @@ internal sealed class TrafficSim
                 var toFront = offset + o.Front;
                 if (o.Van >= 0)
                 {
-                    if (o.Parked && o.DepartsIn > SqueezeTime(o.Size))
+                    if (o.Parked && o.DepartsIn > SqueezeTime(o.Size) && Fits(vans[o.Van], LaneOf(edge), vans[o.Van].Lateral, m.Width, out var at))
                     {
                         if (toRear < 12 && toFront > -m.Length - 3)
                         {
                             squeeze = o.Van;
+                            passAt = at;
                         }
 
                         continue;
@@ -600,7 +681,7 @@ internal sealed class TrafficSim
             edge = next;
         }
 
-        return (gap, speed, squeeze);
+        return (gap, speed, squeeze, passAt);
     }
 
     // Moves a vehicle on to the next edge when it runs past the end of its own; false when it has left the network.
@@ -690,7 +771,7 @@ internal sealed class TrafficSim
 
         var mover = Make(kind, laneIndex, 0);
         mover.Position = mover.Length;
-        if (!HasRoom(laneIndex, mover) || (occupants[laneIndex].Count > 0 && occupants[laneIndex][0].Rear < mover.Length * 2))
+        if (IsClosed(laneIndex, kind) || !HasRoom(laneIndex, mover) || (occupants[laneIndex].Count > 0 && occupants[laneIndex][0].Rear < mover.Length * 2))
         {
             made--;
             return Time + 0.5;

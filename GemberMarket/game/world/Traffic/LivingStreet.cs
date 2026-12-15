@@ -204,6 +204,18 @@ internal sealed class LivingStreet
             van.Lateral = route.LateralAt(van.Distance);
             van.DepartsIn = (float)(route.NextDeparture(script) - script);
             van.Parked = van.Speed < 0.05f && Math.Abs(van.Lateral) > 0.6 * pull;
+            if (route.TryNextStop(script, out var stopAt, out var until))
+            {
+                van.StopAt = stopAt;
+                van.StopEndsIn = (float)(until - script);
+                van.StopLateral = route.LateralAt(stopAt);
+            }
+            else
+            {
+                van.StopAt = -1;
+                van.StopEndsIn = 0;
+                van.StopLateral = 0;
+            }
         }
     }
 }

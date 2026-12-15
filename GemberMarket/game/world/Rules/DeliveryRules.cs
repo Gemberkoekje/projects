@@ -13,8 +13,11 @@ internal sealed record DeliveryRules
     /// <summary>Over how much road it moves in, and out again when it leaves.</summary>
     public required double PullDistance { get; init; }
 
-    /// <summary>How far the rear doors open, in degrees (Q49).</summary>
+    /// <summary>How far the rear door on the kerb side opens, in degrees (Q49).</summary>
     public required double DoorAngle { get; init; }
+
+    /// <summary>How far the rear door on the traffic side opens, in degrees: folded back along the side, out of the way.</summary>
+    public required double DoorFold { get; init; }
 
     /// <summary>How long the doors take to open or close.</summary>
     public required double DoorSeconds { get; init; }

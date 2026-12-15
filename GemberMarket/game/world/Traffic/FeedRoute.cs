@@ -141,6 +141,37 @@ internal sealed class FeedRoute
         return End;
     }
 
+    /// <summary>
+    /// The next stop at the kerb (standing still, stopped or unloading) that hasn't ended by <paramref name="time"/>:
+    /// where along the path, and when it ends. Back-to-back standing moves count as one stop.
+    /// </summary>
+    /// <returns>False when there is none.</returns>
+    public bool TryNextStop(double time, out double distance, out double until)
+    {
+        distance = -1;
+        until = 0;
+        foreach (var move in moves)
+        {
+            var standing = move.To <= move.From + 0.01 && move.Motion is VehicleMotion.Stopped or VehicleMotion.Unloading;
+            if (distance >= 0)
+            {
+                if (!standing || Math.Abs(move.From - distance) > 0.01)
+                {
+                    return true;
+                }
+
+                until = move.End;
+            }
+            else if (standing && move.End > time)
+            {
+                distance = move.From;
+                until = move.End;
+            }
+        }
+
+        return distance >= 0;
+    }
+
     /// <summary>How far it has pulled in to the kerb at a distance along the path: positive to the right of travel.</summary>
     public float LateralAt(double distance)
     {

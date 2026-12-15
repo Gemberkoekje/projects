@@ -1,9 +1,6 @@
 {
   "placeholder": true,
   "placements": [
-    {"id": "van-ringweg", "model": "van", "segment": "ringweg-3", "at": 0.3, "offset": 4.9},
-    {"id": "truck-ringweg", "model": "truck", "segment": "ringweg-3", "at": 0.33, "offset": 1.6},
-    {"id": "chilled-van-ringweg", "model": "chilled-van", "segment": "ringweg-3", "at": 0.36, "offset": -4.9, "turn": 180},
     {"id": "depot", "model": "depot", "lot": "depot", "offset": -40, "pave": "#9C9A94"},
     {"id": "truck-depot", "model": "truck", "lot": "depot", "offset": -17.4, "along": -22.3},
     {"id": "chilled-van-depot", "model": "chilled-van", "lot": "depot", "offset": -18.4, "along": -11},

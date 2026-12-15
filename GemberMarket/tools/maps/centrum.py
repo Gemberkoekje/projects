@@ -363,8 +363,9 @@ def write_files():
     dump(MAP_PATH, [("id", "region"), ("name", "GemberMarket region"), ("placeholder", True)],
          [("nodes", nodes), ("segments", segments), ("areas", areas), ("lots", lots), ("sites", sites)])
 
-    # --- The scripted feed: Tom's e-van delivers to Centrum along the canal; Sanne drives up Parkweg. It stands in
-    # for the simulation (BUILD_BRIEF §2) until J1, so it also gives every road around the old town its traffic.
+    # --- The scripted feed: Tom's e-van delivers to Centrum along the canal; Sanne drives up Parkweg; Kevin and
+    # Dewi pass each other on the Ringweg. It stands in for the simulation (BUILD_BRIEF §2) until J1, so it also
+    # gives every road around the old town its traffic.
     SPEED = {"oldTown": 5.5, "cityStreet": 8.0, "mainRoad": 11.0}
     SLOWING = 0.5                # a slowing move's share of the road's pace
     by_id = {s["id"]: s for s in segments}
@@ -420,6 +421,17 @@ def write_files():
         drive("parkweg-2"),
     ]
     sanne = [drive("parkweg-2", reverse=True), drive("parkweg-1", reverse=True)]
+    # The truck and the chilled van keep to the Ringweg, as the old town is closed to them in the morning: Kevin's
+    # truck and Dewi's chilled van pass each other on its third segment at the world's shot time (07:43).
+    passing = 7 * 3600 + 43 * 60
+    kevin = [drive("ringweg-2"), drive("ringweg-3"), drive("ringweg-4")]
+    dewi = [drive("ringweg-4", reverse=True), drive("ringweg-3", reverse=True), drive("ringweg-2", reverse=True)]
+
+    def start_before(moves, share):
+        """The start that puts a vehicle a share of the way along its second move at the passing time."""
+        t = passing - moves[0]["seconds"] - round(moves[1]["seconds"] * share)
+        return f"{t // 3600:02d}:{t % 3600 // 60:02d}:{t % 60:02d}"
+
     end = 7 * 3600 + 40 * 60 + max(sum(m["seconds"] for m in tom), 60 + sum(m["seconds"] for m in sanne))
     end_text = f"{end // 3600:02d}:{end % 3600 // 60 + 1:02d}"
 
@@ -445,6 +457,8 @@ def write_files():
     vehicles = [
         {"id": "tom", "name": "Tom de Vries", "livery": "gemberMarketEVan", "start": "07:40", "moves": tom},
         {"id": "sanne", "name": "Sanne", "livery": "gemberMarketVan", "start": "07:41", "moves": sanne},
+        {"id": "kevin", "name": "Kevin", "livery": "gemberMarketTruck", "start": start_before(kevin, 0.33), "moves": kevin},
+        {"id": "dewi", "name": "Dewi", "livery": "gemberMarketChilledVan", "start": start_before(dewi, 0.62), "moves": dewi},
     ]
     lines = ["{", '  "id": "centrum-morning",', '  "map": "region",', '  "placeholder": true,', '  "loop": true,', '  "vehicles": [']
     for k, v in enumerate(vehicles):

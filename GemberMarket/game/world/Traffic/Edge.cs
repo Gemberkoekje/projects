@@ -70,6 +70,12 @@ internal sealed class Edge
     /// <summary>Connectors: the lane they lead to; lanes: −1.</summary>
     public int ToLane { get; init; } = -1;
 
+    /// <summary>Lanes: metres from its middle to the edge of the carriageway (a bike lane: of the bike lane) on its right.</summary>
+    public float RoomRight { get; init; }
+
+    /// <summary>Lanes: metres from its middle to the far edge of the carriageway on its left, across any other lanes.</summary>
+    public float RoomLeft { get; init; }
+
     /// <summary>Only cyclists use it: bike lanes, and connectors to or from them.</summary>
     public bool BikesOnly { get; init; }
 

@@ -283,7 +283,7 @@ internal static class KitLoader
         Require(rules.Bikes.Speed > 0, $"{file}: bikes.speed must be set", problems);
         var junctions = rules.Junctions;
         Require(junctions.Look > 0 && junctions.GiveWay >= 0 && junctions.VanReach > 0 && junctions.Corner > 0 && junctions.Escort >= 0, $"{file}: junctions' distances and times must be positive", problems);
-        Require(junctions.Squeeze is > 0 and <= 50 && junctions.SqueezeShift is >= 0 and <= 2, $"{file}: junctions.squeeze must be 1–50 km/h and squeezeShift 0–2 m", problems);
+        Require(junctions.Squeeze is > 0 and <= 50 && junctions.SqueezeGap is >= 0 and <= 2, $"{file}: junctions.squeeze must be 1–50 km/h and squeezeGap 0–2 m", problems);
         Require(junctions.Stuck >= 10, $"{file}: junctions.stuck must be at least 10 s", problems);
         var people = rules.Pedestrians;
         Require(people.Speed.IsValid(0.3, 3) && people.Walk.IsValid(1, 2000), $"{file}: pedestrians.speed must be within 0.3–3 m/s and walk within 1–2000 m", problems);
@@ -326,7 +326,7 @@ internal static class KitLoader
         Require(follow.Lag is >= 0 and <= 10 && follow.Lead is >= 0 and <= 30, $"{file}: follow.lag must be 0–10 s and lead 0–30 s", problems);
         var delivery = rules.Delivery;
         Require(delivery.PullOver is >= 0 and <= 3 && delivery.PullDistance is > 1 and <= 60, $"{file}: delivery.pullOver must be 0–3 m and pullDistance 1–60 m", problems);
-        Require(delivery.DoorAngle is >= 0 and <= MaxDoorAngle && delivery.DoorSeconds is > 0 and <= 30, $"{file}: delivery.doorAngle must be 0–{MaxDoorAngle}° and doorSeconds 0–30 s", problems);
+        Require(delivery.DoorAngle is >= 0 and <= MaxDoorAngle && delivery.DoorFold is >= 0 and <= MaxDoorAngle && delivery.DoorSeconds is > 0 and <= 30, $"{file}: delivery.doorAngle and doorFold must be 0–{MaxDoorAngle}° and doorSeconds 0–30 s", problems);
         Require(delivery.Blink is > 0.1 and <= 5 && delivery.Walk is > 0.2 and <= 3 && delivery.Load > 0 && delivery.Inside >= 0, $"{file}: delivery's blink, walk, load or inside out of range", problems);
         Require(delivery.Cages.Count is > 0 and <= 5 && delivery.Cages.All(c => c is CargoLoad.Ambient or CargoLoad.Chilled), $"{file}: delivery.cages must hold 1–5 ambient or chilled cages (Q45)", problems);
         Colours($"{file}: delivery", [delivery.BrakeLight, delivery.Hazard, delivery.CrewShirt, delivery.CrewTrousers], problems);

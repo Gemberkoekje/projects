@@ -44,4 +44,13 @@ internal sealed class FeedVan
 
     /// <summary>How far it has pulled in, positive to the right of travel.</summary>
     public float Lateral { get; set; }
+
+    /// <summary>Where along its path its next stop at the kerb is; −1 when it has none left.</summary>
+    public double StopAt { get; set; } = -1;
+
+    /// <summary>Seconds until that stop ends.</summary>
+    public float StopEndsIn { get; set; }
+
+    /// <summary>How far it will have pulled in at that stop, positive to the right of travel.</summary>
+    public float StopLateral { get; set; }
 }

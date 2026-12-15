@@ -107,7 +107,13 @@ internal sealed class VanView
         VanRig.SetWheelTurn(model, (float)(distance / VanRig.WheelRadius));
         if (doors)
         {
-            VanRig.SetRearDoors(model, DoorAngle(time));
+            // The door on the kerb side stands open; the one on the traffic side folds back along the van (Q49).
+            // Pulled in to the left, the kerb is on the left; otherwise on the right, as traffic keeps right.
+            var open = DoorOpening(time);
+            var kerb = (float)delivery.DoorAngle * open;
+            var fold = (float)delivery.DoorFold * open;
+            var leftOnKerb = lateral < 0;
+            VanRig.SetRearDoors(model, leftOnKerb ? kerb : fold, leftOnKerb ? fold : kerb);
         }
 
         SetBrake(frame.Motion is VehicleMotion.Slowing or VehicleMotion.Queuing or VehicleMotion.Stopped);
@@ -116,8 +122,9 @@ internal sealed class VanView
         SetHazard(standing && blink);
     }
 
-    // The doors swing open over a few seconds once the feed opens them, and shut before it closes them.
-    private float DoorAngle(double time)
+    // How far open the doors are, 0 to 1: they swing open over a few seconds once the feed opens them, and shut
+    // before it closes them.
+    private float DoorOpening(double time)
     {
         foreach (var window in DoorWindows())
         {
@@ -128,7 +135,7 @@ internal sealed class VanView
 
             var open = Math.Min((time - window.Start) / delivery.DoorSeconds, (window.End - time) / delivery.DoorSeconds);
             var t = (float)Math.Clamp(open, 0, 1);
-            return (float)delivery.DoorAngle * t * t * (3 - (2 * t));
+            return t * t * (3 - (2 * t));
         }
 
         return 0;

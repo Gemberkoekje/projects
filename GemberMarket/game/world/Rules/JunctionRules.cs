@@ -26,8 +26,11 @@ internal sealed record JunctionRules
     /// <summary>Speed in km/h at which traffic squeezes past a van parked at the kerb.</summary>
     public required double Squeeze { get; init; }
 
-    /// <summary>How far right traffic moves to squeeze past a parked van.</summary>
-    public required double SqueezeShift { get; init; }
+    /// <summary>
+    /// Metres a vehicle squeezing past a parked van leaves between itself and the van, and between itself and the
+    /// carriageway's edge. Where that doesn't fit, it doesn't squeeze: cars keep out of the van's lane while it stands.
+    /// </summary>
+    public required double SqueezeGap { get; init; }
 
     /// <summary>A vehicle that hasn't moved for this long is taken off the street (a safety net; it shouldn't happen).</summary>
     public required double Stuck { get; init; }

@@ -7,7 +7,7 @@
     {"id": "overview", "area": "centrum", "yaw": -20, "pitch": 52, "distance": 820},
     {"id": "e-van-delivery", "vehicle": "tom", "yaw": -140, "pitch": 30, "distance": 22},
     {"id": "store-front", "site": "centrum", "yaw": -150, "pitch": 16, "distance": 34},
-    {"id": "ringweg-placeholders", "placement": "truck-ringweg", "yaw": -30, "pitch": 34, "distance": 40},
+    {"id": "ringweg-placeholders", "vehicle": "kevin", "yaw": -30, "pitch": 34, "distance": 40},
     {"id": "depot", "placement": "van-depot", "yaw": -15, "pitch": 24, "distance": 70},
     {"id": "arrival-1-approach", "vehicle": "tom", "time": "07:40:18", "yaw": 60, "pitch": 42, "distance": 60},
     {"id": "arrival-2-braking", "vehicle": "tom", "time": "07:40:56", "yaw": 70, "pitch": 34, "distance": 38},
