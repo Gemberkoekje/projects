@@ -1,0 +1,61 @@
+name: CI - GemberMarket
+
+on:
+  push:
+    paths:
+      - 'GemberMarket/**'
+      - '.github/workflows/ci-gembermarket.yml'
+  pull_request:
+    paths:
+      - 'GemberMarket/**'
+      - '.github/workflows/ci-gembermarket.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    name: Build + test (ubuntu)
+    # Builds GemberMarket.Core, its tests, the CLI and the Godot C# project. The Godot project
+    # compiles from the Godot.NET.Sdk NuGet package, so no Godot editor is needed. The tests cover
+    # the track contract (map format, frame buffer, scripted feed) and content validation; later
+    # milestones add rules, replay, guardrails and cause coverage (BUILD_BRIEF §9).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-gembermarket-${{ runner.os }}-${{ hashFiles('GemberMarket/**/*.csproj', 'GemberMarket/**/Directory.Packages.props', 'GemberMarket/**/Directory.Build.props', 'GemberMarket/**/packages.lock.json') }}
+          restore-keys: |
+            nuget-gembermarket-${{ runner.os }}-
+
+      - name: Restore
+        run: dotnet restore ./GemberMarket/GemberMarket.sln
+
+      - name: Build
+        run: dotnet build ./GemberMarket/GemberMarket.sln --no-restore --configuration Release
+
+      - name: Test
+        run: dotnet test ./GemberMarket/GemberMarket.sln --no-build --configuration Release --verbosity normal
+
+      # The map preview, kept so a pull request's map can be checked by eye without building it.
+      - name: Map preview
+        working-directory: GemberMarket
+        run: dotnet run --project src/GemberMarket.Cli --no-build --configuration Release -- map-svg region
+
+      - name: Keep the map preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: gembermarket-region-svg
+          path: GemberMarket/out/region.svg
+          retention-days: 14
+          if-no-files-found: error

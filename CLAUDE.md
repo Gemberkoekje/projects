@@ -13,7 +13,7 @@ AiUsageMonitoring/, and HackerMinigames/ were only summarized (not graphed) and 
 no graphify-out/graph.json — ignore the graphify guidance in those folders; see
 graphify-out/PROJECTS_OVERVIEW.md for their summaries. the-curator/ (The Curator, a
 Godot 4 + C# game) is newer than the graph and has none either; follow its own
-the-curator/CLAUDE.md. ByGalacticAccord/ dropped its graph for a hand-kept code map:
+the-curator/CLAUDE.md. GemberMarket/ (GemberMarket Logistics, also Godot 4 + C#, set up in M0) has none either; follow GemberMarket/CLAUDE.md. ByGalacticAccord/ dropped its graph for a hand-kept code map:
 read and maintain ByGalacticAccord/CODEMAP.md, as ByGalacticAccord/CLAUDE.md says. The root itself has no
 graph.json either, so **cd into one of the graphed project folders above** before
 running the graphify query/path/explain commands; they resolve graphify-out/

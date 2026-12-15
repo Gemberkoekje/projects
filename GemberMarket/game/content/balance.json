@@ -1,0 +1,30 @@
+{
+  "placeholder": true,
+  "clock": {
+    "blockMinutes": 15
+  },
+  "traffic": {
+    "congestionLevels": [1.25, 1.6, 2.2],
+    "accidentFactor": 6.0,
+    "accidentSpillbackFactor": 3.0,
+    "spillbackMetres": 800,
+    "roadworksFactor": 1.8,
+    "localEventFactor": 1.6,
+    "typicalPercentile": 0.5,
+    "worstPercentile": 0.9
+  },
+  "routing": {
+    "unknownRoadPenalty": 1.5,
+    "archetypes": [
+      {"archetype": "cautious", "spreadWeight": 1.0, "knowsRushHour": true},
+      {"archetype": "daredevil", "spreadWeight": 0.0, "knowsRushHour": true},
+      {"archetype": "rookie", "spreadWeight": 0.0, "knowsRushHour": false},
+      {"archetype": "veteran", "spreadWeight": 0.3, "knowsRushHour": true}
+    ]
+  },
+  "radio": {
+    "newsEveryMinutes": 15,
+    "advisoryEveryMinutes": 60,
+    "advisoryJamLevel": 3
+  }
+}

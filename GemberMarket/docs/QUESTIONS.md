@@ -1,0 +1,149 @@
+# Open questions
+
+Design questions the GDD leaves open for the MVP. Each open one has the default the build brief uses until the designer decides; `BUILD_BRIEF.md` marks the places with **[Qn]**. When one is answered, write the answer under it, update the brief, and mark it **Decided**.
+
+**Q1–Q19 and Q21 are decided (2026-12-15).** Q20 (from M0), Q22–Q25 (from S1) and Q30–Q34 (from W1) are open. Q26–Q29 were left unused while the two tracks ran side by side; new ones start at Q35.
+
+## Scope review, 2026-12-15
+The designer moved three things from the MVP to the next phase: the whole region in 3D with the smooth street-to-map zoom, fatigue errors, and the hero assets other than the e-van, roll cage and store front. The council stays in the MVP. The brief's §12 lists everything that comes later. The designer welcomes challenges to MVP scope: propose moving something to a later phase here rather than building it.
+
+## Review of the brief, 2026-12-15
+The designer reviewed the second draft. Changes made in the brief:
+1. **Force majeure** is judged by a what-if: accepted if the van would have made the slot without the unforeseeable incidents, instead of on the delay's largest cause (which rejected the brief's own example). §6.11.
+2. **Bringing an order forward** now has a rule: it counts as delivering the order but is paid as it sells, so the chain carries the spoilage risk (designer's choice). One payment rule covers on-time, early and extra deliveries. §6.6.
+3. **The allocation budget** covers `Advance`'s hot paths only; appending events may allocate. §9.8.
+4. **Splitting a delay by cause** averages over every order of the factors (a Shapley split), so no factor absorbs the overlap. §5.4.
+5. **The control room** learns of incidents from the news radio or a driver's call-in, whichever comes first; live traffic data is a later contracted service (designer's choice). §6.4.
+6. **Scope:** a crude first playable (S3) comes straight after the day simulation, before the bots are tuned, and the designer's verdict on it is a gate. The old S3–S5 became S4–S6. §10.
+
+## Q1. Who decides how much each store gets?
+**Decided (2026-12-15).** Owners order; the player decides when and how it arrives. Delivering more than ordered is allowed only if the store has room to store it. If extra perishables can't be sold, the owner blames you and doesn't pay for them. Extra goods are paid once they sell (part of the Q3 answer).
+
+## Q2. Where does the depot's stock come from in the MVP?
+**Decided (2026-12-15).** The player orders depot stock per line; it arrives after a fixed lead time at a fixed purchase price, with no supplier limits. Fun but not required: the stock arrives on a large supplier truck from off the map. The brief makes that a stretch goal for S2.
+
+## Q3. What does the MVP score?
+**Decided (2026-12-15).** A running balance, with no game over. Stores pay wholesale for goods they accept (ordered goods on delivery, extra goods once sold); the chain pays for depot stock, wages, fuel and vehicle day rates. No bankruptcy, loans, lease or buy in the MVP.
+
+## Q4. When does a driver find out about an accident?
+**Decided (2026-12-15).** Through a news agency: accidents on the news radio every 15 minutes, general traffic in an hourly advisory. Rookies listen to music and only get the hourly advisory; veterans listen to the quarter-hourly news radio. The brief adds that a driver also finds out on reaching the queue.
+
+## Q5. Which parts of Staff are in the MVP?
+**Decided (2026-12-15).** As proposed: the four archetypes, known roads, route notes, trust and fatigue are in. Driver suggestions only if S5 has time. Team leads, planners, vacancies, the career ladder, probation and policies are out.
+
+## Q6. Can an owner leave the chain in the MVP?
+Default was: no. Low goodwill shows as warnings and messages only, and makes the owner less willing to grant a later slot.
+**Decided (2026-12-15).** Owners don't leave. Goodwill counts in every scenario's goals, so it has bite.
+
+## Q7. What counts as "travel time" on the live label?
+The GDD shows normal travel time and expected delay separately, "so players learn traffic patterns".
+Default was: as in the canvas prototype, travel time is the free-flow time and delay is everything above it, rush hour included, with the causes on hover. The alternative is to count the usual rush hour as normal and show only the unusual part as delay.
+**Decided (2026-12-15).** The default: rush hour counts as delay. That's how players learn the patterns.
+
+## Q8. How long is each scenario, and what are its goals?
+Default was: the day counts in the brief's scenario table (§7.3). Goals are written per scenario as a balance target plus a service target, for example "end the heatwave week above € X with no empty drink shelves". The numbers are set in S3 once the bots have been run.
+**Decided (2026-12-15).** The default: the day counts in the brief's table, and goals per scenario as a balance target, a service target and a goodwill target, set in S4 once the bots have run.
+
+## Q9. The MVP region
+Default was: the canvas prototype's town (old town with canal and Centrum, the park, Oosterwijk, the ring road, the depot and mega mall to the south), widened with a motorway, a provincial road, one or two villages and an out-of-town store, to give up to six store sites and the motorway-against-shortcut choice. The Centrum neighbourhood is also the mood-test block and the MVP's only 3D area. Store and village names beyond the canvas's are placeholders.
+**Decided (2026-12-15).** The default, on one condition: the motorway-or-shortcut choice must be genuinely balanced, or it's decoration. The brief adds a guardrail test for it (§9.4).
+
+## Q10. A seventh scenario for the wear-out question
+The GDD asks whether manual planning wears out at around six stores, but none of its six scenarios has six stores.
+Default was: add "Six stores": six stores, ambient and chilled, the full MVP fleet, an ordinary week.
+**Decided (2026-12-15).** Add "Six stores": it's the only scenario that tests the wear-out question.
+
+## Q11. Does weather affect traffic in the MVP?
+Default was: no. Weather drives demand only (the heatwave). Snow and storms on the roads come later.
+**Decided (2026-12-15).** The default: weather drives demand only.
+
+## Q12. Return flows
+Deposit bottles and empty roll cages are in the GDD but not in the MVP list.
+Default was: out of the MVP.
+**Decided (2026-12-15).** The default: out of the MVP.
+
+## Q13. Charging electric vans
+Default was: an electric trip longer than the range can't be planned, and a van charges at the depot between trips, at a rate in `balance.json`.
+**Decided (2026-12-15).** The default.
+
+## Q14. Night deliveries
+The city-centre owner "keeps asking for night deliveries", but quiet-delivery certification is a later technology.
+Default was: in the MVP the requests arrive as messages only; night deliveries can't be planned.
+**Decided (2026-12-15).** The default: messages only.
+
+## Q15. Warehouse staff
+The GDD has warehouse staff whose loading time shows on the timeline.
+Default was: not modelled in the MVP. Loading takes a fixed number of minutes per roll cage.
+**Decided (2026-12-15).** The default: not modelled; a fixed loading time per roll cage.
+
+## Q16. Fatigue errors in the MVP
+**Decided (2026-12-15).** Moved to the next phase. In the MVP fatigue is a meter that slows unloading above a threshold.
+
+## Q17. Does the control room see an accident before the drivers do?
+The answer to Q4 sets what drivers hear. The GDD has auto-pause on accidents and "ask the driver to reroute" as an intervention.
+Default was: yes. The player's map shows an incident the moment it starts, so telling a rookie about it before the hourly advisory is the reroute intervention's main use. The alternative is that the player also learns from the news radio, 0–15 minutes later.
+**Decided (2026-12-15).** No. The control room hears the news radio and its own drivers' call-ins, whichever comes first. Live traffic data, with incidents on the map the moment they start, is a later contracted service. So the radio matters strategically: warning the drivers who only hear the hourly advisory is the key move, and who you put on the road decides how much there is to warn.
+
+## Q18. Should a missed slot cost money?
+With a balance (Q3), money is the number players watch. A missed slot costs money only when the delivery is refused; an empty shelf costs the store sales but costs the chain only goodwill.
+Default was: no penalty in the MVP. Goodwill counts through scenario goals and owners' willingness to grant later slots. If bots or playtests show players ignoring empty shelves because they don't hurt the balance, add a penalty per missed slot, set per store in content (a service agreement).
+**Decided (2026-12-15).** No penalty. Goodwill in the scenario goals (Q6) is the lighter way to make empty shelves hurt. Revisit only if bots or playtests show players ignoring empty shelves.
+
+## Q19. Can unpaid stock crowd out what a store needs?
+Raised by the designer after the review. Early and extra stock take room that the day's ordered goods may need: toilet paper filling the space the cola needs.
+**Decided (2026-12-15).** Both a cap and a fallback:
+- A delivery fills today's order first, then tomorrow's (an early delivery counts against tomorrow's order, in full or in part), and only the rest is extra.
+- Extra stock of a line is capped at half a day of that line's forecast (`balance.json`), within free room.
+- When ordered goods still don't fit, the store throws out unpaid stock to make room, extra before early, oldest first. It is never paid, the chain takes the loss, and the owner blames you. Paid stock is never thrown out.
+
+## Q20. How fast does time run in the street view?
+Raised in M0. At 1× the clock runs 1.5 game minutes per real second (the canvas's pace). A van at 30 km/h then covers about 750 m per real second, and the whole Centrum neighbourhood is about 500 m across: in the street view it would cross the neighbourhood in under a second. The canvas hides this because its van is a loop, not the simulation's.
+Default: the street view has its own pace. Opening it drops the clock to street speed (about 3 game seconds per real second, so a van moves at a believable pace), and the usual speed controls work from there; going back to the map restores the speed you had. Speed is presentation only, so outcomes don't change. The cost is that watching the street makes the morning pass slowly; the auto-pauses still fire. W3 runs the scripted feed at this pace and J1 adds the switch. The alternative is to keep the clock and compress distances in 3D, which breaks the map's metres and the frame buffer's positions.
+Affects W3 and J1, and how S3's flat map feels at 1×.
+
+## Q21. Is a straight canal right for the mood-test block?
+Raised in M0. The Centrum neighbourhood in `region.json` is a regular grid: a straight canal, straight quays, rectangular blocks. It follows the canvas, and maps support bends, so the canal and its quays can curve.
+Default: keep the grid for S1 and W1; before W3, give the Gembergracht and its quays a gentle curve and break up the blocks' lines so the street view looks like an old town, not a plan. Tell me if you'd rather have it now, or keep the canal straight.
+
+**Decided (2026-12-15):** no, and now rather than before W3. "European centers are seldom straight, so I expect concentric irregular circles etc." and "Or at least not straight.", with Delft and Breda as references: an old town longer north–south inside an irregular moat, canals that curve, streets that leave the market at uneven angles, a park inside the moat. The Centrum neighbourhood is redrawn that way (PROGRESS.md, M0), from `tools/maps/centrum.py`.
+
+## Q22. Can a driver take a road they don't know?
+Raised in S1. The GDD says experience adds city streets and back roads to what a driver knows, but not what happens on the rest.
+Default: they can, as with a satnav, but route choice counts those roads at 1.5 × their time (`balance.json`), so drivers stick to what they know unless the gain is large. A rookie who knows only the motorway, the main roads and the depot's street still reaches every store. The alternative, forbidding unknown roads, makes the roster matter more but can leave a rookie unable to reach a store at all.
+Affects route choice from S1 on, and how much a driver's experience is worth.
+
+## Q23. When does a driver hear the radio?
+Raised in S1. Q4's answer says who listens to what, not when.
+Default: only while driving, in the van. A driver who leaves the depot at 08:20 missed the 08:15 news, and only the control room's warning (S3) or the 09:00 advisory reaches them; if they then drive into the queue, the delay is `DriverUninformed`. The hourly advisory airs on both stations, so a news listener hears both at the hour. An advisory that leaves out an incident the listener knew of tells them it has cleared; that's how music listeners learn it.
+Affects S1's drivers and S3's warnings: how often warning a driver at the depot is worth it.
+
+## Q24. How far does an accident's queue reach, and when does a driver see it?
+Raised in S1. Default: the queue covers the accident's road for 800 m either way, in whole segments, at 3 × the normal time (6 × on the accident's own segment); numbers in `balance.json`. A driver sees it on driving onto it, not from the junction before, so an uninformed driver always loses some time in it before turning off at its end. Seeing it, they radio it in, and from then on the control room knows too (Q17).
+Affects how much an accident costs an uninformed driver, and S2's call-ins.
+
+## Q25. Is a detour's extra time the incident's fault?
+Raised in S1. A delay is split by cause over the roads driven: time beyond free flow on each segment. A driver who turns off for an accident drives further, but the extra distance isn't delay on any segment, so in S1 it carries no cause.
+Default: S2 judges a late delivery against the plan with the what-if test the brief already uses for force majeure: drive the trip again without the incident; the difference is the incident's (or `DriverUninformed`'s, when they could have known). The per-segment split stays for the label's "+ 9 min delay".
+Affects S2's causes and the review's numbers.
+
+## Q30. Should the side streets get buildings?
+Raised in W1. The map has lots on both quays, round the Grote Markt and along the Singel. The side streets (Oosterstraat, Zuiderstraat, Molenstraat, Kerkstraat and the steegjes) have none, so the blocks between the Buitenkade and the Singel are open gardens and the overview looks thin for an old town.
+Default: W1 builds only the map's lots and fills the gardens with trees. Before W3, add lots along the side streets in `tools/maps/centrum.py` (most could be `terrace` or `shopWithHomes`); the kit builds them with no code change.
+
+## Q31. A gate at every moat crossing?
+Raised in W1. The map has no gates, so the world puts one wherever a street crosses the old town's outline: four, at the Ooster-, Zuider-, Molen- and Kerkpoort, all alike. Delft has one gate left, Breda one.
+Default: all four, alike. If only some should stand, or one should be a landmark, the map needs a way to say so (a gate flag on a node, a track contract change).
+
+## Q32. Flat or humped bridges?
+Raised in W1. Bridges are found where a street crosses water and are drawn level with the street, on brick arches. Dutch canal bridges are often humped, but the map and the frame buffer have no heights, so a van would drive through the hump.
+Default: flat. Humped bridges need a deck height along the segment that both tracks use; a later phase if wanted.
+
+## Q33. Morning or afternoon light?
+Raised in W1. The deliveries happen in the morning, when the sun is in the east, but the store's front faces west-north-west and would be in shade. W1 uses a low afternoon sun from the west-south-west so the store and most fronts in the three views are lit.
+Default: the afternoon sun, fixed. W3 could move the sun with the clock, at the cost of a shaded store front in the morning.
+
+**Partly answered (2026-12-15):** a moving sun is wanted eventually, as a full day and night, summer and winter cycle on the 24-hour clock with street lanterns, but not in the MVP (BUILD_BRIEF §12). So the MVP keeps a fixed sun; the afternoon sun stands until the designer says otherwise.
+
+## Q34. A landmark on the Grote Markt?
+Raised in W1. The market is lined with shops with homes; Dutch market squares usually have a church or a town hall. The map's lot kinds have no landmark.
+Default: no landmark in the MVP. If wanted, a lot kind such as `church` or `townHall` (a contract change) and a Blender hero asset or a kit rule for it.

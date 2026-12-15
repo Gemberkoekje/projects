@@ -1,0 +1,64 @@
+# GemberMarket Logistics — notes for Claude Code
+
+A logistics game: you plan deliveries for a growing supermarket chain and run a fleet through believable traffic. Godot 4 and C#. Current goal: the MVP, which tests whether planning is fun.
+
+**Status: S1 (roads and traffic) and W1 (look and building kit) done (2026-12-15).** M0 set up the solution, the track contract (map format, frame buffer, scripted feed) and an empty 3D scene. S1 drew the rest of the region around the Centrum old town and built the traffic model, incidents, the radio, time-dependent routing with drivers' knowledge and archetypes, the delay split by cause, and the CLI `route`. W1 builds the Centrum neighbourhood in 3D from the procedural building kit, under a low sun with SSAO and a tilt-shift blur. Next: S2 (the day simulation) and W2 (hero assets), one per track. `docs/PROGRESS.md` says what each milestone built and where it differs from the brief.
+
+## Read first
+1. `docs/BUILD_BRIEF.md`: what to build, the architecture, the rules, the two tracks and the milestones. Start here.
+2. `docs/GDD.md`: design intent. It wins on questions of intent; `game/content/balance.json` will win on numbers. It is a snapshot of the designer's Claude Doc (https://claude.ai/artifact/JLCtE3qD99SBQJwekUMzfR), which is the master copy.
+3. `docs/QUESTIONS.md`: open design questions and the defaults the brief uses until they're answered.
+4. `docs/PROGRESS.md`: what each milestone built and how it differs from the brief, including every change to the track contract.
+5. `docs/reference/street-and-map-prototype.dc.html`: the designer's street/map prototype from the design canvas (https://claude.ai/artifact/HU2hdrja97xxPvpvPYFfSx). The visual reference for the camera, the labels, the zoom between street and map, and the colours.
+
+## Commands (verified in S1 and W1)
+Run from this folder (`GemberMarket/`).
+
+```bash
+dotnet build                                                   # Core, tests, CLI and the Godot project (into game/.godot/mono/temp/bin)
+dotnet test                                                    # 177 tests at S1
+dotnet run --project src/GemberMarket.Cli -- map-svg region    # writes out/region.svg; open it in a browser to check the map
+dotnet run --project src/GemberMarket.Cli -- map-svg region --area centrum   # out/region-centrum.svg, a close-up of one area
+dotnet run --project src/GemberMarket.Cli -- route --from depot --to noordijk --depart 08:08 --driver tom,kevin --accident noordweg-4@08:07
+                                                               # drives each driver and prints notes, bulletins, roads and the delay by cause
+python3 tools/maps/region.py                                   # redraws region.json and the centrum-morning feed; don't edit those by hand
+godot --headless --path game --import                          # once after cloning: creates game/.godot
+godot --path game                                              # play (run dotnet build first; the editor's Play button builds for you)
+godot --headless --path game --quit-after 5                    # smoke run: prints the map it loaded through Core and what the world built
+# Screenshots need a display. In a cloud session, with the software Vulkan driver:
+VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json xvfb-run -a -s "-screen 0 1920x1080x24" godot --path game --audio-driver Dummy -- --shots out/shots   # writes out/shots/<view>.png for each view in game/world/shots.json (about a minute)
+```
+
+Planned in later milestones (BUILD_BRIEF §8.6): CLI `run` and `bots`; Godot `--scenario`, `--seed`, `--clicktest`, `--autoplay` and `--feed scripted`.
+
+- Versions: Godot **4.6.3 stable, .NET build** (`v4.6.3.stable.mono.official.7d41c59c4`, the project's `Godot.NET.Sdk/4.6.3`), as in `../the-curator`; keep to the 4.6 API. .NET SDK **10.0** (10.0.405 at M0); every project targets **`net10.0`**. xUnit 2.9.3.
+- `GemberMarket.sln` is the solution for building and testing. `game/GemberMarket.Godot.sln` exists only because Godot's editor build and export look for a solution beside the project.
+- Godot's C# namespace is `GemberMarket.Presentation` (the assembly is `GemberMarket.Godot`): a namespace ending in `.Godot` would hide Godot's own.
+- Relative output folders given to Godot (`--shots out/shots`) are taken from this folder, not from `game/`.
+- C# follows the workspace rules in `../instructions.md` (no implicit usings, warnings are errors, suppressions only in `.globalconfig` with a reason).
+- **Cloud sessions** start without .NET or Godot: install them as `../the-curator/CLAUDE.md` says, and check Godot's zip against `GODOT_EDITOR_SHA512` in `../.github/workflows/ci-the-curator.yml`. Xvfb is installed; the software Vulkan driver is `/opt/lavapipe/lvp_icd.json` (or install `mesa-vulkan-drivers`).
+
+## Where the track contract lives
+- Map format: `src/GemberMarket.Core/Content/Map*.cs` (records), `MapLoader` and `MapValidator`; compiled into `Map/RoadMap`. The map: `game/content/maps/region.json`, drawn by `tools/maps/region.py` (the old town comes from its module `centrum.py`), x east and y south in metres; Godot places (x, y) at (x, 0, y).
+- Frame buffer: `src/GemberMarket.Core/Visual/`. Track W's scripted feeds: `game/world/feeds/<id>.json`, loaded by `FeedLoader`.
+- Change either only with a note in `docs/PROGRESS.md` (rule 7).
+- Not contract, Track W's own data: the building kit's rules in `game/world/kit/` (buildings per lot kind, streets per road type) and the screenshot views in `game/world/shots.json`, read strictly like content.
+
+## Golden rules
+1. Rules and state live in `GemberMarket.Core`, which never references Godot. Godot sends commands and renders projections.
+2. The macro simulation is the only truth. Cars, cyclists and the van's braking on screen are decoration; the camera never changes an outcome.
+3. Every failure (missed slot, empty shelf, short delivery, spoiled batch) carries a typed cause. There is no "unknown".
+4. Deterministic: counter-based random numbers from the world seed only; same seed and commands, same days.
+5. Numbers live in `balance.json`, text in `content/text/`, never in code. Content you write gets `"placeholder": true`.
+6. **No generative AI for art**, ever: buildings are procedural, hero assets come from Blender scripts, CC0 kits only as placeholders.
+7. Two tracks (simulation and world) with separate folders; the contract between them (map format, frame buffer) changes only with a note in `docs/PROGRESS.md`.
+8. Never stall on a design question: choose the most reasonable reading, record it and your choice in `docs/QUESTIONS.md`, carry on. Don't edit `docs/GDD.md` except to replace it with a fresh snapshot.
+9. After any change to what's on screen, run the screenshot mode and look at the images.
+
+## Done means
+- `dotnet test` is green: rules, replay, content validation, trade-off guardrails and cause coverage.
+- The milestone's acceptance checks (`docs/BUILD_BRIEF.md` §10) pass.
+- `docs/PROGRESS.md` says what was built, what differs from the brief and why; open questions are in `docs/QUESTIONS.md`.
+
+## About the designer
+Reviews every milestone. Two milestones are gates: the first playable (S3), where their verdict on whether planning by hand is fun decides whether the bots get tuned or the core gets rethought, and the mood test (W3), where the world track goes on only after their verdict on the look. Welcomes challenges to the MVP's scope: when something looks like more than the MVP needs, propose moving it to a later phase in `docs/QUESTIONS.md` instead of building it.

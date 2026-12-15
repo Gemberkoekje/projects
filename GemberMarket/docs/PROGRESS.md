@@ -1,0 +1,123 @@
+# Progress
+
+Per milestone: what was built, what differs from `BUILD_BRIEF.md` and why, what's open. Changes to the track contract (map format, frame buffer) are logged here, as `CLAUDE.md` rule 7 asks.
+
+## M0 — Setup (2026-12-15)
+
+### Built
+- **Solution** `GemberMarket.sln` with `GemberMarket.Core`, `GemberMarket.Core.Tests`, `GemberMarket.Cli` and the Godot project `game/GemberMarket.Godot.csproj` (Godot .NET 4.6.3, Forward+, references Core). Build settings as in The Curator: warnings are errors, no implicit usings, code style enforced in the build, suppressions only in `.globalconfig` (just CS1591, with its reason).
+- **The track contract in Core:**
+  - Map format (§5.8): the records in `Content/Map*.cs` and `Content/SegmentAccess.cs`, read strictly by `MapLoader`, checked by `MapValidator`, compiled into `Map/RoadMap` (nodes and segments by index, centre lines in one flat array, `PoseAt` for a point and direction along a segment without allocating).
+  - Frame buffer (§5.7): `Visual/FrameBuffer` with `VehicleFrame`, `SegmentFrame`, `VehicleInfo` and `IFrameSource`.
+  - `Visual/ScriptedFeed` and its script format, `game/world/feeds/<id>.json` (`Content/Feed*.cs`, `FeedLoader`, `FeedValidator`). The first script, `centrum-morning`, loops every 8 minutes from 07:40: Tom's e-van comes up Parkweg, in through the Oosterpoort and across the Singel, follows the Buitenkade to GemberMarket Centrum, unloads for 4 minutes with its doors open, comes back by Gasthuissteeg and the Singel and leaves through a short queue at the gate; Sanne's van drives up Parkweg.
+  - Time of day: `Game/ClockTime` ("HH:mm" or "HH:mm:ss") and `Game/TimeWindow` ("HH:mm-HH:mm", may run past midnight).
+- **The Centrum neighbourhood** as the first part of `game/content/maps/region.json` (placeholder), described below. It and `centrum-morning` are drawn by `tools/maps/centrum.py`; change the script and run it again rather than editing the JSON by hand.
+- **CLI:** `map-svg <map>` writes `out/<map>.svg`: areas, lots, roads by type and width, one-way arrows, restricted streets, bike lanes, sites and street names, with a 100 m scale bar.
+- **Godot:** `scenes/Main.tscn` is an empty 3D scene (ground, a low sun, SSAO, the canvas's street-camera angle). On start it loads the region through Core and prints what it found, which proves the Godot project runs Core from `res://`. `-- --shots <dir>` writes `main.png` and quits.
+- **CI:** `.github/workflows/ci-gembermarket.yml` restores, builds, tests, draws the map and keeps `region.svg` as an artifact.
+- **Tests:** 83, covering the map format's strictness and every validation rule, `RoadMap` geometry, clock times and windows, the scripted feed (positions, directions, joins between moves, traffic windows, looping, no allocation while filling, every validation rule, the real Centrum script) and the architecture rules (Core never references Godot and has no package references, one target framework, every enum has an empty value).
+
+### The Centrum neighbourhood
+Redrawn the same day after the designer answered Q21 ("European centers are seldom straight, so I expect concentric irregular circles etc."), with Delft and Breda as references. The canvas's prototype is a grid; the map no longer follows it, only its arrangement around the old town (Parkweg to the east, the ring road to the south).
+
+The old town is about 490 × 620 m, longer north–south, inside an irregular moat. Nothing in it is straight: three rings, roughly concentric but each its own shape, and side streets that kink where they cross a ring. Coordinates are metres, x east and y south; Godot places a map point at (x, 0, y), so north is −Z.
+- **Grote Markt**, the market square (a `square` area), off the middle to the west, with shops with homes around it.
+- The **Gembergracht**, a canal ring 22 m wide, with a quay on each side. The quays are one-way in opposite directions, as along Dutch canals: the **Binnenkade** (inner) anticlockwise, the **Buitenkade** (outer) clockwise. **GemberMarket Centrum** stands on the Buitenkade's outer side, east of the middle; vans stop at node `centrum-stop` in front of it.
+- The **Singelgracht**, the old moat (30 m of water), with the **Singel** along its inside. Between the Buitenkade and the Singel the blocks are at least 56 m deep, room for a row of houses on each street and gardens between. In the north-west that block is the **Stadspark** (about 2.2 ha, as Breda's Valkenberg is inside its singels), with no houses on the Singel there.
+- Side streets: **Oosterstraat**, **Zuiderstraat**, **Molenstraat** and **Kerkstraat** run from the market across the canal and out through a gate (nodes `<street>-poort`); **Brugstraat** crosses the canal but stops at the Singel; **Gasthuissteeg**, **Lange Steeg** and **Vismarkt** join the Buitenkade to the Singel. Every street inside the moat is an old-town street: e-vans of size S only, 07:00–11:00, the restricted centre of §6.2.
+- Outside the moat: **Parkweg**, a main road with bike lanes, 40 m east of the moat, running south to node `park-ring`, where S1 joins the ring road. The other three gates end in short city-street stubs (`zuiderstraat-ring`, `molenstraat-west`, `kerkstraat-noord`) for S1 to join.
+- 26 lots: canal houses along both quays, shops with homes around the market, terraces along the Singel, and the store's lot. The grid's offices on Parkweg are gone; W1 can ask for some outside the moat if the building kit needs them.
+- `tools/maps/centrum.py` checks the blocks are deep enough before it writes anything; the ring shapes are the constants at its top.
+
+### Differs from the brief, and why
+These refine the track contract as the brief sketched it. Both tracks build on them from here.
+1. **Centre lines:** a segment's `bends` holds only the points between its two nodes, so its geometry starts and ends at its nodes by construction. §9.3's check for that is replaced by one that no two points of a centre line coincide.
+2. **One-way segments:** segments have `oneWay`, which the brief's list lacked; the canal quays need it. On a one-way segment, `lanesPerDirection` counts the lanes in its one direction.
+3. **Night-noise rule:** `access.quietHours`, windows in which only quiet-certified vehicles may enter. Empty in M0; night deliveries are a later phase.
+4. **Congestion-curve override:** `curve`, the id of a curve in `roadTypes.json`. Not checked until S1 adds that file.
+5. **Lots and sites:** a lot names its `site` (a store or the depot) instead of a store id, so the depot's lot works the same way; a store site's id is the store's id in `stores.json` (S2). A lot is a row of buildings along a street that Track W's building kit splits into buildings, not one building, which keeps the region file small.
+6. **More validation:** every node can reach every other along the one-way streets, and a site's stop node is an end of the segment its lot faces.
+7. **Frame buffer:** the livery sits in the vehicle's `VehicleInfo`, fixed for a scenario, instead of in every frame. Each vehicle frame adds `OnMap` (false while the vehicle isn't on a road) and `Reverse` (which way it faces; the brief's list had no direction). Fractions run from the segment's start node, whichever way the vehicle faces. `Fill` takes fractional game seconds, so the world moves smoothly between whole seconds; the simulation's own clock stays in whole seconds (S2).
+8. **`availableFrom` / `availableUntil`:** not on map entries. §7.1 asks for them on every entry, but they belong to catalogue entries (lines, vehicle types, stores, …) and arrive with those files.
+9. **Godot namespace:** `GemberMarket.Presentation`, while the assembly stays `GemberMarket.Godot`. A namespace ending in `.Godot` would hide Godot's own namespace inside the scripts; The Curator does the same.
+10. **`--shots`** writes a single `main.png` in M0. A relative folder is taken from the `GemberMarket` folder, because Godot runs inside `game/`.
+11. **Area kind `square`:** an open, paved square such as the Grote Markt, with no buildings and no traffic across it. Added for the redrawn old town (Q21); the brief's list of area kinds lacked one. Track W paves it; the simulation ignores it.
+
+### Verified
+- `dotnet build` and `dotnet test` (83 passing), also in Release as CI runs them. Two checks were switched off on purpose once to see that their tests fail.
+- `godot --headless --path game --import` and a headless run load the region through Core.
+- The screenshot run under Xvfb with the software Vulkan driver writes `out/shots/main.png`; looked at.
+- `map-svg region` drawn and looked at, for the grid and again for the redrawn old town. It now labels each water and park once, inside its largest piece.
+
+### Open
+- **Q20:** at 1×, a van crosses the whole Centrum neighbourhood in under a second of real time, so the street view needs its own pace.
+
+## S1 — Roads and traffic (2026-12-15)
+
+### Built
+- **The region** around Centrum, in `game/content/maps/region.json` (placeholder, 88 nodes, 128 segments, 7 sites), drawn by `tools/maps/region.py`, which imports the old town from `tools/maps/centrum.py` (now a module; run `region.py`). Around the moat: Westersingel and Noordsingel on the west and north; Parkweg on the east; the **Ringweg** along the south (2 lanes, 70 km/h, its own `ring-road` curve), with Zuidweg, Leemstraat, Kleiweg and Oostsingel crossing it. **Noordwijk** (north, Noordweg and Vogelweg), **Westwijk** (west), **Julianapark** with its pond and two office lots, **Oosterwijk** (east, GemberMarket Oosterwijk on Oosterweg). In the south **Gemberhaven**, the business park with the depot on Havenweg and the Industrieweg back road to the Westersingel, and the **Megamall** with its big boxes. East, **Weidepark** with GemberMarket XL off Oostweg. The **Rijksweg** motorway runs from the west edge round the south and east to the north edge, with junctions for Westerbroek (Broekweg, Hoevenweg), the town (Zuidweg, Oostweg) and Noordijk (Oosterdijk); its ends are where S2's supplier truck can come in. Two villages, **Noordijk** (north, by the 60 km/h polder road Noordweg, or round by the polder roads Molenweg, Polderweg and Dijkweg) and **Westerbroek** (west, by Westweg), each with a small store. The river **Gember** crosses the north.
+- **Content** (all placeholder): `roadTypes.json` (base speeds 100/50/30/20 km/h; curves `motorway`, `main-road`, `ring-road`, `city-street`, `old-town`; spreads 0.08/0.25/0.3/0.4; the variation's quantile shape), `balance.json` (block length, congestion levels, incident factors, spillback, percentiles, the unknown-road penalty, λ and rush-hour knowledge per archetype, radio intervals), `drivers.json` (Tom de Vries veteran/news, Kevin Bakker rookie/music, Sanne Jansen cautious/news, Dewi Pranoto daredevil/music, each with known roads), `vehicleTypes.json` (e-van S electric, van M, chilled van M, truck L), `text/driverNotes.json` and `text/radio.json`. `TrafficContentLoader` reads them strictly and `TrafficContentValidator` checks them, against the map too: every road type and archetype has one entry, curves cover 00:00–24:00 with factors ≥ 1 and end where they start, the variation keeps every trip above 0.2 × typical, curve overrides and known roads exist on the map, templates use only their own tokens.
+- **Counter-based random numbers** (`Game/CounterRandom`): a SplitMix64-style hash of (world seed, stream, up to three counters), no state. Pinned by a test, so seeds give the same days in later versions.
+- **`CurveTrafficModel`** behind `ITrafficModel`: free flow (the segment's `speedLimit` or its road type's speed) × the rush-hour curve (the segment's or its road type's) × active incidents × the trip variation v = 1 + spread × shape(u), u a counter-based draw per (segment, 15-minute block). Congestion level 0–3 from the curve times incidents. **Incidents** (`Traffic/Incident`): accidents, with their queue spilling back along the same road both ways (whole segments within 800 m, a smaller factor), and announced roadworks or local events. **The delay split** (`DelaySplit`, a value type with room for 12 shares): per segment, the Shapley split of free flow × (product of factors − 1) over rush hour, each incident and the variation, so shares add up to the delay and don't depend on order.
+- **Estimates and knowledge** (`TrafficKnowledge`): typical and worst case are the variation's 50th and 90th percentiles (`balance.json`) at the expected entry time, with what the planner or driver knows: the rush-hour curves (not rookies), jams they've heard of or driven into (rookies), foreseeable incidents from their announcement, and accidents from when they hear of them or see them until they hear they've cleared.
+- **Routing** (`Routing/RoadGraph`, `Router`, `RoutePlan`, `DriverProfile`): time-dependent Dijkstra over arcs, each costing typical + λ × (worst − typical), × 1.5 on roads the driver doesn't know (everyone knows motorways and main roads). Access by size, zero emission, delivery hours and quiet hours, checked at the expected entry time. No allocation once built (tested).
+- **The radio** (`TrafficRadio`): the news every 15 minutes reports incidents that started or ended since the last bulletin; the advisory every hour, on both stations, reports every incident going on and the roads with jams (level 3) that no incident explains. Bulletins are text from `text/radio.json`.
+- **Driving** (`DriveSimulator`): the driver plans, drives segment by segment, hears their station while driving and re-plans at the next junction whenever they've learned something. Driving onto a queue they didn't know of, they see it, learn the incident and radio it in (`SawQueue`). Delay from an incident that had been on the radio before they reached it, but that they hadn't heard, gets `DriverUninformed`. Notes come from `text/driverNotes.json`: "Kevin: via Ringweg, about 5 min", "Tom: skipping Noordweg, there's an accident", "Kevin: queue on Noordweg, there's an accident".
+- **CLI:** `route --from <site> --to <site> --depart <hh:mm>[,…] --driver <id>[,…] [--vehicle <type>] [--accident <segment>@<hh:mm>[-<hh:mm>]] [--seed <n>]` drives each driver at each time and prints the notes, bulletins, roads with their congestion level, and the delay by cause. `map-svg <map> --area <id>` draws a close-up of one area; the whole-map drawing scales its roads, labels and scale bar to the region.
+- **Tests:** 177 (94 new): content strictness and every new validation rule, random numbers, the model (curves, overrides, variation per block and its skew, incidents and their queues, congestion levels, the delay split adding up and not depending on order, no allocation), routing (archetypes, unknown roads, the worst case, every access rule, one-way streets, known and announced incidents, jams, no allocation), the radio, driving on a synthetic fork, and the acceptance checks below on the real region.
+
+### Acceptance
+- `route --from depot --to xl --depart 08:00,10:00 --driver kevin`: the Ringweg takes 4.6 min at 08:00 (level 3) and 2.5 min at 10:00; the trip's delay is rush hour 4.2 min and trip variation 1.0 min at 08:00, against 1.3 and 0.6 min at 10:00.
+- `route --from depot --to noordijk --depart 08:00 --driver kevin,tom`: Kevin (rookie) takes Zuidweg and the Ringweg into its jam; Tom (veteran) takes the Industrieweg, Westersingel and Noordsingel round it.
+- `route --from depot --to noordijk --depart 08:08 --driver tom,kevin --accident noordweg-4@08:07`: Tom hears the 08:15 news on Noordweg and turns off at 08:15:09 onto Vogelweg and Molenweg, with no delay from the accident. Kevin hears nothing (the advisory is at 09:00), drives into the queue at 08:17:56, radios it in and turns off at the end of the queue; 5.3 min of his delay is `DriverUninformed`. Unit tests check the same on the real region and on a synthetic fork.
+- `map-svg region` drawn and looked at.
+
+### Differs from the brief, and why
+1. **Track contract:** segments have `speedLimit` (km/h, 0 for the road type's speed), so a provincial road can be a main road at 80 or 60 and the ring road a main road at 70 without a new road type. Validated 5–130. Curve ids are kebab-case like every id (`ring-road`).
+2. **Route choice guardrail tested now** (§9.4: from the depot to each village, the town route beats the motorway on typical time at some hour and loses on worst case, and a cautious and a daredevil driver choose differently). It depends only on roads and curves, so it belongs to S1. Making it pass took wider spreads (main roads 0.25, city streets 0.3, old town 0.4; motorway 0.08), Noordweg north of the town at 60 km/h instead of 80, a gentler motorway rush hour (1.3 and 1.4 against 2.4 on the ring road), and Sanne knowing Dorpsstraat. It now holds for Noordijk around both rush hours and for Westerbroek most of the day; at Westerbroek's morning peak even the daredevil takes the motorway.
+3. **Molenweg**, a polder road from Vogelweg to Polderweg, so a driver who hears of an accident on Noordweg in time has a way round it before the queue; without it the accident acceptance check couldn't show the difference.
+4. **When drivers hear the radio:** only while driving. Someone who leaves after a bulletin missed it, and the control room's warning (S3) is what reaches them. The advisory airs on both stations; a news listener hears the news and the advisory at the hour. An advisory that leaves out an incident the listener knew of means it has cleared, which is how music listeners learn it (Q23).
+5. **Unknown roads** cost 1.5 × in route choice, but drivers can still take them, as a satnav would (Q22).
+6. **The queue** is whole segments of the accident's road within 800 m either way, at 3× against 6× on the accident's segment. A driver sees it on driving onto it, not from the junction before, so an uninformed driver always loses some time to it (Q24).
+7. **Delay causes per segment** use the factors at the moment the van enters it; the variation's share can be negative (a quicker than typical trip). `DriverUninformed` applies when the incident was on any station before the driver reached it. Time lost on a detour (the extra free-flow time of the new route) isn't put down to the incident yet: S2 judges lateness against the plan with the what-if test (Q25).
+8. **A rookie** plans on free-flow times but learns jams from the advisory and from driving into them, and assumes them until the next advisory (an hour). Drivers who know the rush hours get nothing new from a jam report.
+9. **`DriveSimulator` drives a whole trip at once.** S2's day simulation needs it step by step inside `Advance`; the rules stay, the loop moves.
+10. **Ids in causes:** a delay share names its incident by id; the radio station of an uninformed driver comes from the driver, not the share.
+
+### Verified
+- `dotnet build` with no warnings, `dotnet test` (177 passing). The route-choice test was seen to fail with the old main-road spread.
+- The acceptance commands above, run and read.
+- `godot --headless --path game --quit-after 5` loads the new region through Core.
+- `map-svg region` drawn and looked at.
+
+### Open
+- **Q22–Q25** (new, in `QUESTIONS.md`): unknown roads, when drivers hear the radio, the queue, and detours.
+- Q20 is still open.
+
+## W1 — Look and building kit (2026-12-15)
+
+### Built
+- **The neighbourhood in 3D** (`game/world/`): `Centrum.tscn`, instanced by `scenes/Main.tscn`, builds what lies inside the area `centrum` plus 120 m (`MapSelection`, chosen by geometry, so the map can grow round it), from the map loaded through Core. Everything is procedural: no CC0 or other assets. Variation comes from a stable hash of lot and segment ids, so the town is the same on every run.
+- **Look:** Forward+, a low warm sun with soft PSSM shadows, sky ambient light, SSAO, SSR on the water, filmic tone mapping and a gentle grade (saturation 1.12, contrast 1.06). The tilt-shift is real depth of field from `CameraAttributesPractical`: `StreetCamera` sets a sharp band round the point it looks at, scaled with distance, so it reads as a model from street to overview. The post-process fallback wasn't needed.
+- **Street camera:** pitched 46° and 32° field of view like the canvas; framed per view from `game/world/shots.json` (a site, an area or a point along a segment, plus turn, pitch and distance).
+- **Building kit** (`Buildings/`, rules in `kit/buildings.json`): each lot's front is found from its faced segment and split into buildings of Dutch widths, in groups that share a style. Parts: step, neck, bell, spout, cornice and straight gables; front-gabled, side-gabled and flat roofs; window rows with frames and sills; doors with fanlights, stoops, shop fronts with striped awnings, bay windows, shutters, dormers, hoist beams, windows in exposed end walls. Rules for `canalHouse`, `shopWithHomes`, `terrace` and `store`, with flat-roofed fallbacks for `office`, `bigBox` and `depot`. Edges are bevelled. One mesh per lot row (walls and glass surfaces).
+- **The store** (`kind: store`): a placeholder GemberMarket front in livery green and orange with a canopy and the name in a `Label3D`; the quay in front of it is kept clear of trees as its delivery bay. W2 replaces it.
+- **Street generator** (`Streets/`, rules in `kit/streets.json`): carriageways as wide as their lanes, bike lanes, markings, kerbs and pavements; junctions; water with brick quay walls and stone copings; bridges with brick arches wherever a street crosses water; a town gate (towers, spires, gatehouse) wherever a street crosses the moat; the paved Grote Markt; grass with a gentle colour drift; trees on quays, moat banks, the square, in gardens, the park and the meadows; lamps; bollards on quays and round the square. Repeated props are MultiMeshes.
+- **Screenshot mode:** `-- --shots <dir>` writes one 1920×1080 PNG per view in `shots.json`: `quay-store`, `market-square`, `moat-gate` and `overview`.
+
+### Differs from the brief, and why
+1. **No contract changes.** Bridges and gates come from geometry, as the brief asked; building heights come from the kit. A street's half-width to the building line (`halfWidth` per road type) is kit data, matching `tools/maps/centrum.py`.
+2. **`--shots` writes one image per view** (`<id>.png`) instead of M0's `main.png`, and sets the window to 1920×1080 so shots match the target resolution.
+3. **Render quality is set at runtime** by `Neighbourhood` (MSAA 4×, soft-shadow and depth-of-field quality, round bokeh, shadow atlas size), because `project.godot` belongs to the whole game. J2's settings can move them there.
+4. **The sun is an afternoon sun** from the west-south-west, so the store's front, which faces west-north-west, is lit (Q33).
+5. **A gate at every moat crossing**, four in all (Q31). Bridges are level with the street (Q32).
+
+### Verified
+- `dotnet build` with no warnings; `dotnet test`: 83 passing.
+- The headless smoke run builds the world in about 1.5 s: 53 segments, 26 lots as 433 buildings, 9 bridges, 4 gates, about 850 trees, 180 lamps, 1200 bollards.
+- The screenshot run under Xvfb with the software Vulkan driver writes the four views in about a minute. Every image was looked at, over many rounds, against §9.7. Fixed along the way: lots curved round the market built backwards; gaps in pavements at bends; junction discs spilling into the next street; ground pieces that wouldn't triangulate. Two runs write byte-identical images.
+- **Merged with S1** (W1 was built on M0's map): `dotnet build` with no warnings, `dotnet test` 177 passing. On S1's map the world builds 58 segments (S1's roads leaving the gates fall inside the margin), 26 lots as 433 buildings, 9 bridges, 4 gates, 885 trees, 238 lamps and 1218 bollards, in about 1.4 s. `quay-store` and `market-square` are byte-identical to W1's; `moat-gate` differs only by noise; `overview` now shows S1's roads out of the gates. Seen in `overview`: a sliver of S1's Julianapark, east of Parkweg, falls inside the 120 m margin and is drawn as a narrow pale wedge with trees, cut at the selection's edge like the road stubs. Left as it is; when the view grows beyond the old town (later phase), areas outside it should be drawn whole or not at all.
+
+### Open
+- Weak spots in the look, for the designer's review: the blocks between the canal and the Singel are mostly empty gardens, because the map has lots only on the quays, the market and the Singel (Q30); bridges are flat; the terraces on the Singel read as long rows from the overview; the Grote Markt has no landmark (Q34); the store sign uses Godot's default font until Inter and Space Grotesk are bundled; the water doesn't move.
+- **Q30–Q34.**

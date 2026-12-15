@@ -1,0 +1,9 @@
+{
+  "placeholder": true,
+  "vehicleTypes": [
+    {"id": "e-van", "name": "E-van", "size": "s", "power": "electric"},
+    {"id": "van", "name": "Van", "size": "m", "power": "diesel"},
+    {"id": "chilled-van", "name": "Chilled van", "size": "m", "power": "diesel"},
+    {"id": "truck", "name": "Truck", "size": "l", "power": "diesel"}
+  ]
+}
