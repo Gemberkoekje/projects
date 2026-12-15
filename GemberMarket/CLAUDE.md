@@ -15,6 +15,8 @@ A logistics game: you plan deliveries for a growing supermarket chain and run a 
 Run from this folder (`GemberMarket/`).
 
 ```bash
+.\play.ps1                                                     # Windows: finds Godot 4.6.3 (.NET), builds, imports and starts the planning view on Baseline
+                                                               # (-Seed <n>, -Scenario <id>, -World); double-click play.cmd for the same
 dotnet build                                                   # Core, tests, CLI and the Godot project (into game/.godot/mono/temp/bin)
 dotnet test                                                    # 263 tests at S3
 dotnet run --project src/GemberMarket.Cli -- map-svg region    # writes out/region.svg; open it in a browser to check the map
