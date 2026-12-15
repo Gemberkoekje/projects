@@ -1,6 +1,7 @@
 using GemberMarket.Core.Map;
 using GemberMarket.Presentation.World.Buildings;
 using GemberMarket.Presentation.World.Geometry;
+using GemberMarket.Presentation.World.Props;
 using GemberMarket.Presentation.World.Rules;
 using GemberMarket.Presentation.World.Streets;
 using Godot;
@@ -9,7 +10,8 @@ namespace GemberMarket.Presentation.World;
 
 /// <summary>
 /// The 3D neighbourhood (W1): builds one area of the map and its surroundings from the kit's rules
-/// (game/world/kit/) — ground, water, streets, bridges, gates, buildings and street furniture — under the
+/// (game/world/kit/) — ground, water, streets, bridges, gates, buildings with the store fronts, and street
+/// furniture — places the models in game/world/placements.json (W2's hero assets and placeholders) under the
 /// scene's light and camera, and frames the camera for the named views in game/world/shots.json.
 /// </summary>
 public partial class Neighbourhood : Node3D
@@ -38,6 +40,7 @@ public partial class Neighbourhood : Node3D
         var kit = KitLoader.Load(new GodotContentSource("res://world/"));
         var selection = MapSelection.Create(map, AreaId, Margin);
         var materials = WorldMaterials.Load();
+        var models = new ModelLibrary(kit.Models);
 
         var old = GetNodeOrNull("Generated");
         if (old is not null)
@@ -51,18 +54,20 @@ public partial class Neighbourhood : Node3D
 
         var streets = new StreetBuilder(selection, kit.Streets);
         streets.Build(generated, materials);
-        var buildings = new BuildingBuilder();
+        var buildings = new BuildingBuilder(models);
         buildings.Build(generated, selection, kit.Buildings, materials);
         // Keep the store's delivery bay clear of trees, so vans can stop there and the front shows.
         var bays = selection.Lots.Where(l => l.Lot.Kind == LotKind.Store).Select(l => Polygons.Offset(l.Polygon, 12)).ToList();
         new FurniturePlacer(selection, kit.Streets, buildings.Footprints, streets.Bridges, streets.Gates, bays).Build(generated, materials);
+        var props = new PropPlacer();
+        props.Build(generated, map, kit.Placements, kit.Streets, models, materials);
 
         views.Clear();
-        views.AddRange(kit.Shots.Shots.Select(s => Resolve(s, selection)));
+        views.AddRange(kit.Shots.Shots.Select(s => Resolve(s, selection, props.Positions)));
         GD.Print(
             $"GemberMarket world: built '{AreaId}' with {selection.Segments.Count} segments, {selection.Lots.Count} lots "
-            + $"({buildings.Footprints.Count} buildings), {streets.Bridges.Count} bridges and {streets.Gates.Count} gates "
-            + $"in {Time.GetTicksMsec() - started} ms.");
+            + $"({buildings.Footprints.Count} buildings), {streets.Bridges.Count} bridges, {streets.Gates.Count} gates "
+            + $"and {props.Positions.Count} placed models in {Time.GetTicksMsec() - started} ms.");
         if (views.Count > 0)
         {
             Show(views[0]);
@@ -116,10 +121,20 @@ public partial class Neighbourhood : Node3D
         RenderingServer.CameraAttributesSetDofBlurBokehShape(RenderingServer.DofBokehShape.Circle);
     }
 
-    private static ShotView Resolve(ShotRule shot, MapSelection selection)
+    private static ShotView Resolve(ShotRule shot, MapSelection selection, IReadOnlyDictionary<string, Vector3> placements)
     {
         var map = selection.Map;
         Vector2 target;
+        if (shot.Placement.Length > 0)
+        {
+            if (!placements.TryGetValue(shot.Placement, out var placed))
+            {
+                throw new InvalidDataException($"Shot '{shot.Id}': nothing placed as '{shot.Placement}'.");
+            }
+
+            return new ShotView(shot.Id, placed, (float)shot.Yaw, (float)shot.Pitch, (float)shot.Distance);
+        }
+
         if (shot.Site.Length > 0)
         {
             var site = map.File.Sites.FirstOrDefault(s => s.Id == shot.Site)

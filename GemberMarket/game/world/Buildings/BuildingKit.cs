@@ -8,7 +8,8 @@ namespace GemberMarket.Presentation.World.Buildings;
 /// <summary>
 /// Assembles one building from the kit's parts: a bevelled body on its footprint, a roof (front gable behind a
 /// decorative gable, side gable with dormers, or flat behind a cornice), the street facade's ground floor and
-/// window rows, and plainer windows at the back and on exposed ends.
+/// window rows, and plainer windows at the back and on exposed ends. A store's ground floor is left to the
+/// store-front modules: the kit only plans it (<see cref="StoreFrontBuilder"/>).
 /// </summary>
 internal static class BuildingKit
 {
@@ -16,8 +17,8 @@ internal static class BuildingKit
     private const float RoofEdge = 0.15f;
     private static readonly Color Wood = new(0.24f, 0.17f, 0.12f);
 
-    /// <summary>Adds a building's parts to the lot's meshes.</summary>
-    public static void Build(BuildingPlot plot, LotRules rules, BuildingRules kit, MeshBuilder opaque, MeshBuilder glass, List<StoreSign> signs)
+    /// <summary>Adds a building's parts to the lot's meshes, and a store's ground floor to <paramref name="stores"/>.</summary>
+    public static void Build(BuildingPlot plot, LotRules rules, BuildingRules kit, MeshBuilder opaque, MeshBuilder glass, List<StoreFrontPlan> stores)
     {
         ArgumentNullException.ThrowIfNull(plot);
         ArgumentNullException.ThrowIfNull(rules);
@@ -41,7 +42,7 @@ internal static class BuildingKit
                 break;
         }
 
-        Facade(plot, rules, kit, opaque, glass, signs);
+        Facade(plot, rules, opaque, glass, stores);
         Back(plot, rules, opaque, glass);
         Ends(plot, opaque, glass);
     }
@@ -170,7 +171,7 @@ internal static class BuildingKit
         }
     }
 
-    private static void Facade(BuildingPlot plot, LotRules rules, BuildingRules kit, MeshBuilder opaque, MeshBuilder glass, List<StoreSign> signs)
+    private static void Facade(BuildingPlot plot, LotRules rules, MeshBuilder opaque, MeshBuilder glass, List<StoreFrontPlan> stores)
     {
         var style = plot.Style;
         var frame = Front(plot);
@@ -244,7 +245,7 @@ internal static class BuildingKit
                 Openings.BayWindow(opaque, glass, frame, left ? 1.85f : 0.45f, left ? width - 0.45f : width - 1.85f, ground, style.Wall, style.Trim);
                 break;
             case GroundFloorType.Store:
-                Openings.StoreFront(opaque, glass, frame, width, ground, kit.Brand, signs);
+                stores.Add(new StoreFrontPlan(plot.LotId, frame, width, ground, plot.Mirrored));
                 break;
             default:
                 break;

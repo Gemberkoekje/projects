@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using GemberMarket.Core.Content;
 using GemberMarket.Core.Map;
+using GemberMarket.Presentation.World.Buildings;
 
 namespace GemberMarket.Presentation.World.Rules;
 
@@ -17,10 +18,19 @@ internal static class KitLoader
     /// <summary>The street rules' file, relative to the world folder.</summary>
     public const string StreetsFile = "kit/streets.json";
 
+    /// <summary>The models' file, relative to the world folder.</summary>
+    public const string ModelsFile = "kit/models.json";
+
+    /// <summary>The placed models' file, relative to the world folder.</summary>
+    public const string PlacementsFile = "placements.json";
+
     /// <summary>The screenshot views' file, relative to the world folder.</summary>
     public const string ShotsFile = "shots.json";
 
-    /// <summary>Loads and checks all three files.</summary>
+    /// <summary>The largest angle the e-van's rear doors open to, in degrees.</summary>
+    public const double MaxDoorAngle = 260;
+
+    /// <summary>Loads and checks all five files.</summary>
     /// <param name="source">The world folder, e.g. res://world/.</param>
     /// <returns>The kit.</returns>
     /// <exception cref="InvalidDataException">A file is missing, malformed or breaks a rule; lists every problem.</exception>
@@ -38,9 +48,22 @@ internal static class KitLoader
             Check(streets, problems);
         }
 
+        if (TryRead<ModelList>(source, ModelsFile, problems, out var models))
+        {
+            Check(models, problems);
+        }
+
+        // Cross-file checks only against files that were read, so one broken file doesn't flood the report.
+        var modelIds = models is null ? [] : models.Models.Select(m => m.Id).ToHashSet(StringComparer.Ordinal);
+        if (TryRead<PlacementList>(source, PlacementsFile, problems, out var placements))
+        {
+            Check(placements, modelIds, models is not null, problems);
+        }
+
+        var placementIds = placements is null ? [] : placements.Placements.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
         if (TryRead<ShotList>(source, ShotsFile, problems, out var shots))
         {
-            Check(shots, problems);
+            Check(shots, placementIds, placements is not null, problems);
         }
 
         if (problems.Count > 0)
@@ -49,7 +72,7 @@ internal static class KitLoader
         }
 
         // No problems means every file was read.
-        return new Kit(buildings!, streets!, shots!);
+        return new Kit(buildings!, streets!, models!, placements!, shots!);
     }
 
     private static bool TryRead<T>(IContentSource source, string path, List<string> problems, [MaybeNullWhen(false)] out T value)
@@ -87,6 +110,7 @@ internal static class KitLoader
         Require(rules.Bevel is >= 0 and <= 0.5, $"{file}: bevel must be 0–0.5 m", problems);
         Colours(file + ": brand", [rules.Brand.Green, rules.Brand.Orange, rules.Brand.Sign], problems);
         Require(rules.Brand.Name.Length > 0, $"{file}: brand.name is empty", problems);
+        Require(rules.Brand.Font.StartsWith("res://", StringComparison.Ordinal), $"{file}: brand.font must be a res:// path", problems);
         Require(rules.Lots.Count > 0, $"{file}: lots is empty", problems);
         foreach (var group in rules.Lots.GroupBy(l => l.Kind).Where(g => g.Count() > 1))
         {
@@ -159,23 +183,65 @@ internal static class KitLoader
         Colours(file + ": furniture.treeGreens", furniture.TreeGreens, problems);
     }
 
-    private static void Check(ShotList list, List<string> problems)
+    private static void Check(ModelList list, List<string> problems)
+    {
+        var file = ModelsFile;
+        Require(list.Models.Any(m => m.Id == StoreFrontBuilder.ModelId), $"{file}: needs the stores' front, model '{StoreFrontBuilder.ModelId}'", problems);
+        foreach (var model in list.Models)
+        {
+            Require(IsId(model.Id), $"{file}: model id '{model.Id}' must be lowercase letters, digits and hyphens", problems);
+            Require(model.Scene.StartsWith("res://", StringComparison.Ordinal), $"{file}: model '{model.Id}' scene must be a res:// path", problems);
+            Require(model.Scale.Count == 3 && model.Scale.All(v => v is > 0 and <= 100), $"{file}: model '{model.Id}' scale must be three numbers, 0–100", problems);
+            Require(model.Turn is > -360 and < 360, $"{file}: model '{model.Id}' turn must be between -360 and 360°", problems);
+        }
+
+        Unique(file, "model id", list.Models.Select(m => m.Id), problems);
+    }
+
+    private static void Check(PlacementList list, HashSet<string> models, bool checkModels, List<string> problems)
+    {
+        var file = PlacementsFile;
+        foreach (var placement in list.Placements)
+        {
+            var at = $"{file}: placement '{placement.Id}'";
+            Require(IsId(placement.Id), $"{at}: id must be lowercase letters, digits and hyphens", problems);
+            Require(!checkModels || models.Contains(placement.Model), $"{at}: no model '{placement.Model}' in {ModelsFile}", problems);
+            Require((placement.Segment.Length > 0) != (placement.Lot.Length > 0), $"{at}: needs exactly one of segment and lot", problems);
+            Require(placement.At is >= 0 and <= 1, $"{at}: at must be 0–1", problems);
+            Require(placement.Turn is > -360 and < 360, $"{at}: turn must be between -360 and 360°", problems);
+            Require(placement.Lot.Length > 0 || placement.Along == 0, $"{at}: along is for lots only", problems);
+            Require(placement.Doors is >= 0 and <= MaxDoorAngle, $"{at}: doors must be 0–{MaxDoorAngle}°", problems);
+            Require(placement.Pave.Length == 0 || (placement.Lot.Length > 0 && Palette.IsValid(placement.Pave)), $"{at}: pave is a colour like #8E9193, for lots only", problems);
+        }
+
+        Unique(file, "placement id", list.Placements.Select(p => p.Id), problems);
+    }
+
+    private static void Check(ShotList list, HashSet<string> placements, bool checkPlacements, List<string> problems)
     {
         var file = ShotsFile;
         Require(list.Shots.Count > 0, $"{file}: shots is empty", problems);
         foreach (var shot in list.Shots)
         {
-            var targets = new[] { shot.Site, shot.Area, shot.Segment }.Count(t => t.Length > 0);
-            Require(shot.Id.Length > 0 && shot.Id.All(c => char.IsAsciiLetterLower(c) || char.IsAsciiDigit(c) || c == '-'), $"{file}: shot id '{shot.Id}' must be lowercase letters, digits and hyphens", problems);
-            Require(targets == 1, $"{file}: shot '{shot.Id}' needs exactly one of site, area and segment", problems);
+            var targets = new[] { shot.Site, shot.Area, shot.Segment, shot.Placement }.Count(t => t.Length > 0);
+            Require(IsId(shot.Id), $"{file}: shot id '{shot.Id}' must be lowercase letters, digits and hyphens", problems);
+            Require(targets == 1, $"{file}: shot '{shot.Id}' needs exactly one of site, area, segment and placement", problems);
+            Require(shot.Placement.Length == 0 || !checkPlacements || placements.Contains(shot.Placement), $"{file}: shot '{shot.Id}' looks at placement '{shot.Placement}', which {PlacementsFile} lacks", problems);
             Require(shot.Pitch is > 5 and <= 90, $"{file}: shot '{shot.Id}' pitch must be 5–90°", problems);
             Require(shot.Distance > 1, $"{file}: shot '{shot.Id}' distance must be positive", problems);
             Require(shot.At is >= 0 and <= 1, $"{file}: shot '{shot.Id}' at must be 0–1", problems);
         }
 
-        foreach (var group in list.Shots.GroupBy(s => s.Id, StringComparer.Ordinal).Where(g => g.Count() > 1))
+        Unique(file, "shot id", list.Shots.Select(s => s.Id), problems);
+    }
+
+    private static bool IsId(string id) => id.Length > 0 && id.All(c => char.IsAsciiLetterLower(c) || char.IsAsciiDigit(c) || c == '-');
+
+    private static void Unique(string file, string what, IEnumerable<string> ids, List<string> problems)
+    {
+        foreach (var group in ids.GroupBy(id => id, StringComparer.Ordinal).Where(g => g.Count() > 1))
         {
-            problems.Add($"{file}: shot id '{group.Key}' is used {group.Count()} times");
+            problems.Add($"{file}: {what} '{group.Key}' is used {group.Count()} times");
         }
     }
 

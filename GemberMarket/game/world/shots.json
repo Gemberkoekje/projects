@@ -4,6 +4,10 @@
     {"id": "quay-store", "site": "centrum", "yaw": -150, "pitch": 46, "distance": 105},
     {"id": "market-square", "area": "grote-markt", "yaw": -20, "pitch": 46, "distance": 120},
     {"id": "moat-gate", "segment": "molenstraat-4", "at": 0.7, "yaw": -62, "pitch": 46, "distance": 100},
-    {"id": "overview", "area": "centrum", "yaw": -20, "pitch": 52, "distance": 820}
+    {"id": "overview", "area": "centrum", "yaw": -20, "pitch": 52, "distance": 820},
+    {"id": "e-van-delivery", "placement": "e-van-centrum", "yaw": -140, "pitch": 30, "distance": 22},
+    {"id": "store-front", "site": "centrum", "yaw": -150, "pitch": 16, "distance": 34},
+    {"id": "ringweg-placeholders", "placement": "truck-ringweg", "yaw": -30, "pitch": 34, "distance": 40},
+    {"id": "depot", "placement": "van-depot", "yaw": -15, "pitch": 24, "distance": 70}
   ]
 }

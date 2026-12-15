@@ -26,6 +26,9 @@ internal static class Layers
     /// <summary>The top of a bridge's brickwork, under its footway.</summary>
     public const float BridgeTop = 0.02f;
 
+    /// <summary>A paved yard on a lot, such as the depot's (world/placements.json).</summary>
+    public const float Yard = 0.024f;
+
     /// <summary>Pavements, out to the building line.</summary>
     public const float Pavement = 0.03f;
 

@@ -6,7 +6,7 @@ namespace GemberMarket.Presentation.World.Buildings;
 
 /// <summary>
 /// The kit's parts that go in a facade: windows with frames, glazing bars and sills, doors with fanlights,
-/// stoops, shop fronts with fascias and awnings, bay windows and the placeholder GemberMarket front.
+/// stoops, shop fronts with fascias and awnings, and bay windows.
 /// Every part is placed in a facade frame (u along, v up, n out of the wall).
 /// </summary>
 internal static class Openings
@@ -141,40 +141,6 @@ internal static class Openings
             var sideFrame = FacadeFrame.Facing(frame.At(edge, 0, depth / 2), frame.U * side, depth);
             glass.Panel(sideFrame, 0.15f, depth - 0.15f, 0.8f, top - 0.35f, 0.02f, Glass);
         }
-    }
-
-    /// <summary>
-    /// The placeholder GemberMarket shop front (W2 models the real one): glazing in green mullions, a green fascia
-    /// over an orange stripe, a canopy over the entrance and the name on the fascia.
-    /// </summary>
-    public static void StoreFront(MeshBuilder opaque, MeshBuilder glass, FacadeFrame frame, float width, float floor, BrandRules brand, List<StoreSign> signs)
-    {
-        ArgumentNullException.ThrowIfNull(opaque);
-        ArgumentNullException.ThrowIfNull(glass);
-        ArgumentNullException.ThrowIfNull(brand);
-        ArgumentNullException.ThrowIfNull(signs);
-        var green = Palette.Parse(brand.Green);
-        var orange = Palette.Parse(brand.Orange);
-        var u0 = 0.25f;
-        var u1 = width - 0.25f;
-        var stripe = floor - 1.55f;
-        opaque.Box(frame, u0, u1, floor - 1.3f, floor - 0.1f, 0, 0.32f, green, 0.05f);
-        opaque.Box(frame, u0, u1, stripe, floor - 1.3f, 0, 0.3f, orange, 0.02f);
-        glass.Panel(frame, u0 + 0.2f, u1 - 0.2f, 0.35f, stripe - 0.05f, 0.04f, Glass);
-        opaque.Box(frame, u0, u1, -0.05f, 0.35f, 0, 0.12f, green, 0.02f);
-        var bays = Math.Max(2, (int)Math.Round((u1 - u0) / 2.6f));
-        for (var i = 0; i <= bays; i++)
-        {
-            var post = u0 + ((u1 - u0) * i / bays);
-            opaque.Box(frame, post - 0.1f, post + 0.1f, 0, stripe, 0, 0.14f, green);
-        }
-
-        var middle = width / 2;
-        glass.Panel(frame, middle - 1.5f, middle + 1.5f, 0, 2.7f, 0.08f, new Color(0.32f, 0.4f, 0.42f));
-        opaque.Box(frame, middle - 1.65f, middle + 1.65f, 2.7f, 2.9f, 0, 0.16f, green);
-        opaque.Box(frame, middle - 2.6f, middle + 2.6f, stripe - 0.32f, stripe - 0.12f, 0, 1.6f, green, 0.04f);
-        opaque.Box(frame, middle - 2.6f, middle + 2.6f, stripe - 0.12f, stripe - 0.06f, 1.45f, 1.62f, orange);
-        signs.Add(new StoreSign(frame.At(middle, floor - 0.7f, 0.33f), frame.N, brand.Name, Palette.Parse(brand.Sign), 0.85f));
     }
 
     private static void Awning(MeshBuilder opaque, FacadeFrame frame, float u0, float u1, float top, Color shop)
