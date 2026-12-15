@@ -31,7 +31,14 @@ godot --path game -- --scenario baseline --seed 1              # the planning vi
 godot --path game -- --world                                   # the 3D Centrum neighbourhood (Track W) instead of the planning view
 godot --headless --path game --quit-after 5 -- --world         # smoke run of the world: prints the map it loaded through Core and what the world built
 # Screenshots need a display. In a cloud session, with the software Vulkan driver:
-VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json xvfb-run -a -s "-screen 0 1920x1080x24" godot --path game --audio-driver Dummy -- --shots out/shots   # writes out/shots/<view>.png for each view in game/world/shots.json (about 75 s)
+VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json xvfb-run -a -s "-screen 0 1920x1080x24" godot --path game --audio-driver Dummy -- --shots out/shots   # writes out/shots/<view>.png for each view in game/world/shots.json (16 views, about 2.5 minutes)
+# W3, the living street (PROGRESS.md, W3):
+godot --path game -- --feed centrum-morning                    # the street plays the scripted feed, the camera follows Tom's van; Space pauses, Tab changes view
+VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json xvfb-run -a -s "-screen 0 1920x1080x24" godot --path game --audio-driver Dummy -- --shots out/shots --only arrival   # only the views whose ids start with "arrival"
+mkdir -p out/capture && VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json xvfb-run -a -s "-screen 0 1920x1080x24" godot --path game --audio-driver Dummy --fixed-fps 30 --write-movie "$PWD/out/capture/frame.png" -- --world --capture
+                                                               # 600 frames of the follow camera (about 15 minutes with lavapipe); --capture and --perf need --world
+ffmpeg -y -framerate 30 -i out/capture/frame%08d.png -vf scale=1280:720:flags=lanczos -c:v libx264 -pix_fmt yuv420p -crf 18 out/capture.mp4   # the capture as an mp4
+godot --path game -- --world --perf out/perf                   # frame times over a fixed camera path at 1080p: out/perf/frames.csv and summary.txt
 ```
 
 Planned in later milestones (BUILD_BRIEF §8.6): CLI `bots`; Godot `--scenario`, `--seed`, `--clicktest`, `--autoplay` and `--feed scripted`.

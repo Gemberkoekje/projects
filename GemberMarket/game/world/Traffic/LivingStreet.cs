@@ -92,8 +92,11 @@ internal sealed class LivingStreet
     /// <summary>The street's rules (world/street.json).</summary>
     public LivingStreetRules Rules => rules;
 
-    /// <summary>How many cars and cyclists, and how many people on foot, are out now.</summary>
-    public (int Movers, int Walkers) Counts => (traffic.Movers.Count, pedestrians.Walkers.Count);
+    /// <summary>
+    /// How many cars and cyclists and how many people on foot are out now, and how many vehicles were taken off since
+    /// the last reset: for standing still too long, or because a feed van caught up with them (both safety nets).
+    /// </summary>
+    public (int Movers, int Walkers, int Stuck, int RunInto) Counts => (traffic.Movers.Count, pedestrians.Walkers.Count, traffic.Stuck, traffic.RunInto);
 
     /// <summary>Starts the street afresh: traffic from its densities a warm-up before <paramref name="time"/>, then run to it.</summary>
     public void Reset(double time)

@@ -100,16 +100,18 @@ internal sealed class DeliveryView
         var aside = behind + (right * side * 1.3f) + (facing * 0.6f);
         var standing = (aside, (behind - aside).Normalized(), 0f, Clothes);
 
-        // Before the first cage and after the last, the driver stands by the doors.
+        // Before the first cage and after the last, the driver stands by the doors; once the last is back, every
+        // cage in the hold is empty. With no store door near, nothing is unloaded.
         var opened = start + rules.DoorSeconds + 1;
         var closing = end - rules.DoorSeconds - 2;
+        var unloads = door is not null && door.Position.DistanceTo(position) <= 40;
         for (var i = 0; i < held.Length; i++)
         {
             held[i].Visible = true;
-            RollCageRig.SetLoad(held[i], rules.Cages[i]);
+            RollCageRig.SetLoad(held[i], unloads && time > closing ? CargoLoad.Empty : rules.Cages[i]);
         }
 
-        if (door is null || door.Position.DistanceTo(position) > 40 || time < opened || time > closing)
+        if (door is null || !unloads || time < opened || time > closing)
         {
             if (time > start + 1 && time < end - 1)
             {
@@ -132,8 +134,17 @@ internal sealed class DeliveryView
         var load = (float)rules.Load;
         var walk = total / (float)rules.Walk;
         var count = held.Length;
-        var inside = Math.Max((float)rules.Inside, (float)((closing - opened) / count) - (2 * load) - (2 * walk));
+        var window = (float)(closing - opened);
+        var inside = Math.Max((float)rules.Inside, (window / count) - (2 * load) - (2 * walk));
         var cycle = (2 * load) + (2 * walk) + inside;
+
+        // Where the door is far, every step quickens so the last cage is back before the doors close.
+        var quicken = Math.Min(1, window / (count * cycle));
+        load *= quicken;
+        walk *= quicken;
+        inside *= quicken;
+        cycle *= quicken;
+        var speed = total / walk;
         var k = (int)Math.Floor((time - opened) / cycle);
         if (k >= count)
         {
@@ -167,7 +178,7 @@ internal sealed class DeliveryView
         }
         else if (u < load + walk)
         {
-            var s = 1 + ((u - load) * (float)rules.Walk);
+            var s = 1 + ((u - load) * speed);
             Walk(path, lengths, s, s - 1, atDoor, loaded, true);
         }
         else if (u < load + walk + inside)
@@ -176,7 +187,7 @@ internal sealed class DeliveryView
         }
         else if (u < load + (2 * walk) + inside)
         {
-            var s = total - 1 - ((u - load - walk - inside) * (float)rules.Walk);
+            var s = total - 1 - ((u - load - walk - inside) * speed);
             Walk(path, lengths, Math.Max(1, s), Math.Max(1, s) + 1, atDoor, CargoLoad.Empty, false);
         }
         else

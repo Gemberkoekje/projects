@@ -18,6 +18,12 @@ internal sealed record TrafficRules
     /// <summary>Metres of lane per vehicle when a lane is full (density 1): a car and the gap behind it.</summary>
     public required double JamSpacing { get; init; }
 
+    /// <summary>
+    /// The most a lane holds, as a share of what cars could hold at its speed keeping their headway: the junctions
+    /// can't pass a lane at full flow, and a queue would be slower than the feed's vans, which drive at that speed.
+    /// </summary>
+    public required double FlowShare { get; init; }
+
     /// <summary>Free-flow speed in km/h per road type, where a segment has no speed limit of its own.</summary>
     public required IReadOnlyDictionary<RoadType, double> Speeds { get; init; }
 

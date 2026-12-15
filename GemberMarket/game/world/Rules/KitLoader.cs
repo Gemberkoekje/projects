@@ -260,6 +260,7 @@ internal static class KitLoader
         var file = TrafficFile;
         Require(rules.Step is > 0.005 and <= 0.25, $"{file}: step must be 0.005–0.25 s", problems);
         Require(rules.JamSpacing is >= 3 and <= 20, $"{file}: jamSpacing must be 3–20 m", problems);
+        Require(rules.FlowShare is > 0 and <= 1, $"{file}: flowShare must be above 0 and at most 1", problems);
         Require(rules.BikeLaneShare is >= 0 and <= 2, $"{file}: bikeLaneShare must be 0–2", problems);
         Require(rules.BrakeLight is > 0 and <= 5, $"{file}: brakeLight must be 0–5 m/s²", problems);
         Require(rules.CrankTurn is >= 1 and <= 10, $"{file}: crankTurn must be 1–10 m", problems);
@@ -282,8 +283,8 @@ internal static class KitLoader
 
         Require(rules.Bikes.Speed > 0, $"{file}: bikes.speed must be set", problems);
         var junctions = rules.Junctions;
-        Require(junctions.Look > 0 && junctions.GiveWay >= 0 && junctions.VanReach > 0 && junctions.Corner > 0 && junctions.Escort >= 0, $"{file}: junctions' distances and times must be positive", problems);
-        Require(junctions.Squeeze is > 0 and <= 50 && junctions.SqueezeGap is >= 0 and <= 2, $"{file}: junctions.squeeze must be 1–50 km/h and squeezeGap 0–2 m", problems);
+        Require(junctions.Look > 0 && junctions.GiveWay >= 0 && junctions.VanReach > 0 && junctions.Corner > 0 && junctions.Escort >= 0 && junctions.Reroute > 0, $"{file}: junctions' distances and times must be positive", problems);
+        Require(junctions.Squeeze is > 0 and <= 50 && junctions.SqueezeGap is >= 0 and <= 2, $"{file}: junctions.squeeze must be above 0 and at most 50 km/h, and squeezeGap 0–2 m", problems);
         Require(junctions.Stuck >= 10, $"{file}: junctions.stuck must be at least 10 s", problems);
         var people = rules.Pedestrians;
         Require(people.Speed.IsValid(0.3, 3) && people.Walk.IsValid(1, 2000), $"{file}: pedestrians.speed must be within 0.3–3 m/s and walk within 1–2000 m", problems);

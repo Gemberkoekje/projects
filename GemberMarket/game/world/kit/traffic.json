@@ -2,6 +2,7 @@
   "placeholder": true,
   "step": 0.05,
   "jamSpacing": 6.5,
+  "flowShare": 0.4,
   "speeds": {"oldTown": 20, "cityStreet": 30, "mainRoad": 50, "motorway": 100},
   "carShare": {"oldTown": 0.35, "cityStreet": 0.6, "mainRoad": 1.0, "motorway": 1.0},
   "bikeLaneShare": 0.9,
@@ -9,7 +10,7 @@
   "crankTurn": 4.5,
   "cars": {"speed": 0, "accel": 1.6, "brake": 2.4, "headway": 1.2, "minGap": 1.8, "spread": 0.12, "kerb": 0, "trip": [250, 1400]},
   "bikes": {"speed": 17, "accel": 1.0, "brake": 2.0, "headway": 0.8, "minGap": 0.8, "spread": 0.15, "kerb": 0.6, "trip": [600, 3000]},
-  "junctions": {"look": 6, "giveWay": 3.5, "vanReach": 4, "corner": 2.2, "escort": 30, "squeeze": 8, "squeezeGap": 0.25, "stuck": 90},
+  "junctions": {"look": 6, "giveWay": 12, "reroute": 3, "vanReach": 4, "corner": 2.2, "escort": 30, "squeeze": 8, "squeezeGap": 0.25, "stuck": 90},
   "pedestrians": {
     "perMetre": {"oldTown": 0.035, "cityStreet": 0.02, "mainRoad": 0.012, "motorway": 0},
     "speed": [1.1, 1.5],

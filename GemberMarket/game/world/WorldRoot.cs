@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Json;
 using GemberMarket.Core.Content;
 using GemberMarket.Core.Game;
+using GemberMarket.Presentation.World.Rules;
 using GemberMarket.Presentation.World.Traffic;
 using Godot;
 
@@ -89,6 +90,11 @@ public partial class WorldRoot : Node3D
                 }
             }
 
+            if (!Street.HasVehicle(Street.Rules.Follow.Vehicle))
+            {
+                throw new InvalidDataException($"world/{KitLoader.StreetFile}: the follow camera follows '{Street.Rules.Follow.Vehicle}', which feed '{feedId}' lacks.");
+            }
+
             Start(feed.Start);
         }
         catch (Exception ex) when (ex is ContentLoadException or InvalidDataException or JsonException)
@@ -160,7 +166,6 @@ public partial class WorldRoot : Node3D
                     throw new InvalidDataException("Screenshot mode found no views in game/world/shots.json (or none matching --only).");
                 }
 
-                Street.Reset(shots[0].Time);
                 Prepare(shots[0]);
                 break;
             case Mode.Capture:
@@ -200,8 +205,8 @@ public partial class WorldRoot : Node3D
         Directory.CreateDirectory(folder);
         var path = Path.Combine(folder, current.Id + ".png");
         var error = GetViewport().GetTexture().GetImage().SavePng(path);
-        var (movers, walkers) = Street.Counts;
-        GD.Print($"GemberMarket: screenshot {path} at {Clock(Street.Now)} with {movers} cars and cyclists, {walkers} people on foot ({error}).");
+        var (movers, walkers, stuck, runInto) = Street.Counts;
+        GD.Print($"GemberMarket: screenshot {path} at {Clock(Street.Now)} with {movers} cars and cyclists, {walkers} people on foot, {stuck} taken off stuck and {runInto} in a van's way ({error}).");
         if (error != Error.Ok)
         {
             GetTree().Quit(1);
@@ -219,17 +224,10 @@ public partial class WorldRoot : Node3D
         }
     }
 
+    // Every view starts the street afresh from its warm-up, so a view looks the same whichever views run with it.
     private void Prepare(ShotView next)
     {
-        if (next.Time < Street.Now - 1e-6)
-        {
-            Street.Reset(next.Time);
-        }
-        else
-        {
-            Street.RunTo(next.Time);
-        }
-
+        Street.Reset(next.Time);
         Street.Draw();
         if (next.Vehicle.Length > 0 && !Street.TryGetVehicle(next.Vehicle, 0, out _))
         {
@@ -273,7 +271,7 @@ public partial class WorldRoot : Node3D
         if (frames >= perf.WarmUpFrames && frames > 0)
         {
             var rid = GetViewport().GetViewportRid();
-            var (movers, walkers) = Street.Counts;
+            var (movers, walkers, _, _) = Street.Counts;
             perfRows.Add(string.Join(
                 ',',
                 (frames - perf.WarmUpFrames).ToString(CultureInfo.InvariantCulture),

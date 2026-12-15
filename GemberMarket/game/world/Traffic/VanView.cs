@@ -44,7 +44,7 @@ internal sealed class VanView
         Width = Math.Max(1, size.Size.X);
         var brake = Palette.Parse(delivery.BrakeLight);
         var hazard = Palette.Parse(delivery.Hazard);
-        foreach (var mesh in model.FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>())
+        foreach (var mesh in model.FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>().Where(m => m.Mesh is not null))
         {
             for (var s = 0; s < mesh.Mesh.GetSurfaceCount(); s++)
             {

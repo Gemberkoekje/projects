@@ -8,8 +8,10 @@ namespace GemberMarket.Presentation.World.Traffic;
 /// The living street's decorative cars and cyclists (W3, BUILD_BRIEF §8.2). Each follows the vehicle ahead with
 /// the intelligent driver model; at a junction it asks to cross and waits at the line until no one holds a path
 /// that crosses its own. Where approaches merge into one lane they take turns, first come first served (zipper
-/// merging); where paths cross, a smaller road gives way to a busier one. Vehicles come in where lanes enter the
-/// built area and leave where they leave it, as many as the frame buffer's segment densities ask for.
+/// merging); where paths cross, a smaller road gives way to a busier one for a while, then the busier road lets it
+/// in. A vehicle that has waited long for room in the lane it chose turns into another that has room. Vehicles
+/// come in where lanes enter the built area and leave where they leave it, as many as the frame buffer's segment
+/// densities ask for.
 /// The feed's vans move on their own (golden rule 2): traffic queues behind them, keeps out of the paths they
 /// are about to take across junctions, keeps ahead of them, and squeezes past one stopped at the kerb where there's
 /// room beside it, or keeps out of its lane where there isn't.
@@ -22,6 +24,13 @@ internal sealed class TrafficSim
 
     // How far ahead a driver looks for the vehicle in front, in metres.
     private const float Horizon = 90;
+
+    // How far ahead of a moving feed van traffic is kept out of its way, and the least gap it's pushed on with, in metres.
+    private const float ClearAhead = 120;
+    private const float ClearGap = 1.5f;
+
+    // The speed in m/s above which the last vehicle into a lane counts as driving on, out of the way.
+    private const float MovingOn = 2;
 
     // Stand-ins for a bicycle's size, in metres.
     private const float BikeLength = 1.8f;
@@ -47,6 +56,7 @@ internal sealed class TrafficSim
     private readonly double modelWeight;
     private readonly string seed;
     private readonly List<Dictionary<int, double>> escorts = [];
+    private readonly float[] firstWaiting;
     private readonly bool[] closedToCars;
     private readonly bool[] closedToBikes;
     private readonly float widestCar;
@@ -78,6 +88,7 @@ internal sealed class TrafficSim
         nextCar = new double[n];
         nextBike = new double[n];
         modelWeight = rules.Models.Sum(m => m.Weight);
+        firstWaiting = new float[n];
         closedToCars = new bool[n];
         closedToBikes = new bool[n];
         widestCar = (float)rules.Models.Max(m => m.Width);
@@ -95,6 +106,12 @@ internal sealed class TrafficSim
     /// <summary>The street's time, in seconds of the day.</summary>
     public double Time { get; private set; }
 
+    /// <summary>How many vehicles have been taken off the street for standing still too long since the last reset.</summary>
+    public int Stuck { get; private set; }
+
+    /// <summary>How many vehicles a feed van has caught up with and taken off the street since the last reset (a safety net).</summary>
+    public int RunInto { get; private set; }
+
     /// <summary>Empties the street and fills every lane at its density, as at <paramref name="time"/>.</summary>
     public void Reset(double time, FrameBuffer frame)
     {
@@ -102,6 +119,8 @@ internal sealed class TrafficSim
         movers.Clear();
         Array.Clear(held);
         made = 0;
+        Stuck = 0;
+        RunInto = 0;
         random = StableRandom.For(seed, 0, "traffic");
         Time = time;
         ReadFrame(frame);
@@ -130,10 +149,13 @@ internal sealed class TrafficSim
         Reserve();
         Grant();
         Drive((float)dt);
+        Clearway();
         Spawn();
     }
 
-    // Targets and speeds from the frame buffer: a lane at density 1 holds a vehicle per jam spacing.
+    // Targets and speeds from the frame buffer: a lane at density 1 holds a vehicle per jam spacing. The density is
+    // capped at a share of what cars can hold at the segment's speed, keeping their headway: the speed is what shows
+    // (a feed van drives at it), and a lane fuller than that would queue slower than the van, which would run into it.
     private void ReadFrame(FrameBuffer frame)
     {
         var segments = frame.Segments;
@@ -145,7 +167,9 @@ internal sealed class TrafficSim
             }
 
             var traffic = edge.Segment < segments.Length ? segments[edge.Segment] : SegmentFrame.Free;
-            var full = (float)(traffic.Density * edge.Length / rules.JamSpacing);
+            var speed = edge.Speed * Math.Clamp(traffic.SpeedFactor, 0.05, 1);
+            var flowing = rules.FlowShare * rules.JamSpacing / (rules.JamSpacing + (speed * rules.Cars.Headway));
+            var full = (float)(Math.Min(traffic.Density, flowing) * edge.Length / rules.JamSpacing);
             var share = (float)rules.CarShare[edge.Road];
             targetCars[edge.Index] = edge.Kind == EdgeKind.Lane ? full * share : 0;
             targetBikes[edge.Index] = edge.Kind == EdgeKind.BikeLane
@@ -305,15 +329,25 @@ internal sealed class TrafficSim
         }
     }
 
-    // Vehicles near the end of their lane choose where to go and ask to cross; the longest-waiting go first.
+    // Vehicles near the end of their lane choose where to go and ask to cross; the longest-waiting go first. Only
+    // the first vehicle in a lane still waiting may ask: one behind it holding a path across would block it for good.
     private void Grant()
     {
         var junctions = rules.Junctions;
         var asking = new List<Mover>();
+        Array.Fill(firstWaiting, float.MinValue);
+        foreach (var m in movers)
+        {
+            if (edges[m.Edge].IsLane && !m.Granted && !m.Leaving)
+            {
+                firstWaiting[m.Edge] = Math.Max(firstWaiting[m.Edge], m.Position);
+            }
+        }
+
         foreach (var m in movers)
         {
             var edge = edges[m.Edge];
-            if (!edge.IsLane || m.Granted || m.Leaving)
+            if (!edge.IsLane || m.Granted || m.Leaving || m.Position < firstWaiting[m.Edge])
             {
                 continue;
             }
@@ -344,7 +378,12 @@ internal sealed class TrafficSim
                 m.AskedAt = Time;
             }
 
-            if (HasRoom(edges[m.Next].ToLane, m))
+            if (!HasRoom(edges[m.Next].ToLane, m, Across(m.Next)) && (Time - m.AskedAt > junctions.Reroute || Escorted(m)))
+            {
+                Reroute(m);
+            }
+
+            if (HasRoom(edges[m.Next].ToLane, m, Across(m.Next)))
             {
                 asking.Add(m);
             }
@@ -362,8 +401,29 @@ internal sealed class TrafficSim
             pendingPriority[m.Next] = Math.Max(pendingPriority[m.Next], edges[m.Next].Priority);
         }
 
+        // Traffic just ahead of a feed van goes first, or the van, which never waits, would run into it at the line:
+        // anyone granted a path across its own who isn't on it yet and can still stop short waits again.
+        var first = asking.Where(Escorted).ToHashSet();
+        foreach (var m in first)
+        {
+            var c = edges[m.Next];
+            foreach (var x in c.Crossings.Concat(c.Merges))
+            {
+                if (held[x] > 0 && occupants[x].Count == 0)
+                {
+                    Revoke(x, first);
+                }
+            }
+        }
+
         asking.Sort((a, b) =>
         {
+            var byFirst = first.Contains(b).CompareTo(first.Contains(a));
+            if (byFirst != 0)
+            {
+                return byFirst;
+            }
+
             var byTime = a.AskedAt.CompareTo(b.AskedAt);
             if (byTime != 0)
             {
@@ -377,7 +437,7 @@ internal sealed class TrafficSim
         foreach (var m in asking)
         {
             var c = edges[m.Next];
-            if (!Clear(m, c))
+            if (!Clear(m, c, first.Contains(m)))
             {
                 continue;
             }
@@ -399,31 +459,79 @@ internal sealed class TrafficSim
         }
     }
 
-    private bool Clear(Mover m, Edge c)
+    // Another way on, with room, for a vehicle that has waited long at the line: the first by connector index.
+    private void Reroute(Mover m)
     {
-        foreach (var x in c.Crossings)
+        var bike = m.Kind == DecorKind.Bike;
+        foreach (var c in edges[m.Edge].Next)
         {
-            if (held[x] > 0 || (reserved[x] > 0 && !AheadOf(m, reserved[x] - 1)))
+            if (c != m.Next && (bike ? network.CarriesBikes(edges[c]) : !edges[c].BikesOnly) && HasRoom(edges[c].ToLane, m, Across(c)))
             {
-                return false;
+                m.Next = c;
+                return;
             }
+        }
+    }
 
-            // A smaller road gives way to a busier one.
-            if (pendingPriority[x] > c.Priority && pendingSince[x] < double.MaxValue)
+    // Whether a vehicle is in the stretch just ahead of a feed van, where it keeps in front of it.
+    private bool Escorted(Mover m)
+    {
+        for (var v = 0; v < vans.Count; v++)
+        {
+            if (AheadOf(m, v))
             {
-                return false;
+                return true;
             }
         }
 
-        foreach (var x in c.Merges)
+        return false;
+    }
+
+    // Takes back the grants of a connector from vehicles still on the lane before it that can stop short of the line.
+    private void Revoke(int connector, HashSet<Mover> keep)
+    {
+        foreach (var h in movers)
+        {
+            if (h.Granted && h.Held == connector && h.Edge == edges[connector].FromLane && !keep.Contains(h)
+                && edges[h.Edge].Length - h.Position - StopShort >= h.Speed * h.Speed / (2 * Driver(h).Brake))
+            {
+                h.Granted = false;
+                h.Held = -1;
+                held[connector]--;
+            }
+        }
+    }
+
+    // Whether a vehicle may take this path across now. Nothing that crosses or merges with it may be held or reserved
+    // by a van. Then: whoever has waited long (giveWay) and asked first goes first; a smaller road gives way to a busier
+    // one; between roads as busy as each other, whoever asked first goes first (where they merge, that's zipper
+    // merging). A vehicle following one already crossing on the same path keeps the stream going until someone has
+    // waited long; one just ahead of a feed van goes first.
+    private bool Clear(Mover m, Edge c, bool first)
+    {
+        var giveWay = rules.Junctions.GiveWay;
+        var waited = Time - m.AskedAt >= giveWay;
+        var stream = held[c.Index] > 0;
+        foreach (var x in c.Crossings.Concat(c.Merges))
         {
             if (held[x] > 0 || (reserved[x] > 0 && !AheadOf(m, reserved[x] - 1)))
+            {
+
+                return false;
+            }
+
+            if (first || pendingSince[x] == double.MaxValue)
+            {
+                continue;
+            }
+
+            var before = pendingSince[x] < m.AskedAt - 1e-6;
+            if (before && Time - pendingSince[x] >= giveWay)
             {
                 return false;
             }
 
-            // Zipper: the approach that asked first goes first.
-            if (pendingSince[x] < m.AskedAt - 1e-6)
+            if (!stream && ((pendingPriority[x] > c.Priority && !waited) || (pendingPriority[x] == c.Priority && before)))
             {
                 return false;
             }
@@ -437,8 +545,9 @@ internal sealed class TrafficSim
         van < escorts.Count && vans[van].OnStreet && escorts[van].TryGetValue(m.Edge, out var start) && m.Position - m.Length > start;
 
     // Whether the start of a lane is clear enough to drive onto: a van parked at the kerb there can be squeezed past
-    // where there's room beside it.
-    private bool HasRoom(int lane, Mover m)
+    // where there's room beside it. A vehicle still to cross a junction first allows for the one ahead driving on
+    // meanwhile (ahead: the metres it has to cross), as long as that one is moving.
+    private bool HasRoom(int lane, Mover m, float ahead = 0)
     {
         if (Closed(lane, m))
         {
@@ -453,11 +562,14 @@ internal sealed class TrafficSim
                 continue;
             }
 
-            return o.Rear > room;
+            return o.Rear + (o.Speed > MovingOn ? ahead : 0) > room;
         }
 
         return true;
     }
+
+    // How far a vehicle has to cross on a connector before it reaches the lane after it.
+    private float Across(int connector) => edges[connector].Length;
 
     // How long a vehicle takes to squeeze past a parked van, with a margin: a van leaving sooner is queued behind.
     private float SqueezeTime(float vanLength) => ((vanLength + 12) / (float)(rules.Junctions.Squeeze / 3.6)) + 2;
@@ -472,13 +584,26 @@ internal sealed class TrafficSim
         {
             // A cyclist takes the bike lane where the road ahead has one.
             options = options.Where(c => edges[c].BikesOnly || !options.Any(o => edges[o].BikesOnly && edges[edges[o].ToLane].Segment == edges[edges[c].ToLane].Segment)).ToList();
+
+            // And keeps off roads only cars use (carShare 1, the main roads), where it can: it would hold up the cars.
+            var calm = options.Where(c => edges[edges[c].ToLane].Kind == EdgeKind.BikeLane || rules.CarShare[edges[edges[c].ToLane].Road] < 1).ToList();
+            if (calm.Count > 0)
+            {
+                options = calm;
+            }
         }
 
-        // Not into a lane a parked van blocks, unless there's no other way.
+        // Not into a lane a parked van blocks, unless there's no other way; and into one with room, where there is one.
         var open = options.Where(c => !Closed(edges[c].ToLane, m)).ToList();
         if (open.Count > 0)
         {
             options = open;
+        }
+
+        var roomy = options.Where(c => HasRoom(edges[c].ToLane, m)).ToList();
+        if (roomy.Count > 0)
+        {
+            options = roomy;
         }
 
         if (options.Count == 0)
@@ -570,12 +695,104 @@ internal sealed class TrafficSim
                 m.Phase = (m.Phase + (moved / (float)rules.CrankTurn * MathF.Tau)) % MathF.Tau;
             }
 
-            if (!Advance(m) || m.Still > junctions.Stuck)
+            var stuck = m.Still > junctions.Stuck;
+            if (!Advance(m) || stuck)
             {
+                Stuck += stuck ? 1 : 0;
                 Remove(i);
                 i--;
             }
         }
+    }
+
+    // The feed's vans never wait for decoration (golden rule 2), so they can catch up with a queue. Whatever is on a
+    // moving van's path just ahead of it is pushed on ahead of it, each vehicle at least a little ahead of the one
+    // behind, and one held at a line goes across; whatever is already inside the van, as where a van comes onto the
+    // street, is taken off; one beside it with room to pass rides on. A safety net: with traffic flowing at the feed's
+    // speeds it hardly ever acts.
+    private void Clearway()
+    {
+        for (var v = 0; v < vans.Count; v++)
+        {
+            var van = vans[v];
+            if (!van.OnStreet || van.Parked)
+            {
+                continue;
+            }
+
+            var front = van.Distance + (van.Length / 2);
+            var rear = van.Distance - (van.Length / 2);
+            var starts = new Dictionary<int, double>();
+            foreach (var (edge, start) in van.Route.PiecesBetween(rear, front + ClearAhead))
+            {
+                starts.TryAdd(edge, start);
+            }
+
+            var ahead = movers.Where(m => starts.ContainsKey(m.Edge))
+                .Select(m => (Mover: m, Front: starts[m.Edge] + m.Position))
+                .Where(x => x.Front > rear && x.Front < front + ClearAhead)
+                .OrderBy(x => x.Front)
+                .ThenBy(x => x.Mover.Id)
+                .ToList();
+            var barrier = front + ClearGap;
+            foreach (var (m, at) in ahead)
+            {
+                if (at <= front)
+                {
+                    // Beside it, where there's room (a cyclist passing a van pulling away from the kerb), it rides on.
+                    if (!Fits(van, LaneOf(m.Edge), van.Lateral, m.Width, out _))
+                    {
+                        RunInto++;
+                        Remove(movers.IndexOf(m));
+                    }
+
+                    continue;
+                }
+
+                var push = (float)(barrier - (at - m.Length));
+                if (push > 0)
+                {
+                    m.Position += push;
+                    m.Driven += push;
+                    m.Speed = Math.Max(m.Speed, van.Speed);
+                    if (edges[m.Edge].IsLane && m.Position > edges[m.Edge].Length && !m.Granted)
+                    {
+                        Wave(m);
+                    }
+
+                    if (!Advance(m))
+                    {
+                        Remove(movers.IndexOf(m));
+                        continue;
+                    }
+                }
+
+                barrier = at + Math.Max(0, push) + ClearGap;
+            }
+        }
+    }
+
+    // Lets a vehicle across the junction now, whatever else is waiting: a van is pushing it on.
+    private void Wave(Mover m)
+    {
+        if (m.Next < 0)
+        {
+            Choose(m);
+        }
+
+        if (m.Next < 0)
+        {
+            return;
+        }
+
+        if (m.Held >= 0)
+        {
+            held[m.Held]--;
+        }
+
+        m.Granted = true;
+        m.Held = m.Next;
+        held[m.Next]++;
     }
 
     private static float Idm(float v, float desired, float gap, float leaderSpeed, DriverRules driver, float accel)
@@ -720,7 +937,8 @@ internal sealed class TrafficSim
             }
         }
 
-        if (m.Held >= 0 && m.Edge != m.Held && (m.PreviousEdge != m.Held || m.Position >= m.Length))
+        // A connector is held from the grant, while the vehicle drives up to it and across, until its back is clear.
+        if (m.Held >= 0 && m.Edge != m.Held && m.Edge != edges[m.Held].FromLane && (m.PreviousEdge != m.Held || m.Position >= m.Length))
         {
             held[m.Held]--;
             m.Held = -1;
@@ -767,6 +985,13 @@ internal sealed class TrafficSim
         if (rate < 1e-4)
         {
             return Time + 5;
+        }
+
+        // No more than the lane should hold: where a junction ahead can't take them all, the queue stays short.
+        var count = kind == DecorKind.Car ? carCount[laneIndex] : bikeCount[laneIndex];
+        if (count >= Math.Ceiling(target))
+        {
+            return Time + 1;
         }
 
         var mover = Make(kind, laneIndex, 0);

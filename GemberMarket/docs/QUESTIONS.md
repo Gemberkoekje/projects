@@ -2,7 +2,7 @@
 
 Design questions the GDD leaves open for the MVP. Each open one has the default the build brief uses until the designer decides; `BUILD_BRIEF.md` marks the places with **[Qn]**. When one is answered, write the answer under it, update the brief, and mark it **Decided**.
 
-**Q1–Q19, Q21, Q35 and Q41 are decided (2026-12-15).** Q20 (from M0), Q22–Q25 (from S1), Q30–Q34 (from W1), Q36–Q40 (from S2) and Q45–Q49 (from W2) are open. Q26–Q29 and Q42–Q44 were left unused while the two tracks ran side by side; new ones start at Q50.
+**Q1–Q19, Q21, Q35 and Q41 are decided (2026-12-15).** Q20 (from M0), Q22–Q25 (from S1), Q30–Q34 (from W1), Q36–Q40 (from S2), Q45–Q49 (from W2) and Q60–Q66 (from W3) are open. Q26–Q29 and Q42–Q44 were left unused while the two tracks ran side by side; new ones start at Q50 (W3's at Q60, as Q50–Q59 were kept for S3).
 
 ## Scope review, 2026-12-15
 The designer moved three things from the MVP to the next phase: the whole region in 3D with the smooth street-to-map zoom, fatigue errors, and the hero assets other than the e-van, roll cage and store front. The council stays in the MVP. The brief's §12 lists everything that comes later. The designer welcomes challenges to MVP scope: propose moving something to a later phase here rather than building it.
@@ -100,6 +100,8 @@ Raised by the designer after the review. Early and extra stock take room that th
 Raised in M0. At 1× the clock runs 1.5 game minutes per real second (the canvas's pace). A van at 30 km/h then covers about 750 m per real second, and the whole Centrum neighbourhood is about 500 m across: in the street view it would cross the neighbourhood in under a second. The canvas hides this because its van is a loop, not the simulation's.
 Default: the street view has its own pace. Opening it drops the clock to street speed (about 3 game seconds per real second, so a van moves at a believable pace), and the usual speed controls work from there; going back to the map restores the speed you had. Speed is presentation only, so outcomes don't change. The cost is that watching the street makes the morning pass slowly; the auto-pauses still fire. W3 runs the scripted feed at this pace and J1 adds the switch. The alternative is to keep the clock and compress distances in 3D, which breaks the map's metres and the frame buffer's positions.
 Affects W3 and J1, and how S3's flat map feels at 1×.
+
+**Default applied (2026-12-15)** in W3: the street and its capture run at 3× (`game/world/street.json`, `pace`); see Q61.
 
 ## Q21. Is a straight canal right for the mood-test block?
 Raised in M0. The Centrum neighbourhood in `region.json` is a regular grid: a straight canal, straight quays, rectangular blocks. It follows the canvas, and maps support bends, so the canal and its quays can curve.
@@ -203,3 +205,38 @@ Default: leave it so; building the region beyond the old town is a later phase (
 ## Q49. How far do the e-van's doors open at a store?
 Raised in W2. The rear doors open to any angle up to 260°, where they fold along the sides. The delivery view opens them to 100°, standing out behind the van, which reads best from the street camera; vans in narrow streets often fold them flat to keep out of the way.
 Default: about 100° when W3 animates a delivery, 260° only where a placement asks for it (as at the depot).
+
+**Default applied (2026-12-15)** in W3: when the feed opens the doors, the kerb-side door swings to 100° over 2.5 s and the traffic-side one folds back to 260°, out of the narrow street (`street.json`, `delivery`; Q63).
+
+## Q60. Which way does the street camera look?
+Raised in W3. The brief's street camera matches the canvas, pitched about 46° and turned about −20°. On the Buitenkade that looks at the backs of the store's row: the store front faces the canal to the west, so W1's `quay-store` view already turned to −150°.
+Default: the follow camera keeps the canvas's pitch (46°) but turns to −150° in the mood test, so the van stops in front of the store with its doors towards the camera (`game/world/street.json`, `follow`). The other views keep their own angles. For J1, the follow camera could keep −20° on the open road and turn to face the store front when a van stops, or the player could turn it (Q and E); tell me which you'd like.
+Affects W3's capture and J1's follow camera.
+
+## Q61. How fast does the street run in the capture?
+Raised in W3. Q20's default runs the street view at about 3 game seconds per real second. The van spends four minutes at the store, so at that pace a delivery takes 80 real seconds to watch.
+Default: live play and the capture both run at 3× (`street.json`: `pace` and `capture.pace`), so the capture shows the pace the game will have. The cages are wheeled at walking pace in game time, so each one takes about 4 real seconds to go in. Faster paces (`--capture` reads `capture.pace`) make the traffic look hurried before they make the delivery feel quick.
+Affects Q20 and how long a delivery holds the player's eye in J1.
+
+## Q62. Should there be cars in the old town in the morning?
+Raised in W3. Centrum's streets are closed from 07:00 to 11:00 to everything but small zero-emission vehicles (`region.json`), so a strict reading leaves only the vans, bicycles and people in the old town in the morning.
+Default: a few decorative cars still drive there, read as residents, taxis and permit holders, at about a third of the cars a city street would have (`kit/traffic.json`, `carShare`); cyclists make up the rest. Without them nothing in the old town makes the van brake or wait. The alternative is no cars inside the moat until 11:00, with only cyclists to queue behind.
+Affects how busy the mood-test block looks.
+
+## Q63. Where does a van stop at a store, and what does the traffic behind it do?
+Raised in W3. The Buitenkade by the store is one lane, one way, 2.75 m wide, with no loading bay on the map. The van stops for about four minutes.
+Default: the van pulls over 1.5 m towards the store, so its kerb-side wheels stand on the wide pavement; the rear door on the traffic side folds back along the van and the kerb-side one stands open at 100° (Q49). Traffic squeezes past a parked van at walking pace (8 km/h) where it fits with a quarter of a metre to spare on each side (`kit/traffic.json`); on the Buitenkade only a bicycle fits, so cars keep out of the van's lane from when it comes near until it leaves, turning off at the junction before it, and cyclists ride past. Traffic never makes the van later (golden rule 2). The alternatives are a loading bay marked on the lot (a map change), or cars queuing behind the van for its whole stop, which looks like a jam the simulation doesn't know about.
+Affects how a delivery looks in J1, and whether S-track routing should know that a stopped van closes a one-lane street (it doesn't now).
+
+## Q64. Does the street view smooth the van's motion ahead of the frame buffer?
+Raised in W3. The scripted feed gives a van's moves in advance, so the world draws the van along a smooth curve through the ends of its moves: it brakes before a stop and pulls away after it, and is exactly where the feed says at the end of each move. The live frame buffer (J1) gives only where the van is now.
+Default: W3 smooths through the scripted moves. For J1, either the frame buffer also carries the end of the van's current move (a contract change, small), or the street view runs a fraction of a second behind the simulation so it can see the next frame. The first is cleaner; the second needs no contract change.
+Affects J1 and the track contract.
+
+## Q65. Move to a later phase: what the living street leaves out
+Raised in W3. To keep the mood test to one block, W3 leaves out, and proposes for a later phase (BUILD_BRIEF §12): shoppers going in and out of the store (pedestrians only walk the pavements), and people on the Grote Markt's square; parked cars and bicycles along the quays; traffic lights and pedestrian crossings (the old town has none on the map, and people walk round corners but never cross a street); cars turning into lots and side streets that aren't on the map; delivery sounds, the van's indicators when pulling out, and a second crew member; the e-van's cab door opening; decorative traffic beyond the built neighbourhood (it enters and leaves at the selection's edge); and level of detail for the overview's 300 movers. Tell me if any of them should come back into the MVP.
+
+## Q66. How busy should the decorative traffic be, against the feed's densities?
+Raised in W3. The frame buffer gives each segment a density (0 to 1, bumper to bumper) and a speed factor. The scripted feed asks for densities (0.4 to 0.6 on the Parkweg and the Ringweg) that a lane can only hold well below its speed: cars keeping their headway at 35 km/h fill about a third of a lane. Without traffic lights (Q65) the street's junctions let one path across at a time, so at those densities queues grew back from every junction, crawled at walking pace, and the feed's van, which drives at the feed's speed, caught up with them.
+Default: a lane holds at most 40% of what cars keeping their headway can hold at the segment's speed (`kit/traffic.json`, `flowShare`), and no more come in at an entry than the lane should hold. The street now shows about 300 cars and cyclists at once instead of about 700; queues still form at the busy junctions. As a safety net, traffic just ahead of a van goes first at a junction, and a van that still catches up with a queue pushes it on, never through it (`TrafficSim`, `Clearway`). The alternatives are traffic lights at the main junctions (a later phase) or a feed whose densities match its speeds (S-track).
+Affects how busy the mood test looks, and the frame buffer's meaning of density for J1.
