@@ -22,14 +22,14 @@ jobs:
     name: Unity EditMode + PlayMode tests
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       # Installs the exact Editor version/build-target pinned in
       # ProjectSettings/ProjectVersion.txt (no docker container involved, so the
       # license activated below applies to the same Editor that runs the tests).
       - name: Setup Unity
         id: unity-setup
-        uses: buildalon/unity-setup@v2
+        uses: buildalon/unity-setup@v3
         with:
           version-file: ${{ env.UNITY_PROJECT_PATH }}/ProjectSettings/ProjectVersion.txt
           build-targets: StandaloneWindows64
@@ -39,7 +39,7 @@ jobs:
       # into the Unity account (same as Unity Hub's login/logout activation cycle).
       # Requires the repo secrets UNITY_EMAIL/UNITY_PASSWORD to be configured.
       - name: Activate Unity license
-        uses: buildalon/activate-unity-license@v2
+        uses: buildalon/activate-unity-license@v3
         with:
           license: personal
           username: ${{ secrets.UNITY_EMAIL }}
@@ -57,7 +57,7 @@ jobs:
 
       - name: Upload test results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ironflag-test-results
           path: ironflag-test-results
@@ -67,18 +67,18 @@ jobs:
     runs-on: windows-latest
     needs: test
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Setup Unity
         id: unity-setup
-        uses: buildalon/unity-setup@v2
+        uses: buildalon/unity-setup@v3
         with:
           version-file: ${{ env.UNITY_PROJECT_PATH }}/ProjectSettings/ProjectVersion.txt
           build-targets: StandaloneWindows64
           cache-installation: true
 
       - name: Activate Unity license
-        uses: buildalon/activate-unity-license@v2
+        uses: buildalon/activate-unity-license@v3
         with:
           license: personal
           username: ${{ secrets.UNITY_EMAIL }}
@@ -90,7 +90,7 @@ jobs:
           & "${{ steps.unity-setup.outputs.unity-editor-path }}" -batchmode -nographics -quit -projectPath "${{ env.UNITY_PROJECT_PATH }}" -buildWindows64Player "${{ github.workspace }}/build/StandaloneWindows64/IronFlag.exe" -logFile -
 
       - name: Upload build
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ironflag-build-StandaloneWindows64
           path: build/StandaloneWindows64
