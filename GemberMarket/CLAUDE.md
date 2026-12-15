@@ -2,7 +2,7 @@
 
 A logistics game: you plan deliveries for a growing supermarket chain and run a fleet through believable traffic. Godot 4 and C#. Current goal: the MVP, which tests whether planning is fun.
 
-**Status: S1 (roads and traffic), W1 (look and building kit), S2 (the day simulation) and W2 (hero assets) done (2026-12-15).** M0 set up the solution, the track contract (map format, frame buffer, scripted feed) and an empty 3D scene. S1 drew the rest of the region around the Centrum old town and built the traffic model, incidents, the radio, time-dependent routing with drivers' knowledge and archetypes, the delay split by cause, and the CLI `route`. W1 builds the Centrum neighbourhood in 3D from the procedural building kit, under a low sun with SSAO and a tilt-shift blur. S2 built the day in `GameSession`: the clock and commands, trips, stores and demand, orders, early and extra stock, the depot, money, fatigue and goodwill, causes on every failure, saves and replay, the naive bot and the CLI `run`. W2 added the Blender-scripted e-van, roll cage and modular store front in livery, CC0 placeholders for the other vehicles and the depot, and the Inter and Space Grotesk fonts. Next: S3 (the first playable, a gate) and W3 (the living street, the mood test). `docs/PROGRESS.md` says what each milestone built and where it differs from the brief.
+**Status: S1 (roads and traffic), W1 (look and building kit), S2 (the day simulation), W2 (hero assets) and S3 (the first playable) done (2026-12-15); S3 waits for the designer's verdict, its gate.** M0 set up the solution, the track contract (map format, frame buffer, scripted feed) and an empty 3D scene. S1 drew the rest of the region around the Centrum old town and built the traffic model, incidents, the radio, time-dependent routing with drivers' knowledge and archetypes, the delay split by cause, and the CLI `route`. W1 builds the Centrum neighbourhood in 3D from the procedural building kit, under a low sun with SSAO and a tilt-shift blur. S2 built the day in `GameSession`: the clock and commands, trips, stores and demand, orders, early and extra stock, the depot, money, fatigue and goodwill, causes on every failure, saves and replay, the naive bot and the CLI `run`. W2 added the Blender-scripted e-van, roll cage and modular store front in livery, CC0 placeholders for the other vehicles and the depot, and the Inter and Space Grotesk fonts. S3 is the crude planning view: the flat map, the plan in a side panel, the timeline, the clock and the day report, on Core's `GameSession.ViewPlan()`. Next: W3 (the living street, the mood test), then S4 after the designer's verdict on S3. `docs/PROGRESS.md` says what each milestone built and where it differs from the brief.
 
 ## Read first
 1. `docs/BUILD_BRIEF.md`: what to build, the architecture, the rules, the two tracks and the milestones. Start here.
@@ -11,12 +11,12 @@ A logistics game: you plan deliveries for a growing supermarket chain and run a 
 4. `docs/PROGRESS.md`: what each milestone built and how it differs from the brief, including every change to the track contract.
 5. `docs/reference/street-and-map-prototype.dc.html`: the designer's street/map prototype from the design canvas (https://claude.ai/artifact/HU2hdrja97xxPvpvPYFfSx). The visual reference for the camera, the labels, the zoom between street and map, and the colours.
 
-## Commands (verified in S1, W1, S2 and W2)
+## Commands (verified in S1, W1, S2, W2 and S3)
 Run from this folder (`GemberMarket/`).
 
 ```bash
 dotnet build                                                   # Core, tests, CLI and the Godot project (into game/.godot/mono/temp/bin)
-dotnet test                                                    # 256 tests at S2
+dotnet test                                                    # 263 tests at S3
 dotnet run --project src/GemberMarket.Cli -- map-svg region    # writes out/region.svg; open it in a browser to check the map
 dotnet run --project src/GemberMarket.Cli -- map-svg region --area centrum   # out/region-centrum.svg, a close-up of one area
 dotnet run --project src/GemberMarket.Cli -- route --from depot --to noordijk --depart 08:08 --driver tom,kevin --accident noordweg-4@08:07
@@ -32,14 +32,17 @@ godot --path game -- --world                                   # the 3D Centrum 
 godot --headless --path game --quit-after 5 -- --world         # smoke run of the world: prints the map it loaded through Core and what the world built
 # Screenshots need a display. In a cloud session, with the software Vulkan driver:
 VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json xvfb-run -a -s "-screen 0 1920x1080x24" godot --path game --audio-driver Dummy -- --shots out/shots   # writes out/shots/<view>.png for each view in game/world/shots.json (about 75 s)
+VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json xvfb-run -a -s "-screen 0 1920x1080x24" godot --path game --audio-driver Dummy -- --scenario baseline --seed 1 --shots out/planning-shots
+                                                               # the planning view: plays Baseline (day 2 through the panel's buttons) and writes 9 PNGs (about 5 s)
 ```
 
-Planned in later milestones (BUILD_BRIEF §8.6): CLI `bots`; Godot `--scenario`, `--seed`, `--clicktest`, `--autoplay` and `--feed scripted`.
+Planned in later milestones (BUILD_BRIEF §8.6): CLI `bots`; Godot `--clicktest`, `--autoplay`, and the world playing a scripted feed (`--feed <id>`, W3).
 
 - Versions: Godot **4.6.3 stable, .NET build** (`v4.6.3.stable.mono.official.7d41c59c4`, the project's `Godot.NET.Sdk/4.6.3`), as in `../the-curator`; keep to the 4.6 API. .NET SDK **10.0** (10.0.405 at M0); every project targets **`net10.0`**. xUnit 2.9.3.
 - Blender **4.5.17 LTS** (official Linux x64 build, glTF exporter 4.5.51, Python 3.11), from W2. The scripts in `tools/blender/` keep to Python API that has been stable across Blender 4.x (listed in `gm_blender.py`'s docstring) and drop exporter options a newer Blender doesn't know, so a later 4.x should run them; two runs give byte-identical `.glb` files on 4.5.17. Commit each `.glb` with its `.glb.import` (Godot keeps an imported scene's uid there; there is no `.uid` file for it).
 - `GemberMarket.sln` is the solution for building and testing. `game/GemberMarket.Godot.sln` exists only because Godot's editor build and export look for a solution beside the project.
 - Godot's C# namespace is `GemberMarket.Presentation` (the assembly is `GemberMarket.Godot`): a namespace ending in `.Godot` would hide Godot's own.
+- The planning view reads Core only through `GameSession.ViewPlan()` (`src/GemberMarket.Core/Projections/`), the frame buffer and `DayReport`, and changes it only through commands. Its texts are in `game/content/text/ui.json` (keys in Core's `Text/UiTextKeys.cs`), its clock speeds in `balance.json`.
 - `scenes/Main.tscn` only chooses: the planning view (`scenes/Planning.tscn`, Track S, code in `scripts/Planning/`) or the 3D world (`world/World.tscn`, Track W, code in `world/`), from the command line (`scripts/CommandLine.cs`). `--shots` without `--scenario` shoots the world's views.
 - Relative output folders given to Godot (`--shots out/shots`) are taken from this folder, not from `game/`.
 - C# follows the workspace rules in `../instructions.md` (no implicit usings, warnings are errors, suppressions only in `.globalconfig` with a reason).

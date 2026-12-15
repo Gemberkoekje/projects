@@ -22,13 +22,13 @@ public static class GameTextKeys
     /// <summary>Cause variant: the plan reaches the store after its slot.</summary>
     public const string AfterSlot = "afterSlot";
 
-    /// <summary>Failure: a missed slot.</summary>
     /// <summary>The news radio's name in cause texts.</summary>
     public const string StationNews = "station.news";
 
     /// <summary>The music station's name in cause texts.</summary>
     public const string StationMusic = "station.music";
 
+    /// <summary>Failure: a missed slot.</summary>
     public const string SlotMissed = "slotMissed";
 
     /// <summary>Failure: goods refused for want of room or staff.</summary>

@@ -347,6 +347,8 @@ Started crude in S3 (the first playable) and completed in S5, on a flat 2D map d
 - **Watch and adjust:** the balance and the clock, speed controls (pause, 1×, 2×, 4×), the labels (§6.10), an intervention menu on each van, stop and store, the feed (radio bulletins, messages, interventions), auto-pause settings. From J1, a Street button as in the canvas (§8.5).
 - **Look:** from the canvas: Inter for text, Space Grotesk for headings and numbers, white cards with soft shadows, GemberMarket green `#1F5C4A` with the orange accent `#E8772E`, status colours green `#2F8A57`, orange `#D9822B`, red `#D0402F`. Text contrast at least 4.5:1, controls at least 44 px.
 
+*As built in S3 (crude):* `game/scripts/Planning/` and `scenes/Planning.tscn`, reading Core's new `GameSession.ViewPlan()` (`Core/Projections/`), texts in `content/text/ui.json`, the clock speeds in `balance.json`. Buttons and drop-downs instead of dragging; no worst-case tails, no store, driver or depot side panels beyond what planning needs, no interventions or auto-pause settings. Status colours as text use darker shades for 4.5:1 (`PROGRESS.md`, S3; Q50–Q55).
+
 ### 8.2 The world (Track W)
 - **Building kit:** buildings assembled in code from modular parts (gable types, window rows, shop fronts, roof shapes, doors, canal-house necks, terrace bays) by rules per area and lot kind. The art direction sets the parts and rules; code assembles them (GDD Asset pipeline). Bevelled edges in the generated meshes.
 - **Streets:** road meshes, pavements, bike lanes, canal walls, bridges and street furniture generated from the map's segments and areas.
@@ -371,7 +373,7 @@ A low sun with soft shadows, SSAO, a gentle colour grade (the canvas raises satu
 A later phase (§12) builds the whole region in 3D and replaces the fade with the canvas's smooth zoom: the camera's pitch flattening to top-down, buildings shrinking to footprints, roads taking congestion colours, labels turning into map cards.
 
 ### 8.6 Command-line modes
-- Godot: `-- --scenario <id> --seed <n>` (straight into a scenario), `--shots <dir>` (screenshot sequence), `--clicktest` (plays scripted clicks; exit 0 when every step works), `--autoplay <bot>` (a bot plays through the UI; exit 0 with no logged errors), `--feed scripted` (Track W: the world with the scripted feed).
+- Godot: `-- --scenario <id> --seed <n>` (straight into a scenario; built in S3, with Baseline and seed 1 as the defaults), `--shots <dir>` (screenshot sequence; with `--scenario`, the planning view's, built in S3), `--clicktest` (plays scripted clicks; exit 0 when every step works), `--autoplay <bot>` (a bot plays through the UI; exit 0 with no logged errors), `--feed scripted` (Track W: the world with the scripted feed).
 - CLI: `run <scenario> --seed <n> --bot <name>` (writes the day reports), `bots <scenario>` (the trade-off report), `route --from <site> --to <site> --depart <hh:mm> --driver <id>` (route, typical and worst-case time, delay by cause), `map-svg <map>` (writes `out/<map>.svg` to check a map by eye).
 
 ### 8.7 Menus, settings, saving, export

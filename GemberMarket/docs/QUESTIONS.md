@@ -2,7 +2,7 @@
 
 Design questions the GDD leaves open for the MVP. Each open one has the default the build brief uses until the designer decides; `BUILD_BRIEF.md` marks the places with **[Qn]**. When one is answered, write the answer under it, update the brief, and mark it **Decided**.
 
-**Q1–Q19, Q21, Q35 and Q41 are decided (2026-12-15).** Q20 (from M0), Q22–Q25 (from S1), Q30–Q34 (from W1), Q36–Q40 (from S2) and Q45–Q49 (from W2) are open. Q26–Q29 and Q42–Q44 were left unused while the two tracks ran side by side; new ones start at Q50.
+**Q1–Q19, Q21, Q35 and Q41 are decided (2026-12-15).** Q20 (from M0), Q22–Q25 (from S1), Q30–Q34 (from W1), Q36–Q40 (from S2), Q45–Q49 (from W2) and Q50–Q55 (from S3) are open. Q26–Q29 and Q42–Q44 were left unused while the two tracks ran side by side; Q50–Q59 are S3's and W3's start at Q60.
 
 ## Scope review, 2026-12-15
 The designer moved three things from the MVP to the next phase: the whole region in 3D with the smooth street-to-map zoom, fatigue errors, and the hero assets other than the e-van, roll cage and store front. The council stays in the MVP. The brief's §12 lists everything that comes later. The designer welcomes challenges to MVP scope: propose moving something to a later phase here rather than building it.
@@ -203,3 +203,28 @@ Default: leave it so; building the region beyond the old town is a later phase (
 ## Q49. How far do the e-van's doors open at a store?
 Raised in W2. The rear doors open to any angle up to 260°, where they fold along the sides. The delivery view opens them to 100°, standing out behind the van, which reads best from the street camera; vans in narrow streets often fold them flat to keep out of the way.
 Default: about 100° when W3 animates a delivery, 260° only where a placement asks for it (as at the depot).
+
+## Q50. How fast does the planning view's clock run?
+Raised in S3. The planning view runs at 1× = 1.5 game minutes a real second (§8.1's default), with pause, 2× and 4× (`balance.json`, `clock`). Baseline's morning, from 05:00 to Tom's return at about 08:20, takes about 2¼ minutes at 1× and 35 seconds at 4×; once every trip is back the player ends the day, which runs the rest of it at once. The clock starts at 1× when the day starts and pauses itself on the session's auto-pauses (a reported incident).
+Default: as built. If waiting is dull, the cheap additions are a faster speed (8×) or "run to the next thing that happens". Q20 (the street view's pace) is separate.
+
+## Q51. What does a new trip start with, and can its vehicle change?
+Raised in S3. "New trip" makes a trip for the vehicle and driver picked beside the button, leaving when the earliest slot of the scenario's stores opens (07:30 in Baseline). The session has no command to change a trip's vehicle, so the panel offers none: delete the trip and make another.
+Default: as built. A `SetVehicle` command is small if the designer wants it (S5, with drag and drop).
+
+## Q52. Should the map show traffic while planning?
+Raised in S3. While the day runs the map colours the roads from the frame buffer (orange slow, red jammed): the simulation's truth, as the brief's map does. In the plan phase it shows no traffic, because the only traffic there is for later in the day is the simulation's future, which the player mustn't see. The planner's estimates already include the rush hours the control room knows.
+Default: no colours while planning. The alternative is to colour the roads with the control room's typical expectation for the selected trip's departure, which tells the player where the rush hour is.
+
+## Q53. Is "Load today's order" too much help?
+Raised in S3. Each stop has a button that sets its loads to the store's open order for today, line by line. It only fills the numbers; the player still picks the stores, their order, the departure and anything early or extra.
+Default: keep it; typing every order by hand for every stop is busywork, not planning. If the designer finds it takes a decision away, remove the button.
+
+## Q54. Can the player change the auto-pauses?
+Raised in S3. The session pauses when the control room learns of an incident (its default auto-pause). The planning view shows why it paused and waits for a speed button. There is no auto-pause setting in the view yet; `SetAutoPause` exists for S5.
+Default: as built until S5's settings (§8.7).
+
+## Q55. Names or ids in the day report's shelf table?
+Raised in S3. The day report (S2's `DayReport`) lists shelves by store and line id (`noordijk`, `toilet-paper`); the planning view shows it as is, while the failures and the log use names.
+Default: switch the shelf table to names in S5, when the report becomes a real screen. Cheap to do earlier if it reads badly.
+

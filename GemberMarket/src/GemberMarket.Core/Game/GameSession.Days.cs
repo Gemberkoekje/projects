@@ -91,7 +91,7 @@ public sealed partial class GameSession
         }
 
         controlRoom = new TrafficKnowledge(Content.Map.SegmentCount, knowsRushHour: true);
-        Log(EventKind.DayStarted, e => e with { Text = Weekday(day) });
+        Log(EventKind.DayStarted, e => e with { Text = WeekdayName(day) });
         for (var i = 0; i < incidents.Length; i++)
         {
             var entry = Scenario.Incidents[i];
@@ -126,7 +126,7 @@ public sealed partial class GameSession
         PlaceOrders(day + 1, initial: false);
     }
 
-    private string Weekday(int day) => ((Weekday)((((int)Scenario.StartsOn - 1 + day) % 7) + 1)).ToString();
+    private string WeekdayName(int day) => ((Weekday)((((int)Scenario.StartsOn - 1 + day) % 7) + 1)).ToString();
 
     // Supplier stock reaches the depot and is paid for (§6.6, §6.12).
     private void ArriveAtDepot(int line, int cases)

@@ -376,6 +376,7 @@ internal sealed class GameContentValidator
         CheckTemplates(GameContentLoader.CauseTextsPath, content.CauseTexts, GameTextKeys.CauseKeys, GameTextKeys.CauseTokens);
         CheckTemplates(GameContentLoader.EventTextsPath, content.EventTexts, GameTextKeys.EventKeys, GameTextKeys.EventTokens);
         CheckTemplates(GameContentLoader.RejectionTextsPath, content.RejectionTexts, GameTextKeys.RejectionKeys, GameTextKeys.RejectionTokens);
+        CheckTemplates(GameContentLoader.UiTextsPath, content.UiTexts, UiTextKeys.All, UiTextKeys.Tokens);
     }
 
     private void CheckTemplates(string file, TemplatesFile templates, IReadOnlyList<string> keys, string[] tokens)

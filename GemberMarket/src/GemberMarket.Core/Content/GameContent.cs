@@ -34,6 +34,9 @@ public sealed record GameContent
     /// <summary>Rejection texts.</summary>
     public required TemplatesFile RejectionTexts { get; init; }
 
+    /// <summary>The planning screen's texts.</summary>
+    public required TemplatesFile UiTexts { get; init; }
+
     /// <summary>The balance.</summary>
     public BalanceFile Balance => Traffic.Balance;
 

@@ -183,6 +183,16 @@ internal sealed class TrafficContentValidator
             Error(file, "$.clock.blockMinutes", "a block divides the day into whole blocks");
         }
 
+        if (balance.Clock.GameSecondsPerRealSecond <= 0)
+        {
+            Error(file, "$.clock.gameSecondsPerRealSecond", "the clock has to move at 1×");
+        }
+
+        if (balance.Clock.Speeds.Count == 0 || balance.Clock.Speeds.Any(s => s < 1) || !balance.Clock.Speeds.SequenceEqual(balance.Clock.Speeds.Order().Distinct()))
+        {
+            Error(file, "$.clock.speeds", "one or more speeds, each 1 or more, going up");
+        }
+
         var traffic = balance.Traffic;
         var levels = traffic.CongestionLevels;
         if (levels.Count != 3 || levels[0] < 1 || levels[1] <= levels[0] || levels[2] <= levels[1])

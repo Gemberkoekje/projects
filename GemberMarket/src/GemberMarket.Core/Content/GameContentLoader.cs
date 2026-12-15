@@ -30,6 +30,9 @@ public static class GameContentLoader
     /// <summary>Rejection texts.</summary>
     public const string RejectionTextsPath = "text/rejections.json";
 
+    /// <summary>The planning screen's texts.</summary>
+    public const string UiTextsPath = "text/ui.json";
+
     /// <summary>Loads everything, or throws with every problem found.</summary>
     /// <param name="source">The content folder.</param>
     /// <returns>The content.</returns>
@@ -86,6 +89,7 @@ public static class GameContentLoader
         ContentReader.TryParse<TemplatesFile>(source, CauseTextsPath, problems, out var causes);
         ContentReader.TryParse<TemplatesFile>(source, EventTextsPath, problems, out var events);
         ContentReader.TryParse<TemplatesFile>(source, RejectionTextsPath, problems, out var rejections);
+        ContentReader.TryParse<TemplatesFile>(source, UiTextsPath, problems, out var ui);
         var scenarios = new List<ScenarioFile>();
         var scenariosRead = true;
         foreach (var path in source.ListJsonFiles(ScenariosFolder).Order(StringComparer.Ordinal))
@@ -100,7 +104,7 @@ public static class GameContentLoader
             }
         }
 
-        if (lines is null || stores is null || owners is null || causes is null || events is null || rejections is null || !scenariosRead)
+        if (lines is null || stores is null || owners is null || causes is null || events is null || rejections is null || ui is null || !scenariosRead)
         {
             return false;
         }
@@ -116,6 +120,7 @@ public static class GameContentLoader
             CauseTexts = causes,
             EventTexts = events,
             RejectionTexts = rejections,
+            UiTexts = ui,
         };
         return true;
     }

@@ -13,4 +13,10 @@ public sealed record ClockBalance
 
     /// <summary>The day ends at this time once every trip is back, after the stores have closed.</summary>
     public required ClockTime DayEnd { get; init; }
+
+    /// <summary>Game seconds that pass in a real second at 1× in the planning view (BUILD_BRIEF §8.1, Q20).</summary>
+    public required double GameSecondsPerRealSecond { get; init; }
+
+    /// <summary>The planning view's clock speeds, as multiples of 1×; pause is always there too.</summary>
+    public required IReadOnlyList<int> Speeds { get; init; }
 }

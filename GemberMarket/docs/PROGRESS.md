@@ -199,3 +199,33 @@ These refine the track contract as the brief sketched it. Both tracks build on t
 - Weak spots in the look, for the designer's review: the placeholders have toy proportions (big wheels) and the kit's colours; the depot is a stretched small warehouse on a large plain yard with nothing built around it; the store's display windows have no glass, so they read as open lit shelves; the hanging sign is small and shows only from an angle; the sign's lettering is unshaded, like a lit sign; the e-van's roof mark is turned to read from the side of the road.
 - For W3: the e-van body has 12 materials (about 30 draw calls a van with doors and wheels) and the roll cage 5 to 8; merge materials if frame times need it. Only the Centrum store has been seen with the store-front kit; other widths and mirrored buildings follow the same code but haven't been looked at, as no other store is in the built area.
 - **Q45–Q49.**
+
+## S3 — First playable (2026-12-15)
+
+### Built
+- **Entry point split** (before S3 and W3 started, so the tracks don't share a file): `scenes/Main.tscn` only chooses the planning view (`scenes/Planning.tscn`, `scripts/Planning/`) or the 3D world (`world/World.tscn`, `world/WorldRoot.cs`) from the command line. `--world`, `--feed <id>`, or `--shots` without `--scenario` open the world; the world's eight screenshots are byte-identical to W2's.
+- **Core's view of the day** (`Projections/`, `Game/GameSession.Views.cs`): `ViewPlan()` gives today's trips with their stops, loads, cages and times, the stores' orders and stock per line, the fleet, the drivers and the depot. In the plan phase each trip is timed by the same estimate `StartDay` commits, and `Problems` lists everything `StartDay` would refuse; after it, the committed plan and the actual times as the day runs. Taking a view changes nothing (tested by the log hash). `TripStatus` and `StopState` are public now; `GameSession.Weekday` is new.
+- **The planning view** (`scripts/Planning/`): a top bar with the day, clock, balance, pause, 1×, 2× and 4×, and the phase's action (Start the day, End the day once every trip is back, Next day). The **map** draws the road graph flat with the depot and the scenario's stores; the selected trip's stops are numbered and joined in order; while the day runs the roads take the frame buffer's congestion colours and the vans are dots labelled "Van 1 · Tom de Vries · driving". Wheel zooms, drag pans. The **side panel**, while planning: what stops the day from starting, the trips (make one for a vehicle and driver, select one), the selected trip's driver, departure (typed, or ±5 and ±15 minutes), its stops (add, move up and down, remove) and per stop a load per line with the store's order due today, tomorrow and its stock, a "Load today's order" button, and the depot (stock, planned, order more). While the day runs and in review: where each trip and stop stands, the depot, and the day's log (radio, call-ins, arrivals, deliveries, refusals, empty shelves). The **timeline** has a lane per vehicle with each trip's loading, driving, waiting and unloading as planned, the actual times under them, a lane per store with its slots and the plan's arrivals, and the clock as a line; click a trip to select it. In **review** the day report (`DayReport.ToMarkdown`, shown as rich text) takes the map's place, cause chains included; at the end, with the final balance.
+- **Texts** in `content/text/ui.json` (keys in Core's `Text/UiTextKeys`, checked by content validation); the clock's speeds in `balance.json` (`clock.gameSecondsPerRealSecond` 90, `clock.speeds` [1, 2, 4]).
+- **Screenshot mode:** `godot --path game -- --scenario baseline --seed 1 --shots out/planning-shots` plans day 1 with the naive bot and shoots the empty plan, the plan, the day running (loading, then at the first stop), the review; plans day 2 by pressing the panel's own buttons (New trip, Add stop, Load today's order, the store drop-down, Start the day, End the day) and shoots it and its review; plays day 3 and shoots the end, and the report scrolled to its failures. It fails if the hand-made plan isn't one trip to both stores that can run. It ends at € 10,490.38, as `run baseline --bot naive` does.
+- **Tests:** 263 (7 new): the view of a fresh day, the estimate equals what `StartDay` commits, problems equal `StartDay`'s refusals, a trip without stops, the view while the day runs, taking views changes no log, every UI text key is in the content.
+
+### Acceptance
+- Baseline plays three days in the view: by the naive bot's commands, and on day 2 through the panel's buttons, which gives the same day as the bot (€ 10,325.47 after day 2). **The gate is the designer playing Baseline's three days by hand**, and their verdict on whether planning is fun.
+
+### Differs from the brief, and why
+1. **Buttons and drop-downs, not dragging** (§8.1's actions): the crude view adds stops from a drop-down, moves them with ↑ and ↓, and sets the departure by typing or ±5/±15 minutes. Drag and drop is S5's.
+2. **No worst-case tails** on the timeline: the planner's estimate is the typical time; the tail needs a worst-case estimate from Core (S5).
+3. **No traffic on the map while planning** (Q52), and no auto-pause settings (Q54).
+4. **Status colours as text** use darker shades (`#24704A`, `#B23426`): the brief's `#2F8A57` is 4.1:1 on the panels, under the 4.5:1 it asks for. Bars and markers keep the brief's colours.
+5. **The vehicle of a trip can't be changed** (no command for it): delete and make another (Q51).
+6. **"Load today's order"** fills a stop's loads with the store's open order (Q53).
+
+### Verified
+- `dotnet build` with no warnings; `dotnet test`: 263 passing; `run baseline --bot naive` unchanged (log hash `974a2e564606e0ac`).
+- The planning screenshots, looked at: the plan, running with congestion colours and the van's label, the review with the report, the plan made through the panel, the end with the report's failure and its cause.
+- The plain run (`godot --headless --path game --quit-after 30`) and the world's smoke run print no errors.
+- Not tested by a person yet: the mouse (zoom, pan, clicking the timeline), typing into the number fields, and the real-time clock at each speed. The screenshot mode presses the panel's buttons but moves the clock with `Advance`.
+
+### Open
+- **Q50–Q55** (new, in `QUESTIONS.md`). The designer's verdict on S3 is the gate for S4.
