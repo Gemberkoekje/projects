@@ -1,35 +1,27 @@
 # Open questions
 
-Design questions the GDD leaves open for the MVP. Each has the default the build brief uses until the designer decides; `BUILD_BRIEF.md` marks the places with **[Qn]**. When one is answered, write the answer under it, update the brief, and mark it **Decided**.
+Design questions the GDD leaves open for the MVP. Each open one has the default the build brief uses until the designer decides; `BUILD_BRIEF.md` marks the places with **[Qn]**. When one is answered, write the answer under it, update the brief, and mark it **Decided**.
 
-The first five change the most code if the default is wrong.
+## Scope review, 2026-12-15
+The designer moved three things from the MVP to the next phase: the whole region in 3D with the smooth street-to-map zoom, fatigue errors, and the hero assets other than the e-van, roll cage and store front. The council stays in the MVP. The brief's §12 lists everything that comes later. The designer welcomes challenges to MVP scope: propose moving something to a later phase here rather than building it.
 
 ## Q1. Who decides how much each store gets?
-The GDD has owners who order (the over-orderer "orders far too much and then blames you for the waste") and a player who plans "orders, vehicle loads and routes", within "strictly logistics".
-**Default:** owners place an order per line per delivery day, from their own forecast and personality. The player decides when and how it arrives: which trip, split into drops, or brought forward a day when the backroom has room. Delivering less than ordered costs goodwill unless the cause was unforeseeable; delivering more isn't allowed.
-**Status:** open.
+**Decided (2026-12-15).** Owners order; the player decides when and how it arrives. Delivering more than ordered is allowed only if the store has room to store it. If extra perishables can't be sold, the owner blames you and doesn't pay for them. Extra goods are paid once they sell (part of the Q3 answer).
 
 ## Q2. Where does the depot's stock come from in the MVP?
-Suppliers and contracts are out of MVP scope, but the heatwave and marketing scenarios need stock to plan ahead with.
-**Default:** the player orders depot stock per line; it arrives after a fixed lead time (ambient 2 days, chilled 1 day) at a fixed unit cost, with no supplier limits.
-**Status:** open.
+**Decided (2026-12-15).** The player orders depot stock per line; it arrives after a fixed lead time at a fixed purchase price, with no supplier limits. Fun but not required: the stock arrives on a large supplier truck from off the map. The brief makes that a stretch goal for S2.
 
 ## Q3. What does the MVP score?
-The GDD names bankruptcy as a failure state, but the board and money pressure aren't in the MVP list.
-**Default:** no bank balance and no bankruptcy. Each day reports cost in euros (km, driver hours with overtime, vehicle day rates, spoilage, depot holding cost), service (slots, empty-shelf hours, lost sales, short deliveries) and relationships (goodwill, credibility, trust, fatigue).
-**Status:** open.
+**Decided (2026-12-15).** A running balance, with no game over. Stores pay wholesale for goods they accept (ordered goods on delivery, extra goods once sold); the chain pays for depot stock, wages, fuel and vehicle day rates. No bankruptcy, loans, lease or buy in the MVP.
 
 ## Q4. When does a driver find out about an accident?
-**Default:** a veteran hears about it when it starts; other drivers when they reach the queue. Rookies plan on free-flow times, like a satnav that ignores the rush hour.
-**Status:** open.
+**Decided (2026-12-15).** Through a news agency: accidents on the news radio every 15 minutes, general traffic in an hourly advisory. Rookies listen to music and only get the hourly advisory; veterans listen to the quarter-hourly news radio. The brief adds that a driver also finds out on reaching the queue.
 
 ## Q5. Which parts of Staff are in the MVP?
-The MVP list says "named drivers with driving-time limits and a simple fatigue meter". The reroute intervention needs drivers who know some roads and not others, and who can push back.
-**Default:** in: the four archetypes, known roads, route notes, trust, fatigue. Driver suggestions ("Better if I do store Y before store X") only if S5 has time. Out: team leads, planners, vacancies, the career ladder, probation and policies.
-**Status:** open.
+**Decided (2026-12-15).** As proposed: the four archetypes, known roads, route notes, trust and fatigue are in. Driver suggestions only if S5 has time. Team leads, planners, vacancies, the career ladder, probation and policies are out.
 
 ## Q6. Can an owner leave the chain in the MVP?
-**Default:** no. Low goodwill shows as warnings and messages only.
+**Default:** no. Low goodwill shows as warnings and messages only, and makes the owner less willing to grant a later slot.
 **Status:** open.
 
 ## Q7. What counts as "travel time" on the live label?
@@ -38,11 +30,11 @@ The GDD shows normal travel time and expected delay separately, "so players lear
 **Status:** open.
 
 ## Q8. How long is each scenario, and what are its goals?
-**Default:** the day counts in the brief's scenario table (§7.3), and goals written per scenario as targets on service with a cost ceiling, for example "no empty drink shelves during the heatwave, under € X". The numbers are set in S3 once the bots have been run.
+**Default:** the day counts in the brief's scenario table (§7.3). Goals are written per scenario as a balance target plus a service target, for example "end the heatwave week above € X with no empty drink shelves". The numbers are set in S3 once the bots have been run.
 **Status:** open.
 
 ## Q9. The MVP region
-**Default:** the canvas prototype's town (old town with canal and Centrum, the park, Oosterwijk, the ring road, the depot and mega mall to the south), widened with a motorway, a provincial road, one or two villages and an out-of-town store, to give up to six store sites and the motorway-against-shortcut choice. Store and village names beyond the canvas's are placeholders.
+**Default:** the canvas prototype's town (old town with canal and Centrum, the park, Oosterwijk, the ring road, the depot and mega mall to the south), widened with a motorway, a provincial road, one or two villages and an out-of-town store, to give up to six store sites and the motorway-against-shortcut choice. The Centrum neighbourhood is also the mood-test block and the MVP's only 3D area. Store and village names beyond the canvas's are placeholders.
 **Status:** open.
 
 ## Q10. A seventh scenario for the wear-out question
@@ -51,7 +43,7 @@ The GDD asks whether manual planning wears out at around six stores, but none of
 **Status:** open.
 
 ## Q11. Does weather affect traffic in the MVP?
-**Default:** no. Weather drives demand only (the heatwave). Snow and storms on the roads come after the MVP.
+**Default:** no. Weather drives demand only (the heatwave). Snow and storms on the roads come later.
 **Status:** open.
 
 ## Q12. Return flows
@@ -74,6 +66,14 @@ The GDD has warehouse staff whose loading time shows on the timeline.
 **Status:** open.
 
 ## Q16. Fatigue errors in the MVP
-The MVP list has "a simple fatigue meter". The GDD's Staff section has tired drivers who are slower and make mistakes, from readable states, never pure dice.
-**Default:** above a first threshold the driver unloads more slowly; above a second, errors (wrong drop, damaged goods) become possible. Below the second threshold the chance is zero, and the driver card shows the band.
+**Decided (2026-12-15).** Moved to the next phase. In the MVP fatigue is a meter that slows unloading above a threshold.
+
+## Q17. Does the control room see an accident before the drivers do?
+The answer to Q4 sets what drivers hear. The GDD has auto-pause on accidents and "ask the driver to reroute" as an intervention.
+**Default:** yes. The player's map shows an incident the moment it starts, so telling a rookie about it before the hourly advisory is the reroute intervention's main use. The alternative is that the player also learns from the news radio, 0–15 minutes later.
 **Status:** open.
+
+## Q18. Should a missed slot cost money?
+With a balance (Q3), money is the number players watch. A missed slot costs money only when the delivery is refused; an empty shelf costs the store sales but costs the chain only goodwill.
+**Default:** no penalty in the MVP. Goodwill counts through scenario goals and owners' willingness to grant later slots. If bots or playtests show players ignoring empty shelves because they don't hurt the balance, add a penalty per missed slot, set per store in content (a service agreement).
+**Status:** open; revisit after S3.
