@@ -410,3 +410,6 @@ SpaceTraders/k8s/secret.yaml
 
 # Vista – fetched third-party binaries (RayTracer/tools/fetch-oidn.ps1; never commit)
 RayTracer/.deps/
+
+# Claude Code – temporary git worktrees for background agents (their work arrives by merging their branch)
+.claude/worktrees/

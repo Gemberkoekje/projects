@@ -478,3 +478,6 @@ Planned, but not part of the MVP. Some come from the GDD's "out of scope" list, 
 - Team leads, planners, vacancies, the career ladder, probation and policies.
 - Night deliveries with quiet certification; weather on the roads.
 - The flow traffic model behind `ITrafficModel`; generated maps and themes.
+
+**From the designer, later (2026-12-15)**
+- A day and night, summer and winter cycle on the 24-hour clock: the sun's height and colour follow the time of day and the season, and the street lanterns light up at dusk (W1 already places lamps along the streets). The MVP keeps one fixed sun (Q33).

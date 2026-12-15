@@ -142,6 +142,8 @@ Default: flat. Humped bridges need a deck height along the segment that both tra
 Raised in W1. The deliveries happen in the morning, when the sun is in the east, but the store's front faces west-north-west and would be in shade. W1 uses a low afternoon sun from the west-south-west so the store and most fronts in the three views are lit.
 Default: the afternoon sun, fixed. W3 could move the sun with the clock, at the cost of a shaded store front in the morning.
 
+**Partly answered (2026-12-15):** a moving sun is wanted eventually, as a full day and night, summer and winter cycle on the 24-hour clock with street lanterns, but not in the MVP (BUILD_BRIEF §12). So the MVP keeps a fixed sun; the afternoon sun stands until the designer says otherwise.
+
 ## Q34. A landmark on the Grote Markt?
 Raised in W1. The market is lined with shops with homes; Dutch market squares usually have a church or a town hall. The map's lot kinds have no landmark.
 Default: no landmark in the MVP. If wanted, a lot kind such as `church` or `townHall` (a contract change) and a Blender hero asset or a kit rule for it.
