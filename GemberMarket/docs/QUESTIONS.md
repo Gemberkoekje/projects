@@ -106,3 +106,23 @@ Raised in M0. The Centrum neighbourhood in `region.json` is a regular grid: a st
 Default: keep the grid for S1 and W1; before W3, give the Gembergracht and its quays a gentle curve and break up the blocks' lines so the street view looks like an old town, not a plan. Tell me if you'd rather have it now, or keep the canal straight.
 
 **Decided (2026-12-15):** no, and now rather than before W3. "European centers are seldom straight, so I expect concentric irregular circles etc." and "Or at least not straight.", with Delft and Breda as references: an old town longer north–south inside an irregular moat, canals that curve, streets that leave the market at uneven angles, a park inside the moat. The Centrum neighbourhood is redrawn that way (PROGRESS.md, M0), from `tools/maps/centrum.py`.
+
+## Q30. Should the side streets get buildings?
+Raised in W1. The map has lots on both quays, round the Grote Markt and along the Singel. The side streets (Oosterstraat, Zuiderstraat, Molenstraat, Kerkstraat and the steegjes) have none, so the blocks between the Buitenkade and the Singel are open gardens and the overview looks thin for an old town.
+Default: W1 builds only the map's lots and fills the gardens with trees. Before W3, add lots along the side streets in `tools/maps/centrum.py` (most could be `terrace` or `shopWithHomes`); the kit builds them with no code change.
+
+## Q31. A gate at every moat crossing?
+Raised in W1. The map has no gates, so the world puts one wherever a street crosses the old town's outline: four, at the Ooster-, Zuider-, Molen- and Kerkpoort, all alike. Delft has one gate left, Breda one.
+Default: all four, alike. If only some should stand, or one should be a landmark, the map needs a way to say so (a gate flag on a node, a track contract change).
+
+## Q32. Flat or humped bridges?
+Raised in W1. Bridges are found where a street crosses water and are drawn level with the street, on brick arches. Dutch canal bridges are often humped, but the map and the frame buffer have no heights, so a van would drive through the hump.
+Default: flat. Humped bridges need a deck height along the segment that both tracks use; a later phase if wanted.
+
+## Q33. Morning or afternoon light?
+Raised in W1. The deliveries happen in the morning, when the sun is in the east, but the store's front faces west-north-west and would be in shade. W1 uses a low afternoon sun from the west-south-west so the store and most fronts in the three views are lit.
+Default: the afternoon sun, fixed. W3 could move the sun with the clock, at the cost of a shaded store front in the morning.
+
+## Q34. A landmark on the Grote Markt?
+Raised in W1. The market is lined with shops with homes; Dutch market squares usually have a church or a town hall. The map's lot kinds have no landmark.
+Default: no landmark in the MVP. If wanted, a lot kind such as `church` or `townHall` (a contract change) and a Blender hero asset or a kit rule for it.

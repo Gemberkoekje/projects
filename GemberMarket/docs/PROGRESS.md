@@ -51,3 +51,30 @@ These refine the track contract as the brief sketched it. Both tracks build on t
 
 ### Open
 - **Q20:** at 1×, a van crosses the whole Centrum neighbourhood in under a second of real time, so the street view needs its own pace.
+
+## W1 — Look and building kit (2026-12-15)
+
+### Built
+- **The neighbourhood in 3D** (`game/world/`): `Centrum.tscn`, instanced by `scenes/Main.tscn`, builds what lies inside the area `centrum` plus 120 m (`MapSelection`, chosen by geometry, so the map can grow round it), from the map loaded through Core. Everything is procedural: no CC0 or other assets. Variation comes from a stable hash of lot and segment ids, so the town is the same on every run.
+- **Look:** Forward+, a low warm sun with soft PSSM shadows, sky ambient light, SSAO, SSR on the water, filmic tone mapping and a gentle grade (saturation 1.12, contrast 1.06). The tilt-shift is real depth of field from `CameraAttributesPractical`: `StreetCamera` sets a sharp band round the point it looks at, scaled with distance, so it reads as a model from street to overview. The post-process fallback wasn't needed.
+- **Street camera:** pitched 46° and 32° field of view like the canvas; framed per view from `game/world/shots.json` (a site, an area or a point along a segment, plus turn, pitch and distance).
+- **Building kit** (`Buildings/`, rules in `kit/buildings.json`): each lot's front is found from its faced segment and split into buildings of Dutch widths, in groups that share a style. Parts: step, neck, bell, spout, cornice and straight gables; front-gabled, side-gabled and flat roofs; window rows with frames and sills; doors with fanlights, stoops, shop fronts with striped awnings, bay windows, shutters, dormers, hoist beams, windows in exposed end walls. Rules for `canalHouse`, `shopWithHomes`, `terrace` and `store`, with flat-roofed fallbacks for `office`, `bigBox` and `depot`. Edges are bevelled. One mesh per lot row (walls and glass surfaces).
+- **The store** (`kind: store`): a placeholder GemberMarket front in livery green and orange with a canopy and the name in a `Label3D`; the quay in front of it is kept clear of trees as its delivery bay. W2 replaces it.
+- **Street generator** (`Streets/`, rules in `kit/streets.json`): carriageways as wide as their lanes, bike lanes, markings, kerbs and pavements; junctions; water with brick quay walls and stone copings; bridges with brick arches wherever a street crosses water; a town gate (towers, spires, gatehouse) wherever a street crosses the moat; the paved Grote Markt; grass with a gentle colour drift; trees on quays, moat banks, the square, in gardens, the park and the meadows; lamps; bollards on quays and round the square. Repeated props are MultiMeshes.
+- **Screenshot mode:** `-- --shots <dir>` writes one 1920×1080 PNG per view in `shots.json`: `quay-store`, `market-square`, `moat-gate` and `overview`.
+
+### Differs from the brief, and why
+1. **No contract changes.** Bridges and gates come from geometry, as the brief asked; building heights come from the kit. A street's half-width to the building line (`halfWidth` per road type) is kit data, matching `tools/maps/centrum.py`.
+2. **`--shots` writes one image per view** (`<id>.png`) instead of M0's `main.png`, and sets the window to 1920×1080 so shots match the target resolution.
+3. **Render quality is set at runtime** by `Neighbourhood` (MSAA 4×, soft-shadow and depth-of-field quality, round bokeh, shadow atlas size), because `project.godot` belongs to the whole game. J2's settings can move them there.
+4. **The sun is an afternoon sun** from the west-south-west, so the store's front, which faces west-north-west, is lit (Q33).
+5. **A gate at every moat crossing**, four in all (Q31). Bridges are level with the street (Q32).
+
+### Verified
+- `dotnet build` with no warnings; `dotnet test`: 83 passing.
+- The headless smoke run builds the world in about 1.5 s: 53 segments, 26 lots as 433 buildings, 9 bridges, 4 gates, about 850 trees, 180 lamps, 1200 bollards.
+- The screenshot run under Xvfb with the software Vulkan driver writes the four views in about a minute. Every image was looked at, over many rounds, against §9.7. Fixed along the way: lots curved round the market built backwards; gaps in pavements at bends; junction discs spilling into the next street; ground pieces that wouldn't triangulate. Two runs write byte-identical images.
+
+### Open
+- Weak spots in the look, for the designer's review: the blocks between the canal and the Singel are mostly empty gardens, because the map has lots only on the quays, the market and the Singel (Q30); bridges are flat; the terraces on the Singel read as long rows from the overview; the Grote Markt has no landmark (Q34); the store sign uses Godot's default font until Inter and Space Grotesk are bundled; the water doesn't move.
+- **Q30–Q34.**

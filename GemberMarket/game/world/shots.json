@@ -1,0 +1,9 @@
+{
+  "placeholder": true,
+  "shots": [
+    {"id": "quay-store", "site": "centrum", "yaw": -150, "pitch": 46, "distance": 105},
+    {"id": "market-square", "area": "grote-markt", "yaw": -20, "pitch": 46, "distance": 120},
+    {"id": "moat-gate", "segment": "molenstraat-4", "at": 0.7, "yaw": -62, "pitch": 46, "distance": 100},
+    {"id": "overview", "area": "centrum", "yaw": -20, "pitch": 52, "distance": 820}
+  ]
+}

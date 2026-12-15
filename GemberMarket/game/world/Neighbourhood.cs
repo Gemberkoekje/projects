@@ -1,0 +1,155 @@
+using GemberMarket.Core.Map;
+using GemberMarket.Presentation.World.Buildings;
+using GemberMarket.Presentation.World.Geometry;
+using GemberMarket.Presentation.World.Rules;
+using GemberMarket.Presentation.World.Streets;
+using Godot;
+
+namespace GemberMarket.Presentation.World;
+
+/// <summary>
+/// The 3D neighbourhood (W1): builds one area of the map and its surroundings from the kit's rules
+/// (game/world/kit/) — ground, water, streets, bridges, gates, buildings and street furniture — under the
+/// scene's light and camera, and frames the camera for the named views in game/world/shots.json.
+/// </summary>
+public partial class Neighbourhood : Node3D
+{
+    private readonly List<ShotView> views = [];
+
+    /// <summary>The id of the area to build: its outline, grown by <see cref="Margin"/>, chooses what is built.</summary>
+    [Export]
+    public string AreaId { get; set; } = "centrum";
+
+    /// <summary>How far around the area to build, in metres.</summary>
+    [Export]
+    public float Margin { get; set; } = 120;
+
+    /// <summary>The named views in shots.json, in file order; filled by <see cref="Build"/>.</summary>
+    internal IReadOnlyList<ShotView> Views => views;
+
+    /// <summary>Builds the neighbourhood from the map and the kit, replacing anything built before.</summary>
+    /// <param name="map">The compiled map, loaded through Core.</param>
+    /// <exception cref="InvalidDataException">The kit or the shot list is invalid, or the map lacks the area.</exception>
+    internal void Build(RoadMap map)
+    {
+        ArgumentNullException.ThrowIfNull(map);
+        ApplyRenderQuality();
+        var started = Time.GetTicksMsec();
+        var kit = KitLoader.Load(new GodotContentSource("res://world/"));
+        var selection = MapSelection.Create(map, AreaId, Margin);
+        var materials = WorldMaterials.Load();
+
+        var old = GetNodeOrNull("Generated");
+        if (old is not null)
+        {
+            RemoveChild(old);
+            old.QueueFree();
+        }
+
+        var generated = new Node3D { Name = "Generated" };
+        AddChild(generated);
+
+        var streets = new StreetBuilder(selection, kit.Streets);
+        streets.Build(generated, materials);
+        var buildings = new BuildingBuilder();
+        buildings.Build(generated, selection, kit.Buildings, materials);
+        // Keep the store's delivery bay clear of trees, so vans can stop there and the front shows.
+        var bays = selection.Lots.Where(l => l.Lot.Kind == LotKind.Store).Select(l => Polygons.Offset(l.Polygon, 12)).ToList();
+        new FurniturePlacer(selection, kit.Streets, buildings.Footprints, streets.Bridges, streets.Gates, bays).Build(generated, materials);
+
+        views.Clear();
+        views.AddRange(kit.Shots.Shots.Select(s => Resolve(s, selection)));
+        GD.Print(
+            $"GemberMarket world: built '{AreaId}' with {selection.Segments.Count} segments, {selection.Lots.Count} lots "
+            + $"({buildings.Footprints.Count} buildings), {streets.Bridges.Count} bridges and {streets.Gates.Count} gates "
+            + $"in {Time.GetTicksMsec() - started} ms.");
+        if (views.Count > 0)
+        {
+            Show(views[0]);
+        }
+    }
+
+    /// <summary>Frames the street camera for a view, and fits the sun's shadows to it.</summary>
+    internal void Show(ShotView view)
+    {
+        ArgumentNullException.ThrowIfNull(view);
+        GetNode<StreetCamera>("StreetCamera").Frame(view.Target, view.Yaw, view.Pitch, view.Distance);
+        GetNode<DirectionalLight3D>("Sun").DirectionalShadowMaxDistance = Math.Max(150, view.Distance * 2.6f);
+    }
+
+    /// <summary>
+    /// Adds one generated mesh: a surface per (builder, material) pair, skipping empty builders. One node per
+    /// lot row or per street layer keeps draw calls few.
+    /// </summary>
+    internal static void AddMesh(Node3D parent, string name, IEnumerable<(MeshBuilder Builder, Material Material)> surfaces, bool castShadows)
+    {
+        ArgumentNullException.ThrowIfNull(parent);
+        ArgumentNullException.ThrowIfNull(surfaces);
+        var mesh = new ArrayMesh();
+        foreach (var (builder, material) in surfaces)
+        {
+            builder.CommitTo(mesh, material);
+        }
+
+        if (mesh.GetSurfaceCount() == 0)
+        {
+            return;
+        }
+
+        parent.AddChild(new MeshInstance3D
+        {
+            Name = name,
+            Mesh = mesh,
+            CastShadow = castShadows ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off,
+        });
+    }
+
+    // Quality the look depends on, set here because project.godot belongs to the whole game: smooth edges,
+    // soft shadow filtering and a round, high-quality depth-of-field blur.
+    private void ApplyRenderQuality()
+    {
+        var viewport = GetViewport();
+        viewport.Msaa3D = Viewport.Msaa.Msaa4X;
+        RenderingServer.DirectionalSoftShadowFilterSetQuality(RenderingServer.ShadowQuality.SoftHigh);
+        RenderingServer.DirectionalShadowAtlasSetSize(4096, true);
+        RenderingServer.CameraAttributesSetDofBlurQuality(RenderingServer.DofBlurQuality.High, true);
+        RenderingServer.CameraAttributesSetDofBlurBokehShape(RenderingServer.DofBokehShape.Circle);
+    }
+
+    private static ShotView Resolve(ShotRule shot, MapSelection selection)
+    {
+        var map = selection.Map;
+        Vector2 target;
+        if (shot.Site.Length > 0)
+        {
+            var site = map.File.Sites.FirstOrDefault(s => s.Id == shot.Site)
+                ?? throw new InvalidDataException($"Shot '{shot.Id}': the map has no site '{shot.Site}'.");
+            var lot = selection.Lots.FirstOrDefault(l => l.Lot.Id == site.Lot)
+                ?? throw new InvalidDataException($"Shot '{shot.Id}': site '{shot.Site}' has no lot in the built area.");
+            target = Polygons.Centre(lot.Polygon);
+            if (selection.TryGetSegment(lot.Lot.Faces, out var street))
+            {
+                // Halfway between the lot's middle and its street, so the picture holds the front and the street.
+                var along = street.Line.Project(target);
+                target = (target + street.Line.PointAt(along)) / 2;
+            }
+        }
+        else if (shot.Area.Length > 0)
+        {
+            var area = map.File.Areas.FirstOrDefault(a => a.Id == shot.Area)
+                ?? throw new InvalidDataException($"Shot '{shot.Id}': the map has no area '{shot.Area}'.");
+            target = Polygons.Centre(Polygons.From(area.Polygon));
+        }
+        else
+        {
+            if (!map.TryGetSegment(shot.Segment, out var segment))
+            {
+                throw new InvalidDataException($"Shot '{shot.Id}': the map has no segment '{shot.Segment}'.");
+            }
+
+            target = Polygons.From(map.PoseAt(segment, shot.At).Position);
+        }
+
+        return new ShotView(shot.Id, Polygons.To3(target), (float)shot.Yaw, (float)shot.Pitch, (float)shot.Distance);
+    }
+}
