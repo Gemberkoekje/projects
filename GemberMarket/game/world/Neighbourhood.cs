@@ -1,3 +1,4 @@
+using GemberMarket.Core.Game;
 using GemberMarket.Core.Map;
 using GemberMarket.Presentation.World.Buildings;
 using GemberMarket.Presentation.World.Geometry;
@@ -31,8 +32,9 @@ public partial class Neighbourhood : Node3D
 
     /// <summary>Builds the neighbourhood from the map and the kit, replacing anything built before.</summary>
     /// <param name="map">The compiled map, loaded through Core.</param>
+    /// <returns>What it built from, for the living street (W3).</returns>
     /// <exception cref="InvalidDataException">The kit or the shot list is invalid, or the map lacks the area.</exception>
-    internal void Build(RoadMap map)
+    internal WorldParts Build(RoadMap map)
     {
         ArgumentNullException.ThrowIfNull(map);
         ApplyRenderQuality();
@@ -63,7 +65,7 @@ public partial class Neighbourhood : Node3D
         props.Build(generated, map, kit.Placements, kit.Streets, models, materials);
 
         views.Clear();
-        views.AddRange(kit.Shots.Shots.Select(s => Resolve(s, selection, props.Positions)));
+        views.AddRange(kit.Shots.Shots.Select(s => Resolve(s, selection, props.Positions, kit.Street.ShotTime)));
         GD.Print(
             $"GemberMarket world: built '{AreaId}' with {selection.Segments.Count} segments, {selection.Lots.Count} lots "
             + $"({buildings.Footprints.Count} buildings), {streets.Bridges.Count} bridges, {streets.Gates.Count} gates "
@@ -72,6 +74,8 @@ public partial class Neighbourhood : Node3D
         {
             Show(views[0]);
         }
+
+        return new WorldParts(kit, selection, models, streets.Bridges, buildings.StoreDoors);
     }
 
     /// <summary>Frames the street camera for a view, and fits the sun's shadows to it.</summary>
@@ -121,10 +125,17 @@ public partial class Neighbourhood : Node3D
         RenderingServer.CameraAttributesSetDofBlurBokehShape(RenderingServer.DofBokehShape.Circle);
     }
 
-    private static ShotView Resolve(ShotRule shot, MapSelection selection, IReadOnlyDictionary<string, Vector3> placements)
+    private static ShotView Resolve(ShotRule shot, MapSelection selection, IReadOnlyDictionary<string, Vector3> placements, string shotTime)
     {
         var map = selection.Map;
+        var time = ClockTime.Parse(shot.Time.Length > 0 ? shot.Time : shotTime).Seconds;
         Vector2 target;
+        if (shot.Vehicle.Length > 0)
+        {
+            // Found where the vehicle is at the shot's time, by the living street.
+            return new ShotView(shot.Id, Vector3.Zero, (float)shot.Yaw, (float)shot.Pitch, (float)shot.Distance, shot.Vehicle, time);
+        }
+
         if (shot.Placement.Length > 0)
         {
             if (!placements.TryGetValue(shot.Placement, out var placed))
@@ -132,7 +143,7 @@ public partial class Neighbourhood : Node3D
                 throw new InvalidDataException($"Shot '{shot.Id}': nothing placed as '{shot.Placement}'.");
             }
 
-            return new ShotView(shot.Id, placed, (float)shot.Yaw, (float)shot.Pitch, (float)shot.Distance);
+            return new ShotView(shot.Id, placed, (float)shot.Yaw, (float)shot.Pitch, (float)shot.Distance, "", time);
         }
 
         if (shot.Site.Length > 0)
@@ -165,6 +176,6 @@ public partial class Neighbourhood : Node3D
             target = Polygons.From(map.PoseAt(segment, shot.At).Position);
         }
 
-        return new ShotView(shot.Id, Polygons.To3(target), (float)shot.Yaw, (float)shot.Pitch, (float)shot.Distance);
+        return new ShotView(shot.Id, Polygons.To3(target), (float)shot.Yaw, (float)shot.Pitch, (float)shot.Distance, "", time);
     }
 }

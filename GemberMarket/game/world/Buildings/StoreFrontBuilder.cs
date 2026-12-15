@@ -35,8 +35,9 @@ internal static class StoreFrontBuilder
     private const float BladeHeight = 2.55f;
 
     /// <summary>Adds a store's front under <paramref name="parent"/>.</summary>
+    /// <returns>Where its door is, for the living street's deliveries (W3).</returns>
     /// <exception cref="InvalidDataException">The store-front model lacks a module, or the brand's font is missing.</exception>
-    public static void Build(Node3D parent, StoreFrontPlan plan, ModelLibrary models, BrandRules brand)
+    public static StoreDoor Build(Node3D parent, StoreFrontPlan plan, ModelLibrary models, BrandRules brand)
     {
         ArgumentNullException.ThrowIfNull(parent);
         ArgumentNullException.ThrowIfNull(plan);
@@ -136,5 +137,7 @@ internal static class StoreFrontBuilder
             AlphaCut = Label3D.AlphaCutMode.OpaquePrepass,
             Transform = new Transform3D(Basis.LookingAt(-frame.N, Vector3.Up), centre),
         });
+        var doorway = frame.At(door, 0);
+        return new StoreDoor(plan.LotId, new Vector2(doorway.X, doorway.Z), new Vector2(frame.N.X, frame.N.Z).Normalized());
     }
 }

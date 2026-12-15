@@ -373,7 +373,7 @@ A low sun with soft shadows, SSAO, a gentle colour grade (the canvas raises satu
 A later phase (§12) builds the whole region in 3D and replaces the fade with the canvas's smooth zoom: the camera's pitch flattening to top-down, buildings shrinking to footprints, roads taking congestion colours, labels turning into map cards.
 
 ### 8.6 Command-line modes
-- Godot: `-- --scenario <id> --seed <n>` (straight into a scenario; built in S3, with Baseline and seed 1 as the defaults), `--shots <dir>` (screenshot sequence; with `--scenario`, the planning view's, built in S3), `--clicktest` (plays scripted clicks; exit 0 when every step works), `--autoplay <bot>` (a bot plays through the UI; exit 0 with no logged errors), `--feed scripted` (Track W: the world with the scripted feed).
+- Godot: `-- --scenario <id> --seed <n>` (straight into a scenario; built in S3, with Baseline and seed 1 as the defaults), `--shots <dir>` (screenshot sequence; with `--scenario`, the planning view's, built in S3), `--clicktest` (plays scripted clicks; exit 0 when every step works), `--autoplay <bot>` (a bot plays through the UI; exit 0 with no logged errors), `--feed scripted` (Track W: the world with the scripted feed; built in W3 as `--feed <id>`, e.g. `--feed centrum-morning`, with `--capture` and `--perf <dir>` beside `--world`).
 - CLI: `run <scenario> --seed <n> --bot <name>` (writes the day reports), `bots <scenario>` (the trade-off report), `route --from <site> --to <site> --depart <hh:mm> --driver <id>` (route, typical and worst-case time, delay by cause), `map-svg <map>` (writes `out/<map>.svg` to check a map by eye).
 
 ### 8.7 Menus, settings, saving, export

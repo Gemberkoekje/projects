@@ -1,0 +1,33 @@
+{
+  "placeholder": true,
+  "feed": "centrum-morning",
+  "pace": 3,
+  "warmUp": 120,
+  "shotTime": "07:43:00",
+  "liveries": {"gemberMarketEVan": "e-van", "gemberMarketVan": "van", "gemberMarketChilledVan": "chilled-van", "gemberMarketTruck": "truck"},
+  "follow": {"vehicle": "tom", "yaw": -150, "pitch": 46, "distance": 60, "lag": 0.6, "lead": 1.0},
+  "delivery": {
+    "pullOver": 1.5,
+    "pullDistance": 14,
+    "doorAngle": 100,
+    "doorFold": 260,
+    "doorSeconds": 2.5,
+    "brakeLight": "#FF3B22",
+    "hazard": "#FFB02E",
+    "blink": 0.8,
+    "walk": 1.1,
+    "load": 3,
+    "inside": 12,
+    "cages": ["ambient", "ambient", "chilled", "ambient", "chilled"],
+    "crewShirt": "#E8772E",
+    "crewTrousers": "#1F5C4A"
+  },
+  "capture": {"start": "07:40:57", "seconds": 20, "pace": 3, "fps": 30, "distance": 55},
+  "perf": {
+    "start": "07:41:00",
+    "frames": 600,
+    "warmUpFrames": 30,
+    "stepPerFrame": 0.05,
+    "views": ["overview", "quay-store", "e-van-delivery", "store-front", "market-square", "moat-gate", "overview"]
+  }
+}

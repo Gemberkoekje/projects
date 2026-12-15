@@ -1,8 +1,9 @@
 namespace GemberMarket.Presentation.World.Rules;
 
 /// <summary>
-/// One view for screenshot mode (world/shots.json): what to look at, by the id of a site, an area, a segment or a
-/// placement (exactly one), and the street camera's yaw, pitch and distance. Angles in degrees, distances in metres.
+/// One view for screenshot mode (world/shots.json): what to look at, by the id of a site, an area, a segment, a
+/// placement or a feed vehicle (exactly one), the street camera's yaw, pitch and distance, and the time of day the
+/// living street is shown at. Angles in degrees, distances in metres.
 /// </summary>
 internal sealed record ShotRule
 {
@@ -23,6 +24,12 @@ internal sealed record ShotRule
 
     /// <summary>Look at a model placed by world/placements.json, by its id.</summary>
     public string Placement { get; init; } = "";
+
+    /// <summary>Look at a vehicle of the scripted feed, by its id, where it is at <see cref="Time"/>.</summary>
+    public string Vehicle { get; init; } = "";
+
+    /// <summary>The time of day, "HH:mm:ss"; empty for world/street.json's shot time.</summary>
+    public string Time { get; init; } = "";
 
     /// <summary>The camera's turn in degrees; 0 looks north, −90 east.</summary>
     public required double Yaw { get; init; }

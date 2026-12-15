@@ -26,16 +26,19 @@ internal static class VanRig
 
     /// <summary>Opens both rear doors to an angle: 0 shut, about 100 standing out behind, 260 folded along the sides.</summary>
     /// <exception cref="InvalidDataException">The model has no rear doors.</exception>
-    public static void SetRearDoors(Node3D van, float degrees)
+    public static void SetRearDoors(Node3D van, float degrees) => SetRearDoors(van, degrees, degrees);
+
+    /// <summary>Opens the left and right rear doors to their own angles (0 shut, 260 folded along the side).</summary>
+    /// <exception cref="InvalidDataException">The model has no rear doors.</exception>
+    public static void SetRearDoors(Node3D van, float leftDegrees, float rightDegrees)
     {
         if (!TryPart(van, LeftDoor, out var left) || !TryPart(van, RightDoor, out var right))
         {
             throw new InvalidDataException($"Model '{van.Name}' has no rear doors ({LeftDoor}, {RightDoor}).");
         }
 
-        var angle = Mathf.DegToRad(degrees);
-        left.Rotation = new Vector3(0, -angle, 0);
-        right.Rotation = new Vector3(0, angle, 0);
+        left.Rotation = new Vector3(0, -Mathf.DegToRad(leftDegrees), 0);
+        right.Rotation = new Vector3(0, Mathf.DegToRad(rightDegrees), 0);
     }
 
     /// <summary>Turns every wheel to an angle about its axle, e.g. the distance driven divided by <see cref="WheelRadius"/>.</summary>

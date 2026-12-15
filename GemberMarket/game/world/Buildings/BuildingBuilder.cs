@@ -23,6 +23,9 @@ internal sealed class BuildingBuilder
     /// <summary>The footprints of every building built; furniture keeps off them.</summary>
     public List<Vector2[]> Footprints { get; } = [];
 
+    /// <summary>The store fronts' doors, filled by <see cref="Build"/>.</summary>
+    public List<StoreDoor> StoreDoors { get; } = [];
+
     /// <summary>Builds the lots under <paramref name="parent"/>.</summary>
     public void Build(Node3D parent, MapSelection map, BuildingRules rules, WorldMaterials materials)
     {
@@ -59,7 +62,7 @@ internal sealed class BuildingBuilder
 
         foreach (var store in stores)
         {
-            StoreFrontBuilder.Build(parent, store, models, rules.Brand);
+            StoreDoors.Add(StoreFrontBuilder.Build(parent, store, models, rules.Brand));
         }
     }
 }
