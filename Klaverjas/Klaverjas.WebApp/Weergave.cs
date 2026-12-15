@@ -59,6 +59,11 @@ public static class Weergave
     /// <returns>Its name.</returns>
     public static string Dag(DayOfWeek dag) => Nl.DateTimeFormat.GetDayName(dag);
 
+    /// <summary>"4-1-2027", as on Dad's own Christmas card.</summary>
+    /// <param name="datum">The date.</param>
+    /// <returns>Day, month and year with dashes.</returns>
+    public static string Streepjes(DateOnly datum) => datum.ToString("d-M-yyyy", CultureInfo.InvariantCulture);
+
     /// <summary>The CSS class of an evening's top-3 place.</summary>
     /// <param name="plaats">The place.</param>
     /// <returns><c>c1</c>, <c>c2</c>, <c>c3</c>, or empty.</returns>

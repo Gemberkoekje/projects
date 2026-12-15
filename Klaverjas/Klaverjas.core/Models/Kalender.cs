@@ -51,6 +51,28 @@ public static class Kalender
     }
 
     /// <summary>
+    /// The year's first club evening: its first club day that isn't marked free. The Christmas cards
+    /// name it as the next card evening (D20).
+    /// </summary>
+    /// <param name="jaar">The year.</param>
+    /// <param name="instellingen">The play day and the evenings without play.</param>
+    /// <returns>The date.</returns>
+    public static DateOnly EersteSpeelavond(int jaar, Instellingen instellingen)
+    {
+        ArgumentNullException.ThrowIfNull(instellingen);
+
+        var eerste = new DateOnly(jaar, 01, 01);
+        var dag = eerste.AddDays(((int)instellingen.Speeldag - (int)eerste.DayOfWeek + 7) % 7);
+
+        while (instellingen.IsGeenSpeelavond(dag))
+        {
+            dag = dag.AddDays(7);
+        }
+
+        return dag;
+    }
+
+    /// <summary>
     /// The next evening to enter: the first club day after the latest entered evening (or from the
     /// season's first evening), skipping evenings without play.
     /// </summary>
