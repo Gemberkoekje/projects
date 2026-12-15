@@ -19,4 +19,7 @@ public sealed record DriverEntry
 
     /// <summary>Street names the driver knows beyond the motorway and main roads, which every driver knows.</summary>
     public IReadOnlyList<string> KnownRoads { get; init; } = [];
+
+    /// <summary>Stores the driver knows, where they unload faster.</summary>
+    public IReadOnlyList<string> KnownStores { get; init; } = [];
 }

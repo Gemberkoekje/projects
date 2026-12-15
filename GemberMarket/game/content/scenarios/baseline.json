@@ -1,0 +1,15 @@
+{
+  "placeholder": true,
+  "id": "baseline",
+  "name": "Baseline",
+  "map": "region",
+  "days": 3,
+  "startsOn": "monday",
+  "balance": 10000.00,
+  "lines": ["cola", "crisps", "toilet-paper"],
+  "stores": ["oosterwijk", "megamall"],
+  "fleet": [{"id": "van-1", "name": "Van 1", "type": "van"}],
+  "drivers": ["tom"],
+  "depotStock": [{"line": "cola", "cases": 180}, {"line": "crisps", "cases": 108}, {"line": "toilet-paper", "cases": 54}],
+  "storeStockDays": 1.0
+}

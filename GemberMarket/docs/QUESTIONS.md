@@ -2,7 +2,7 @@
 
 Design questions the GDD leaves open for the MVP. Each open one has the default the build brief uses until the designer decides; `BUILD_BRIEF.md` marks the places with **[Qn]**. When one is answered, write the answer under it, update the brief, and mark it **Decided**.
 
-**Q1–Q19 and Q21 are decided (2026-12-15).** Q20 (from M0), Q22–Q25 (from S1) and Q30–Q34 (from W1) are open. Q26–Q29 were left unused while the two tracks ran side by side; new ones start at Q35.
+**Q1–Q19 and Q21 are decided (2026-12-15).** Q20 (from M0), Q22–Q25 (from S1), Q30–Q34 (from W1) and Q35–Q41 (from S2) are open. Q26–Q29 and Q42–Q44 were left unused while the two tracks ran side by side; new ones start at Q45.
 
 ## Scope review, 2026-12-15
 The designer moved three things from the MVP to the next phase: the whole region in 3D with the smooth street-to-map zoom, fatigue errors, and the hero assets other than the e-van, roll cage and store front. The council stays in the MVP. The brief's §12 lists everything that comes later. The designer welcomes challenges to MVP scope: propose moving something to a later phase here rather than building it.
@@ -147,3 +147,32 @@ Default: the afternoon sun, fixed. W3 could move the sun with the clock, at the 
 ## Q34. A landmark on the Grote Markt?
 Raised in W1. The market is lined with shops with homes; Dutch market squares usually have a church or a town hall. The map's lot kinds have no landmark.
 Default: no landmark in the MVP. If wanted, a lot kind such as `church` or `townHall` (a contract change) and a Blender hero asset or a kit rule for it.
+
+## Q35. Is Baseline worth planning by hand?
+Raised in S2. Baseline's two stores, GemberMarket Oosterwijk and the Megamall, are a few minutes from the depot: the naive bot's whole day is one trip of under an hour and about 6 km, it never comes near a slot's end, and the balance grows by about € 1,600 in three days. The rules work, but there is little to plan, and S3's play test (the gate) uses Baseline.
+Default: before S3, swap the Megamall for **Noordijk** (13–17 minutes out by the Noordweg, with the Ringweg's rush hour on the way, slot 08:00–12:00), so one van must choose between both stores in one trip or two, and the route and the hour matter. Margins and goals are tuned in S4 as planned.
+Affects S3's play test.
+
+## Q36. How do owners order?
+Raised in S2. Each owner orders, for each line, enough for 1.5 days of their own forecast less the stock they expect to hold when it comes, times their personality's forecast factor (the over-orderer 1.3), rounded. If the orders for a temperature class would overfill the room, they are scaled down to fit, except the over-orderer's. Day 1's order is placed as if the day before.
+Default: as built, numbers in `balance.json`. Affects how much there is to deliver and how often the backroom is the limit.
+
+## Q37. Is a busy day busy all day?
+Raised in S2. Demand's noise is one draw per store, line and day (±30 %); within the day, demand follows the profile and is rounded by a draw per 15-minute block. So a busy day is busy from opening to closing, and an empty shelf by evening is a sign of it.
+Default: per day. The alternative, noise per block, gives a jumpier day in which busy and quiet blocks cancel out.
+
+## Q38. When is a missed slot the player's fault?
+Raised in S2. A missed slot costs goodwill only when it was foreseeable. S2 approximates the what-if test of §6.11: the miss is unforeseeable when the unforeseeable parts of the trip's delay (accidents, the trip's variation) add up to at least the lateness, and always foreseeable when the plan itself arrived after the slot.
+Default: this approximation until S6, which drives the trip again without the unforeseeable incidents for force majeure and can use the same answer here.
+
+## Q39. Where does a driver take the break?
+Raised in S2. Drivers break for 45 minutes after 4.5 hours of driving, at the first junction after that, so a break can come one segment late. The break counts as shift time, not driving time. The planner puts the breaks into its estimates and rejects a plan with more than 9 hours' driving for a driver.
+Default: as built.
+
+## Q40. Does a waiting driver hear the radio?
+Raised in S2. S1 had drivers hear their station only while driving. In S2 they also hear it while waiting for a slot and on a break (in the cab), but not while loading or unloading.
+Default: as built.
+
+## Q41. The supplier truck in a later phase?
+Raised in S2. The stretch goal of S2 (§6.6): depot stock arrives on a truck from the motorway, through the same traffic, and can be late with the cause `SupplierTruckLate`. S2 didn't build it; depot stock appears at 04:00 after its lead time. It adds one cause and a truck on the map, and doesn't change any decision the player makes in the MVP's scenarios.
+Default: move it to the later phases (§12). If wanted in the MVP, S4 can add it with the Six stores scenario.

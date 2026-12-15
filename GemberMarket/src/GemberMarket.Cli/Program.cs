@@ -2,7 +2,7 @@ using GemberMarket.Core.Content;
 
 namespace GemberMarket.Cli;
 
-/// <summary>The command line over Core (BUILD_BRIEF §8.6). <c>map-svg</c> (M0) and <c>route</c> (S1); later milestones add run and bots.</summary>
+/// <summary>The command line over Core (BUILD_BRIEF §8.6). <c>map-svg</c> (M0), <c>route</c> (S1) and <c>run</c> (S2); S4 adds bots.</summary>
 public static class Program
 {
     private const int Ok = 0;
@@ -27,6 +27,7 @@ public static class Program
                 "map-svg" when args.Length == 2 => MapSvg(args[1], ""),
                 "map-svg" when args.Length == 4 && args[2] == "--area" => MapSvg(args[1], args[3]),
                 "route" => RouteCommand.Run(args[1..], Console.Out, Console.Error),
+                "run" => RunCommand.Run(args[1..], Console.Out, Console.Error),
                 _ => PrintUsage(),
             };
         }
@@ -57,6 +58,7 @@ public static class Program
     {
         Console.Error.WriteLine("Usage: gembermarket map-svg <map> [--area <id>]    writes out/<map>.svg (or out/<map>-<id>.svg, a close-up of one area) from game/content/maps/<map>.json");
         Console.Error.WriteLine("       " + RouteCommand.Usage);
+        Console.Error.WriteLine("       " + RunCommand.Usage);
         return Usage;
     }
 }

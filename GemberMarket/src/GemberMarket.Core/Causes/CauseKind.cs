@@ -2,7 +2,8 @@ namespace GemberMarket.Core.Causes;
 
 /// <summary>
 /// The typed causes of the MVP (BUILD_BRIEF §5.4). Every failure and every delay carries one; there is no
-/// "unknown". S1 produces the traffic causes; S2 adds the rest.
+/// "unknown". S1 produces the traffic causes; S2 the rest, and adds four the brief's list lacked: the steps between
+/// a failure and its roots (a missed slot, a late arrival, yesterday's short delivery) and demand's own variation.
 /// </summary>
 public enum CauseKind
 {
@@ -77,4 +78,16 @@ public enum CauseKind
 
     /// <summary>Chilled goods past their date.</summary>
     ShelfLife,
+
+    /// <summary>A van reached a store after its slot closed, so the delivery was refused; its parents say why it was late.</summary>
+    SlotMissed,
+
+    /// <summary>A delivery still on its way after its planned arrival; its parents say why it is late.</summary>
+    LateArrival,
+
+    /// <summary>A store got less than it ordered the day before; its parents say why.</summary>
+    ShortDelivered,
+
+    /// <summary>A store sold more than forecast without any event behind it: demand's own variation (unforeseeable).</summary>
+    DemandVariation,
 }

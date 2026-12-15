@@ -13,13 +13,14 @@ public sealed class DriverProfile
 {
     private readonly bool[] knownSegments;
 
-    private DriverProfile(DriverEntry driver, VehicleClass vehicle, ArchetypeBalance archetype, double unknownRoadPenalty, bool[] knownSegments)
+    private DriverProfile(
+        DriverEntry driver, VehicleClass vehicle, ArchetypeBalance archetype, double unknownRoadPenalty, bool[] knownSegments, TrafficKnowledge knowledge)
     {
         Driver = driver;
         Vehicle = vehicle;
         SpreadWeight = archetype.SpreadWeight;
         UnknownRoadPenalty = unknownRoadPenalty;
-        Knowledge = new TrafficKnowledge(knownSegments.Length, archetype.KnowsRushHour);
+        Knowledge = knowledge;
         this.knownSegments = knownSegments;
     }
 
@@ -49,6 +50,25 @@ public sealed class DriverProfile
         ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(content);
         ArgumentNullException.ThrowIfNull(driver);
+        return Create(map, content, driver, vehicle, NewKnowledge(map, content, driver));
+    }
+
+    /// <summary>
+    /// A driver in a vehicle with knowledge they already have: the game session keeps one per driver per day, shared by
+    /// every vehicle they drive that day.
+    /// </summary>
+    /// <param name="map">The map.</param>
+    /// <param name="content">The traffic content.</param>
+    /// <param name="driver">The driver.</param>
+    /// <param name="vehicle">The vehicle's class.</param>
+    /// <param name="knowledge">What the driver knows of today's traffic.</param>
+    /// <returns>The profile.</returns>
+    public static DriverProfile Create(RoadMap map, TrafficContent content, DriverEntry driver, VehicleClass vehicle, TrafficKnowledge knowledge)
+    {
+        ArgumentNullException.ThrowIfNull(map);
+        ArgumentNullException.ThrowIfNull(content);
+        ArgumentNullException.ThrowIfNull(driver);
+        ArgumentNullException.ThrowIfNull(knowledge);
         var known = new bool[map.SegmentCount];
         for (var s = 0; s < map.SegmentCount; s++)
         {
@@ -57,7 +77,20 @@ public sealed class DriverProfile
                 || driver.KnownRoads.Contains(segment.Name, StringComparer.Ordinal);
         }
 
-        return new DriverProfile(driver, vehicle, content.Archetype(driver.Archetype), content.Balance.Routing.UnknownRoadPenalty, known);
+        return new DriverProfile(driver, vehicle, content.Archetype(driver.Archetype), content.Balance.Routing.UnknownRoadPenalty, known, knowledge);
+    }
+
+    /// <summary>What a driver knows at the start of a day: rush hour if their archetype does, and nothing else yet.</summary>
+    /// <param name="map">The map.</param>
+    /// <param name="content">The traffic content.</param>
+    /// <param name="driver">The driver.</param>
+    /// <returns>Fresh knowledge.</returns>
+    public static TrafficKnowledge NewKnowledge(RoadMap map, TrafficContent content, DriverEntry driver)
+    {
+        ArgumentNullException.ThrowIfNull(map);
+        ArgumentNullException.ThrowIfNull(content);
+        ArgumentNullException.ThrowIfNull(driver);
+        return new TrafficKnowledge(map.SegmentCount, content.Archetype(driver.Archetype).KnowsRushHour);
     }
 
     /// <summary>Whether the driver knows a segment's road: every driver knows the motorway and main roads.</summary>

@@ -156,6 +156,8 @@ Counter-based, as the GDD says: every draw is `Hash(worldSeed, stream, a, b, c)`
 ### 5.6 Saving and replay
 A save holds the format version, scenario id, seed and the timestamped command log, plus presentation settings beside it. Loading re-simulates headless to the saved time (budget in §9.8). The replay test (§9.2) relies on this.
 
+*As built in S2:* `src/GemberMarket.Core/Game/GameSession*.cs` and `Saves/`. Each logged command also records how many happenings had run, so one given at a pause replays at the same point (`PROGRESS.md`, S2).
+
 ### 5.7 Projections and the frame buffer
 Projections Godot needs: `TimelineView` (lanes per vehicle: loading, trips with typical and worst-case durations, stops with slot windows, breaks, rule warnings), `MapView` (segments with congestion level, stores, depot, the incidents the control room knows of), `VanLabelView(tripId)` (§6.10), `StoreView(storeId)` (stock and forecast per line, paid and unpaid, orders with what's already covered early, the extra-stock cap, backroom, slot, owner), `DriverView(driverId)` (hours, fatigue, trust, archetype, which radio they listen to, known roads), `DepotView` (stock, orders on the way, the supplier truck), `MoneyView` (balance, today's income and costs), `FeedView` (radio bulletins, messages, interventions as they happen), `ReviewView` (failures with cause chains, staff comments, the day's money), `ScenarioSummary`, `DebugView`.
 
@@ -239,6 +241,8 @@ Decided by the designer (Q1, Q2):
 - **Stretch for S2:** the order arrives on a large supplier truck that enters the map from the motorway and drives through the same traffic to the depot, normally overnight. If it is late, the depot's stock is late, with the cause `SupplierTruckLate`.
 - Return flows (deposit bottles, empty roll cages) are out of the MVP.
 
+*As built in S2:* `Game/GameSession.Stores.cs`, `Goods/` and `Stores/`, numbers in `balance.json`. The owners' order formula and the day's demand noise are Q36 and Q37; the supplier truck isn't built (Q41).
+
 ### 6.7 Vehicles and loading
 - Types (content), MVP set: e-van (S, electric, range-limited, zero-emission, quiet), van (M, diesel), chilled van (M, diesel, chilled only), truck (L, diesel, cannot enter the centre). One temperature class per vehicle; multi-temperature trailers come later.
 - Capacity in roll cages. Each stop's load is rounded up to whole roll cages per temperature class.
@@ -252,6 +256,8 @@ Decided by the designer (Q1, Q2):
 - **Fatigue** is a simple meter (GDD MVP list). It rises with starts before 06:00, shifts over 8 hours, consecutive early starts and last-minute changes to their trip, and recovers on days off. Above a threshold the driver unloads more slowly, with the cause `DriverFatigue`. Errors from fatigue (wrong drops, damaged goods) come in a later phase (§12).
 - **Trust** drops when the player overrules the driver (more when the driver was right) and rises when a suggestion is accepted and works. Driver suggestions ("Better if I do store Y before store X") are a stretch goal for S6.
 - Team leads, planners, vacancies, the career ladder and policies are out of the MVP (designer's answer to Q5).
+
+*As built in S2:* `Game/GameSession.Trips.cs` and `Staff/`. Trust has its meter but nothing moves it until S6's interventions; where breaks are taken is Q39.
 
 ### 6.9 Stores and owners
 - A store has a location type, delivery slot(s), access rules, backroom capacity per temperature class, receiving staff hours and opening hours.
@@ -294,6 +300,8 @@ Each day's review also reports:
 Service failures cost money only through refused or unpaid deliveries; empty shelves mostly cost goodwill. So goodwill counts in every scenario's goals, next to the balance (designer's answer, 2026-12-15). A money penalty per missed slot is held back: add one, per store in content, only if bots or playtests show players ignoring empty shelves.
 
 The review lists every failure. One click opens its cause chain, with the place lit on the map and the trip on the timeline; a second click opens the root cause. Staff comment in their own voice on the day and on the player's interventions, from templates in content: "I was about to radio him when you turned up." Each scenario ends with a summary against its goals: a balance target, a service target and a goodwill target, set in S4 once the bots have run.
+
+*As built in S2:* `Game/GameSession.Days.cs` and `Review/`; `run <scenario>` writes each day's review as Markdown. A review covers its day and the night before it. Credibility, staff comments and the scenario summary come in S6 and S4. Whether a missed slot was foreseeable is approximated until S6 (Q38).
 
 ## 7. Content and the MVP region
 

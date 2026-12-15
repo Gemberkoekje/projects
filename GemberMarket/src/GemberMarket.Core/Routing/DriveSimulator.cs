@@ -19,7 +19,6 @@ public sealed class DriveSimulator
     private readonly TrafficRadio radio;
     private readonly DriverNotesFile notes;
     private readonly int jamLevel;
-    private readonly RoutePlan plan;
     private readonly RoutePlan previous;
 
     /// <summary>A simulator over a router's graph and traffic.</summary>
@@ -35,7 +34,6 @@ public sealed class DriveSimulator
         this.radio = radio;
         notes = content.DriverNotes;
         jamLevel = content.Balance.Radio.AdvisoryJamLevel;
-        plan = new RoutePlan(router.Graph);
         previous = new RoutePlan(router.Graph);
     }
 
@@ -45,7 +43,7 @@ public sealed class DriveSimulator
 
     private RoadMap Map => router.Graph.Map;
 
-    /// <summary>Drives from one node to another, leaving at a time.</summary>
+    /// <summary>Drives from one node to another, leaving at a time, listening to the driver's radio on the way.</summary>
     /// <param name="driver">The driver, vehicle and knowledge; the knowledge changes as they drive.</param>
     /// <param name="from">The start node.</param>
     /// <param name="to">The destination node.</param>
@@ -54,137 +52,166 @@ public sealed class DriveSimulator
     /// <returns>What happened.</returns>
     public DriveResult Drive(DriverProfile driver, int from, int to, int depart, string place)
     {
-        ArgumentNullException.ThrowIfNull(driver);
-        var knowledge = driver.Knowledge;
-        var who = driver.Driver.Name.Split(' ')[0];
-        var events = new List<DriveEvent>();
-        var legs = new List<DriveLeg>();
-        var seen = new HashSet<string>(StringComparer.Ordinal);
-        var delay = default(DelaySplit);
-        var freeFlow = 0.0;
-        var time = depart;
-        var node = from;
-        var arrived = false;
-        var planned = default(TravelEstimate);
-        if (router.TryPlan(node, to, time, time, driver, plan))
+        var progress = Begin(driver, from, to, depart, place, listen: true);
+        while (progress.Status == DriveStatus.Driving)
         {
-            planned = plan.Total;
-            events.Add(new DriveEvent(time, DriveEventKind.Departed, -1, "", ViaNote(who, plan)));
-            arrived = Run();
+            Step(progress);
         }
 
-        if (!arrived)
+        return progress.ToResult();
+    }
+
+    /// <summary>
+    /// Starts a drive: the driver plans a route with what they know and notes it, or gets stuck if no legal route exists.
+    /// Nothing is driven yet; each <see cref="Step"/> drives one segment.
+    /// </summary>
+    /// <param name="driver">The driver, vehicle and knowledge; the knowledge changes as they drive.</param>
+    /// <param name="from">The start node.</param>
+    /// <param name="to">The destination node.</param>
+    /// <param name="depart">Game seconds on leaving.</param>
+    /// <param name="place">The destination's name, for notes.</param>
+    /// <param name="listen">
+    /// True to play the driver's radio between junctions here; false when the caller airs the bulletins itself at their
+    /// own times, as the game session does, so that its log stays in time order.
+    /// </param>
+    /// <returns>The drive, <see cref="DriveStatus.Driving"/> or <see cref="DriveStatus.Stuck"/>.</returns>
+    public DriveProgress Begin(DriverProfile driver, int from, int to, int depart, string place, bool listen)
+    {
+        ArgumentNullException.ThrowIfNull(driver);
+        ArgumentNullException.ThrowIfNull(place);
+        var progress = new DriveProgress(driver, Graph, from, to, depart, place, listen);
+        if (router.TryPlan(from, to, depart, depart, driver, progress.Plan))
         {
-            events.Add(new DriveEvent(time, DriveEventKind.Stuck, -1, "", TextTemplate.Fill(notes.Stuck, ("driver", who), ("place", place))));
+            progress.Planned = progress.Plan.Total;
+            progress.Status = DriveStatus.Driving;
+            progress.Add(new DriveEvent(depart, DriveEventKind.Departed, -1, "", ViaNote(progress.Who, progress.Plan)));
         }
         else
         {
-            events.Add(new DriveEvent(time, DriveEventKind.Arrived, -1, "", ""));
+            GetStuck(progress);
         }
 
-        return new DriveResult
+        return progress;
+    }
+
+    /// <summary>
+    /// At the node the drive has reached: arrives if it is the destination; otherwise re-plans if the driver has learnt
+    /// something since the last plan, sees what is on the next segment, and drives it, fixing the exit time from the
+    /// traffic model. Afterwards <see cref="DriveProgress.Time"/> is the moment the driver reaches the next node.
+    /// </summary>
+    /// <param name="progress">The drive; nothing happens unless it is <see cref="DriveStatus.Driving"/>.</param>
+    public void Step(DriveProgress progress)
+    {
+        ArgumentNullException.ThrowIfNull(progress);
+        if (progress.Status != DriveStatus.Driving)
         {
-            Depart = depart,
-            End = time,
-            Arrived = arrived,
-            Planned = planned,
-            Legs = legs,
-            Events = events,
-            FreeFlowSeconds = freeFlow,
-            Delay = delay,
-        };
-
-        bool Run()
-        {
-            var step = 0;
-            var version = knowledge.Version;
-            for (var guard = 0; node != to; guard++)
-            {
-                if (guard > Graph.ArcCount * 4)
-                {
-                    throw new InvalidOperationException($"{who} drove more than {Graph.ArcCount * 4} segments without arriving.");
-                }
-
-                if (knowledge.Version != version)
-                {
-                    version = knowledge.Version;
-                    previous.CopyFrom(plan);
-                    var previousStep = step;
-                    if (!router.TryPlan(node, to, time, time, driver, plan))
-                    {
-                        return false;
-                    }
-
-                    step = 0;
-                    if (Differs(previousStep))
-                    {
-                        events.Add(new DriveEvent(time, DriveEventKind.Rerouted, -1, "", RerouteNote(who, previousStep, time, knowledge)));
-                    }
-                }
-
-                var arc = plan.Arc(step++);
-                var segment = Graph.Segment(arc);
-                var leg = Model.SplitDelay(segment, time);
-                See(segment, ref leg);
-                var exit = time + Math.Max(1, (int)Math.Round(Model.TravelSeconds(segment, time)));
-                for (var at = radio.NextAiring(time, driver.Driver.Radio); at <= exit; at = radio.NextAiring(at, driver.Driver.Radio))
-                {
-                    var bulletin = radio.Bulletin(at, driver.Driver.Radio);
-                    if (radio.Hear(bulletin, knowledge))
-                    {
-                        events.Add(new DriveEvent(at, DriveEventKind.HeardBulletin, -1, "", bulletin.Text));
-                    }
-                }
-
-                legs.Add(new DriveLeg(arc, segment, time, exit, Model.FreeFlowSeconds(segment), leg));
-                delay.Add(leg);
-                freeFlow += Model.FreeFlowSeconds(segment);
-                time = exit;
-                node = Graph.Target(arc);
-            }
-
-            return true;
+            return;
         }
 
-        // What the driver finds driving onto a segment: queues they didn't know of, and jams.
-        void See(int segment, ref DelaySplit leg)
+        var driver = progress.Driver;
+        var knowledge = driver.Knowledge;
+        var time = progress.Time;
+        if (progress.Node == progress.To)
         {
-            var incidents = Model.Incidents;
-            for (var i = 0; i < incidents.Count; i++)
+            progress.Status = DriveStatus.Arrived;
+            progress.Add(new DriveEvent(time, DriveEventKind.Arrived, -1, "", ""));
+            return;
+        }
+
+        if (progress.Legs.Count > Graph.ArcCount * 4)
+        {
+            throw new InvalidOperationException($"{progress.Who} drove more than {Graph.ArcCount * 4} segments without arriving.");
+        }
+
+        if (knowledge.Version != progress.Version)
+        {
+            progress.Version = knowledge.Version;
+            previous.CopyFrom(progress.Plan);
+            var previousStep = progress.Step;
+            if (!router.TryPlan(progress.Node, progress.To, time, time, driver, progress.Plan))
             {
-                var incident = incidents[i];
-                if (!incident.IsActive(time) || !incident.Affects(segment) || knowledge.Expects(incident, i, time, time))
-                {
-                    continue;
-                }
-
-                if (radio.FirstAired(incident) <= time)
-                {
-                    leg.Recause(incident.Id, CauseKind.DriverUninformed);
-                }
-
-                knowledge.Learn(i, IncidentAwareness.Active);
-                if (seen.Add(incident.Id))
-                {
-                    events.Add(new DriveEvent(time, DriveEventKind.SawQueue, segment, incident.Id, TextTemplate.Fill(
-                        notes.Queue, ("driver", who), ("road", incident.Road), ("reason", Reason(incident.Kind)))));
-                }
+                GetStuck(progress);
+                return;
             }
 
-            // A jam is rush hour: a queue an incident explains was reported as the incident above.
-            var road = Map.Segment(segment).Name;
-            if (Model.CongestionLevel(segment, time) >= jamLevel
-                && !incidents.Any(i => i.IsActive(time) && i.Affects(segment))
-                && knowledge.ReportJam(segment, Model.RushHourFactor(segment, time), time, time + radio.AdvisoryInterval)
-                && seen.Add($"jam {road}"))
+            progress.Step = 0;
+            if (Differs(previousStep, progress.Plan))
             {
-                events.Add(new DriveEvent(time, DriveEventKind.SawQueue, segment, "", TextTemplate.Fill(
-                    notes.Queue, ("driver", who), ("road", road), ("reason", notes.Reasons.Jam))));
+                progress.Add(new DriveEvent(
+                    time, DriveEventKind.Rerouted, -1, "", RerouteNote(progress.Who, previousStep, time, knowledge, progress.Plan)));
             }
+        }
+
+        var arc = progress.Plan.Arc(progress.Step++);
+        var segment = Graph.Segment(arc);
+        var leg = Model.SplitDelay(segment, time);
+        See(progress, segment, ref leg);
+        var exit = time + Math.Max(1, (int)Math.Round(Model.TravelSeconds(segment, time)));
+        if (progress.Listens)
+        {
+            var station = driver.Driver.Radio;
+            for (var at = radio.NextAiring(time, station); at <= exit; at = radio.NextAiring(at, station))
+            {
+                var bulletin = radio.Bulletin(at, station);
+                if (radio.Hear(bulletin, knowledge))
+                {
+                    progress.Add(new DriveEvent(at, DriveEventKind.HeardBulletin, -1, "", bulletin.Text));
+                }
+            }
+        }
+
+        progress.Add(new DriveLeg(arc, segment, time, exit, Model.FreeFlowSeconds(segment), leg));
+        progress.Time = exit;
+        progress.Node = Graph.Target(arc);
+    }
+
+    private void GetStuck(DriveProgress progress)
+    {
+        progress.Status = DriveStatus.Stuck;
+        progress.Add(new DriveEvent(
+            progress.Time, DriveEventKind.Stuck, -1, "", TextTemplate.Fill(notes.Stuck, ("driver", progress.Who), ("place", progress.Place))));
+    }
+
+    // What the driver finds driving onto a segment: queues they didn't know of, and jams.
+    private void See(DriveProgress progress, int segment, ref DelaySplit leg)
+    {
+        var knowledge = progress.Driver.Knowledge;
+        var time = progress.Time;
+        var incidents = Model.Incidents;
+        for (var i = 0; i < incidents.Count; i++)
+        {
+            var incident = incidents[i];
+            if (!incident.IsActive(time) || !incident.Affects(segment) || knowledge.Expects(incident, i, time, time))
+            {
+                continue;
+            }
+
+            if (radio.FirstAired(incident) <= time)
+            {
+                leg.Recause(incident.Id, CauseKind.DriverUninformed);
+            }
+
+            knowledge.Learn(i, IncidentAwareness.Active);
+            if (progress.Seen.Add(incident.Id))
+            {
+                progress.Add(new DriveEvent(time, DriveEventKind.SawQueue, segment, incident.Id, TextTemplate.Fill(
+                    notes.Queue, ("driver", progress.Who), ("road", incident.Road), ("reason", Reason(incident.Kind)))));
+            }
+        }
+
+        // A jam is rush hour: a queue an incident explains was reported as the incident above.
+        var road = Map.Segment(segment).Name;
+        if (Model.CongestionLevel(segment, time) >= jamLevel
+            && !incidents.Any(i => i.IsActive(time) && i.Affects(segment))
+            && knowledge.ReportJam(segment, Model.RushHourFactor(segment, time), time, time + radio.AdvisoryInterval)
+            && progress.Seen.Add($"jam {road}"))
+        {
+            progress.Add(new DriveEvent(time, DriveEventKind.SawQueue, segment, "", TextTemplate.Fill(
+                notes.Queue, ("driver", progress.Who), ("road", road), ("reason", notes.Reasons.Jam))));
         }
     }
 
-    private bool Differs(int previousStep)
+    private bool Differs(int previousStep, RoutePlan plan)
     {
         if (previous.Count - previousStep != plan.Count)
         {
@@ -203,7 +230,7 @@ public sealed class DriveSimulator
     }
 
     // "Skipping X, there's Y": the road on the old plan that the news made slowest, and what made it so.
-    private string RerouteNote(string who, int previousStep, int now, TrafficKnowledge knowledge)
+    private string RerouteNote(string who, int previousStep, int now, TrafficKnowledge knowledge, RoutePlan plan)
     {
         var worst = -1;
         var worstIncrease = 1.0;

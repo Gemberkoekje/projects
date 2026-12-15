@@ -1,6 +1,8 @@
+using System.Text.Json;
 using GemberMarket.Core.Content;
 using GemberMarket.Core.Fleet;
 using GemberMarket.Core.Game;
+using GemberMarket.Core.Goods;
 using GemberMarket.Core.Map;
 using GemberMarket.Core.Routing;
 using GemberMarket.Core.Staff;
@@ -116,6 +118,11 @@ internal sealed class TrafficTestWorld
         },
         "maps/parallel.json");
 
+    // The day simulation's sections (S2) come from the repository's balance.json; the traffic sections are the test's own.
+    private static readonly Lazy<BalanceFile> RepoBalance = new(() =>
+        JsonSerializer.Deserialize<BalanceFile>(File.ReadAllText(Path.Combine(RepoPaths.GameContent, "balance.json")), ContentJson.Options)
+        ?? throw new InvalidOperationException("balance.json is empty."));
+
     public static TrafficContent TestContent() => new()
     {
         RoadTypes = new RoadTypesFile
@@ -148,10 +155,10 @@ internal sealed class TrafficTestWorld
                 ],
             },
         },
-        Balance = new BalanceFile
+        Balance = RepoBalance.Value with
         {
             Placeholder = true,
-            Clock = new ClockBalance { BlockMinutes = 15 },
+            Clock = new ClockBalance { BlockMinutes = 15, PlanTime = new ClockTime(5 * 3600), DayEnd = new ClockTime(22 * 3600) },
             Traffic = new TrafficBalance
             {
                 CongestionLevels = [1.25, 1.6, 2.2],
@@ -192,9 +199,9 @@ internal sealed class TrafficTestWorld
             Placeholder = true,
             VehicleTypes =
             [
-                new VehicleTypeEntry { Id = "e-van", Name = "E-van", Size = SizeClass.S, Power = PowerType.Electric },
-                new VehicleTypeEntry { Id = "van", Name = "Van", Size = SizeClass.M, Power = PowerType.Diesel },
-                new VehicleTypeEntry { Id = "truck", Name = "Truck", Size = SizeClass.L, Power = PowerType.Diesel },
+                new VehicleTypeEntry { Id = "e-van", Name = "E-van", Size = SizeClass.S, Power = PowerType.Electric, Temperature = TemperatureClass.Ambient, Cages = 4, RangeKm = 120, DayRate = 45 },
+                new VehicleTypeEntry { Id = "van", Name = "Van", Size = SizeClass.M, Power = PowerType.Diesel, Temperature = TemperatureClass.Ambient, Cages = 8, DayRate = 60 },
+                new VehicleTypeEntry { Id = "truck", Name = "Truck", Size = SizeClass.L, Power = PowerType.Diesel, Temperature = TemperatureClass.Ambient, Cages = 20, DayRate = 140 },
             ],
         },
         DriverNotes = new DriverNotesFile

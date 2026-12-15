@@ -1,9 +1,9 @@
 {
   "placeholder": true,
   "vehicleTypes": [
-    {"id": "e-van", "name": "E-van", "size": "s", "power": "electric"},
-    {"id": "van", "name": "Van", "size": "m", "power": "diesel"},
-    {"id": "chilled-van", "name": "Chilled van", "size": "m", "power": "diesel"},
-    {"id": "truck", "name": "Truck", "size": "l", "power": "diesel"}
+    {"id": "e-van", "name": "E-van", "size": "s", "power": "electric", "temperature": "ambient", "cages": 4, "rangeKm": 120, "dayRate": 45.0},
+    {"id": "van", "name": "Van", "size": "m", "power": "diesel", "temperature": "ambient", "cages": 8, "dayRate": 60.0},
+    {"id": "chilled-van", "name": "Chilled van", "size": "m", "power": "diesel", "temperature": "chilled", "cages": 8, "dayRate": 80.0},
+    {"id": "truck", "name": "Truck", "size": "l", "power": "diesel", "temperature": "ambient", "cages": 20, "dayRate": 140.0}
   ]
 }
