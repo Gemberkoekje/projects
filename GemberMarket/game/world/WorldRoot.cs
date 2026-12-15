@@ -287,7 +287,7 @@ public partial class WorldRoot : Node3D
         }
 
         frames++;
-        if (frames > perf.WarmUpFrames + perf.Frames)
+        if (frames >= perf.WarmUpFrames + perf.Frames)
         {
             WritePerf();
             GetTree().Quit(0);

@@ -403,8 +403,9 @@ internal sealed class TrafficSim
 
         // Traffic just ahead of a feed van goes first, or the van, which never waits, would run into it at the line:
         // anyone granted a path across its own who isn't on it yet and can still stop short waits again.
-        var first = asking.Where(Escorted).ToHashSet();
-        foreach (var m in first)
+        var going = asking.Where(Escorted).ToList();
+        var first = going.ToHashSet();
+        foreach (var m in going)
         {
             var c = edges[m.Next];
             foreach (var x in c.Crossings.Concat(c.Merges))
