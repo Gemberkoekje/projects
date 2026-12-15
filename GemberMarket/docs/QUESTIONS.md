@@ -2,7 +2,7 @@
 
 Design questions the GDD leaves open for the MVP. Each open one has the default the build brief uses until the designer decides; `BUILD_BRIEF.md` marks the places with **[Qn]**. When one is answered, write the answer under it, update the brief, and mark it **Decided**.
 
-**Q1–Q19, Q21 and Q35 are decided (2026-12-15).** Q20 (from M0), Q22–Q25 (from S1), Q30–Q34 (from W1), Q36–Q41 (from S2) and Q45–Q49 (from W2) are open. Q26–Q29 and Q42–Q44 were left unused while the two tracks ran side by side; new ones start at Q50.
+**Q1–Q19, Q21, Q35 and Q41 are decided (2026-12-15).** Q20 (from M0), Q22–Q25 (from S1), Q30–Q34 (from W1), Q36–Q40 (from S2) and Q45–Q49 (from W2) are open. Q26–Q29 and Q42–Q44 were left unused while the two tracks ran side by side; new ones start at Q50.
 
 ## Scope review, 2026-12-15
 The designer moved three things from the MVP to the next phase: the whole region in 3D with the smooth street-to-map zoom, fatigue errors, and the hero assets other than the e-van, roll cage and store front. The council stays in the MVP. The brief's §12 lists everything that comes later. The designer welcomes challenges to MVP scope: propose moving something to a later phase here rather than building it.
@@ -178,6 +178,8 @@ Default: as built.
 ## Q41. The supplier truck in a later phase?
 Raised in S2. The stretch goal of S2 (§6.6): depot stock arrives on a truck from the motorway, through the same traffic, and can be late with the cause `SupplierTruckLate`. S2 didn't build it; depot stock appears at 04:00 after its lead time. It adds one cause and a truck on the map, and doesn't change any decision the player makes in the MVP's scenarios.
 Default: move it to the later phases (§12). If wanted in the MVP, S4 can add it with the Six stores scenario.
+
+**Decided (2026-12-15):** not for the MVP; moved to the later phases (BUILD_BRIEF §12). What it adds is that the truck can be held up in traffic, which shortens the time the player has to get its goods out to the stores.
 
 ## Q45. How many roll cages does the e-van carry?
 Raised in W2. The e-van is modelled as a short-wheelbase high-roof van, 4.96 m long, 2.02 m wide and 2.45 m tall (the brief says about 4.5–5 m), so roll containers (0.72 × 0.81 × 1.70 m) stand upright inside. Its 2.8 m hold takes five: four ahead of the rear wheel arches, two abreast, and one between them.

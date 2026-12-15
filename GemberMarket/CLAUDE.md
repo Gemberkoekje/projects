@@ -26,8 +26,10 @@ python3 tools/maps/region.py                                   # redraws region.
 tools/blender/build.sh                                         # deletes and rebuilds every hero asset (game/art/models/*.glb) with Blender, in about 3 s
                                                                # (BLENDER=/path/to/blender if it isn't on PATH); then reimport with the next line
 godot --headless --path game --import                          # once after cloning: creates game/.godot
-godot --path game                                              # play (run dotnet build first; the editor's Play button builds for you)
-godot --headless --path game --quit-after 5                    # smoke run: prints the map it loaded through Core and what the world built
+godot --path game                                              # play: the planning view on Baseline (run dotnet build first; the editor's Play button builds for you)
+godot --path game -- --scenario baseline --seed 1              # the planning view on a given scenario and seed
+godot --path game -- --world                                   # the 3D Centrum neighbourhood (Track W) instead of the planning view
+godot --headless --path game --quit-after 5 -- --world         # smoke run of the world: prints the map it loaded through Core and what the world built
 # Screenshots need a display. In a cloud session, with the software Vulkan driver:
 VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json xvfb-run -a -s "-screen 0 1920x1080x24" godot --path game --audio-driver Dummy -- --shots out/shots   # writes out/shots/<view>.png for each view in game/world/shots.json (about 75 s)
 ```
@@ -38,6 +40,7 @@ Planned in later milestones (BUILD_BRIEF §8.6): CLI `bots`; Godot `--scenario`,
 - Blender **4.5.17 LTS** (official Linux x64 build, glTF exporter 4.5.51, Python 3.11), from W2. The scripts in `tools/blender/` keep to Python API that has been stable across Blender 4.x (listed in `gm_blender.py`'s docstring) and drop exporter options a newer Blender doesn't know, so a later 4.x should run them; two runs give byte-identical `.glb` files on 4.5.17. Commit each `.glb` with its `.glb.import` (Godot keeps an imported scene's uid there; there is no `.uid` file for it).
 - `GemberMarket.sln` is the solution for building and testing. `game/GemberMarket.Godot.sln` exists only because Godot's editor build and export look for a solution beside the project.
 - Godot's C# namespace is `GemberMarket.Presentation` (the assembly is `GemberMarket.Godot`): a namespace ending in `.Godot` would hide Godot's own.
+- `scenes/Main.tscn` only chooses: the planning view (`scenes/Planning.tscn`, Track S, code in `scripts/Planning/`) or the 3D world (`world/World.tscn`, Track W, code in `world/`), from the command line (`scripts/CommandLine.cs`). `--shots` without `--scenario` shoots the world's views.
 - Relative output folders given to Godot (`--shots out/shots`) are taken from this folder, not from `game/`.
 - C# follows the workspace rules in `../instructions.md` (no implicit usings, warnings are errors, suppressions only in `.globalconfig` with a reason).
 - **Cloud sessions** start without .NET or Godot: install them as `../the-curator/CLAUDE.md` says, and check Godot's zip against `GODOT_EDITOR_SHA512` in `../.github/workflows/ci-the-curator.yml`. Xvfb is installed; the software Vulkan driver is `/opt/lavapipe/lvp_icd.json` (or install `mesa-vulkan-drivers`). Blender (apt has only 4.0): download `blender-4.5.17-linux-x64.tar.xz` and `blender-4.5.17.sha256` from `https://download.blender.org/release/Blender4.5/`, check the checksum, extract it to `/opt` and link `/usr/local/bin/blender` to `/opt/blender-4.5.17-linux-x64/blender`.

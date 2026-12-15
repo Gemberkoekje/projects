@@ -162,8 +162,10 @@ These refine the track contract as the brief sketched it. Both tracks build on t
 ### After the designer's review
 - **Q35 decided:** Baseline swaps the Megamall for Noordijk, 13–17 minutes out by the Noordweg, and its depot stock shrinks to three days of the two stores' demand (cola 90, crisps 54, toilet paper 30). The tests of the store rules that need Gerrit's over-ordering, the Megamall's big backroom or its early slot use a test scenario with the Megamall (`TestGame.Megamall`). 256 tests pass.
 
+- **Q41 decided:** the supplier truck moves to a later phase (BUILD_BRIEF §12).
+
 ### Open
-- **Q36–Q41** (new, in `QUESTIONS.md`).
+- **Q36–Q40** (new, in `QUESTIONS.md`).
 
 ## W2 — Hero assets (2026-12-15)
 

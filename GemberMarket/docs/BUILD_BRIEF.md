@@ -238,7 +238,7 @@ Decided by the designer (Q1, Q2):
 - **Ordered goods come first.** When goods for today's order don't fit, the store throws out unpaid stock of the same temperature class to make room: extra stock before early stock, oldest first. Thrown-out stock is never paid, the chain takes the loss, and the owner blames you (goodwill, cause `MadeRoom`, naming the line it made room for: "Threw out 6 cases of toilet paper to make room for the cola."). Paid stock is never thrown out; if ordered goods still don't fit, the rest is refused with the cause `BackroomFull`.
 - **One payment rule** covers all three: goods delivered on their order's day are paid on delivery; anything delivered before its day or beyond the order is paid as it sells. Store stock is kept in delivery batches, ambient too, each marked paid or unpaid and sold oldest first; selling an unpaid batch pays for it.
 - The depot holds stock per line. `OrderDepotStock` arrives after the line's lead time (ambient 2 days, chilled 1 day) at a fixed purchase price, with no supplier limits (suppliers are out of MVP scope). A depot stockout is a foreseeable cause.
-- **Stretch for S2:** the order arrives on a large supplier truck that enters the map from the motorway and drives through the same traffic to the depot, normally overnight. If it is late, the depot's stock is late, with the cause `SupplierTruckLate`.
+- **Stretch for S2, moved to a later phase (Q41):** the order arrives on a large supplier truck that enters the map from the motorway and drives through the same traffic to the depot, normally overnight. If it is late, the depot's stock is late, with the cause `SupplierTruckLate`.
 - Return flows (deposit bottles, empty roll cages) are out of the MVP.
 
 *As built in S2:* `Game/GameSession.Stores.cs`, `Goods/` and `Stores/`, numbers in `balance.json`. The owners' order formula and the day's demand noise are Q36 and Q37; the supplier truck isn't built (Q41).
@@ -488,4 +488,5 @@ Planned, but not part of the MVP. Some come from the GDD's "out of scope" list, 
 - The flow traffic model behind `ITrafficModel`; generated maps and themes.
 
 **From the designer, later (2026-12-15)**
+- The supplier truck (Q41): depot stock arrives on a truck from the motorway through the same traffic; when it is held up, the depot's stock is late (`SupplierTruckLate`) and the player has less time to get the goods out to the stores.
 - A day and night, summer and winter cycle on the 24-hour clock: the sun's height and colour follow the time of day and the season, and the street lanterns light up at dusk (W1 already places lamps along the streets). The MVP keeps one fixed sun (Q33).
