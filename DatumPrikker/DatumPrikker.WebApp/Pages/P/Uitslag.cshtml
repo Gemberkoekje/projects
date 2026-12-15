@@ -3,7 +3,8 @@
 @{
     var poll = Model.Results.Poll;
     var total = Model.Results.Answers.Count;
-    var best = Model.Results.Best.Select(tally => tally.Option.Id).ToHashSet();
+    var leading = Model.Results.Best();
+    var best = leading.Select(tally => tally.Option.Id).ToHashSet();
 
     // D22: only the owner picks, changes or undoes; an admin looking on gets no buttons (D18).
     var kiest = Model.IsOwner;
@@ -71,12 +72,12 @@ else
     {
         <partial name="_Gekozen" model="Model.Pick" />
     }
-    else if (Model.Results.Best.Count > 0)
+    else if (leading.Count > 0)
     {
         <section class="kaart beste">
-            <span class="lint">@(Model.Results.Best.Count == 1 ? "De winnaar" : "Gedeelde eerste plaats")</span>
+            <span class="lint">@(leading.Count == 1 ? "De winnaar" : "Gedeelde eerste plaats")</span>
             <div class="beste-lijst">
-                @foreach (var tally in Model.Results.Best)
+                @foreach (var tally in leading)
                 {
                     <div class="beste-datum">
                         <span class="mini-kalender"><span>@Weergave.Maand(tally.Option.Date)</span><b>@Weergave.DagNummer(tally.Option.Date)</b></span>

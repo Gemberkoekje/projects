@@ -25,6 +25,8 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" />
+    <!-- Not used directly: lifts OpenIdConnect's Microsoft.Bcl.Cryptography past a vulnerable version (see Directory.Packages.props). -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" />
     <PackageReference Include="Qowaiv.Diagnostics.Contracts" PrivateAssets="all" />
   </ItemGroup>
 

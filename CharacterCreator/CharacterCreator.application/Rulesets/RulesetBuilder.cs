@@ -18,7 +18,7 @@ public static class RulesetBuilder
     /// <summary>The key a skill outside the book gets in a published ruleset: VOID's id, never its name.</summary>
     /// <param name="voidId">The skill's VOID id.</param>
     /// <returns>The key, such as <c>hidden-42</c>.</returns>
-    public static SkillKey Hidden(int voidId) => new (string.Create(CultureInfo.InvariantCulture, $"hidden-{voidId}"));
+    public static SkillKey Hidden(int voidId) => new(string.Create(CultureInfo.InvariantCulture, $"hidden-{voidId}"));
 
     /// <summary>Builds a ruleset from VOID's skills and the content.</summary>
     /// <param name="content">The content.</param>
@@ -100,18 +100,22 @@ public static class RulesetBuilder
             Creation = snapshot.Creation,
             CreationFromVoid = snapshot.CreationFromVoid,
             NotInVoid = notInVoid,
-            NotInBook = [.. snapshot.Skills.Where(skill => !content.TryGetByVoidName(skill.Name, out _))
+            NotInBook = [
+                .. snapshot.Skills.Where(skill => !content.TryGetByVoidName(skill.Name, out _))
                 .Select(skill => skill.Deprecated ? $"{skill.Name} (deprecated)" : skill.Name)
-                .Order(StringComparer.OrdinalIgnoreCase)],
+                .Order(StringComparer.OrdinalIgnoreCase),
+            ],
             DuplicateVoidNames = duplicates,
             CostDifferences = costs,
             DeprecatedOffered = deprecated,
             HiddenPrerequisites = hidden,
             Changes = previous is null ? [] : Changes(previous.Rules, rules),
-            EnergyTypes = [.. snapshot.Skills.SelectMany(skill => new[] { skill.Manatype, skill.ImbueType })
+            EnergyTypes = [
+                .. snapshot.Skills.SelectMany(skill => new[] { skill.Manatype, skill.ImbueType })
                 .Where(type => !string.IsNullOrWhiteSpace(type))
                 .Distinct(StringComparer.OrdinalIgnoreCase)
-                .Order(StringComparer.OrdinalIgnoreCase)],
+                .Order(StringComparer.OrdinalIgnoreCase),
+            ],
             Errors = errors,
         };
 
@@ -119,17 +123,19 @@ public static class RulesetBuilder
     }
 
     private static RuleSkill Rule(SkillKey key, VoidSkill skill, Dictionary<int, SkillKey> keyById)
-        => new ()
+        => new()
         {
             Key = key,
             Cost = skill.Cost,
             BaseMax = skill.BaseMax,
             TimesMax = skill.TimesMax,
             Deprecated = skill.Deprecated,
-            Requirements = [.. skill.Requirements.Select(group => new RequirementGroup(
-                RequirementKinds.FromVoid(group.Kind),
-                group.Amount,
-                group.Skills.Select(id => keyById.GetValueOrDefault(id, Hidden(id)))))],
+            Requirements = [
+                .. skill.Requirements.Select(group => new RequirementGroup(
+                    RequirementKinds.FromVoid(group.Kind),
+                    group.Amount,
+                    group.Skills.Select(id => keyById.GetValueOrDefault(id, Hidden(id))))),
+            ],
             Energy = Energy(skill),
         };
 
@@ -205,7 +211,7 @@ public static class RulesetBuilder
     }
 
     private static RuleChange Change(SkillKey skill, RuleChangeKind kind, string before, string after)
-        => new () { Skill = skill, Kind = kind, Before = before, After = after };
+        => new() { Skill = skill, Kind = kind, Before = before, After = after };
 
     private static string Describe(RuleSkill skill)
         => string.Create(CultureInfo.InvariantCulture, $"{skill.Cost} XP, {skill.BaseMax}/{skill.TimesMax}");

@@ -15,7 +15,7 @@ namespace CharacterCreator.test.Web;
 /// <summary><c>GET /api/rulesets/current</c>: what the build screen loads (DESIGN.md §6).</summary>
 public sealed class Ruleset_api_specs
 {
-    private static readonly Uri Current = new ("/api/rulesets/current", UriKind.Relative);
+    private static readonly Uri Current = new("/api/rulesets/current", UriKind.Relative);
 
     private CharacterCreatorWebApplicationFactory factory = null!;
 

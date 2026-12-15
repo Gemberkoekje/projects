@@ -36,7 +36,7 @@ internal sealed class TestSignIn(IOptionsMonitor<AuthenticationSchemeOptions> op
         }
 
         var parts = value.ToString().Split(';', 2);
-        var claims = new List<Claim> { new (EruClaims.Name, parts[0]), new (EruClaims.Subject, parts[0]) };
+        var claims = new List<Claim> { new(EruClaims.Name, parts[0]), new(EruClaims.Subject, parts[0]) };
         claims.AddRange((parts.Length > 1 ? parts[1] : string.Empty)
             .Split(',', StringSplitOptions.RemoveEmptyEntries)
             .Select(permission => new Claim(EruClaims.Permission, permission)));

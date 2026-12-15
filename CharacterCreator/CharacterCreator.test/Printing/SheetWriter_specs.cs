@@ -9,7 +9,7 @@ namespace CharacterCreator.test.Printing;
 /// <summary>The PDF writer (DESIGN.md §5, Print): MigraDoc with Guild Hall's embedded fonts.</summary>
 public sealed class SheetWriter_specs
 {
-    private static readonly MigraDocSheetWriter Writer = new ();
+    private static readonly MigraDocSheetWriter Writer = new();
 
     [Test]
     public void it_writes_a_pdf()
@@ -38,12 +38,14 @@ public sealed class SheetWriter_specs
     {
         var many = Sheet() with
         {
-            SkillTexts = [.. Enumerable.Range(1, 40).Select(number => new SheetEntry
-            {
-                Title = $"Vaardigheid {number}",
-                Facts = [new () { Label = "Kosten", Value = "2 XP" }],
-                Text = string.Join("\n\n", Enumerable.Repeat("Een lange tekst over wat deze vaardigheid doet, en hoe je haar gebruikt.", 4)),
-            })],
+            SkillTexts = [
+                .. Enumerable.Range(1, 40).Select(number => new SheetEntry
+                {
+                    Title = $"Vaardigheid {number}",
+                    Facts = [new() { Label = "Kosten", Value = "2 XP" }],
+                    Text = string.Join("\n\n", Enumerable.Repeat("Een lange tekst over wat deze vaardigheid doet, en hoe je haar gebruikt.", 4)),
+                }),
+            ],
         };
 
         Pages(Writer.Write(many)).Should().BeGreaterThan(4);
@@ -82,15 +84,15 @@ public sealed class SheetWriter_specs
         return document.PageCount;
     }
 
-    private static CharacterSheet Sheet() => new ()
+    private static CharacterSheet Sheet() => new()
     {
         Language = "nl",
         Title = "Ilse van de Vijfhoek",
         Subtitle = "Nieuw personage · 15 XP",
         Rules = "Regels 2026-v07@test (voorlopig)",
         MadeOn = "Gemaakt op 7-11-2026",
-        Facts = [new () { Label = "XP", Value = "15" }, new () { Label = "Uitgegeven", Value = "12" }, new () { Label = "Over", Value = "3" }, new () { Label = "Levenspunten", Value = "2" }, new () { Label = "Pantserpunten", Value = "4" }],
-        Energy = [new () { Label = "Spiritueel", Value = "10" }],
+        Facts = [new() { Label = "XP", Value = "15" }, new() { Label = "Uitgegeven", Value = "12" }, new() { Label = "Over", Value = "3" }, new() { Label = "Levenspunten", Value = "2" }, new() { Label = "Pantserpunten", Value = "4" }],
+        Energy = [new() { Label = "Spiritueel", Value = "10" }],
         Notes = ["Harnas II: vereist Harnas I", "3,5 XP over; alles boven 3 vervalt"],
         Skills = new SheetTable
         {
@@ -99,10 +101,10 @@ public sealed class SheetWriter_specs
             Numeric = [1, 2, 3],
             Rows = [["Harnas II", "1×", "2", "14", "vereist Harnas I"], ["Geestbeïnvloedend spreken", "1×", "4", "38", string.Empty]],
         },
-        SkillTexts = [new () { Title = "Harnas II", Facts = [new () { Label = "Kosten", Value = "2 XP" }], Text = "Met deze vaardigheid kan je tot 4 armourpoints krijgen.\nRoep de “NO EFFECT” call." }],
-        Spells = [new () { Title = "Heal Wounds", Facts = [new () { Label = "Energie", Value = "Spiritueel 1" }], Text = "De genezer moet de hand op de persoon houden." }],
-        Recipes = [new () { Title = "Gif", Facts = [new () { Label = "Effect", Value = "Paralyze" }], Text = string.Empty }],
-        Loresheets = [new () { Title = "Harnas I", Url = "https://the-vortex.nl/loresheet.pdf" }],
+        SkillTexts = [new() { Title = "Harnas II", Facts = [new() { Label = "Kosten", Value = "2 XP" }], Text = "Met deze vaardigheid kan je tot 4 armourpoints krijgen.\nRoep de “NO EFFECT” call." }],
+        Spells = [new() { Title = "Heal Wounds", Facts = [new() { Label = "Energie", Value = "Spiritueel 1" }], Text = "De genezer moet de hand op de persoon houden." }],
+        Recipes = [new() { Title = "Gif", Facts = [new() { Label = "Effect", Value = "Paralyze" }], Text = string.Empty }],
+        Loresheets = [new() { Title = "Harnas I", Url = "https://the-vortex.nl/loresheet.pdf" }],
         XpPerEvent = new SheetTable
         {
             Headers = ["Evenement", "XP ervoor", "Erbij", "XP erna"],

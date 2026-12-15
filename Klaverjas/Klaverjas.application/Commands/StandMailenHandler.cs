@@ -63,12 +63,12 @@ public sealed class StandMailenHandler(
 
         // The test mail shows Dad the number 1's mail, sent to himself.
         var adressen = command.Proef
-            ? [(Ontvangers.Voorbeeld(nuOnline, alleSpelers), instelling.Antwoordadres.Trim(), "Proef: " + onderwerp)]
-            : leden.Select(lid => (lid, lid.Email.Trim(), onderwerp)).ToList();
+            ? [(Lid: Ontvangers.Voorbeeld(nuOnline, alleSpelers), Adres: instelling.Antwoordadres.Trim(), Onderwerp: "Proef: " + onderwerp)]
+            : leden.Select(lid => (Lid: lid, Adres: lid.Email.Trim(), Onderwerp: onderwerp)).ToList();
 
         // The test mail is addressed to Dad, not to the member whose mail it shows.
         var berichten = adressen
-            .Select(a => Bericht(nuOnline, instelling, a.Item1, a.Item2, a.Item3, bijlage, command.SiteAdres) with { NaarNaam = command.Proef ? string.Empty : a.Item1.Naam })
+            .Select(a => Bericht(nuOnline, instelling, a.Lid, a.Adres, a.Onderwerp, bijlage, command.SiteAdres) with { NaarNaam = command.Proef ? string.Empty : a.Lid.Naam })
             .ToList();
         var uitslagen = await mail.VerstuurAsync(berichten, cancellationToken);
 
@@ -81,14 +81,16 @@ public sealed class StandMailenHandler(
             IsProef = command.Proef,
             Vingerafdruk = nuOnline.Vingerafdruk,
             Onderwerp = berichten[0].Onderwerp,
-            Ontvangers = [.. adressen.Select((a, i) => new Ontvanger
-            {
-                SpelerId = command.Proef ? Guid.Empty : a.Item1.Id,
-                Naam = command.Proef ? instelling.AfzenderNaam : a.Item1.Naam,
-                Email = a.Item2,
-                Gelukt = i < uitslagen.Count && uitslagen[i].Gelukt,
-                Fout = i < uitslagen.Count ? uitslagen[i].Fout : "Niet verstuurd.",
-            })],
+            Ontvangers = [
+                .. adressen.Select((a, i) => new Ontvanger
+                {
+                    SpelerId = command.Proef ? Guid.Empty : a.Lid.Id,
+                    Naam = command.Proef ? instelling.AfzenderNaam : a.Lid.Naam,
+                    Email = a.Adres,
+                    Gelukt = i < uitslagen.Count && uitslagen[i].Gelukt,
+                    Fout = i < uitslagen.Count ? uitslagen[i].Fout : "Niet verstuurd.",
+                }),
+            ],
         };
 
         await verzendingen.OpslaanAsync(verzending, cancellationToken);

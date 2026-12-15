@@ -13,10 +13,10 @@ namespace CharacterCreator.test.Rulesets;
 /// <summary>Seeding, previewing and publishing rulesets (DESIGN.md §4.2), against VOID and the store.</summary>
 public sealed class Ruleset_handler_specs
 {
-    private static readonly DateTime Monday = new (2026, 11, 09, 20, 00, 00, DateTimeKind.Utc);
+    private static readonly DateTime Monday = new(2026, 11, 09, 20, 00, 00, DateTimeKind.Utc);
 
-    private readonly EmbeddedContentSource content = new ();
-    private readonly EmbeddedOfflineSnapshot offline = new ();
+    private readonly EmbeddedContentSource content = new();
+    private readonly EmbeddedOfflineSnapshot offline = new();
     private InMemoryRulesetStore store = null!;
     private IVoidClient voids = null!;
     private IDisposable clock = null!;
@@ -94,7 +94,7 @@ public sealed class Ruleset_handler_specs
         var outcome = await Preview().HandleAsync(new PreviewImport { AccessToken = "token", PublishedBy = "Sanne" }, CancellationToken.None);
 
         outcome.Value.Report.Changes.Should().ContainSingle()
-            .Which.Should().Be(new RuleChange { Skill = new ("literacy"), Kind = RuleChangeKind.Cost, Before = "0", After = "1" });
+            .Which.Should().Be(new RuleChange { Skill = new("literacy"), Kind = RuleChangeKind.Cost, Before = "0", After = "1" });
     }
 
     [Test]
@@ -170,11 +170,11 @@ public sealed class Ruleset_handler_specs
         current.Value.Should().BeSameAs(store.All.Single());
     }
 
-    private SeedRulesetHandler Seed() => new (content, offline, store, NullLogger<SeedRulesetHandler>.Instance);
+    private SeedRulesetHandler Seed() => new(content, offline, store, NullLogger<SeedRulesetHandler>.Instance);
 
-    private PreviewImportHandler Preview() => new (content, voids, store, NullLogger<PreviewImportHandler>.Instance);
+    private PreviewImportHandler Preview() => new(content, voids, store, NullLogger<PreviewImportHandler>.Instance);
 
-    private PublishRulesetHandler Publish() => new (Preview(), store, NullLogger<PublishRulesetHandler>.Instance);
+    private PublishRulesetHandler Publish() => new(Preview(), store, NullLogger<PublishRulesetHandler>.Instance);
 
     /// <summary>VOID answers with the offline snapshot's book skills, as a real VOID would, optionally with one cost changed.</summary>
     private async Task GivenVoidAnswersWithTheBook((string Name, int Cost) costOf = default)

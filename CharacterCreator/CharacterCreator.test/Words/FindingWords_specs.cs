@@ -8,12 +8,12 @@ namespace CharacterCreator.test.Words;
 /// <summary>The engine's findings in words, Dutch and English (DESIGN.md §6: the UI words the facts).</summary>
 public sealed class FindingWords_specs
 {
-    private static readonly SkillKey ArmourI = new ("armour-i");
-    private static readonly SkillKey HealerEl = new ("healer-a-elemental");
-    private static readonly SkillKey HealerSp = new ("healer-a-spiritual");
-    private static readonly SkillKey MageWhite = new ("mage-a-white");
-    private static readonly SkillKey MageGrey = new ("mage-a-grey");
-    private static readonly SkillKey MageBlack = new ("mage-a-black");
+    private static readonly SkillKey ArmourI = new("armour-i");
+    private static readonly SkillKey HealerEl = new("healer-a-elemental");
+    private static readonly SkillKey HealerSp = new("healer-a-spiritual");
+    private static readonly SkillKey MageWhite = new("mage-a-white");
+    private static readonly SkillKey MageGrey = new("mage-a-grey");
+    private static readonly SkillKey MageBlack = new("mage-a-black");
 
     private static readonly ContentBook Content = ContentBook.Create(
         "r",
@@ -29,8 +29,8 @@ public sealed class FindingWords_specs
         [],
         []).Value;
 
-    private static readonly FindingWords Dutch = new (Ui.Dutch, Content);
-    private static readonly FindingWords English = new (new Ui(Language.English), Content);
+    private static readonly FindingWords Dutch = new(Ui.Dutch, Content);
+    private static readonly FindingWords English = new(new Ui(Language.English), Content);
 
     [Test]
     public void a_missing_skill_is_named_in_the_screens_language()
@@ -112,7 +112,7 @@ public sealed class FindingWords_specs
     [Test]
     public void a_skill_outside_the_book_is_never_named()
     {
-        Dutch.Name(new ("hidden-42")).Should().Be("een vaardigheid buiten het boek");
+        Dutch.Name(new("hidden-42")).Should().Be("een vaardigheid buiten het boek");
         English.Describe(new MissingPrerequisite { Skill = ArmourI, Group = RequirementGroup.Any(1, new SkillKey("hidden-42")) })
             .Should().Be("needs a skill outside the book");
     }
@@ -231,7 +231,7 @@ public sealed class FindingWords_specs
     public void a_language_code_falls_back_to_dutch(string code, Language language)
         => Ui.For(code).Language.Should().Be(language);
 
-    private static PlanEvaluation Evaluation(decimal spent, decimal xp, params Finding[] findings) => new ()
+    private static PlanEvaluation Evaluation(decimal spent, decimal xp, params Finding[] findings) => new()
     {
         Plan = core.Plans.Plan.NewCharacter(core.Plans.Holdings.None),
         Xp = xp,
@@ -241,7 +241,7 @@ public sealed class FindingWords_specs
         Energy = [],
     };
 
-    private static SkillContent Skill(SkillKey key, string nl, string en) => new ()
+    private static SkillContent Skill(SkillKey key, string nl, string en) => new()
     {
         Key = key,
         Void = key.ToString(),

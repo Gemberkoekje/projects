@@ -85,10 +85,12 @@ public sealed record SeizoenWeergave
             Jaar = stand.Jaar,
             Kolommen = kolommen,
             Leden = [.. stand.Punten.Select(r => Regel(r, dagen)).OrderBy(r => r.Naam, StandBerekening.NaamVolgorde)],
-            Invallers = [.. stand.Invallers
+            Invallers = [
+                .. stand.Invallers
                 .Where(r => dagen.Exists(d => !r.Op(d).IsLeeg))
                 .Select(r => Regel(r, dagen))
-                .OrderBy(r => r.Naam, StandBerekening.NaamVolgorde)],
+                .OrderBy(r => r.Naam, StandBerekening.NaamVolgorde),
+            ],
         };
     }
 

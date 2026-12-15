@@ -16,7 +16,8 @@ public sealed record PollResults
     public IReadOnlyList<Answer> Answers { get; init; } = [];
 
     /// <summary>The date options that share first place with at least one Ja; empty when nobody said Ja.</summary>
-    public IReadOnlyList<OptionTally> Best
+    /// <returns>A new list on every call, so call it once.</returns>
+    public IReadOnlyList<OptionTally> Best()
         => Ranked.Count == 0 || Ranked[0].Yes == 0
             ? []
             : [.. Ranked.TakeWhile(tally => tally.Yes == Ranked[0].Yes && tally.Maybe == Ranked[0].Maybe)];
@@ -50,11 +51,13 @@ public sealed record PollResults
         {
             Poll = poll,
             Options = tallies,
-            Ranked = [.. tallies
+            Ranked = [
+                .. tallies
                 .OrderByDescending(tally => tally.Yes)
                 .ThenByDescending(tally => tally.Maybe)
                 .ThenBy(tally => tally.Option.Date)
-                .ThenBy(tally => tally.Option.Start)],
+                .ThenBy(tally => tally.Option.Start),
+            ],
             Answers = byName,
         };
     }

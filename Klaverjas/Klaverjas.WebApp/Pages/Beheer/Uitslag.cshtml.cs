@@ -140,9 +140,11 @@ public sealed class UitslagModel(
         {
             Leden = [.. rijen.Where(r => r.Speler.IsLid)],
             Invallers = [.. rijen.Where(r => !r.Speler.IsLid)],
-            AndereInvallers = [.. perId.Values
+            AndereInvallers = [
+                .. perId.Values
                 .Where(s => s.Soort == Soort.Invaller && s.DoetMee && !opHetScherm.Contains(s.Id))
-                .OrderBy(s => s.Naam, StandBerekening.NaamVolgorde)],
+                .OrderBy(s => s.Naam, StandBerekening.NaamVolgorde),
+            ],
         };
 
         return Page();

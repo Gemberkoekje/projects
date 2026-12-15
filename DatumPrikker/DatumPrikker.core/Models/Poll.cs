@@ -168,11 +168,13 @@ public sealed record Poll
             Location = location,
             OwnerAccountId = owner.Id,
             OwnerName = ownerName,
-            Options = [.. draft.Options
+            Options = [
+                .. draft.Options
                 .OrderBy(option => option.Date)
                 .ThenBy(option => option.HasTime)
                 .ThenBy(option => option.Start)
-                .Select(option => option with { Id = Guid.NewGuid() })],
+                .Select(option => option with { Id = Guid.NewGuid() }),
+            ],
             CreatedOn = now,
             Deadline = deadline,
             DeadlineHasTime = deadline != default && draft.DeadlineHasTime,

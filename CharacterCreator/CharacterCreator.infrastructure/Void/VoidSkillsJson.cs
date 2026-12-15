@@ -15,7 +15,7 @@ namespace CharacterCreator.infrastructure.Void;
 /// <remarks>Stateless and thread-safe.</remarks>
 internal static class VoidSkillsJson
 {
-    private static readonly JsonSerializerOptions Json = new ()
+    private static readonly JsonSerializerOptions Json = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
         PropertyNameCaseInsensitive = true,
@@ -40,42 +40,46 @@ internal static class VoidSkillsJson
             Creation = envelope.Creation is { StartXp: { } start, MaxLeftOver: { } left }
                 ? new CreationRules { StartXp = start, MaxLeftOver = left }
                 : null,
-            Skills = [.. envelope.List.Select(skill => new VoidSkill
-            {
-                Id = skill.Id,
-                Name = skill.Name ?? string.Empty,
-                Cost = skill.Cost,
-                BaseMax = skill.BaseMax,
-                TimesMax = skill.TimesMax,
-                Deprecated = skill.Deprecated,
-                Manatype = skill.Manatype?.Name ?? string.Empty,
-                ManaAmount = skill.ManaAmount ?? 0,
-                ImbueType = skill.ImbueType?.Name ?? string.Empty,
-                ImbueCap = skill.ImbueCap ?? 0,
-                Loresheet = skill.Loresheet,
-                Requirements = [.. (skill.Requirements ?? []).Select(group => new VoidRequirement
+            Skills = [
+                .. envelope.List.Select(skill => new VoidSkill
                 {
-                    Kind = group.Kind ?? "any",
-                    Amount = group.Amount ?? 1,
-                    Skills = group.Skills ?? [],
-                })],
-            })],
+                    Id = skill.Id,
+                    Name = skill.Name ?? string.Empty,
+                    Cost = skill.Cost,
+                    BaseMax = skill.BaseMax,
+                    TimesMax = skill.TimesMax,
+                    Deprecated = skill.Deprecated,
+                    Manatype = skill.Manatype?.Name ?? string.Empty,
+                    ManaAmount = skill.ManaAmount ?? 0,
+                    ImbueType = skill.ImbueType?.Name ?? string.Empty,
+                    ImbueCap = skill.ImbueCap ?? 0,
+                    Loresheet = skill.Loresheet,
+                    Requirements = [
+                        .. (skill.Requirements ?? []).Select(group => new VoidRequirement
+                        {
+                            Kind = group.Kind ?? "any",
+                            Amount = group.Amount ?? 1,
+                            Skills = group.Skills ?? [],
+                        }),
+                    ],
+                }),
+            ],
         };
     }
 
     /// <summary>What the JSON held.</summary>
     internal sealed record Envelope
     {
-        required public string Source { get; init; }
+        public required string Source { get; init; }
 
-        required public DateTimeOffset? TakenAt { get; init; }
+        public required DateTimeOffset? TakenAt { get; init; }
 
-        required public bool Synthesized { get; init; }
+        public required bool Synthesized { get; init; }
 
         /// <summary>The rules for a new character, when VOID gave them; <c>null</c> for an older VOID.</summary>
-        required public CreationRules Creation { get; init; }
+        public required CreationRules Creation { get; init; }
 
-        required public IReadOnlyList<VoidSkill> Skills { get; init; }
+        public required IReadOnlyList<VoidSkill> Skills { get; init; }
     }
 
     /// <summary>The list envelope. VOID writes null for an absent number, hence the nullable numbers.</summary>

@@ -35,7 +35,8 @@ public sealed class ListAppointmentsHandler(IPollStore polls, IAnswerStore answe
         var counts = await answers.CountForPollsAsync([.. ownedIds], cancellationToken);
         var now = Clock.UtcNow();
 
-        return [.. all
+        return [
+            .. all
             .Select(poll => new Appointment
             {
                 Poll = poll,
@@ -45,6 +46,7 @@ public sealed class ListAppointmentsHandler(IPollStore polls, IAnswerStore answe
                 AnswerCount = counts.TryGetValue(poll.Id, out var count) ? count : 0,
             })
             .OrderByDescending(appointment => appointment.IsOpen)
-            .ThenByDescending(appointment => appointment.LastActivity)];
+            .ThenByDescending(appointment => appointment.LastActivity),
+        ];
     }
 }

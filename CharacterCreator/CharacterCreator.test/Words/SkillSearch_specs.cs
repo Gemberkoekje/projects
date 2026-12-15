@@ -8,8 +8,8 @@ namespace CharacterCreator.test.Words;
 public sealed class SkillSearch_specs
 {
     private static readonly ContentBook Book = new EmbeddedContentSource().LoadAsync("2026-v07", CancellationToken.None).Result.Value;
-    private static readonly SkillSearch Dutch = new (Ui.Dutch, Book.Legacy);
-    private static readonly SkillSearch English = new (new Ui(Language.English), Book.Legacy);
+    private static readonly SkillSearch Dutch = new(Ui.Dutch, Book.Legacy);
+    private static readonly SkillSearch English = new(new Ui(Language.English), Book.Legacy);
 
     [Test]
     public void accents_and_case_dont_matter()

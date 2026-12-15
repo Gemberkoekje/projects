@@ -79,7 +79,7 @@ public sealed class Huishoudens_specs : IAsyncDisposable
         var daan = GebruikerId.Next();
         var vanNoor = new MartenVasthoudingStore(Sessies(store, noor));
         var vanDaan = new MartenVasthoudingStore(Sessies(store, daan, noor));
-        Vasthouding Houd(GebruikerId door) => new Vasthouding { Id = Guid.NewGuid(), Door = (Guid)(Uuid)door, Tot = Nu.AddMinutes(30) };
+        static Vasthouding Houd(GebruikerId door) => new Vasthouding { Id = Guid.NewGuid(), Door = (Guid)(Uuid)door, Tot = Nu.AddMinutes(30) };
 
         await vanNoor.VervangenAsync(noor, [Houd(noor)]);
         await vanDaan.VervangenAsync(daan, [Houd(daan), Houd(daan)]);

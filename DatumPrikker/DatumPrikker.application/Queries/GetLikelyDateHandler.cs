@@ -41,6 +41,6 @@ public sealed class GetLikelyDateHandler(GetPollHandler polls, IAnswerStore answ
         }
 
         var results = PollResults.Tally(poll.Value, given);
-        return new LikelyDate { Leading = results.Best, AnswerCount = results.Answers.Count };
+        return new LikelyDate { Leading = results.Best(), AnswerCount = results.Answers.Count };
     }
 }

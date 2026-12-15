@@ -9,7 +9,7 @@ namespace CharacterCreator.test.TestHelpers;
 internal sealed class InMemoryRulesetStore : IRulesetStore
 {
     private readonly List<PublishedRuleset> rulesets = [];
-    private readonly Lock gate = new ();
+    private readonly Lock gate = new();
 
     /// <summary>Everything stored, in the order it was added.</summary>
     public IReadOnlyList<PublishedRuleset> All
@@ -52,7 +52,8 @@ internal sealed class InMemoryRulesetStore : IRulesetStore
     {
         lock (gate)
         {
-            IReadOnlyList<RulesetSummary> summaries = [.. rulesets.OrderByDescending(ruleset => ruleset.PublishedAt).Take(max)
+            IReadOnlyList<RulesetSummary> summaries = [
+                .. rulesets.OrderByDescending(ruleset => ruleset.PublishedAt).Take(max)
                 .Select(ruleset => new RulesetSummary
                 {
                     Id = ruleset.Id,
@@ -60,7 +61,8 @@ internal sealed class InMemoryRulesetStore : IRulesetStore
                     PublishedBy = ruleset.PublishedBy,
                     Source = ruleset.Source,
                     Provisional = ruleset.Provisional,
-                })];
+                }),
+            ];
             return Task.FromResult(summaries);
         }
     }

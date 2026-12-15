@@ -12,7 +12,7 @@ namespace CharacterCreator.WebApp.Client.Words;
 public readonly record struct Ui(Language Language)
 {
     /// <summary>Dutch, the default.</summary>
-    public static Ui Dutch { get; } = new (Language.Dutch);
+    public static Ui Dutch { get; } = new(Language.Dutch);
 
     /// <summary>Whether the screen speaks English.</summary>
     public bool IsEnglish => Language == Language.English;
@@ -47,5 +47,5 @@ public readonly record struct Ui(Language Language)
     /// <param name="code"><c>en</c> or <c>nl</c>.</param>
     /// <returns>The screen's language.</returns>
     public static Ui For(string code)
-        => string.Equals(code?.Trim(), "en", StringComparison.OrdinalIgnoreCase) ? new (Language.English) : Dutch;
+        => string.Equals(code?.Trim(), "en", StringComparison.OrdinalIgnoreCase) ? new(Language.English) : Dutch;
 }

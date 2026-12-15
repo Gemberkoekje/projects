@@ -39,7 +39,7 @@ public abstract record Finding
 public sealed record MissingPrerequisite : Finding
 {
     /// <summary>The group that does not hold.</summary>
-    required public RequirementGroup Group { get; init; }
+    public required RequirementGroup Group { get; init; }
 
     /// <inheritdoc />
     public override FindingSeverity Severity => FindingSeverity.Problem;
@@ -49,10 +49,10 @@ public sealed record MissingPrerequisite : Finding
 public sealed record NotEnoughXp : Finding
 {
     /// <summary>The XP the purchases need.</summary>
-    required public decimal Needed { get; init; }
+    public required decimal Needed { get; init; }
 
     /// <summary>The XP there is to spend on them.</summary>
-    required public decimal Available { get; init; }
+    public required decimal Available { get; init; }
 
     /// <inheritdoc />
     public override FindingSeverity Severity => FindingSeverity.Problem;
@@ -62,10 +62,10 @@ public sealed record NotEnoughXp : Finding
 public sealed record AboveMaximum : Finding
 {
     /// <summary>How often it is bought.</summary>
-    required public int Times { get; init; }
+    public required int Times { get; init; }
 
     /// <summary>How often it may be.</summary>
-    required public int Maximum { get; init; }
+    public required int Maximum { get; init; }
 
     /// <inheritdoc />
     public override FindingSeverity Severity => FindingSeverity.Problem;
@@ -75,10 +75,10 @@ public sealed record AboveMaximum : Finding
 public sealed record AboveCreationMaximum : Finding
 {
     /// <summary>How often it is bought.</summary>
-    required public int Times { get; init; }
+    public required int Times { get; init; }
 
     /// <summary>How often it may be at creation.</summary>
-    required public int Maximum { get; init; }
+    public required int Maximum { get; init; }
 
     /// <inheritdoc />
     public override FindingSeverity Severity => FindingSeverity.Problem;
@@ -105,7 +105,7 @@ public sealed record UnknownSkill : Finding
     /// Whether the character already has it: then it is only something to know (an SL-only or rank
     /// skill shown by its VOID name). A planned skill the book does not know is a problem.
     /// </summary>
-    required public bool Held { get; init; }
+    public required bool Held { get; init; }
 
     /// <inheritdoc />
     public override FindingSeverity Severity => Held ? FindingSeverity.Info : FindingSeverity.Problem;
@@ -125,7 +125,7 @@ public sealed record NeedsTeacher : Finding
 public sealed record TeachingNotPaidOff : Finding
 {
     /// <summary>The XP still to pay after this event.</summary>
-    required public decimal Owed { get; init; }
+    public required decimal Owed { get; init; }
 
     /// <inheritdoc />
     public override FindingSeverity Severity => FindingSeverity.Info;
@@ -138,7 +138,7 @@ public sealed record TeachingNotPaidOff : Finding
 public sealed record MoreThanOneTeaching : Finding
 {
     /// <summary>The extra skills planned for a first purchase.</summary>
-    required public IReadOnlyList<SkillKey> Skills { get; init; }
+    public required IReadOnlyList<SkillKey> Skills { get; init; }
 
     /// <inheritdoc />
     public override FindingSeverity Severity => FindingSeverity.Warning;
@@ -148,10 +148,10 @@ public sealed record MoreThanOneTeaching : Finding
 public sealed record TooMuchLeftOver : Finding
 {
     /// <summary>The XP left over.</summary>
-    required public decimal Left { get; init; }
+    public required decimal Left { get; init; }
 
     /// <summary>The most that may be left over.</summary>
-    required public decimal Limit { get; init; }
+    public required decimal Limit { get; init; }
 
     /// <inheritdoc />
     public override FindingSeverity Severity => FindingSeverity.Warning;
