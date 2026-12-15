@@ -2,8 +2,19 @@
 
 Design questions the GDD leaves open for the MVP. Each open one has the default the build brief uses until the designer decides; `BUILD_BRIEF.md` marks the places with **[Qn]**. When one is answered, write the answer under it, update the brief, and mark it **Decided**.
 
+**All questions below are decided (2026-12-15).** New ones start at Q19.
+
 ## Scope review, 2026-12-15
 The designer moved three things from the MVP to the next phase: the whole region in 3D with the smooth street-to-map zoom, fatigue errors, and the hero assets other than the e-van, roll cage and store front. The council stays in the MVP. The brief's §12 lists everything that comes later. The designer welcomes challenges to MVP scope: propose moving something to a later phase here rather than building it.
+
+## Review of the brief, 2026-12-15
+The designer reviewed the second draft. Changes made in the brief:
+1. **Force majeure** is judged by a what-if: accepted if the van would have made the slot without the unforeseeable incidents, instead of on the delay's largest cause (which rejected the brief's own example). §6.11.
+2. **Bringing an order forward** now has a rule: it counts as delivering the order but is paid as it sells, so the chain carries the spoilage risk (designer's choice). One payment rule covers on-time, early and extra deliveries. §6.6.
+3. **The allocation budget** covers `Advance`'s hot paths only; appending events may allocate. §9.8.
+4. **Splitting a delay by cause** averages over every order of the factors (a Shapley split), so no factor absorbs the overlap. §5.4.
+5. **The control room** learns of incidents from the news radio or a driver's call-in, whichever comes first; live traffic data is a later contracted service (designer's choice). §6.4.
+6. **Scope:** a crude first playable (S3) comes straight after the day simulation, before the bots are tuned, and the designer's verdict on it is a gate. The old S3–S5 became S4–S6. §10.
 
 ## Q1. Who decides how much each store gets?
 **Decided (2026-12-15).** Owners order; the player decides when and how it arrives. Delivering more than ordered is allowed only if the store has room to store it. If extra perishables can't be sold, the owner blames you and doesn't pay for them. Extra goods are paid once they sell (part of the Q3 answer).
@@ -21,59 +32,59 @@ The designer moved three things from the MVP to the next phase: the whole region
 **Decided (2026-12-15).** As proposed: the four archetypes, known roads, route notes, trust and fatigue are in. Driver suggestions only if S5 has time. Team leads, planners, vacancies, the career ladder, probation and policies are out.
 
 ## Q6. Can an owner leave the chain in the MVP?
-**Default:** no. Low goodwill shows as warnings and messages only, and makes the owner less willing to grant a later slot.
-**Status:** open.
+Default was: no. Low goodwill shows as warnings and messages only, and makes the owner less willing to grant a later slot.
+**Decided (2026-12-15).** Owners don't leave. Goodwill counts in every scenario's goals, so it has bite.
 
 ## Q7. What counts as "travel time" on the live label?
 The GDD shows normal travel time and expected delay separately, "so players learn traffic patterns".
-**Default:** as in the canvas prototype, travel time is the free-flow time and delay is everything above it, rush hour included, with the causes on hover. The alternative is to count the usual rush hour as normal and show only the unusual part as delay.
-**Status:** open.
+Default was: as in the canvas prototype, travel time is the free-flow time and delay is everything above it, rush hour included, with the causes on hover. The alternative is to count the usual rush hour as normal and show only the unusual part as delay.
+**Decided (2026-12-15).** The default: rush hour counts as delay. That's how players learn the patterns.
 
 ## Q8. How long is each scenario, and what are its goals?
-**Default:** the day counts in the brief's scenario table (§7.3). Goals are written per scenario as a balance target plus a service target, for example "end the heatwave week above € X with no empty drink shelves". The numbers are set in S3 once the bots have been run.
-**Status:** open.
+Default was: the day counts in the brief's scenario table (§7.3). Goals are written per scenario as a balance target plus a service target, for example "end the heatwave week above € X with no empty drink shelves". The numbers are set in S3 once the bots have been run.
+**Decided (2026-12-15).** The default: the day counts in the brief's table, and goals per scenario as a balance target, a service target and a goodwill target, set in S4 once the bots have run.
 
 ## Q9. The MVP region
-**Default:** the canvas prototype's town (old town with canal and Centrum, the park, Oosterwijk, the ring road, the depot and mega mall to the south), widened with a motorway, a provincial road, one or two villages and an out-of-town store, to give up to six store sites and the motorway-against-shortcut choice. The Centrum neighbourhood is also the mood-test block and the MVP's only 3D area. Store and village names beyond the canvas's are placeholders.
-**Status:** open.
+Default was: the canvas prototype's town (old town with canal and Centrum, the park, Oosterwijk, the ring road, the depot and mega mall to the south), widened with a motorway, a provincial road, one or two villages and an out-of-town store, to give up to six store sites and the motorway-against-shortcut choice. The Centrum neighbourhood is also the mood-test block and the MVP's only 3D area. Store and village names beyond the canvas's are placeholders.
+**Decided (2026-12-15).** The default, on one condition: the motorway-or-shortcut choice must be genuinely balanced, or it's decoration. The brief adds a guardrail test for it (§9.4).
 
 ## Q10. A seventh scenario for the wear-out question
 The GDD asks whether manual planning wears out at around six stores, but none of its six scenarios has six stores.
-**Default:** add "Six stores": six stores, ambient and chilled, the full MVP fleet, an ordinary week.
-**Status:** open.
+Default was: add "Six stores": six stores, ambient and chilled, the full MVP fleet, an ordinary week.
+**Decided (2026-12-15).** Add "Six stores": it's the only scenario that tests the wear-out question.
 
 ## Q11. Does weather affect traffic in the MVP?
-**Default:** no. Weather drives demand only (the heatwave). Snow and storms on the roads come later.
-**Status:** open.
+Default was: no. Weather drives demand only (the heatwave). Snow and storms on the roads come later.
+**Decided (2026-12-15).** The default: weather drives demand only.
 
 ## Q12. Return flows
 Deposit bottles and empty roll cages are in the GDD but not in the MVP list.
-**Default:** out of the MVP.
-**Status:** open.
+Default was: out of the MVP.
+**Decided (2026-12-15).** The default: out of the MVP.
 
 ## Q13. Charging electric vans
-**Default:** an electric trip longer than the range can't be planned, and a van charges at the depot between trips, at a rate in `balance.json`.
-**Status:** open.
+Default was: an electric trip longer than the range can't be planned, and a van charges at the depot between trips, at a rate in `balance.json`.
+**Decided (2026-12-15).** The default.
 
 ## Q14. Night deliveries
 The city-centre owner "keeps asking for night deliveries", but quiet-delivery certification is a later technology.
-**Default:** in the MVP the requests arrive as messages only; night deliveries can't be planned.
-**Status:** open.
+Default was: in the MVP the requests arrive as messages only; night deliveries can't be planned.
+**Decided (2026-12-15).** The default: messages only.
 
 ## Q15. Warehouse staff
 The GDD has warehouse staff whose loading time shows on the timeline.
-**Default:** not modelled in the MVP. Loading takes a fixed number of minutes per roll cage.
-**Status:** open.
+Default was: not modelled in the MVP. Loading takes a fixed number of minutes per roll cage.
+**Decided (2026-12-15).** The default: not modelled; a fixed loading time per roll cage.
 
 ## Q16. Fatigue errors in the MVP
 **Decided (2026-12-15).** Moved to the next phase. In the MVP fatigue is a meter that slows unloading above a threshold.
 
 ## Q17. Does the control room see an accident before the drivers do?
 The answer to Q4 sets what drivers hear. The GDD has auto-pause on accidents and "ask the driver to reroute" as an intervention.
-**Default:** yes. The player's map shows an incident the moment it starts, so telling a rookie about it before the hourly advisory is the reroute intervention's main use. The alternative is that the player also learns from the news radio, 0–15 minutes later.
-**Status:** open.
+Default was: yes. The player's map shows an incident the moment it starts, so telling a rookie about it before the hourly advisory is the reroute intervention's main use. The alternative is that the player also learns from the news radio, 0–15 minutes later.
+**Decided (2026-12-15).** No. The control room hears the news radio and its own drivers' call-ins, whichever comes first. Live traffic data, with incidents on the map the moment they start, is a later contracted service. So the radio matters strategically: warning the drivers who only hear the hourly advisory is the key move, and who you put on the road decides how much there is to warn.
 
 ## Q18. Should a missed slot cost money?
 With a balance (Q3), money is the number players watch. A missed slot costs money only when the delivery is refused; an empty shelf costs the store sales but costs the chain only goodwill.
-**Default:** no penalty in the MVP. Goodwill counts through scenario goals and owners' willingness to grant later slots. If bots or playtests show players ignoring empty shelves because they don't hurt the balance, add a penalty per missed slot, set per store in content (a service agreement).
-**Status:** open; revisit after S3.
+Default was: no penalty in the MVP. Goodwill counts through scenario goals and owners' willingness to grant later slots. If bots or playtests show players ignoring empty shelves because they don't hurt the balance, add a penalty per missed slot, set per store in content (a service agreement).
+**Decided (2026-12-15).** No penalty. Goodwill in the scenario goals (Q6) is the lighter way to make empty shelves hurt. Revisit only if bots or playtests show players ignoring empty shelves.

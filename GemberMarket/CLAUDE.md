@@ -2,7 +2,7 @@
 
 A logistics game: you plan deliveries for a growing supermarket chain and run a fleet through believable traffic. Godot 4 and C#. Current goal: the MVP, which tests whether planning is fun.
 
-**Status: planning.** Nothing is built yet. The designer has answered the first questions and set the MVP's scope (2026-12-15). M0 (setup) is the next step; it replaces the planned commands below with verified ones.
+**Status: planning.** Nothing is built yet. The designer has answered every open question, set the MVP's scope and reviewed the brief (2026-12-15). M0 (setup) is the next step; it replaces the planned commands below with verified ones.
 
 ## Read first
 1. `docs/BUILD_BRIEF.md`: what to build, the architecture, the rules, the two tracks and the milestones. Start here.
@@ -43,4 +43,4 @@ xvfb-run -a -s "-screen 0 1920x1080x24" godot --path game --audio-driver Dummy -
 - `docs/PROGRESS.md` says what was built, what differs from the brief and why; open questions are in `docs/QUESTIONS.md`.
 
 ## About the designer
-Reviews every milestone, and the mood test (W3) is a gate: the world track goes on only after their verdict on the look. Welcomes challenges to the MVP's scope: when something looks like more than the MVP needs, propose moving it to a later phase in `docs/QUESTIONS.md` instead of building it.
+Reviews every milestone. Two milestones are gates: the first playable (S3), where their verdict on whether planning by hand is fun decides whether the bots get tuned or the core gets rethought, and the mood test (W3), where the world track goes on only after their verdict on the look. Welcomes challenges to the MVP's scope: when something looks like more than the MVP needs, propose moving it to a later phase in `docs/QUESTIONS.md` instead of building it.
