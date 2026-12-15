@@ -29,6 +29,21 @@ internal static class TestGame
 
     public static GameContent Baseline => With(s => s);
 
+    /// <summary>
+    /// Baseline with the Megamall in place of Noordijk, as Baseline was before Q35: Gerrit the over-orderer, a big
+    /// backroom and an early slot a few minutes from the depot, and the depot stocked for it. For the store rules.
+    /// </summary>
+    public static GameContent Megamall => With(s => s with
+    {
+        Stores = ["oosterwijk", "megamall"],
+        DepotStock =
+        [
+            new LineCases { Line = "cola", Cases = 180 },
+            new LineCases { Line = "crisps", Cases = 108 },
+            new LineCases { Line = "toilet-paper", Cases = 54 },
+        ],
+    });
+
     public static GameContent Numbers(this GameContent content, Func<BalanceFile, BalanceFile> change) =>
         content with { Traffic = content.Traffic with { Balance = change(content.Balance) } };
 

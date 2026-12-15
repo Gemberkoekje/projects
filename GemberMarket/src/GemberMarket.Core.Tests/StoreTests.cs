@@ -13,7 +13,7 @@ public sealed class StoreTests
     [Fact]
     public void OwnersOrderTheirTargetLessWhatTheyExpectToHave()
     {
-        var session = Baseline.Start();
+        var session = Megamall.Start();
 
         // Day 1 starts with a day's forecast in stock; target 1.5 days: Fatima orders half a day of cola (20 a day).
         Assert.Equal(10, session.DueToday("oosterwijk", "cola"));
@@ -25,8 +25,8 @@ public sealed class StoreTests
     [Fact]
     public void OrdersAreCappedByTheRoomUnlessTheOwnerIgnoresIt()
     {
-        var roomy = Baseline.Start();
-        var session = Baseline
+        var roomy = Megamall.Start();
+        var session = Megamall
             .Store("oosterwijk", s => s with { Room = s.Room with { Ambient = 45 } })
             .Store("megamall", s => s with { Room = s.Room with { Ambient = 80 } })
             .Start();
@@ -124,12 +124,12 @@ public sealed class StoreTests
     {
         // Gerrit's megamall, before opening: a first drop brings cola for today, tomorrow and extra; a second drop brings
         // today's crisps and toilet paper into a backroom five cases too small, so five unpaid cases make room.
-        var probe = Baseline.Start();
+        var probe = Megamall.Start();
         var cola = probe.DueToday("megamall", "cola") + probe.DueTomorrow("megamall", "cola") + (int)Math.Floor(0.5 * probe.Forecast("megamall", "cola", 0));
         var rest = probe.Due("megamall").Where(d => d.Line != "cola").ToArray();
         var held = probe.Scenario.Lines.Sum(l => probe.StoreStock("megamall", l));
         var room = held + cola + rest.Sum(d => d.Cases) - 5;
-        var session = Baseline.Store("megamall", s => s with { Room = s.Room with { Ambient = room } }).Start();
+        var session = Megamall.Store("megamall", s => s with { Room = s.Room with { Ambient = room } }).Start();
         session.Trip("06:00", ("megamall", [("cola", cola)]), ("megamall", rest));
         session.PlayDay();
 
@@ -145,10 +145,10 @@ public sealed class StoreTests
     [Fact]
     public void PaidStockIsNeverThrownOut()
     {
-        var probe = Baseline.Start();
+        var probe = Megamall.Start();
         var due = probe.Due("megamall");
         var held = probe.Scenario.Lines.Sum(l => probe.StoreStock("megamall", l));
-        var session = Baseline.Store("megamall", s => s with { Room = s.Room with { Ambient = held + due.Sum(d => d.Cases) - 3 } }).Start();
+        var session = Megamall.Store("megamall", s => s with { Room = s.Room with { Ambient = held + due.Sum(d => d.Cases) - 3 } }).Start();
         session.Trip("06:00", ("megamall", due));
         session.PlayDay();
 
@@ -226,12 +226,12 @@ public sealed class StoreTests
             session.Of(EventKind.DaySales).Where(e => e.Store == store && e.Line == line).Sum(e => e.Cases)
             + session.Of(EventKind.LostSales).Where(e => e.Store == store && e.Line == line).Sum(e => e.Cases);
 
-        var idle = Baseline.Start(seed: 9);
+        var idle = Megamall.Start(seed: 9);
         idle.PlayDay();
-        var busy = Baseline.Start(seed: 9);
+        var busy = Megamall.Start(seed: 9);
         busy.Trip("07:30", ("oosterwijk", busy.Due("oosterwijk")), ("megamall", busy.Due("megamall")));
         busy.PlayDay();
-        var other = Baseline.Start(seed: 10);
+        var other = Megamall.Start(seed: 10);
         other.PlayDay();
 
         foreach (var store in new[] { "oosterwijk", "megamall" })
@@ -263,7 +263,12 @@ public sealed class StoreTests
         {
             var lost = session.Of(EventKind.LostSales).Single(e => e.Cause == empty.Cause);
             Assert.True(lost.Cases > 0);
-            var factor = empty.Store == "oosterwijk" ? 2.0 : 1.0;
+            var factor = empty.Store switch
+            {
+                "oosterwijk" => 2.0, // Fatima, a complainer
+                "noordijk" => 0.5, // Jan, easy-going
+                _ => 1.0,
+            };
             var change = session.Of(EventKind.GoodwillChanged).Single(e => e.Cause == empty.Cause);
             Assert.Equal(-0.1 * lost.Seconds / 3600.0 * factor, change.Change, 6);
         }

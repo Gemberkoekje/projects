@@ -328,7 +328,7 @@ The GDD's six, plus "Six stores", the only one that asks the wear-out question. 
 
 | Scenario | Setup | Tests | Days |
 |---|---|---|---|
-| Baseline | Two stores, ambient only, one van | The basic loop | 3 |
+| Baseline | Two stores (GemberMarket Oosterwijk and Noordijk, Q35), ambient only, one van | The basic loop | 3 |
 | The city store | Centrum: slot 07:00–11:00, e-vans only, tiny backroom | Timing, access rules, small frequent deliveries | 3 |
 | Heatwave week | Forecast on Monday, drink demand triples from Thursday | Planning ahead on a warning | 7 |
 | Chilled goods | Dairy enters the range | Shelf life against full trucks | 5 |

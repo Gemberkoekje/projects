@@ -87,7 +87,7 @@ public sealed class GameSessionTests
     [Fact]
     public void ALoadMustFitTheVehicle()
     {
-        var session = Baseline.Start();
+        var session = Megamall.Start();
         var trip = session.Trip("07:30", ("oosterwijk", []), ("megamall", []));
 
         // A van holds 8 roll cages: 160 cases of cola; each stop rounds up on its own.
@@ -141,7 +141,7 @@ public sealed class GameSessionTests
     {
         var session = With(s => s with { Drivers = ["tom", "kevin"] }).Start();
         session.Trip("van-1", "tom", "07:30", ("oosterwijk", session.Due("oosterwijk")));
-        session.Trip("van-1", "kevin", "07:35", ("megamall", session.Due("megamall")));
+        session.Trip("van-1", "kevin", "07:35", ("noordijk", session.Due("noordijk")));
 
         Assert.Equal([RejectReason.VehicleBusy], session.Refused(new StartDay()));
     }

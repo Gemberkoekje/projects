@@ -2,7 +2,7 @@
 
 Design questions the GDD leaves open for the MVP. Each open one has the default the build brief uses until the designer decides; `BUILD_BRIEF.md` marks the places with **[Qn]**. When one is answered, write the answer under it, update the brief, and mark it **Decided**.
 
-**Q1–Q19 and Q21 are decided (2026-12-15).** Q20 (from M0), Q22–Q25 (from S1), Q30–Q34 (from W1), Q35–Q41 (from S2) and Q45–Q49 (from W2) are open. Q26–Q29 and Q42–Q44 were left unused while the two tracks ran side by side; new ones start at Q50.
+**Q1–Q19, Q21 and Q35 are decided (2026-12-15).** Q20 (from M0), Q22–Q25 (from S1), Q30–Q34 (from W1), Q36–Q41 (from S2) and Q45–Q49 (from W2) are open. Q26–Q29 and Q42–Q44 were left unused while the two tracks ran side by side; new ones start at Q50.
 
 ## Scope review, 2026-12-15
 The designer moved three things from the MVP to the next phase: the whole region in 3D with the smooth street-to-map zoom, fatigue errors, and the hero assets other than the e-van, roll cage and store front. The council stays in the MVP. The brief's §12 lists everything that comes later. The designer welcomes challenges to MVP scope: propose moving something to a later phase here rather than building it.
@@ -152,6 +152,8 @@ Default: no landmark in the MVP. If wanted, a lot kind such as `church` or `town
 Raised in S2. Baseline's two stores, GemberMarket Oosterwijk and the Megamall, are a few minutes from the depot: the naive bot's whole day is one trip of under an hour and about 6 km, it never comes near a slot's end, and the balance grows by about € 1,600 in three days. The rules work, but there is little to plan, and S3's play test (the gate) uses Baseline.
 Default: before S3, swap the Megamall for **Noordijk** (13–17 minutes out by the Noordweg, with the Ringweg's rush hour on the way, slot 08:00–12:00), so one van must choose between both stores in one trip or two, and the route and the hour matter. Margins and goals are tuned in S4 as planned.
 Affects S3's play test.
+
+**Decided (2026-12-15):** swap them. Baseline is now GemberMarket Oosterwijk and Noordijk, with the depot stocked for three days of their demand, as before (cola 90, crisps 54, toilet paper 30 cases). The naive bot's day becomes one trip of about an hour with the Noordweg's rush hour in it, arriving at Noordijk a few minutes before its slot opens; it ends three days at € 10,280–10,490 (seeds 1–8) instead of about € 11,600. The store-rule tests keep the Megamall in a test scenario of their own.
 
 ## Q36. How do owners order?
 Raised in S2. Each owner orders, for each line, enough for 1.5 days of their own forecast less the stock they expect to hold when it comes, times their personality's forecast factor (the over-orderer 1.3), rounded. If the orders for a temperature class would overfill the room, they are scaled down to fit, except the over-orderer's. Day 1's order is placed as if the day before.

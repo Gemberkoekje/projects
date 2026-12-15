@@ -10,7 +10,7 @@ public sealed class SessionFrameTests
     public void AVanIsOnTheMapOnlyWhileItIsOutAndOpensItsDoorsToUnload()
     {
         var session = Baseline.Start();
-        session.Trip("07:30", ("oosterwijk", session.Due("oosterwijk")), ("megamall", session.Due("megamall")));
+        session.Trip("07:30", ("oosterwijk", session.Due("oosterwijk")), ("noordijk", session.Due("noordijk")));
         session.Ok(new StartDay());
         var buffer = session.CreateBuffer();
         Assert.Equal("van-1", buffer.VehicleInfos.Single().Id);

@@ -127,7 +127,7 @@ public sealed class TripTests
     public void DriversTakeABreakWhenTheRulesSaySo()
     {
         var session = Baseline.Numbers(b => b with { Staff = b.Staff with { BreakAfterHours = 0.03 } }).Start();
-        session.Trip("06:00", ("oosterwijk", session.Due("oosterwijk")), ("megamall", session.Due("megamall")));
+        session.Trip("06:00", ("oosterwijk", session.Due("oosterwijk")), ("noordijk", session.Due("noordijk")));
         session.PlayDay();
 
         var breaks = session.Of(EventKind.BreakTaken);

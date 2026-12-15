@@ -7,9 +7,9 @@
   "startsOn": "monday",
   "balance": 10000.00,
   "lines": ["cola", "crisps", "toilet-paper"],
-  "stores": ["oosterwijk", "megamall"],
+  "stores": ["oosterwijk", "noordijk"],
   "fleet": [{"id": "van-1", "name": "Van 1", "type": "van"}],
   "drivers": ["tom"],
-  "depotStock": [{"line": "cola", "cases": 180}, {"line": "crisps", "cases": 108}, {"line": "toilet-paper", "cases": 54}],
+  "depotStock": [{"line": "cola", "cases": 90}, {"line": "crisps", "cases": 54}, {"line": "toilet-paper", "cases": 30}],
   "storeStockDays": 1.0
 }

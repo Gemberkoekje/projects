@@ -53,15 +53,15 @@ public sealed class CauseCoverageTests
         PlayAll(accident);
 
         // A backroom too small, with unpaid stock thrown out to make room.
-        var probe = Baseline.Start();
+        var probe = Megamall.Start();
         var cola = probe.DueToday("megamall", "cola") + probe.DueTomorrow("megamall", "cola") + 20;
         var room = probe.Scenario.Lines.Sum(l => probe.StoreStock("megamall", l) + probe.DueToday("megamall", l)) + cola - probe.DueToday("megamall", "cola") - 5;
-        var tight = Baseline.Store("megamall", s => s with { Room = s.Room with { Ambient = room } }).Start();
+        var tight = Megamall.Store("megamall", s => s with { Room = s.Room with { Ambient = room } }).Start();
         tight.Trip("06:00", ("megamall", [("cola", cola)]), ("megamall", tight.Due("megamall").Where(d => d.Line != "cola").ToArray()));
         PlayAll(tight);
 
         // A backroom too small with nothing unpaid in it to throw out.
-        var full = Baseline.Store("megamall", s => s with { Room = s.Room with { Ambient = probe.Scenario.Lines.Sum(l => probe.StoreStock("megamall", l) + probe.DueToday("megamall", l)) - 3 } }).Start();
+        var full = Megamall.Store("megamall", s => s with { Room = s.Room with { Ambient = probe.Scenario.Lines.Sum(l => probe.StoreStock("megamall", l) + probe.DueToday("megamall", l)) - 3 } }).Start();
         full.Trip("06:00", ("megamall", full.Due("megamall")));
         PlayAll(full);
 
