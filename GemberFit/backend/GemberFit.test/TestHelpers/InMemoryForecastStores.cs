@@ -3,7 +3,7 @@ namespace GemberFit.test.TestHelpers;
 /// <summary>An <see cref="IForecastStore"/> in memory: the latest forecast only, as in Marten.</summary>
 internal sealed class InMemoryForecastStore : IForecastStore
 {
-    private readonly object gate = new object();
+    private readonly Lock gate = new();
     private Forecast latest = Forecast.None;
 
     /// <summary>How often <see cref="SaveAsync"/> ran.</summary>

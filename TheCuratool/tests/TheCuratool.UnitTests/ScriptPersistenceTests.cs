@@ -70,7 +70,7 @@ public sealed class ScriptPersistenceTests : IDisposable
     public async Task GetByIdAsync_StandardScriptId_ShouldReturnStandardScript()
     {
         var scripts = await _repository.GetAllAsync();
-        var standardScript = Assert.Single(scripts.Where(script => script.Script.Name == "Trouble Brewing"));
+        var standardScript = Assert.Single(scripts, script => script.Script.Name == "Trouble Brewing");
 
         var retrievedScript = await _repository.GetByIdAsync(standardScript.Id);
 

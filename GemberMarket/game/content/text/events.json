@@ -1,0 +1,12 @@
+{
+  "placeholder": true,
+  "templates": {
+    "slotMissed": "{store}: {vehicle} arrived {minutes} min after the slot closed; the delivery was refused",
+    "deliveryRefused": "{store} refused {cases} cases of {line}",
+    "shortDelivered": "{store}: {cases} cases of {line} short of the order",
+    "shelfEmptied": "{store}: empty {line} shelf from {time}",
+    "batchSpoiled": "{place}: {cases} cases of {line} spoiled",
+    "stockThrownOut": "{store}: threw out {cases} cases of {line} to make room for the {for}",
+    "madeRoomMessage": "{owner}: Threw out {cases} cases of {line} to make room for the {for}."
+  }
+}

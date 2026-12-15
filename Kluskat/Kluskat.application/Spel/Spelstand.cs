@@ -47,5 +47,6 @@ public sealed record Spelstand
     public IReadOnlyList<Trofee> Trofeeen { get; init; } = [];
 
     /// <summary>The accessories unlocked so far, in unlock order.</summary>
-    public IReadOnlyList<Accessoire> Accessoires => [.. Spelregels.Garderobe.Where(g => g.Level <= Level).Select(g => g.Accessoire)];
+    /// <returns>A new list on every call.</returns>
+    public IReadOnlyList<Accessoire> Accessoires() => [.. Spelregels.Garderobe.Where(g => g.Level <= Level).Select(g => g.Accessoire)];
 }

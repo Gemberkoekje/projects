@@ -452,7 +452,7 @@ Both slices are ready to build: 6 first, then 7.
     answered with.
   - It refuses with `AnswerFirst` unless an answer with that address exists for the poll. So the
     "only after answering" rule (D21) lives in the handler, not only on the page.
-  - It returns the read model `LikelyDate`: the leading `OptionTally`s (`PollResults.Best`: most
+  - It returns the read model `LikelyDate`: the leading `OptionTally`s (`PollResults.Best()`: most
     Ja, then most Misschien), the answer count and `IsTie`. There are no answers in it, so no
     names, addresses or comments.
 - **Answer page:**

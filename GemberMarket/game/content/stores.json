@@ -1,0 +1,59 @@
+{
+  "placeholder": true,
+  "stores": [
+    {
+      "id": "centrum", "owner": "henk", "location": "cityCentre",
+      "slots": ["07:00-11:00"], "receiving": "07:00-19:00", "open": "08:00-20:00",
+      "room": {"ambient": 30, "chilled": 12},
+      "demand": [
+        {"line": "cola", "casesPerDay": 8}, {"line": "crisps", "casesPerDay": 6}, {"line": "toilet-paper", "casesPerDay": 4},
+        {"line": "milk", "casesPerDay": 10}, {"line": "yoghurt", "casesPerDay": 6}
+      ]
+    },
+    {
+      "id": "oosterwijk", "owner": "fatima", "location": "suburb",
+      "slots": ["07:30-10:30"], "receiving": "06:00-18:00", "open": "08:00-21:00",
+      "room": {"ambient": 90, "chilled": 30},
+      "demand": [
+        {"line": "cola", "casesPerDay": 20}, {"line": "crisps", "casesPerDay": 12}, {"line": "toilet-paper", "casesPerDay": 6},
+        {"line": "milk", "casesPerDay": 16}, {"line": "yoghurt", "casesPerDay": 8}
+      ]
+    },
+    {
+      "id": "megamall", "owner": "gerrit", "location": "outOfTown",
+      "slots": ["06:00-10:00", "13:00-15:00"], "receiving": "06:00-20:00", "open": "09:00-21:00",
+      "room": {"ambient": 240, "chilled": 70},
+      "demand": [
+        {"line": "cola", "casesPerDay": 40}, {"line": "crisps", "casesPerDay": 24}, {"line": "toilet-paper", "casesPerDay": 12},
+        {"line": "milk", "casesPerDay": 30}, {"line": "yoghurt", "casesPerDay": 16}
+      ]
+    },
+    {
+      "id": "xl", "owner": "ingrid", "location": "outOfTown",
+      "slots": ["05:30-12:00"], "receiving": "05:00-20:00", "open": "08:00-22:00",
+      "room": {"ambient": 320, "chilled": 90},
+      "demand": [
+        {"line": "cola", "casesPerDay": 50}, {"line": "crisps", "casesPerDay": 30}, {"line": "toilet-paper", "casesPerDay": 16},
+        {"line": "milk", "casesPerDay": 36}, {"line": "yoghurt", "casesPerDay": 20}
+      ]
+    },
+    {
+      "id": "noordijk", "owner": "jan", "location": "village",
+      "slots": ["08:00-12:00"], "receiving": "07:00-17:00", "open": "08:00-19:00",
+      "room": {"ambient": 50, "chilled": 16},
+      "demand": [
+        {"line": "cola", "casesPerDay": 10}, {"line": "crisps", "casesPerDay": 6}, {"line": "toilet-paper", "casesPerDay": 4},
+        {"line": "milk", "casesPerDay": 8}, {"line": "yoghurt", "casesPerDay": 4}
+      ]
+    },
+    {
+      "id": "westerbroek", "owner": "ria", "location": "village",
+      "slots": ["07:00-11:00"], "receiving": "07:00-17:00", "open": "08:00-19:00",
+      "room": {"ambient": 50, "chilled": 16},
+      "demand": [
+        {"line": "cola", "casesPerDay": 9}, {"line": "crisps", "casesPerDay": 6}, {"line": "toilet-paper", "casesPerDay": 4},
+        {"line": "milk", "casesPerDay": 8}, {"line": "yoghurt", "casesPerDay": 5}
+      ]
+    }
+  ]
+}

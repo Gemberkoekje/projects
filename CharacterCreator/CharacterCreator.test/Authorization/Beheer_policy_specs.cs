@@ -27,7 +27,7 @@ public sealed class Beheer_policy_specs
         => (await Allowed(new ClaimsPrincipal(new ClaimsIdentity()))).Should().BeFalse();
 
     private static ClaimsPrincipal SignedIn(params string[] permissions)
-        => new (new ClaimsIdentity(
+        => new(new ClaimsIdentity(
             permissions.Select(permission => new Claim(EruClaims.Permission, permission)).Append(new Claim(EruClaims.Name, "Test")),
             authenticationType: "Test"));
 

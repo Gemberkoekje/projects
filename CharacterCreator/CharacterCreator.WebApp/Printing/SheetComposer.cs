@@ -45,8 +45,10 @@ internal static class SheetComposer
             Rules = $"{ui.T("Regels", "Rules")} {data.Ruleset.Id}{(data.Ruleset.Provisional ? ui.T(" (voorlopig)", " (provisional)") : string.Empty)}",
             MadeOn = ui.T($"Gemaakt op {now.UtcDateTime.ToString("d-M-yyyy", CultureInfo.InvariantCulture)}", $"Made on {now.UtcDateTime.ToString("d MMM yyyy", CultureInfo.InvariantCulture)}"),
             Facts = [.. Numbers(ui, evaluation), .. PlanSummary.Properties(ui, words, data.Content, plan, evaluation).Select(value => Fact(value.Label, value.Value))],
-            Energy = [.. evaluation.Energy.Where(total => total.Kind == EnergyKind.Energy)
-                .Select(total => Fact(words.EnergyType(total.Type), total.Amount.ToString(CultureInfo.InvariantCulture)))],
+            Energy = [
+                .. evaluation.Energy.Where(total => total.Kind == EnergyKind.Energy)
+                .Select(total => Fact(words.EnergyType(total.Type), total.Amount.ToString(CultureInfo.InvariantCulture))),
+            ],
             Notes = Notes(evaluation, words),
             Skills = SkillTable(ui, data, plan, evaluation, words),
             SkillTexts = [.. skills.Select(skill => SkillText(ui, data, plan, words, skill))],
@@ -194,5 +196,5 @@ internal static class SheetComposer
         };
     }
 
-    private static SheetFact Fact(string label, string value) => new () { Label = label, Value = value ?? string.Empty };
+    private static SheetFact Fact(string label, string value) => new() { Label = label, Value = value ?? string.Empty };
 }

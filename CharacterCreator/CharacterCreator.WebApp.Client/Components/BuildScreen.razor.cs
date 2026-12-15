@@ -127,7 +127,7 @@ public sealed partial class BuildScreen
 
     private PlanFile Current() => PlanFile.From(name, plan, madeOn.Length > 0 ? madeOn : data.Ruleset.Id, Now()) with { Id = planId };
 
-    private static DateTimeOffset Now() => new (Clock.UtcNow(), TimeSpan.Zero);
+    private static DateTimeOffset Now() => new(Clock.UtcNow(), TimeSpan.Zero);
 
     /// <inheritdoc />
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -233,7 +233,7 @@ public sealed partial class BuildScreen
     }
 
     /// <summary>The plan as it is, for Undo.</summary>
-    private PlanSnapshot Snapshot() => new (name, plan, planId, madeOn);
+    private PlanSnapshot Snapshot() => new(name, plan, planId, madeOn);
 
     /// <summary>
     /// A toast above the bottom of the screen, where the eye is after a click (UX-REVIEW.md P4). It
@@ -631,7 +631,7 @@ public sealed partial class BuildScreen
     /// <summary>A removal waiting for an answer, because other planned skills depend on the skill.</summary>
     private sealed record Removal(SkillKey Skill, bool All, IReadOnlyList<SkillKey> Dependants)
     {
-        public static Removal None { get; } = new (default, false, []);
+        public static Removal None { get; } = new(default, false, []);
 
         public bool IsWaiting => !Skill.IsEmpty;
     }
@@ -657,13 +657,13 @@ public sealed partial class BuildScreen
     /// <summary>A message above the screen, after opening, importing or starting from a preset.</summary>
     private sealed record Notice(NoticeKind Kind, string Text, IReadOnlyList<string> Items)
     {
-        public static Notice None { get; } = new (NoticeKind.None, string.Empty, []);
+        public static Notice None { get; } = new(NoticeKind.None, string.Empty, []);
     }
 
     /// <summary>A toast at the bottom of the screen, with what Undo goes back to.</summary>
     private sealed record Toast(NoticeKind Kind, string Text, PlanSnapshot Undo)
     {
-        public static Toast None { get; } = new (NoticeKind.None, string.Empty, PlanSnapshot.None);
+        public static Toast None { get; } = new(NoticeKind.None, string.Empty, PlanSnapshot.None);
 
         public bool CanUndo => Undo.IsSet;
     }
@@ -671,7 +671,7 @@ public sealed partial class BuildScreen
     /// <summary>The plan as it was before a change, for Undo.</summary>
     private sealed record PlanSnapshot(string Name, Plan Plan, string PlanId, string MadeOn)
     {
-        public static PlanSnapshot None { get; } = new (string.Empty, Plan.NewCharacter(Holdings.None), string.Empty, string.Empty) { IsSet = false };
+        public static PlanSnapshot None { get; } = new(string.Empty, Plan.NewCharacter(Holdings.None), string.Empty, string.Empty) { IsSet = false };
 
         public bool IsSet { get; init; } = true;
     }

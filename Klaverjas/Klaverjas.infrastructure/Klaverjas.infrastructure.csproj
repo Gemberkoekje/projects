@@ -23,6 +23,11 @@
     <PackageReference Include="QuestPDF" />
   </ItemGroup>
 
+  <ItemGroup Label="Licences">
+    <!-- Accepts the QuestPDF Community License (Proj0503), which QuestPdfStandMaker also declares. A new licence text changes the hash and asks again. -->
+    <ThirdPartyLicense Include="QuestPDF" Hash="zhIJ786nHmJRVre8P50Kuw" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="../Klaverjas.application/Klaverjas.application.csproj" />
     <ProjectReference Include="../Klaverjas.core/Klaverjas.core.csproj" />

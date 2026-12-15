@@ -10,16 +10,16 @@ namespace CharacterCreator.core.Skills;
 public sealed record RuleSkill
 {
     /// <summary>The content's key for the skill.</summary>
-    required public SkillKey Key { get; init; }
+    public required SkillKey Key { get; init; }
 
     /// <summary>XP per purchase.</summary>
-    required public int Cost { get; init; }
+    public required int Cost { get; init; }
 
     /// <summary>How often the skill may be bought at character creation; 0 makes it an extra skill.</summary>
-    required public int BaseMax { get; init; }
+    public required int BaseMax { get; init; }
 
     /// <summary>How often the skill may be bought in total.</summary>
-    required public int TimesMax { get; init; }
+    public required int TimesMax { get; init; }
 
     /// <summary>Whether VOID has retired the skill. A deprecated skill is never offered.</summary>
     public bool Deprecated { get; init; }

@@ -25,16 +25,16 @@ public enum PlanSource
 public sealed record ImportedPlan
 {
     /// <summary>The plan.</summary>
-    required public PlanFile File { get; init; }
+    public required PlanFile File { get; init; }
 
     /// <summary>Where it came from.</summary>
-    required public PlanSource Source { get; init; }
+    public required PlanSource Source { get; init; }
 
     /// <summary>The old builder's version, such as <c>2023-10b</c>; empty for a Character Creator file.</summary>
-    required public string OldVersion { get; init; }
+    public required string OldVersion { get; init; }
 
     /// <summary>Skills of an old save that have no entry now, by the old builder's name.</summary>
-    required public IReadOnlyList<string> LeftOut { get; init; }
+    public required IReadOnlyList<string> LeftOut { get; init; }
 }
 
 /// <summary>
@@ -184,8 +184,8 @@ public static class PlanImport
 
         return value.ValueKind == JsonValueKind.String
             && decimal.TryParse(value.GetString(), NumberStyles.Number, CultureInfo.InvariantCulture, out number)
-            ? number
-            : 0m;
+                ? number
+                : 0m;
     }
 
     private static bool Flag(JsonElement element, string name)

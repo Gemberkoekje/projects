@@ -1,0 +1,14 @@
+# Godot 4+ specific ignores
+.godot/
+/game/android/
+
+# .NET build output
+bin/
+obj/
+*.user
+
+# Screenshots, reports, logs and map previews (BUILD_BRIEF §4)
+/out/
+
+# Exports
+/build/

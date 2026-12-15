@@ -35,7 +35,7 @@ public sealed class PlanFile_specs
     [Test]
     public void an_existing_characters_file_is_planned_freely_against_its_xp()
     {
-        var plan = new PlanFile { Mode = PlanMode.Existing, Xp = 30m, Skills = [new () { Key = Book.Literacy, Times = 1 }] }.ToPlan();
+        var plan = new PlanFile { Mode = PlanMode.Existing, Xp = 30m, Skills = [new() { Key = Book.Literacy, Times = 1 }] }.ToPlan();
 
         plan.Mode.Should().Be(PlanMode.Free, "VOID's skills for the character are not in the file");
         plan.Xp.Should().Be(30m);

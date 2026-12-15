@@ -1,0 +1,88 @@
+{
+  "placeholder": true,
+  "clock": {"blockMinutes": 15, "planTime": "05:00", "dayEnd": "22:00", "gameSecondsPerRealSecond": 90, "speeds": [1, 2, 4]},
+  "traffic": {
+    "congestionLevels": [1.25, 1.6, 2.2],
+    "accidentFactor": 6.0,
+    "accidentSpillbackFactor": 3.0,
+    "spillbackMetres": 800,
+    "roadworksFactor": 1.8,
+    "localEventFactor": 1.6,
+    "typicalPercentile": 0.5,
+    "worstPercentile": 0.9
+  },
+  "routing": {
+    "unknownRoadPenalty": 1.5,
+    "archetypes": [
+      {"archetype": "cautious", "spreadWeight": 1.0, "knowsRushHour": true},
+      {"archetype": "daredevil", "spreadWeight": 0.0, "knowsRushHour": true},
+      {"archetype": "rookie", "spreadWeight": 0.0, "knowsRushHour": false},
+      {"archetype": "veteran", "spreadWeight": 0.3, "knowsRushHour": true}
+    ]
+  },
+  "radio": {"newsEveryMinutes": 15, "advisoryEveryMinutes": 60, "advisoryJamLevel": 3},
+  "demand": {
+    "weekdayFactors": [1.0, 0.95, 0.95, 1.0, 1.15, 1.3, 0.75],
+    "dayProfile": [
+      {"at": "00:00", "factor": 0.0},
+      {"at": "08:00", "factor": 0.6},
+      {"at": "10:00", "factor": 0.9},
+      {"at": "12:00", "factor": 1.2},
+      {"at": "14:00", "factor": 0.9},
+      {"at": "16:30", "factor": 1.3},
+      {"at": "18:00", "factor": 1.4},
+      {"at": "19:30", "factor": 0.8},
+      {"at": "21:00", "factor": 0.4},
+      {"at": "24:00", "factor": 0.0}
+    ],
+    "noise": 0.3,
+    "extraStockCapDays": 0.5
+  },
+  "orders": {
+    "targetDays": 1.5,
+    "personalities": [
+      {"personality": "complainer", "forecastFactor": 1.0, "ignoresRoom": false, "goodwillFactor": 2.0, "blamesOwnWaste": false},
+      {"personality": "overOrderer", "forecastFactor": 1.3, "ignoresRoom": true, "goodwillFactor": 1.0, "blamesOwnWaste": true},
+      {"personality": "nightDeliveries", "forecastFactor": 1.0, "ignoresRoom": false, "goodwillFactor": 1.0, "blamesOwnWaste": false},
+      {"personality": "easyGoing", "forecastFactor": 1.0, "ignoresRoom": false, "goodwillFactor": 0.5, "blamesOwnWaste": false}
+    ]
+  },
+  "operations": {"depotStockArrivesAt": "04:00", "loadMinutesPerCage": 3.0, "unloadMinutesPerCage": 4.0, "knownStoreUnloadFactor": 0.75, "chargeKmPerHour": 40, "minDelayCauseSeconds": 30.0},
+  "staff": {
+    "maxDrivingHours": 9.0,
+    "breakAfterHours": 4.5,
+    "breakMinutes": 45,
+    "guaranteedHours": 8.0,
+    "wagePerHour": 22.0,
+    "overtimeFactor": 1.5,
+    "startTrust": 60,
+    "fatigue": {
+      "earlyStartBefore": "06:00",
+      "earlyStart": 15,
+      "consecutiveEarlyStart": 10,
+      "longShiftAfterHours": 8.0,
+      "perHourOver": 8,
+      "rest": 10,
+      "dayOff": 35,
+      "slowAbove": 60,
+      "slowFactor": 1.3
+    }
+  },
+  "money": {
+    "perKm": [
+      {"power": "diesel", "cost": 0.35},
+      {"power": "electric", "cost": 0.12}
+    ],
+    "holdingPerCaseDay": 0.05
+  },
+  "goodwill": {
+    "slotMissed": 5.0,
+    "perMinuteLate": 0.1,
+    "maxPerMiss": 15.0,
+    "shortPerCase": 0.5,
+    "emptyShelfPerHour": 1.0,
+    "wastePerCase": 0.5,
+    "madeRoomPerCase": 0.5,
+    "onTime": 0.5
+  }
+}

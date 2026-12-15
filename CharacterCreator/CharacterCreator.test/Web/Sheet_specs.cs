@@ -13,7 +13,7 @@ namespace CharacterCreator.test.Web;
 /// <summary><c>POST /api/plans/sheet</c>: the build screen's plan in, the character sheet out.</summary>
 public sealed class Sheet_specs
 {
-    private static readonly Uri Sheet = new ("/api/plans/sheet", UriKind.Relative);
+    private static readonly Uri Sheet = new("/api/plans/sheet", UriKind.Relative);
 
     private CharacterCreatorWebApplicationFactory factory = null!;
 
@@ -28,7 +28,7 @@ public sealed class Sheet_specs
     {
         using var client = factory.CreateAnonymousClient();
 
-        using var response = await client.PostAsync(Sheet, Json(new PlanFile { Name = "Ilse van de Vijfhoek", Skills = [new () { Key = new SkillKey("literacy"), Times = 1 }] }));
+        using var response = await client.PostAsync(Sheet, Json(new PlanFile { Name = "Ilse van de Vijfhoek", Skills = [new() { Key = new SkillKey("literacy"), Times = 1 }] }));
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         response.Content.Headers.ContentType!.MediaType.Should().Be("application/pdf");
@@ -108,5 +108,5 @@ public sealed class Sheet_specs
         => SheetEndpoints.FileName(title, Ui.Dutch).Should().Be(fileName);
 
     private static StringContent Json(PlanFile plan)
-        => new (JsonSerializer.Serialize(plan, RulesetJsonContext.Default.PlanFile), Encoding.UTF8, "application/json");
+        => new(JsonSerializer.Serialize(plan, RulesetJsonContext.Default.PlanFile), Encoding.UTF8, "application/json");
 }

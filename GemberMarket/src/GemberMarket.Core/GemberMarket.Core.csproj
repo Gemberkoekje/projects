@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Core owns every rule and all state; it never references Godot (BUILD_BRIEF §5.1). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>GemberMarket.Core</RootNamespace>
+  </PropertyGroup>
+
+</Project>

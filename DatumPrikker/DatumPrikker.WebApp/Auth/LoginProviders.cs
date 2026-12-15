@@ -34,8 +34,10 @@ public static class LoginProviders
     {
         ArgumentNullException.ThrowIfNull(configuration);
 
-        return [.. All.Where(provider =>
+        return [
+            .. All.Where(provider =>
             !string.IsNullOrWhiteSpace(configuration[$"Authentication:{provider.Scheme}:ClientId"])
-            && !string.IsNullOrWhiteSpace(configuration[$"Authentication:{provider.Scheme}:ClientSecret"]))];
+            && !string.IsNullOrWhiteSpace(configuration[$"Authentication:{provider.Scheme}:ClientSecret"])),
+        ];
     }
 }

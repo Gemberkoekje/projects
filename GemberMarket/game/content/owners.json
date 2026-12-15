@@ -1,0 +1,11 @@
+{
+  "placeholder": true,
+  "owners": [
+    {"id": "henk", "name": "Henk Visser", "personality": "nightDeliveries", "goodwill": 60, "credibility": 70},
+    {"id": "fatima", "name": "Fatima El Amrani", "personality": "complainer", "goodwill": 60, "credibility": 70},
+    {"id": "gerrit", "name": "Gerrit Mulder", "personality": "overOrderer", "goodwill": 60, "credibility": 70},
+    {"id": "ingrid", "name": "Ingrid de Boer", "personality": "easyGoing", "goodwill": 70, "credibility": 70},
+    {"id": "jan", "name": "Jan Smit", "personality": "easyGoing", "goodwill": 70, "credibility": 70},
+    {"id": "ria", "name": "Ria Bos", "personality": "complainer", "goodwill": 60, "credibility": 70}
+  ]
+}

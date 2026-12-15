@@ -67,8 +67,8 @@ public sealed record SessionLog
     /// <returns>The planned minutes when completed; otherwise the minutes it lasted, at most the planned ones.</returns>
     public int MinutesDone()
         => Completed
-        ? PlannedMinutes
-        : Math.Min(PlannedMinutes, (int)Math.Round((EndedAt - StartedAt).TotalMinutes, MidpointRounding.AwayFromZero));
+            ? PlannedMinutes
+            : Math.Min(PlannedMinutes, (int)Math.Round((EndedAt - StartedAt).TotalMinutes, MidpointRounding.AwayFromZero));
 
     /// <summary>Checks the log as it arrived.</summary>
     /// <returns>OK, or what is wrong.</returns>

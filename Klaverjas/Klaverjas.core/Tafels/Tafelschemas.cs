@@ -125,15 +125,17 @@ public static class Tafelschemas
         {
             Aantal = aantal,
             NooitTweeKeerSamen = samen.Count == samen.Distinct().Count(),
-            Rondes = [.. rondes.Select(tafels => new Ronde
-            {
-                Tafels = tafels,
-                Stil = [.. Enumerable.Range(1, aantal).Except(tafels.SelectMany(t => t.Stoelen))],
-            })],
+            Rondes = [
+                .. rondes.Select(tafels => new Ronde
+                {
+                    Tafels = tafels,
+                    Stil = [.. Enumerable.Range(1, aantal).Except(tafels.SelectMany(t => t.Stoelen))],
+                }),
+            ],
         };
     }
 
-    private static IEnumerable<(int, int)> Paren(IReadOnlyList<int> stoelen)
+    private static IEnumerable<(int Laag, int Hoog)> Paren(IReadOnlyList<int> stoelen)
     {
         for (var i = 0; i < stoelen.Count; i++)
         {

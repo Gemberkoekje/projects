@@ -16,14 +16,14 @@ public sealed class RulesetBuilder_specs
 {
     private const int SecretOrder = 9;
 
-    private static readonly DateTimeOffset Now = new (2026, 11, 07, 09, 15, 00, TimeSpan.Zero);
+    private static readonly DateTimeOffset Now = new(2026, 11, 07, 09, 15, 00, TimeSpan.Zero);
 
-    private static readonly SkillKey Literacy = new ("literacy");
-    private static readonly SkillKey LifeforceA = new ("lifeforce-a");
-    private static readonly SkillKey LifeforceB = new ("lifeforce-b");
-    private static readonly SkillKey Paladin = new ("paladin");
-    private static readonly SkillKey OldSkill = new ("old-skill");
-    private static readonly SkillKey Missing = new ("missing");
+    private static readonly SkillKey Literacy = new("literacy");
+    private static readonly SkillKey LifeforceA = new("lifeforce-a");
+    private static readonly SkillKey LifeforceB = new("lifeforce-b");
+    private static readonly SkillKey Paladin = new("paladin");
+    private static readonly SkillKey OldSkill = new("old-skill");
+    private static readonly SkillKey Missing = new("missing");
 
     private static readonly ContentBook Content = ContentBook.Create(
         "2026-test",
@@ -256,7 +256,7 @@ public sealed class RulesetBuilder_specs
     private static ImportOutcome Build(VoidSnapshot snapshot) => RulesetBuilder.Build(Content, snapshot, null!, "Sanne", Now);
 
     /// <summary>A VOID with the content's skills (one renamed in case, one retired, one missing) and an SL-only one.</summary>
-    private static VoidSnapshot Void() => new ()
+    private static VoidSnapshot Void() => new()
     {
         Source = "https://void.test/",
         TakenAt = Now,
@@ -279,7 +279,7 @@ public sealed class RulesetBuilder_specs
         ],
     };
 
-    private static VoidSkill VoidSkill(int id, string name, int cost) => new ()
+    private static VoidSkill VoidSkill(int id, string name, int cost) => new()
     {
         Id = id,
         Name = name,
@@ -295,11 +295,11 @@ public sealed class RulesetBuilder_specs
         Requirements = [],
     };
 
-    private static VoidRequirement Any(int amount, params int[] skills) => new () { Kind = "any", Amount = amount, Skills = skills };
+    private static VoidRequirement Any(int amount, params int[] skills) => new() { Kind = "any", Amount = amount, Skills = skills };
 
-    private static VoidRequirement Points(int amount, params int[] skills) => new () { Kind = "points", Amount = amount, Skills = skills };
+    private static VoidRequirement Points(int amount, params int[] skills) => new() { Kind = "points", Amount = amount, Skills = skills };
 
-    private static SkillContent Skill(SkillKey key, string voidName, int bookCost) => new ()
+    private static SkillContent Skill(SkillKey key, string voidName, int bookCost) => new()
     {
         Key = key,
         Void = voidName,

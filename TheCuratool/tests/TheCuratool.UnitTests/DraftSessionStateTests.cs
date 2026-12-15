@@ -112,7 +112,7 @@ public sealed class DraftSessionStateTests
         await using var fixture = CreateFixture();
         var state = fixture.CreateState();
         await state.LoadAvailableScriptsAsync();
-        var standardScript = Assert.Single(state.AvailableScripts.Where(script => script.Script.Name == "Trouble Brewing"));
+        var standardScript = Assert.Single(state.AvailableScripts, script => script.Script.Name == "Trouble Brewing");
 
         await state.LoadStoredScriptAsync(standardScript.Id);
         await state.StartDraftAsync();

@@ -65,7 +65,7 @@ public sealed record PlanFile
     public static PlanFile From(string name, Plan plan, string ruleset, DateTimeOffset savedAt)
     {
         ArgumentNullException.ThrowIfNull(plan);
-        return new ()
+        return new()
         {
             Name = name ?? string.Empty,
             Mode = plan.Mode,
@@ -89,8 +89,8 @@ public sealed record PlanFile
 public sealed record PlanSkill
 {
     /// <summary>The skill.</summary>
-    required public SkillKey Key { get; init; }
+    public required SkillKey Key { get; init; }
 
     /// <summary>How often it is bought.</summary>
-    required public int Times { get; init; }
+    public required int Times { get; init; }
 }

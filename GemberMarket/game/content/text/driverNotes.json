@@ -1,0 +1,13 @@
+{
+  "placeholder": true,
+  "via": "{driver}: via {road}, about {minutes} min",
+  "skipping": "{driver}: skipping {road}, there's {reason}",
+  "queue": "{driver}: queue on {road}, there's {reason}",
+  "stuck": "{driver}: can't get to {place} from here",
+  "reasons": {
+    "jam": "a jam",
+    "accident": "an accident",
+    "roadworks": "roadworks",
+    "localEvent": "an event"
+  }
+}

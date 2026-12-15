@@ -342,7 +342,8 @@ public static class PlanEvaluator
         => book.TryGet(skill, out var known) ? SkillRules.Missing(known.Requirements, all.Without(skill), book) : [];
 
     private static IReadOnlyList<EnergyTotal> Energy(RuleBook book, Holdings all)
-        => [.. all
+        => [
+            .. all
             .SelectMany(pair => book.TryGet(pair.Key, out var known)
                 ? known.Energy.Select(grant => (grant.Kind, grant.Type, Amount: grant.Amount * pair.Value))
                 : [])
@@ -350,5 +351,6 @@ public static class PlanEvaluator
             .GroupBy(grant => (grant.Kind, grant.Type))
             .Select(group => new EnergyTotal { Kind = group.Key.Kind, Type = group.Key.Type, Amount = group.Sum(grant => grant.Amount) })
             .OrderBy(total => total.Kind)
-            .ThenBy(total => total.Type, StringComparer.Ordinal)];
+            .ThenBy(total => total.Type, StringComparer.Ordinal),
+        ];
 }

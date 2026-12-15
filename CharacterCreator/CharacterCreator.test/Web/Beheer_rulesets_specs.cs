@@ -10,7 +10,7 @@ namespace CharacterCreator.test.Web;
 /// <summary><c>Beheer → Rulesets</c>: SL and EC only (DESIGN.md decision 15), and what it shows them.</summary>
 public sealed partial class Beheer_rulesets_specs
 {
-    private static readonly Uri Rulesets = new ("/beheer/rulesets", UriKind.Relative);
+    private static readonly Uri Rulesets = new("/beheer/rulesets", UriKind.Relative);
 
     private CharacterCreatorWebApplicationFactory factory = null!;
 

@@ -10,10 +10,10 @@ namespace CharacterCreator.application.Rulesets;
 public sealed record PreviewImport
 {
     /// <summary>The signed-in SL's or EC's ERU access token, for VOID.</summary>
-    required public string AccessToken { get; init; }
+    public required string AccessToken { get; init; }
 
     /// <summary>Who would publish it.</summary>
-    required public string PublishedBy { get; init; }
+    public required string PublishedBy { get; init; }
 }
 
 /// <summary>Import from VOID and publish the result.</summary>
@@ -21,10 +21,10 @@ public sealed record PreviewImport
 public sealed record PublishRuleset
 {
     /// <summary>The signed-in SL's or EC's ERU access token, for VOID.</summary>
-    required public string AccessToken { get; init; }
+    public required string AccessToken { get; init; }
 
     /// <summary>Who publishes it.</summary>
-    required public string PublishedBy { get; init; }
+    public required string PublishedBy { get; init; }
 }
 
 /// <summary>Reads VOID's skills and builds the ruleset publishing would store, with its report.</summary>
@@ -55,7 +55,7 @@ public sealed class PreviewImportHandler(IContentSource content, IVoidClient voi
     /// <returns>The content, or why there is none.</returns>
     internal static async Task<Result<ContentBook>> LatestContentAsync(IContentSource source, CancellationToken cancellationToken)
     {
-        var ruleset = source.Rulesets.Order(StringComparer.OrdinalIgnoreCase).LastOrDefault();
+        var ruleset = source.Rulesets().Order(StringComparer.OrdinalIgnoreCase).LastOrDefault();
         return ruleset is null
             ? Result.WithMessages<ContentBook>(ValidationMessage.Error("There is no content to build a ruleset on."))
             : await source.LoadAsync(ruleset, cancellationToken);
@@ -88,7 +88,7 @@ public sealed class PreviewImportHandler(IContentSource content, IVoidClient voi
 
     /// <summary>Now, from Qowaiv's clock, so the specs can pin it.</summary>
     /// <returns>The moment, in UTC.</returns>
-    internal static DateTimeOffset Now() => new (Clock.UtcNow(), TimeSpan.Zero);
+    internal static DateTimeOffset Now() => new(Clock.UtcNow(), TimeSpan.Zero);
 }
 
 /// <summary>Imports from VOID and publishes the result, unless the report says it cannot be published.</summary>

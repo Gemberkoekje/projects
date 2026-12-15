@@ -26,7 +26,7 @@ public sealed class XpTable
     }
 
     /// <summary>Vortex's table: below 20 XP 1.5, from 20 1.25, from 30 1, from 40 0.75, from 50 0.5.</summary>
-    public static XpTable Vortex { get; } = new ([(50m, 0.5m), (40m, 0.75m), (30m, 1m), (20m, 1.25m), (0m, 1.5m)], 0.25m);
+    public static XpTable Vortex { get; } = new([(50m, 0.5m), (40m, 0.75m), (30m, 1m), (20m, 1.25m), (0m, 1.5m)], 0.25m);
 
     /// <summary>What a book of experiences adds on top of an award, at most once per event.</summary>
     public decimal BookOfExperiences { get; }

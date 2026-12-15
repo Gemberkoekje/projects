@@ -18,43 +18,43 @@ public sealed record PublishedRuleset
     private readonly IReadOnlyList<LegacySkill> legacy = [];
 
     /// <summary>The ruleset's id: the content ruleset and the moment of publishing, such as <c>2026-v07@20261107T091500Z</c>.</summary>
-    required public string Id { get; init; }
+    public required string Id { get; init; }
 
     /// <summary>The content ruleset it was built from, such as <c>2026-v07</c>.</summary>
-    required public string ContentRuleset { get; init; }
+    public required string ContentRuleset { get; init; }
 
     /// <summary>The book it follows.</summary>
-    required public string Book { get; init; }
+    public required string Book { get; init; }
 
     /// <summary>When it was published.</summary>
-    required public DateTimeOffset PublishedAt { get; init; }
+    public required DateTimeOffset PublishedAt { get; init; }
 
     /// <summary>Who published it: an SL's or EC's name, or <c>first start</c> for the seed.</summary>
-    required public string PublishedBy { get; init; }
+    public required string PublishedBy { get; init; }
 
     /// <summary>Where the rules came from: the VOID address, or the offline snapshot.</summary>
-    required public string Source { get; init; }
+    public required string Source { get; init; }
 
     /// <summary>
     /// Whether the rules came from the synthesized offline snapshot rather than from a VOID, so the
     /// build screen can say the numbers are provisional.
     /// </summary>
-    required public bool Provisional { get; init; }
+    public required bool Provisional { get; init; }
 
     /// <summary>The rules for a new character.</summary>
-    required public CreationRules Creation { get; init; }
+    public required CreationRules Creation { get; init; }
 
     /// <summary>The rules per offered skill.</summary>
-    required public IReadOnlyList<RuleSkill> Rules { get; init; }
+    public required IReadOnlyList<RuleSkill> Rules { get; init; }
 
     /// <summary>The content per offered skill.</summary>
-    required public IReadOnlyList<SkillContent> Skills { get; init; }
+    public required IReadOnlyList<SkillContent> Skills { get; init; }
 
     /// <summary>Recipes open to a whole crafting category.</summary>
-    required public IReadOnlyList<RecipeGroup> CommonRecipes { get; init; }
+    public required IReadOnlyList<RecipeGroup> CommonRecipes { get; init; }
 
     /// <summary>The archetypes to start from.</summary>
-    required public IReadOnlyList<PresetContent> Presets { get; init; }
+    public required IReadOnlyList<PresetContent> Presets { get; init; }
 
     /// <summary>Thorfgin's skills and the entries they became, for importing his saves.</summary>
     /// <remarks>
@@ -89,17 +89,17 @@ public sealed record PublishedRuleset
 public sealed record RulesetSummary
 {
     /// <summary>The ruleset's id.</summary>
-    required public string Id { get; init; }
+    public required string Id { get; init; }
 
     /// <summary>When it was published.</summary>
-    required public DateTimeOffset PublishedAt { get; init; }
+    public required DateTimeOffset PublishedAt { get; init; }
 
     /// <summary>Who published it.</summary>
-    required public string PublishedBy { get; init; }
+    public required string PublishedBy { get; init; }
 
     /// <summary>Where the rules came from.</summary>
-    required public string Source { get; init; }
+    public required string Source { get; init; }
 
     /// <summary>Whether the rules came from the synthesized offline snapshot.</summary>
-    required public bool Provisional { get; init; }
+    public required bool Provisional { get; init; }
 }

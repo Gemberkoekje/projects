@@ -51,7 +51,7 @@ public sealed class Maatjesbeelden(IGebruikerStore gebruikers, IMaatjeInzage inz
         {
             Maatje = gebruiker.Value,
             Stand = stand,
-            Accessoire = stand.Accessoires.Contains(profiel.Accessoire) ? profiel.Accessoire : Accessoire.None,
+            Accessoire = stand.Accessoires().Contains(profiel.Accessoire) ? profiel.Accessoire : Accessoire.None,
             Recent = [.. log.Where(v => v.Op <= nu && nu - v.Op <= Venster).OrderByDescending(v => v.Op)],
         };
     }
