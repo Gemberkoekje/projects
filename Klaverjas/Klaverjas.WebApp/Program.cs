@@ -180,6 +180,7 @@ builder.Services.AddScoped<ImportVoorstelOphalenHandler>();
 builder.Services.AddScoped<ExportMakenHandler>();
 builder.Services.AddScoped<VoorbereidingOphalenHandler>();
 builder.Services.AddScoped<KaartjesOphalenHandler>();
+builder.Services.AddScoped<KerstkaartenOphalenHandler>();
 builder.Services.AddScoped<OnlineStandOphalenHandler>();
 builder.Services.AddScoped<MailOphalenHandler>();
 

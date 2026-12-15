@@ -134,3 +134,36 @@ body { margin: 0; background: #c9cfcb; color: #111; font-family: Verdana, Geneva
 .briefje .adres { font-size: 14pt; font-weight: 700; white-space: nowrap; letter-spacing: -.01em; }
 .briefje .ww { font-size: 16pt; overflow-wrap: anywhere; }
 .briefje .uitleg { font-size: 10pt; color: #333; margin-top: 1mm; }
+
+/* ---------- Christmas cards for the members: two per A4 portrait, each a front and a back side by side,
+   cut apart across the middle and folded down the centre (D20, mock/kerstkaarten.html). Sizes in mm. ---------- */
+.kerstbalk { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 10px 16px; background: #e2efe6; color: #123f27; font-size: 16px; border-bottom: 1px solid #c7d1ca; }
+.kerstbalk label { font-weight: 700; }
+.kerstbalk input { font: inherit; padding: 6px 8px; border: 2px solid #c7d1ca; border-radius: 6px; }
+.kerstbalk .knop { font: inherit; font-weight: 700; color: #fff; background: #1d5a39; border: 0; border-radius: 8px; padding: 8px 16px; cursor: pointer; }
+.kerstleeg { max-width: 40rem; margin: 2rem auto; font-size: 18px; }
+@media print {
+  .kerstbalk, .kerstleeg { display: none; }
+}
+
+.kerstvel { page: staand; width: 210mm; height: 297mm; padding: 6mm; display: grid; grid-template-rows: 1fr 1fr; }
+.kerstkaart { display: grid; grid-template-columns: 1fr 1fr; border: .35mm solid #333; min-height: 0; }
+.kerstkaart + .kerstkaart { border-top: 0; }
+.kerstkaart .paneel { position: relative; overflow: hidden; text-align: center; font-family: Arial, Helvetica, sans-serif; background: var(--groen); }
+.kerstkaart .paneel + .paneel { border-left: .35mm solid #333; }
+/* A double frame in the card's own colour, on both sides */
+.kerstkaart .paneel::before { content: ''; position: absolute; inset: 2.5mm; border: .9mm double var(--accent); pointer-events: none; }
+.kerstkaart .kop { margin-top: 5mm; font-size: 9.5mm; line-height: 1.1; color: #0d1f5c; }
+.kerstkaart .club { font-size: 5.6mm; line-height: 1.2; color: #c8102e; }
+.kerstkaart .kleur { position: absolute; font-size: 10mm; line-height: 1; font-family: "Segoe UI Symbol", "DejaVu Sans", Arial, sans-serif; }
+.kerstkaart .kleur.zwart { color: #111; }
+.kerstkaart .kleur.rood { color: #d4101c; }
+.kerstkaart img { position: absolute; display: block; height: auto; }
+.kerstkaart .rozet { position: absolute; top: 23mm; left: 50%; width: 21mm; transform: translateX(-50%); }
+.kerstkaart img.onder { bottom: 7mm; left: 50%; transform: translateX(-50%); }
+.kerstkaart .midden { position: absolute; left: 6mm; right: 6mm; top: 57mm; }
+.kerstkaart .naam { font-size: 7mm; font-weight: 700; line-height: 1.15; color: var(--naam); overflow-wrap: break-word; }
+.kerstkaart .plaats { font-family: "Times New Roman", Times, serif; font-size: 9mm; font-weight: 700; line-height: 1.2; color: var(--plaats); }
+.kerstkaart .regel { font-size: 4.6mm; font-weight: 700; line-height: 1.35; color: var(--plaats); }
+.kerstkaart .wens { position: absolute; left: 8mm; right: 8mm; top: 42mm; font-size: 6.6mm; line-height: 1.25; color: #111; }
+.kerstkaart .volgende { position: absolute; left: 6mm; right: 6mm; bottom: 7mm; font-size: 4.2mm; font-weight: 700; line-height: 1.3; color: #111; }

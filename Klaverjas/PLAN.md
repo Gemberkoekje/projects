@@ -257,6 +257,31 @@ everything else is formulas.
     the newest. The evening's top 3 coloured, absence green, free evenings named.
   - **Phone:** "Kies een naam" shows that player's evenings, newest first, with totals.
   - Mock: `mock/alle-uitslagen.html` (invented names).
+- **D20** **Christmas cards for the members** (Dad, 2026-12-15): a congratulation card per member,
+  after Dad's own sheet. Printed from beheer, **two cards per A4 portrait**. Each card has two panels
+  side by side: cut the sheet across the middle, fold each card down the centre.
+  - **Front:** "Klaverjasclub", “De Samenspelers”, the name, "Ne plaats", "Jaar 2026",
+    "Punten : N" and "Ne bij de Pitten met : N" (the pits place on every card, your call).
+  - **Back:** the same heading, "Vrolijk kerstfeest en een gelukkig nieuwjaar gewenst" and "De eerst
+    volgende kaartavond is op 4-1-2027".
+  - **Who:** every member in the season standings, in order of place; no substitutes (your call).
+  - **The date:** the first club evening of next year that isn't marked free, filled in from the
+    settings; Dad can change it on the page before printing (your call).
+  - **One light green for every card**, front and back (your call: the same light background on all).
+  - **The front is dressed too** (your call: the plain front was too bland): a prize rosette with the
+    place in it under the club's name, a double frame round both panels in the card's own colour
+    (gold, silver and bronze for the top 3, then five more), and at the bottom one of five: holly,
+    stars, a fan of cards, laurel or bells.
+  - **Every card its own, the texts the same:** six ways to dress the back (holly, tree, baubles,
+    snowflakes, candles, stars), five bottoms for the front, the front's suits turned to another
+    corner, the frame's colour and eight pairs of text colours; no two of the first 24 cards are the
+    same. Our own drawings, no clip art.
+  - **Print or PDF:** the browser's print window, like the other print pages; "Opslaan als PDF" for a
+    file.
+  - Uses the live standings (like beheer's own stand), so it can be printed before or after the stand
+    goes online.
+  - Mock: `mock/kerstkaarten.html` (invented names), approved 2026-12-15.
+  - Reached from a "Kerstkaarten" card at the bottom of Beheer → Stand.
 
 ## Lessons from samenspelers.nl (your answer, 2026-11-23)
 
@@ -358,6 +383,7 @@ Follow-ups, relayed by you the same day:
 
 Also in the mock: the players' page on a phone (club password first), the email, and the /beheer sign-in.
 The players also get **Alle uitslagen** (D19, its own mock): every evening of the season.
+At the end of the year Dad prints **Kerstkaarten** for the members (D20, its own mock).
 
 ## Risks
 

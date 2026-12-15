@@ -1,0 +1,108 @@
+@page
+@model Klaverjas.WebApp.Pages.Beheer.Afdrukken.KerstkaartenModel
+@{
+    Layout = "_Afdruk";
+    var kaarten = Model.Kaarten;
+    var vellen = (kaarten.Lijst.Count + 1) / 2;
+    ViewData["Title"] = "Kerstkaarten";
+    ViewData["Soort"] = "kerstkaarten";
+    ViewData["Terug"] = Url.Page("/Beheer/Stand", null, null, null, null, "kerstkaarten");
+    ViewData["Uitleg"] = $"{kaarten.Lijst.Count} kaarten op {vellen} A4 (staand). Printen, elk vel doormidden knippen en elke kaart dubbelvouwen.";
+    var volgende = Weergave.Streepjes(Model.Volgende);
+    var jaar = Weergave.Getal(kaarten.Jaar);
+
+    // A drawing from wwwroot/img/kerst, placed and sized in mm; decoration only.
+    void Plaatje(Tekening tekening, string klasse)
+    {
+        var spiegel = tekening.Gespiegeld ? ";transform:scaleX(-1)" : string.Empty;
+        <img class="@klasse" src="@Url.Content($"~/img/kerst/{tekening.Naam}.svg")" alt="" style="@tekening.Plek;width:@(tekening.Breedte)mm@(spiegel)">
+    }
+
+    void Kleurteken(string kleur, string plek)
+    {
+        <span class="kleur @(Kerstontwerp.IsRood(kleur) ? "rood" : "zwart")" style="@plek" aria-hidden="true">@kleur</span>
+    }
+
+    // The prize rosette with the place in it, in the card's own colour.
+    void Rozet(Accent accent, int plaats)
+    {
+        <svg class="rozet" viewBox="-30 -30 60 84" aria-hidden="true">
+            <g fill="@accent.Kleur" stroke="#333" stroke-width=".6"><polygon points="-13,8 -22,52 -13,45 -6,53 0,10" /><polygon points="13,8 22,52 13,45 6,53 0,10" /></g>
+            <g fill="@accent.Licht" stroke="@accent.Kleur" stroke-width="1">
+                @foreach (var blaadje in Kerstontwerp.RozetBlaadjes)
+                {
+                    <circle cx="@blaadje.X" cy="@blaadje.Y" r="6.5" />
+                }
+            </g>
+            <circle r="22" fill="@accent.Kleur" /><circle r="16" fill="#fff" stroke="@accent.Licht" stroke-width="2" />
+            <text y="6.5" text-anchor="middle" font-family="Times New Roman, serif" font-weight="bold" font-size="@(plaats > 9 ? 16 : 19)" fill="@accent.Kleur">@plaats</text>
+        </svg>
+    }
+
+    void Kaart(Kerstkaart kaart, int index)
+    {
+        var ontwerp = Kerstontwerp.Voor(index);
+        var tekst = Kerstontwerp.Tekstkleuren[ontwerp.Tekstkleur];
+        var accent = Kerstontwerp.Accenten[ontwerp.Accent];
+        var achter = Kerstontwerp.Achterkanten[ontwerp.Achterkant];
+        <div class="kerstkaart" style="--accent:@accent.Kleur;--naam:@tekst.Naam;--plaats:@tekst.Plaats;--groen:@Kerstontwerp.Lichtgroen">
+            <div class="paneel voor">
+                <div class="kop">Klaverjasclub</div>
+                <div class="club">“@kaarten.Club”</div>
+                @for (var k = 0; k < Kerstontwerp.Kleuren.Count; k++)
+                {
+                    Kleurteken(Kerstontwerp.Kleuren[k], Kerstontwerp.Hoeken[(k + ontwerp.Draai) % Kerstontwerp.Hoeken.Count]);
+                }
+                @{ Rozet(accent, kaart.Plaats); }
+                @{ Plaatje(Kerstontwerp.Onderkanten[ontwerp.Onderkant], "onder"); }
+                <div class="midden">
+                    <div class="naam">@kaart.Naam</div>
+                    <div class="plaats">@(kaart.Plaats)e plaats</div>
+                    <div class="regel">Jaar @jaar</div>
+                    <div class="regel">Punten : @Weergave.Getal(kaart.Punten)</div>
+                    <div class="regel">@(kaart.PlaatsPitten)e bij de Pitten met : @Weergave.Getal(kaart.Pitten)</div>
+                </div>
+            </div>
+            <div class="paneel achter">
+                <div class="kop">Klaverjasclub</div>
+                <div class="club">“@kaarten.Club”</div>
+                @foreach (var tekening in achter.Tekeningen)
+                {
+                    Plaatje(tekening, "versiering");
+                }
+                @foreach (var teken in achter.Kleuren)
+                {
+                    Kleurteken(teken.Kleur, teken.Plek);
+                }
+                <div class="wens">Vrolijk kerstfeest<br>en een<br>gelukkig nieuwjaar<br>gewenst</div>
+                <div class="volgende">De eerst volgende<br>kaartavond is op<br>@volgende</div>
+            </div>
+        </div>
+    }
+}
+
+<form method="get" class="kerstbalk">
+    @if (kaarten.LaatsteAvond != DateOnly.MinValue)
+    {
+        <span>Volgens de stand na de avond van @Weergave.InZin(kaarten.LaatsteAvond).</span>
+    }
+    <label for="volgende">Eerstvolgende kaartavond</label>
+    <input id="volgende" name="volgende" type="date" value="@Weergave.Iso(Model.Volgende)" onchange="this.form.submit()">
+    <button type="submit" class="knop">Op de kaarten zetten</button>
+</form>
+
+@if (kaarten.IsLeeg)
+{
+    <p class="kerstleeg">Er staat nog niemand in de stand van @jaar. Vul eerst een avond in; dan komt er een kaart voor elk lid.</p>
+}
+
+@for (var i = 0; i < kaarten.Lijst.Count; i += 2)
+{
+    <div class="vel kerstvel">
+        @{ Kaart(kaarten.Lijst[i], i); }
+        @if (i + 1 < kaarten.Lijst.Count)
+        {
+            Kaart(kaarten.Lijst[i + 1], i + 1);
+        }
+    </div>
+}

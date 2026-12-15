@@ -885,3 +885,62 @@ stays the same.
 - 307 specs pass (3 new: points order, pits order, nothing new serialized).
 - Locally, with invented players and 14 evenings: both sheets run from the highest total down, equal pits by
   surname, substitutes below.
+
+## Christmas cards for the members (2026-12-15)
+
+_To understand this, start by reading `Klaverjas.WebApp/Kerstontwerp.cs`,
+`Klaverjas.WebApp/Pages/Beheer/Afdrukken/Kerstkaarten.cshtml` and
+`Klaverjas.application/Queries/KerstkaartenOphalenHandler.cs`._
+
+Dad wants his congratulation cards printed from the app for the whole club: two per A4, every card a slightly
+different design with the same texts. It is decision D20 in PLAN.md; the approved mock is `mock/kerstkaarten.html`.
+
+**The user's calls**
+- Members only, in order of place.
+- The pits place on every card: "15e bij de Pitten met : 12".
+- The next card evening is filled in and Dad can change it.
+- One light green for every card, front and back.
+- The plain front was too bland: it got a rosette, a frame and a bottom drawing.
+
+**How it works**
+- **`KerstkaartenOphalenHandler`:** the standings of the latest entered evening's season, as on Dad's Stand page
+  (online or not). One `Kerstkaart` per row of `stand.Punten`: place and points, place and pits. The next card
+  evening is `Kalender.EersteSpeelavond(jaar + 1)`: the year's first club day not marked free (4-1-2027).
+- **`/beheer/afdrukken/kerstkaarten`:** the `_Afdruk` layout with its Printen button, plus a bar (not printed) with
+  the date field. Changing the date sends `?volgende=yyyy-MM-dd`; every back then shows it as "11-1-2027"
+  (`Weergave.Streepjes`).
+- **Reached from:** a "Kerstkaarten" card at the bottom of Beheer → Stand, opening in a new window like "Stand
+  printen".
+- **The sheet:** A4 portrait with 6 mm white round the edge. Each card is 198 × 142.5 mm: front left, back right,
+  a line between them to fold on and one between the cards to cut on.
+- **`Kerstontwerp`:** which colours and drawings card *i* gets. The back's arrangement turns per 6, the front's
+  bottom per 5, its suit corners per 4 and its text colours per 8. So no two of the first 24 cards are the same,
+  and neighbours never share a back or a bottom. The top 3 get a gold, silver or bronze frame and rosette; the
+  rest cycle through five other colours.
+- **The drawings** are our own SVGs in `wwwroot/img/kerst` (holly, tree, star, snowflake, three baubles, candle,
+  stars, card fan, laurel, bells). They were written from the mock by a one-off script; edit the files
+  themselves now. The rosette is drawn inline, because its colour and number differ per card.
+
+**Gotchas**
+- **No positional records:** Qowaiv's QW0016 refuses them, so `Kerstontwerp`'s small records have init
+  properties, and the tables use private factory helpers to stay readable.
+- **Razor:** `@kaart.Plaats` followed straight by `e plaats` reads as one name; write `@(kaart.Plaats)e plaats`.
+  The view's local helpers are `Plaatje` and `Kleurteken`, so they don't share a name with the records.
+- **Backgrounds print** because of `print-color-adjust: exact` (already on `*` in `afdruk.css`). Without it,
+  Chrome drops the green unless "Achtergrondafbeeldingen" is ticked.
+
+**Checked**
+- 321 specs pass (307 before). New:
+  - the year's first club evening (skipping a free one, another play day);
+  - cards in order of place with shared places and the pits place;
+  - no card for a substitute;
+  - the next card evening;
+  - designs unique for 24 cards, neighbours differ, medal colours only for the top 3;
+  - every drawing file exists;
+  - the rosette's petals;
+  - the date as "4-1-2027".
+- Locally, with 20 invented members and 14 evenings:
+  - the page shows 20 cards on 10 sheets, and all 102 images load;
+  - Chrome's print to PDF gives 10 A4 portrait pages with the green and the drawings;
+  - a changed date reaches every back;
+  - the Stand page shows the new button.
