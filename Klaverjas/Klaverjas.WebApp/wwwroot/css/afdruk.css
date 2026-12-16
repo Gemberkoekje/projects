@@ -85,12 +85,14 @@ body { margin: 0; background: #c9cfcb; color: #111; font-family: Verdana, Geneva
 .ts-pairs .prow { display: flex; align-items: flex-end; gap: .35rem; height: 1.2rem; }
 .ts-pairs .prow b { font-size: 1rem; min-width: 1.4rem; text-align: right; line-height: 1; }
 .ts-pairs .nm-line { flex: 1; border-bottom: 1.5px solid #222; }
-/* The distribution has no heading and sits at the top, with its own natural height: its 41 rows end about 1rem above the
-   2592 row (26.35rem against the hands' 27.37rem), so they keep clear of the totals (Dad, 2026-12-02). At line height
-   1.1 they needed 27.52rem, stretched the hands, and ran on into the totals. */
+/* The distribution has no heading and sits at the top, with its own natural height: its 41 rows (26.35rem) end well above
+   the 2592 row, so they keep clear of the totals (Dad, 2026-12-02). At line height 1.1 they needed 27.52rem, more than
+   the hands' 27.37rem of then, stretched the hands, and ran on into the totals. The hands are 30.37rem now. */
 .ts-body { display: grid; grid-template-columns: 6.4rem minmax(0, 1fr); grid-template-rows: auto auto; gap: 0 .35rem; align-items: stretch; min-height: 0; }
 .tsheet table { border-collapse: collapse; width: 100%; }
-.tsheet th, .tsheet td { border: 1px solid #666; padding: 0 .2rem; height: 1.25rem; font-weight: 400; overflow: hidden; white-space: nowrap; }
+/* The hand and subtotal rows (1.4rem) and the totals fill the sheet down to its frame, for more room to write (Dad,
+   2026-12-16). At 1.25rem they left 3.8rem (19 mm) blank under Eindtotaal. */
+.tsheet th, .tsheet td { border: 1px solid #666; padding: 0 .2rem; height: 1.4rem; font-weight: 400; overflow: hidden; white-space: nowrap; }
 .tsheet th { font-size: .66rem; height: 1.15rem; }
 .tsheet table.split { align-self: start; }
 .tsheet table.split td { font-size: .56rem; line-height: 1.05; height: auto; padding: 0 .15rem; border-color: #c4c4c4; text-align: center; }
@@ -108,9 +110,9 @@ body { margin: 0; background: #c9cfcb; color: #111; font-family: Verdana, Geneva
 .tsheet table.totalen { grid-column: 2; table-layout: fixed; }
 .tsheet table.totalen td { border: 2px solid #333; padding: 0; height: auto; }
 .tsheet table.totalen tr.t1 td { border-top: none; }
-.tsheet table.totalen tr.t1 { height: .95rem; }
-.tsheet table.totalen tr.t2 { height: .55rem; }
-.tsheet table.totalen tr.t3 { height: 1.5rem; }
+.tsheet table.totalen tr.t1 { height: 1.05rem; }
+.tsheet table.totalen tr.t2 { height: .65rem; }
+.tsheet table.totalen tr.t3 { height: 1.7rem; }
 /* The roem box runs on into its "<- Roem", with no line between. */
 .tsheet table.totalen td.open { border-right: none; }
 .tsheet table.totalen td.wijs { border-left: none; font-size: .56rem; text-align: right; padding-right: .15rem; }
