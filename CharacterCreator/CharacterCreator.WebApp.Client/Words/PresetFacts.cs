@@ -42,7 +42,7 @@ public static class PresetFacts
     public static IReadOnlyList<PresetKind> AllKinds { get; } = [PresetKind.Fighting, PresetKind.Magic, PresetKind.Healing, PresetKind.Craft, PresetKind.Ritual];
 
     /// <summary>The book's categories, by their Dutch names, and the kind each belongs to. General skills belong to none.</summary>
-    private static readonly Dictionary<string, PresetKind> Families = new (StringComparer.Ordinal)
+    private static readonly Dictionary<string, PresetKind> Families = new(StringComparer.Ordinal)
     {
         ["Wapenvaardigheden"] = PresetKind.Fighting,
         ["Pantservaardigheden"] = PresetKind.Fighting,
@@ -108,9 +108,11 @@ public static class PresetFacts
         ArgumentNullException.ThrowIfNull(content);
 
         var primaries = content.Presets.Select(preset => (Preset: preset, Kind: Primary(preset, content, rules))).ToList();
-        return [.. AllKinds
+        return [
+            .. AllKinds
             .Select(kind => primaries.FirstOrDefault(candidate => candidate.Kind == kind).Preset)
-            .OfType<PresetContent>()];
+            .OfType<PresetContent>(),
+        ];
     }
 
     /// <summary>The skills that define the preset: the dearest ones, in the preset's order when they cost the same.</summary>
@@ -123,12 +125,14 @@ public static class PresetFacts
         ArgumentNullException.ThrowIfNull(preset);
         ArgumentNullException.ThrowIfNull(rules);
 
-        return [.. preset.Skills
+        return [
+            .. preset.Skills
             .Select((skill, index) => (skill.Key, Index: index, Cost: rules.TryGet(skill.Key, out var rule) ? rule.Cost * skill.Times : 0m))
             .OrderByDescending(skill => skill.Cost)
             .ThenBy(skill => skill.Index)
             .Take(count)
-            .Select(skill => skill.Key)];
+            .Select(skill => skill.Key),
+        ];
     }
 
     /// <summary>A kind's name in the screen's language.</summary>

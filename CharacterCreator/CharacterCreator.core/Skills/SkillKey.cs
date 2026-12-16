@@ -12,7 +12,7 @@ public readonly record struct SkillKey
 {
     private readonly string value;
 
-    /// <summary>Initializes a new instance of the <see cref="SkillKey"/> class.</summary>
+    /// <summary>Initializes a new instance of the <see cref="SkillKey"/> struct.</summary>
     /// <param name="value">The key; surrounding white space is dropped.</param>
     /// <exception cref="ArgumentException">The key is empty or white space.</exception>
     public SkillKey(string value)

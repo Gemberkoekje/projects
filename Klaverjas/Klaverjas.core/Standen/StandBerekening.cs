@@ -56,11 +56,13 @@ public static class StandBerekening
         }
 
         var leden = alle.Where(s => s.IsLid && s.InStand).Select(Regel).ToList();
-        leden = [.. leden.Select(r => r with
-        {
-            Plaats = 1 + leden.Count(o => o.Totaal > r.Totaal),
-            PlaatsPitten = 1 + leden.Count(o => o.Pitten > r.Pitten),
-        })];
+        leden = [
+            .. leden.Select(r => r with
+            {
+                Plaats = 1 + leden.Count(o => o.Totaal > r.Totaal),
+                PlaatsPitten = 1 + leden.Count(o => o.Pitten > r.Pitten),
+            }),
+        ];
 
         var opPunten = MetVerschil([.. leden.OrderBy(r => r.Plaats).ThenBy(r => r.Speler.Naam, NaamVolgorde)]);
         var opPitten = leden.OrderBy(r => r.PlaatsPitten).ThenBy(r => r.Speler.Naam, NaamVolgorde).ToList();
@@ -125,14 +127,16 @@ public static class StandBerekening
     }
 
     private static List<LaagsteAvond> Laagste(Dictionary<DateOnly, Cel> cellen)
-        => [.. cellen
+        => [
+            .. cellen
             .GroupBy(c => Kalender.Kwartaal(c.Key))
             .OrderBy(g => g.Key)
             .Select(g =>
             {
                 var laagste = g.OrderBy(c => c.Value.Punten).ThenBy(c => c.Key).First();
                 return new LaagsteAvond { Kwartaal = g.Key, Datum = laagste.Key, Punten = laagste.Value.Punten };
-            })];
+            }),
+        ];
 
     private static List<StandRegel> MetVerschil(List<StandRegel> gesorteerd)
         => [.. gesorteerd.Select((r, i) => r with { Verschil = i == 0 ? 0 : gesorteerd[i - 1].Totaal - r.Totaal })];
@@ -141,10 +145,12 @@ public static class StandBerekening
     {
         var perId = spelers.ToDictionary(s => s.Id);
 
-        return [.. avond.Uitslagen
+        return [
+            .. avond.Uitslagen
             .Where(u => Gespeeld(u) && plaats(u.Punten) <= 3 && perId.ContainsKey(u.SpelerId))
             .Select(u => new Winnaar { Speler = perId[u.SpelerId], Plaats = plaats(u.Punten), Punten = u.Punten })
             .OrderBy(w => w.Plaats)
-            .ThenBy(w => w.Speler.Naam, NaamVolgorde)];
+            .ThenBy(w => w.Speler.Naam, NaamVolgorde),
+        ];
     }
 }

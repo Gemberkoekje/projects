@@ -67,7 +67,7 @@
         {
             <p>@(na.Vorm == KatVorm.Majesteit ? $"{Weergave.HetDier(dier)} is nu een echte majesteit." : $"{Weergave.HetDier(dier)} is groot geworden!")</p>
         }
-        @foreach (var nieuw in beloning.NieuweAccessoires)
+        @foreach (var nieuw in beloning.NieuweAccessoires())
         {
             <div class="nieuw-accessoire">
                 @DierSprite.Html(dier, KatHouding.Zit, na.Vorm, nieuw, vacht)
@@ -77,7 +77,7 @@
     </section>
 }
 
-@foreach (var trofee in beloning.NieuweTrofeeen)
+@foreach (var trofee in beloning.NieuweTrofeeen())
 {
     <section class="kaart trofee-kaart">
         @Pictogram.Medaille

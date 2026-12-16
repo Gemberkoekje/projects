@@ -281,7 +281,7 @@ public sealed class FindingWords(Ui ui, ContentBook content)
             : (name, string.Empty);
     }
 
-    private static SkillStatus Pill(StatusKind kind, string text, string full) => new () { Kind = kind, Text = text, Full = full };
+    private static SkillStatus Pill(StatusKind kind, string text, string full) => new() { Kind = kind, Text = text, Full = full };
 
     /// <summary>A stem in words: its one name as it is, or "stem (a, b or c)" for several.</summary>
     private string Said(Stem stem) => stem.Names.Count == 1

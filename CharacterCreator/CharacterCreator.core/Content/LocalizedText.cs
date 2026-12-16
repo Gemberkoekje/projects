@@ -18,13 +18,13 @@ public enum Language
 public sealed record LocalizedText
 {
     /// <summary>No text in either language.</summary>
-    public static LocalizedText Empty { get; } = new () { Nl = string.Empty, En = string.Empty };
+    public static LocalizedText Empty { get; } = new() { Nl = string.Empty, En = string.Empty };
 
     /// <summary>The Dutch text.</summary>
-    required public string Nl { get; init; }
+    public required string Nl { get; init; }
 
     /// <summary>The English text.</summary>
-    required public string En { get; init; }
+    public required string En { get; init; }
 
     /// <summary>The text in a language, falling back to Dutch where the English is missing.</summary>
     /// <param name="language">The language.</param>

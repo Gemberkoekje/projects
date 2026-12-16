@@ -23,13 +23,13 @@ public enum CheckKind
 public sealed record CheckLine
 {
     /// <summary>Which line.</summary>
-    required public CheckKind Kind { get; init; }
+    public required CheckKind Kind { get; init; }
 
     /// <summary>The line's words.</summary>
-    required public string Text { get; init; }
+    public required string Text { get; init; }
 
     /// <summary>The findings behind a ⚠, first the one the words name; empty for ✓.</summary>
-    required public IReadOnlyList<Finding> Findings { get; init; }
+    public required IReadOnlyList<Finding> Findings { get; init; }
 
     /// <summary>Whether the line is ✓.</summary>
     public bool IsOk => Findings.Count == 0;

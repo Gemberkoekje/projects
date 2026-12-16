@@ -14,7 +14,7 @@ public sealed class Content_2026_specs
 
     [Test]
     public void the_assembly_carries_the_2026_v07_content()
-        => new EmbeddedContentSource().Rulesets.Should().Contain("2026-v07");
+        => new EmbeddedContentSource().Rulesets().Should().Contain("2026-v07");
 
     [Test]
     public void it_follows_the_2026_v07_book()
@@ -97,7 +97,7 @@ public sealed class Content_2026_specs
     [Test]
     public void a_legacy_skill_naming_an_unknown_entry_is_refused()
     {
-        var result = ContentBook.Create("r", "b", Book.Skills, [], [], [new LegacySkill { Id = 1, Name = "Oud", Key = new ("not-there") }]);
+        var result = ContentBook.Create("r", "b", Book.Skills, [], [], [new LegacySkill { Id = 1, Name = "Oud", Key = new("not-there") }]);
 
         result.IsValid.Should().BeFalse();
     }

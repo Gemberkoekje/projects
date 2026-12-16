@@ -4,13 +4,13 @@ namespace Kluskat.application.Spel;
 public sealed record XpRegel
 {
     /// <summary>By size: 10, 25 or 50.</summary>
-    required public int Basis { get; init; }
+    public required int Basis { get; init; }
 
     /// <summary>+50% when the klus had been skipped in the last three days.</summary>
-    required public int Dapper { get; init; }
+    public required int Dapper { get; init; }
 
     /// <summary>+5 for the first klus of the day.</summary>
-    required public int EersteVanDeDag { get; init; }
+    public required int EersteVanDeDag { get; init; }
 
     /// <summary>The XP in total.</summary>
     public int Totaal => Basis + Dapper + EersteVanDeDag;
@@ -38,8 +38,10 @@ public sealed record Beloning
     public bool WeekTeltNu => Voor.NogVoorDezeWeek > 0 && Na.NogVoorDezeWeek == 0;
 
     /// <summary>The achievements this completion earned.</summary>
-    public IReadOnlyList<Trofee> NieuweTrofeeen => [.. Na.Trofeeen.Where(t => !Voor.Trofeeen.Any(v => v.Id == t.Id))];
+    /// <returns>A new list on every call.</returns>
+    public IReadOnlyList<Trofee> NieuweTrofeeen() => [.. Na.Trofeeen.Where(t => !Voor.Trofeeen.Any(v => v.Id == t.Id))];
 
     /// <summary>The accessories this completion unlocked.</summary>
-    public IReadOnlyList<Accessoire> NieuweAccessoires => [.. Na.Accessoires.Except(Voor.Accessoires)];
+    /// <returns>A new list on every call.</returns>
+    public IReadOnlyList<Accessoire> NieuweAccessoires() => [.. Na.Accessoires().Except(Voor.Accessoires())];
 }

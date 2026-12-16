@@ -18,11 +18,11 @@ public enum EnergyKind
 public sealed record EnergyGrant
 {
     /// <summary>Energy or imbue cap.</summary>
-    required public EnergyKind Kind { get; init; }
+    public required EnergyKind Kind { get; init; }
 
     /// <summary>The type as VOID names it, such as <c>Elemental</c> or <c>Willpower</c>.</summary>
-    required public string Type { get; init; }
+    public required string Type { get; init; }
 
     /// <summary>How much one purchase adds.</summary>
-    required public int Amount { get; init; }
+    public required int Amount { get; init; }
 }

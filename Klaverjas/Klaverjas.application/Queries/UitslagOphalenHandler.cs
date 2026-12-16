@@ -55,9 +55,11 @@ public sealed class UitslagOphalenHandler(IAvondStore avonden, ISpelerStore spel
             IsNieuw = !geladen.IsValid,
             Leden = Gesorteerd(regels.Where(r => r.Speler.IsLid)),
             Invallers = Gesorteerd(regels.Where(r => !r.Speler.IsLid)),
-            AndereInvallers = [.. alle
+            AndereInvallers = [
+                .. alle
                 .Where(s => s.Soort == Soort.Invaller && s.DoetMee && !opHetScherm.Contains(s.Id))
-                .OrderBy(s => s.Naam, StandBerekening.NaamVolgorde)],
+                .OrderBy(s => s.Naam, StandBerekening.NaamVolgorde),
+            ],
             PuntenAfwezig = instelling.PuntenAfwezig,
         });
     }

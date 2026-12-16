@@ -157,9 +157,11 @@ public static class KlusKiezer
     /// klus, then the one done longest ago.
     /// </summary>
     private static List<KlusOverzicht> Volgorde(IEnumerable<KlusOverzicht> klussen, DateTime nu)
-        => [.. klussen
+        => [
+            .. klussen
             .OrderByDescending(k => Urgentie(k, nu))
             .ThenBy(k => k.Grootte)
             .ThenBy(k => k.LaatstGedaan)
-            .ThenBy(k => k.Naam, StringComparer.Ordinal)];
+            .ThenBy(k => k.Naam, StringComparer.Ordinal),
+        ];
 }

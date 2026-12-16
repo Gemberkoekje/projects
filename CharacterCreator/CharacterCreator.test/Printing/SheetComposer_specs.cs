@@ -13,7 +13,7 @@ namespace CharacterCreator.test.Printing;
 /// <summary>What the printed sheet says (DESIGN.md §5, Print), worded as on the build screen.</summary>
 public sealed class SheetComposer_specs
 {
-    private static readonly DateTimeOffset Now = new (2026, 11, 07, 10, 00, 00, TimeSpan.Zero);
+    private static readonly DateTimeOffset Now = new(2026, 11, 07, 10, 00, 00, TimeSpan.Zero);
 
     private static readonly LoadedRuleset Data = RulesetClient.Prepare(RulesetBuilder.Build(
         new EmbeddedContentSource().LoadAsync("2026-v07", CancellationToken.None).Result.Value,
@@ -74,7 +74,7 @@ public sealed class SheetComposer_specs
     [Test]
     public void what_breaks_a_rule_is_noted_in_words()
     {
-        var broken = new PlanFile { Name = "Bram", Mode = PlanMode.Free, Xp = 1m, Skills = [new () { Key = new SkillKey("armour-iii"), Times = 1 }] };
+        var broken = new PlanFile { Name = "Bram", Mode = PlanMode.Free, Xp = 1m, Skills = [new() { Key = new SkillKey("armour-iii"), Times = 1 }] };
 
         var notes = SheetComposer.Compose(Data, broken, Ui.Dutch, Now).Notes;
 

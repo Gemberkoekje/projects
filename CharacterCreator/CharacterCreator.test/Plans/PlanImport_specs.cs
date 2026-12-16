@@ -15,10 +15,10 @@ public sealed class PlanImport_specs
 {
     private static readonly IReadOnlyList<LegacySkill> Legacy =
     [
-        new () { Id = 101, Name = "Ambidextrie", Key = new ("ambidexterity") },
-        new () { Id = 102, Name = "Lezen & Schrijven", Key = new ("literacy") },
-        new () { Id = 140, Name = "Magiërspreuken A", Key = new ("mage-spells-a") },
-        new () { Id = 160, Name = "Harnas II", Key = new ("armour-ii") },
+        new() { Id = 101, Name = "Ambidextrie", Key = new("ambidexterity") },
+        new() { Id = 102, Name = "Lezen & Schrijven", Key = new("literacy") },
+        new() { Id = 140, Name = "Magiërspreuken A", Key = new("mage-spells-a") },
+        new() { Id = 160, Name = "Harnas II", Key = new("armour-ii") },
     ];
 
     [Test]
@@ -96,7 +96,7 @@ public sealed class PlanImport_specs
     {
         var read = Read("""{ "version": "2023-10b", "name": "", "max_xp": 20, "is_checked": false, "Skills": [ { "id": 160, "skill": "Harnas II" }, { "id": 160, "skill": "Harnas II", "count": 2 } ] }""");
 
-        read.File.Skills.Should().Equal(new PlanSkill { Key = new ("armour-ii"), Times = 3 });
+        read.File.Skills.Should().Equal(new PlanSkill { Key = new("armour-ii"), Times = 3 });
     }
 
     [TestCase("")]

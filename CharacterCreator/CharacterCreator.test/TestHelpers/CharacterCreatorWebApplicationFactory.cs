@@ -23,7 +23,7 @@ internal sealed class CharacterCreatorWebApplicationFactory : WebApplicationFact
         "Host=localhost;Port=1;Database=charactercreator;Username=charactercreator;Password=charactercreator;Timeout=1;Command Timeout=1";
 
     /// <summary>The published rulesets, in place of Marten's.</summary>
-    public InMemoryRulesetStore Rulesets { get; } = new ();
+    public InMemoryRulesetStore Rulesets { get; } = new();
 
     /// <summary>Creates an anonymous client that does not follow redirects, so the specs can assert on them.</summary>
     /// <returns>The client.</returns>

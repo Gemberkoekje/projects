@@ -25,18 +25,18 @@ public sealed class ScriptParserTests
         Assert.Equal("Gemberkoekje", result.Script.Author);
         Assert.Equal(27, result.Script.Characters.Count);
 
-        var godfather = Assert.Single(result.Script.Characters.Where(c => c.Id == "godfather"));
+        var godfather = Assert.Single(result.Script.Characters, c => c.Id == "godfather");
         Assert.Equal(CharacterType.Minion, godfather.Type);
         var storytellerChoice = Assert.IsType<StoryTellerChoiceSetupRule>(Assert.Single(godfather.SetupRules));
         Assert.Equal(2, storytellerChoice.Options.Count);
 
-        var drunk = Assert.Single(result.Script.Characters.Where(c => c.Id == "drunk"));
+        var drunk = Assert.Single(result.Script.Characters, c => c.Id == "drunk");
         Assert.Equal(CharacterType.Outsider, drunk.Type);
 
-        var nodashii = Assert.Single(result.Script.Characters.Where(c => c.Id == "nodashii"));
+        var nodashii = Assert.Single(result.Script.Characters, c => c.Id == "nodashii");
         Assert.Equal(CharacterType.Demon, nodashii.Type);
 
-        var vortox = Assert.Single(result.Script.Characters.Where(c => c.Id == "vortox"));
+        var vortox = Assert.Single(result.Script.Characters, c => c.Id == "vortox");
         Assert.Equal(CharacterType.Demon, vortox.Type);
     }
 
@@ -78,7 +78,7 @@ public sealed class ScriptParserTests
         Assert.Equal("Tester", result.Script.Author);
         Assert.Equal(4, result.Script.Characters.Count);
 
-        var homebrew = Assert.Single(result.Script.Characters.Where(c => c.Id == "homebrewrole"));
+        var homebrew = Assert.Single(result.Script.Characters, c => c.Id == "homebrewrole");
         Assert.True(homebrew.IsUnknown);
         Assert.Equal("Homebrewrole", homebrew.DisplayName);
     }

@@ -25,5 +25,5 @@ internal sealed record Spelgegevens(IReadOnlyList<Voltooiing> Log, IReadOnlyColl
 
     /// <summary>What the cat wears, given a score: the stored choice, if it is still unlocked.</summary>
     internal Accessoire Draagt(Spelstand spelstand)
-        => spelstand.Accessoires.Contains(Profiel.Accessoire) ? Profiel.Accessoire : Accessoire.None;
+        => spelstand.Accessoires().Contains(Profiel.Accessoire) ? Profiel.Accessoire : Accessoire.None;
 }

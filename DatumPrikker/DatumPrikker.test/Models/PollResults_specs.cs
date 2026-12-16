@@ -18,7 +18,7 @@ public sealed class PollResults_specs
         results.Ranked.Select(tally => tally.Option.Date.Day).Should().Equal(13, 14, 12);
         results.Options.Select(tally => tally.Option.Date.Day).Should().Equal(12, 13, 14);
         results.Ranked[0].Should().BeEquivalentTo(new { Yes = 2, Maybe = 1, No = 0 });
-        results.Best.Should().HaveCount(2, "13 and 14 both have two ja and one misschien");
+        results.Best().Should().HaveCount(2, "13 and 14 both have two ja and one misschien");
     }
 
     [Test]
@@ -26,8 +26,8 @@ public sealed class PollResults_specs
     {
         var poll = Fixtures.Poll();
 
-        PollResults.Tally(poll, [Fixtures.Answer("Arie", "arie@example.com", poll, Availability.Maybe)]).Best.Should().BeEmpty();
-        PollResults.Tally(poll, []).Best.Should().BeEmpty();
+        PollResults.Tally(poll, [Fixtures.Answer("Arie", "arie@example.com", poll, Availability.Maybe)]).Best().Should().BeEmpty();
+        PollResults.Tally(poll, []).Best().Should().BeEmpty();
     }
 
     [Test]

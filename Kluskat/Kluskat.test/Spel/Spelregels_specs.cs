@@ -145,8 +145,8 @@ public sealed class Spelregels_specs
 
         beloning.Xp.Totaal.Should().Be(55);
         beloning.LevelOmhoog.Should().BeTrue(because: "6 × 15 = 90 XP is level 2; 55 more passes 140, level 3");
-        beloning.NieuweAccessoires.Should().BeEmpty(because: "the party hat came at level 2, the bow waits for level 4");
-        beloning.NieuweTrofeeen.Should().BeEmpty();
+        beloning.NieuweAccessoires().Should().BeEmpty(because: "the party hat came at level 2, the bow waits for level 4");
+        beloning.NieuweTrofeeen().Should().BeEmpty();
     }
 
     [Test]
@@ -156,15 +156,15 @@ public sealed class Spelregels_specs
 
         var beloning = Spelregels.Beloning([deze], deze, GeenRuimtes, Nu);
 
-        beloning.NieuweTrofeeen.Select(t => t.Id).Should().Equal("eerste");
+        beloning.NieuweTrofeeen().Select(t => t.Id).Should().Equal("eerste");
     }
 
     [Test]
     public void accessories_unlock_with_levels()
     {
-        new Spelstand { Level = 1 }.Accessoires.Should().BeEmpty();
-        new Spelstand { Level = 4 }.Accessoires.Should().Equal(Accessoire.Feestmuts, Accessoire.Strikje);
-        new Spelstand { Level = 15 }.Accessoires.Should().HaveCount(7);
+        new Spelstand { Level = 1 }.Accessoires().Should().BeEmpty();
+        new Spelstand { Level = 4 }.Accessoires().Should().Equal(Accessoire.Feestmuts, Accessoire.Strikje);
+        new Spelstand { Level = 15 }.Accessoires().Should().HaveCount(7);
     }
 
     [Test]

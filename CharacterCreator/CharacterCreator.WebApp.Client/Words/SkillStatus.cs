@@ -24,16 +24,16 @@ public enum StatusKind
 public sealed record SkillStatus
 {
     /// <summary>No pill.</summary>
-    public static SkillStatus None { get; } = new () { Kind = StatusKind.None, Text = string.Empty, Full = string.Empty };
+    public static SkillStatus None { get; } = new() { Kind = StatusKind.None, Text = string.Empty, Full = string.Empty };
 
     /// <summary>What it stands for.</summary>
-    required public StatusKind Kind { get; init; }
+    public required StatusKind Kind { get; init; }
 
     /// <summary>The pill's words, such as "vereist Harnas II".</summary>
-    required public string Text { get; init; }
+    public required string Text { get; init; }
 
     /// <summary>Every reason in words, for the tooltip.</summary>
-    required public string Full { get; init; }
+    public required string Full { get; init; }
 
     /// <summary>The pill's icon.</summary>
     public string Icon => Kind switch

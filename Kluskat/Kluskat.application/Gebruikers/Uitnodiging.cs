@@ -80,7 +80,7 @@ public sealed record Uitnodiging
     /// <param name="van">The inviter.</param>
     /// <param name="nu">The moment (UTC).</param>
     /// <returns>An open invite with a new random token.</returns>
-public static Uitnodiging Nieuw(GebruikerId van, DateTime nu) => Nieuw(van, nu, huisgenoot: false);
+    public static Uitnodiging Nieuw(GebruikerId van, DateTime nu) => Nieuw(van, nu, huisgenoot: false);
 
     /// <summary>A fresh invite of either kind.</summary>
     /// <param name="van">The inviter.</param>

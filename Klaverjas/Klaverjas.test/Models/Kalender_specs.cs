@@ -46,4 +46,26 @@ public sealed class Kalender_specs
 
         Kalender.VolgendeAvond(instellingen, [Wk47]).Should().Be(new DateOnly(2026, 11, 30));
     }
+
+    [Test]
+    public void a_years_first_club_evening_is_its_first_play_day()
+    {
+        Kalender.EersteSpeelavond(2027, Standaard).Should().Be(new DateOnly(2027, 01, 04));
+    }
+
+    [Test]
+    public void a_years_first_club_evening_skips_evenings_without_play()
+    {
+        var instellingen = Standaard with { GeenSpeelavonden = [new GeenSpeelavond { Datum = new DateOnly(2027, 01, 04), Reden = "Nieuwjaar" }] };
+
+        Kalender.EersteSpeelavond(2027, instellingen).Should().Be(new DateOnly(2027, 01, 11));
+    }
+
+    [Test]
+    public void a_years_first_club_evening_follows_the_play_day()
+    {
+        var donderdag = Standaard with { Speeldag = DayOfWeek.Thursday };
+
+        Kalender.EersteSpeelavond(2027, donderdag).Should().Be(new DateOnly(2027, 01, 07));
+    }
 }

@@ -43,9 +43,11 @@ public sealed class GeenSpeelavondToevoegenHandler(
         var reden = (command.Reden ?? string.Empty).Trim();
         var nieuw = oud with
         {
-            GeenSpeelavonden = [.. oud.GeenSpeelavonden
+            GeenSpeelavonden = [
+                .. oud.GeenSpeelavonden
                 .Append(new GeenSpeelavond { Datum = command.Datum, Reden = reden.Length == 0 ? "Geen klaverjassen" : reden })
-                .OrderBy(g => g.Datum)],
+                .OrderBy(g => g.Datum),
+            ],
         };
 
         await instellingen.OpslaanAsync(nieuw, cancellationToken);

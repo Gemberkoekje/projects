@@ -49,18 +49,18 @@ public sealed record RequirementGroup
     /// <param name="amount">How many times one of them must be held.</param>
     /// <param name="skills">The skills.</param>
     /// <returns>The group.</returns>
-    public static RequirementGroup Any(int amount, params SkillKey[] skills) => new (RequirementKind.Any, amount, skills);
+    public static RequirementGroup Any(int amount, params SkillKey[] skills) => new(RequirementKind.Any, amount, skills);
 
     /// <summary>At least <paramref name="amount"/> XP spent on <paramref name="skills"/>.</summary>
     /// <param name="amount">The XP.</param>
     /// <param name="skills">The skills.</param>
     /// <returns>The group.</returns>
-    public static RequirementGroup Points(int amount, params SkillKey[] skills) => new (RequirementKind.Points, amount, skills);
+    public static RequirementGroup Points(int amount, params SkillKey[] skills) => new(RequirementKind.Points, amount, skills);
 
     /// <summary>At least <paramref name="amount"/> extra skills.</summary>
     /// <param name="amount">The number of extra skills.</param>
     /// <returns>The group.</returns>
-    public static RequirementGroup Extra(int amount) => new (RequirementKind.Extra, amount, []);
+    public static RequirementGroup Extra(int amount) => new(RequirementKind.Extra, amount, []);
 
     /// <inheritdoc />
     public bool Equals(RequirementGroup other)

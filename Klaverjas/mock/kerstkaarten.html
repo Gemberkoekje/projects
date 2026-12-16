@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock: kerstkaarten · Klaverjas</title>
+<style>
+/* Mock of Dad's congratulation cards (2026-12-15). Invented names and scores only.
+   Layout after Dad's own sheet: two cards per A4 portrait; each card a front with the player's
+   place and a back with the Christmas wish, cut apart across the middle and folded down the centre. */
+:root {
+  --page: #eef2ef;
+  --ink: #141a16;
+  --ink-soft: #46524a;
+  --line: #c7d1ca;
+  --accent: #1d5a39;
+  --accent-dark: #123f27;
+  --focus: #f0b323;
+}
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; background: var(--page); color: var(--ink); font-family: Verdana, Geneva, sans-serif; font-size: 1.05rem; line-height: 1.5; }
+.bar { background: var(--accent); color: #fff; padding: .8rem 2rem; font-weight: bold; font-size: 1.2rem; }
+.mocknote { background: #fff3d1; border-bottom: 1px solid #c98a00; padding: .4rem 2rem; font-size: .9rem; color: #6e4400; }
+.scherm { max-width: 52rem; padding: 1rem 2rem 0; }
+.scherm h1 { margin: .3rem 0 .4rem; font-size: 1.6rem; }
+.scherm p { margin: .4rem 0; max-width: 46rem; }
+.muted { color: var(--ink-soft); }
+.klein { font-size: .9rem; }
+.terug a { color: var(--accent); }
+.veld { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin: 1rem 0 .6rem; }
+.veld label { font-weight: bold; }
+.veld input { font: inherit; padding: .35rem .5rem; border: 2px solid var(--line); border-radius: 6px; }
+.btn { font: inherit; font-weight: bold; background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: .6rem 1.1rem; cursor: pointer; }
+.btn:hover { background: var(--accent-dark); }
+.btn:focus-visible, input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* ---- The sheets: real A4 in mm, shown smaller on screen ---- */
+@page { size: A4 portrait; margin: 0; }
+.vellen { zoom: .72; padding: 1rem 0 3rem; }
+.vel { width: 210mm; height: 297mm; padding: 6mm; margin: 8mm auto; background: #fff; box-shadow: 0 2px 10px rgba(0, 0, 0, .25);
+       display: grid; grid-template-rows: 1fr 1fr; break-after: page; overflow: hidden; }
+.vel:last-child { break-after: auto; }
+@media print {
+  body { background: #fff; }
+  .bar, .mocknote, .scherm { display: none; }
+  .vellen { zoom: 1; padding: 0; }
+  .vel { margin: 0; box-shadow: none; }
+}
+
+.kaart { display: grid; grid-template-columns: 1fr 1fr; border: .35mm solid #333; min-height: 0; }
+.kaart + .kaart { border-top: 0; }
+.paneel { position: relative; overflow: hidden; text-align: center; font-family: Arial, Helvetica, sans-serif; color: #10204a; }
+.paneel + .paneel { border-left: .35mm solid #333; }
+.kop { margin-top: 5mm; font-size: 9.5mm; line-height: 1.1; color: #0d1f5c; }
+.club { font-size: 5.6mm; color: #c8102e; line-height: 1.2; }
+.suit { position: absolute; font-size: 10mm; line-height: 1; font-family: "Segoe UI Symbol", "DejaVu Sans", Arial, sans-serif; }
+.suit.zwart { color: #111; }
+.suit.rood { color: #d4101c; }
+
+/* A double frame in the card's own colour, on both panels */
+.paneel::before { content: ''; position: absolute; inset: 2.5mm; border: .9mm double var(--accent); pointer-events: none; }
+
+/* Front: the player's place, under a rosette with the place in it */
+.voor .rozet { position: absolute; top: 23mm; left: 50%; width: 21mm; transform: translateX(-50%); }
+.voor .midden { position: absolute; left: 6mm; right: 6mm; top: 57mm; }
+.voor .onder { position: absolute; bottom: 7mm; left: 50%; transform: translateX(-50%); }
+.voor .naam { font-size: 7mm; font-weight: bold; line-height: 1.15; color: var(--naam); }
+.voor .plaats { font-family: "Times New Roman", Times, serif; font-weight: bold; font-size: 9mm; line-height: 1.2; color: var(--plaats); }
+.voor .regel { font-size: 4.6mm; font-weight: bold; line-height: 1.35; color: var(--plaats); }
+
+/* Back: the Christmas wish */
+.kerst .wens { position: absolute; left: 8mm; right: 8mm; top: 42mm; font-size: 6.6mm; line-height: 1.25; color: #111; }
+.kerst .volgende { position: absolute; left: 6mm; right: 6mm; bottom: 7mm; font-size: 4.2mm; line-height: 1.3; font-weight: bold; color: #111; }
+.versiering { position: absolute; }
+</style>
+</head>
+<body>
+<div class="bar">♣ De Samenspelers · Beheer</div>
+<div class="mocknote">Mock met verzonnen namen en scores. De kaarten hieronder zijn echte A4-vellen; print deze pagina om ze op papier te zien.</div>
+
+<main class="scherm">
+  <p class="terug"><a href="#">← Terug naar de stand</a></p>
+  <h1>Kerstkaarten voor de leden</h1>
+  <p>Een kaart voor elk lid in de stand van 2026, met plaats, punten en pitten. Elke kaart ziet er net iets anders uit; de teksten zijn gelijk.</p>
+  <p>Twee kaarten per A4. Knip het vel doormidden en vouw elke kaart dubbel.</p>
+  <p class="muted klein">Volgens de stand na de avond van 14 december 2026.</p>
+  <div class="veld">
+    <label for="volgende">Eerstvolgende kaartavond</label>
+    <input id="volgende" type="date" value="2027-01-04">
+  </div>
+  <p><button class="btn" type="button" onclick="window.print()">🖨 Kaarten printen (<span id="aantal"></span> vellen)</button></p>
+  <p class="muted klein">Liever een bestand om te bewaren of te mailen? Kies in het printvenster "Opslaan als PDF".</p>
+</main>
+
+<section class="vellen" id="vellen"></section>
+
+<script>
+// Invented members, in the order of the season standings (points), with their pits and pits place.
+const leden = [
+  ['Bep van Leeuwen', 70027, 24], ['Piet van der Berg', 69337, 12], ['Wim van Dijk', 68919, 20],
+  ['Riet Jansen', 67398, 10], ['Cor Meijer', 67014, 18], ['Joop Verhoeven', 66968, 9],
+  ['Joop de Ruiter', 65192, 14], ['Riet Mulder', 64626, 15], ['Anton Bakker', 64480, 17],
+  ['Truus Bosman', 64214, 11], ['Jan Hendriks', 64078, 19], ['Ton Visser', 63519, 8],
+  ['Gerrit Dekker', 62723, 18], ['Toos Kok', 62270, 17], ['Hans de Wit', 61989, 14],
+  ['Truus Vermeulen', 61851, 14], ['Annie de Graaf', 61836, 13], ['Lies Smit', 61186, 12],
+  ['Henk de Jong', 60030, 15], ['Kees Bakker', 58808, 21],
+];
+const plaatsPitten = p => 1 + leden.filter(l => l[2] > p).length;
+
+// One light green for every card, front and back (the user's call, 2026-12-15).
+const lichtgroen = '#e2f3da';
+// The front's text colours: dark enough to read on the green, a different pair per card.
+const kleuren = [
+  { naam: '#5b2fa3', plaats: '#5b2fa3' },
+  { naam: '#1f3f78', plaats: '#c8102e' },
+  { naam: '#8b1e1e', plaats: '#1f3f78' },
+  { naam: '#2b3fc4', plaats: '#c8102e' },
+  { naam: '#7a1f6a', plaats: '#1f3f78' },
+  { naam: '#6b2c0c', plaats: '#5b2fa3' },
+  { naam: '#0f5d55', plaats: '#8b1e1e' },
+  { naam: '#234e8a', plaats: '#7a1f6a' },
+];
+// The card's own colour for the frame and the rosette: gold, silver and bronze for the top 3, then five more.
+const accenten = [
+  { kleur: '#c99a17', licht: '#f7dc6f' }, { kleur: '#8c96a1', licht: '#e4e8ec' }, { kleur: '#a8652c', licht: '#eab98c' },
+  { kleur: '#c8102e', licht: '#f6a3b0' }, { kleur: '#2b5fb8', licht: '#a9c6f2' }, { kleur: '#7a3fb0', licht: '#d6b6f2' },
+  { kleur: '#13877a', licht: '#9fe0d6' }, { kleur: '#d0671a', licht: '#f6c393' },
+];
+
+// Our own drawings, no clip art.
+const svg = {
+  hulst: `<svg viewBox="-60 -45 120 90"><g stroke="#0c4a1c" stroke-width="1.2">
+    <path transform="rotate(-150)" fill="#1f7a32" d="M0,0 L8,-7 L12,-3 L20,-11 L24,-5 L32,-12 L36,-5 L44,-11 L47,-4 L56,-6 L60,0 L56,6 L47,4 L44,11 L36,5 L32,12 L24,5 L20,11 L12,3 L8,7 Z"/>
+    <path transform="rotate(-30)" fill="#2a8c3c" d="M0,0 L8,-7 L12,-3 L20,-11 L24,-5 L32,-12 L36,-5 L44,-11 L47,-4 L56,-6 L60,0 L56,6 L47,4 L44,11 L36,5 L32,12 L24,5 L20,11 L12,3 L8,7 Z"/>
+    <path transform="rotate(-150)" d="M2,0 L56,0" fill="none"/><path transform="rotate(-30)" d="M2,0 L56,0" fill="none"/></g>
+    <g stroke="#7a0a0a" stroke-width="1"><circle cx="-6" cy="2" r="7" fill="#d4141c"/><circle cx="7" cy="3" r="7" fill="#e01e26"/><circle cx="0" cy="-8" r="7" fill="#c8101a"/></g>
+    <g fill="#fff" opacity=".7"><circle cx="-8" cy="0" r="2"/><circle cx="5" cy="1" r="2"/><circle cx="-2" cy="-10" r="2"/></g></svg>`,
+  boom: `<svg viewBox="0 0 100 135"><polygon points="50,2 54,12 65,12 56,19 60,30 50,23 40,30 44,19 35,12 46,12" fill="#f5c518" stroke="#b8860b" stroke-width="1"/>
+    <g fill="#1d6b2e" stroke="#0e4a1c" stroke-width="1.5"><polygon points="50,22 27,58 73,58"/><polygon points="50,40 19,82 81,82"/><polygon points="50,62 9,110 91,110"/></g>
+    <g fill="none" stroke="#e8c547" stroke-width="2"><path d="M32,52 Q50,60 68,50"/><path d="M24,76 Q52,86 76,72"/><path d="M15,103 Q50,114 85,98"/></g>
+    <g stroke="#333" stroke-width=".6"><circle cx="40" cy="47" r="3.5" fill="#d4141c"/><circle cx="60" cy="55" r="3.5" fill="#2b6fd6"/><circle cx="33" cy="72" r="3.5" fill="#f5c518"/>
+    <circle cx="66" cy="77" r="3.5" fill="#d4141c"/><circle cx="50" cy="68" r="3.5" fill="#c04ad6"/><circle cx="25" cy="98" r="3.5" fill="#2b6fd6"/>
+    <circle cx="48" cy="95" r="3.5" fill="#d4141c"/><circle cx="74" cy="100" r="3.5" fill="#f5c518"/></g>
+    <rect x="43" y="110" width="14" height="9" fill="#7a4a21"/><path d="M33,119 L67,119 L63,133 L37,133 Z" fill="#c8101e" stroke="#7a0a0a" stroke-width="1"/></svg>`,
+  ster: `<svg viewBox="-12 -12 24 24"><polygon points="0,-11 3,-3.5 11,-3.4 4.8,1.6 7,10 0,5 -7,10 -4.8,1.6 -11,-3.4 -3,-3.5" fill="#f5c518" stroke="#b8860b" stroke-width=".8"/></svg>`,
+  vlok: `<svg viewBox="-12 -12 24 24"><g stroke="#5b9bd5" stroke-width="1.3" stroke-linecap="round" fill="none">
+    ${[0, 60, 120].map(a => `<g transform="rotate(${a})"><path d="M0,-10 L0,10"/><path d="M-3,-7 L0,-4.5 L3,-7"/><path d="M-3,7 L0,4.5 L3,7"/></g>`).join('')}</g></svg>`,
+  bal: kleur => `<svg viewBox="0 0 30 70"><path d="M15,0 L15,40" stroke="#b8860b" stroke-width="1"/><rect x="11" y="38" width="8" height="5" fill="#c9a227"/>
+    <circle cx="15" cy="55" r="13" fill="${kleur}" stroke="#333" stroke-width=".7"/><path d="M5,52 Q15,58 25,52" stroke="#fff" stroke-width="1.5" fill="none" opacity=".8"/>
+    <circle cx="10" cy="50" r="3" fill="#fff" opacity=".6"/></svg>`,
+  kaars: `<svg viewBox="0 0 40 90"><ellipse cx="20" cy="14" rx="5" ry="10" fill="#ffb300"/><ellipse cx="20" cy="17" rx="2.5" ry="5" fill="#fff3a0"/>
+    <path d="M20,24 L20,28" stroke="#333" stroke-width="1.5"/><rect x="12" y="28" width="16" height="52" rx="2" fill="#c8101e" stroke="#7a0a0a"/>
+    <rect x="15" y="30" width="3" height="46" fill="#fff" opacity=".3"/><ellipse cx="20" cy="82" rx="17" ry="5" fill="#c9a227" stroke="#8a6d1a"/></svg>`,
+  // The front: a prize rosette with the place in it.
+  rozet: (a, nummer) => `<svg viewBox="-30 -30 60 84">
+    <g fill="${a.kleur}" stroke="#333" stroke-width=".6"><polygon points="-13,8 -22,52 -13,45 -6,53 0,10"/><polygon points="13,8 22,52 13,45 6,53 0,10"/></g>
+    <g fill="${a.licht}" stroke="${a.kleur}" stroke-width="1">${Array.from({ length: 18 }, (_, k) => { const r = k * Math.PI / 9; return `<circle cx="${(22 * Math.cos(r)).toFixed(2)}" cy="${(22 * Math.sin(r)).toFixed(2)}" r="6.5"/>`; }).join('')}</g>
+    <circle r="22" fill="${a.kleur}"/><circle r="16" fill="#fff" stroke="${a.licht}" stroke-width="2"/>
+    <text y="6.5" text-anchor="middle" font-family="Times New Roman, serif" font-weight="bold" font-size="${nummer > 9 ? 16 : 19}" fill="${a.kleur}">${nummer}</text></svg>`,
+  sterren: `<svg viewBox="-36 -12 72 24">${[[-23, .7], [0, 1], [23, .7]].map(([x, s]) => `<polygon transform="translate(${x},0) scale(${s})" points="0,-11 3,-3.5 11,-3.4 4.8,1.6 7,10 0,5 -7,10 -4.8,1.6 -11,-3.4 -3,-3.5" fill="#f5c518" stroke="#b8860b" stroke-width=".8"/>`).join('')}</svg>`,
+  waaier: `<svg viewBox="-34 -44 68 46">${[['♠', '#111', -30], ['♥', '#d4101c', -10], ['♦', '#d4101c', 10], ['♣', '#111', 30]].map(([s, c, a]) =>
+    `<g transform="rotate(${a})"><rect x="-9" y="-40" width="18" height="27" rx="2" fill="#fff" stroke="#333" stroke-width=".8"/><text x="-4" y="-28" text-anchor="middle" font-size="10" fill="${c}">${s}</text></g>`).join('')}</svg>`,
+  lauwer: `<svg viewBox="-40 -38 80 42">${[1, -1].map(z => `<g transform="scale(${z},1)"><path d="M0,0 A30,30 0 0 1 -30,-30" fill="none" stroke="#2f6b2f" stroke-width="1.6"/>${[100, 116, 132, 148, 164].map(g => {
+    const r = g * Math.PI / 180, x = 30 * Math.cos(r), y = -30 + 30 * Math.sin(r);
+    return `<ellipse cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" rx="6" ry="2.6" transform="rotate(${(g - 50).toFixed(0)} ${x.toFixed(2)} ${y.toFixed(2)})" fill="#4f9a3f" stroke="#2f6b2f" stroke-width=".6"/><ellipse cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" rx="6" ry="2.6" transform="rotate(${(g + 40).toFixed(0)} ${x.toFixed(2)} ${y.toFixed(2)})" fill="#5fae4c" stroke="#2f6b2f" stroke-width=".6"/>`;
+  }).join('')}</g>`).join('')}<circle cy="-1" r="3" fill="#c8102e"/></svg>`,
+  bellen: `<svg viewBox="0 0 80 56">${[[26, -14], [54, 14]].map(([x, a]) => `<g transform="rotate(${a} ${x} 12)"><path d="M${x},10 C${x - 10},10 ${x - 12},20 ${x - 12},30 L${x - 16},40 L${x + 16},40 L${x + 12},30 C${x + 12},20 ${x + 10},10 ${x},10 Z" fill="#e2b33b" stroke="#8a6d1a" stroke-width="1"/><circle cx="${x}" cy="44" r="4" fill="#c9a227" stroke="#8a6d1a"/></g>`).join('')}
+    <ellipse cx="33" cy="8" rx="8" ry="5" fill="#c8102e" stroke="#7a0a0a"/><ellipse cx="47" cy="8" rx="8" ry="5" fill="#c8102e" stroke="#7a0a0a"/><circle cx="40" cy="9" r="3.5" fill="#a00c20"/></svg>`,
+};
+// The front's bottom: one of five, turning per card.
+const onder = [['hulst', 36], ['sterren', 40], ['waaier', 32], ['lauwer', 44], ['bellen', 32]];
+
+// Six ways to dress the back. Positions in mm; the suits move with the drawings so nothing overlaps.
+// The bottom text runs down the middle, so the lowest suit always sits in a bottom corner.
+const versieringen = [
+  { stukken: [['hulst', { top: 24, left: 1, w: 32 }], ['boom', { bottom: 20, right: 5, w: 24 }]],
+    kleuren: [['♠', { top: 28, left: 33 }], ['♥', { top: 31, right: 6 }], ['♦', { bottom: 36, left: 6 }], ['♣', { bottom: 6, right: 6 }]] },
+  { stukken: [['hulst', { top: 24, right: 1, w: 32, spiegel: 1 }], ['boom', { bottom: 20, left: 5, w: 24 }]],
+    kleuren: [['♠', { top: 31, left: 6 }], ['♥', { top: 28, right: 33 }], ['♦', { bottom: 36, right: 6 }], ['♣', { bottom: 6, left: 6 }]] },
+  { stukken: [['bal1', { top: -2, left: 4, w: 9 }], ['bal2', { top: -2, right: 4, w: 9 }], ['ster', { top: 84, left: 22, w: 7 }], ['ster', { top: 95, left: 36, w: 5 }], ['boom', { bottom: 20, right: 5, w: 22 }]],
+    kleuren: [['♠', { top: 30, left: 6 }], ['♥', { top: 30, right: 6 }], ['♦', { bottom: 36, left: 6 }], ['♣', { bottom: 6, left: 6 }]] },
+  { stukken: [['vlok', { top: 27, left: 5, w: 9 }], ['vlok', { top: 37, right: 9, w: 7 }], ['vlok', { top: 92, right: 16, w: 6 }], ['vlok', { top: 22, right: 3, w: 6 }], ['vlok', { top: 84, left: 34, w: 5 }], ['boom', { bottom: 20, left: 5, w: 24 }]],
+    kleuren: [['♠', { top: 29, left: 18 }], ['♥', { top: 28, right: 18 }], ['♦', { bottom: 36, right: 6 }], ['♣', { bottom: 6, right: 6 }]] },
+  { stukken: [['hulst', { top: 24, left: 1, w: 32 }], ['kaars', { bottom: 20, left: 6, w: 13 }], ['kaars', { bottom: 20, left: 18, w: 10 }], ['ster', { top: 84, right: 12, w: 8 }], ['ster', { top: 94, right: 24, w: 5 }]],
+    kleuren: [['♠', { top: 28, left: 33 }], ['♥', { top: 31, right: 6 }], ['♦', { bottom: 36, right: 6 }], ['♣', { bottom: 6, right: 6 }]] },
+  { stukken: [['hulst', { top: 24, right: 1, w: 32, spiegel: 1 }], ['ster', { top: 30, left: 6, w: 8 }], ['ster', { top: 86, left: 18, w: 6 }], ['ster', { top: 96, right: 30, w: 5 }], ['bal3', { bottom: 18, right: 6, w: 10 }], ['bal1', { bottom: 22, right: 17, w: 8 }]],
+    kleuren: [['♠', { top: 40, left: 6 }], ['♥', { top: 28, right: 33 }], ['♦', { bottom: 36, left: 6 }], ['♣', { bottom: 6, left: 6 }]] },
+];
+const tekening = naam => naam === 'bal1' ? svg.bal('#d4141c') : naam === 'bal2' ? svg.bal('#2b6fd6') : naam === 'bal3' ? svg.bal('#c9a227') : svg[naam];
+const plek = p => ['top', 'bottom', 'left', 'right'].filter(k => k in p).map(k => `${k}:${p[k]}mm`).join(';');
+const rood = s => s === '♥' || s === '♦';
+const suit = (s, p) => `<span class="suit ${rood(s) ? 'rood' : 'zwart'}" style="${plek(p)}">${s}</span>`;
+// The front's suits: Dad's corners, turned a quarter per card.
+const hoeken = [{ top: 30, left: 5 }, { top: 30, right: 5 }, { bottom: 9, right: 5 }, { bottom: 30, left: 5 }];
+const reeks = ['♠', '♥', '♣', '♦'];
+
+const datum = () => { const [j, m, d] = document.getElementById('volgende').value.split('-').map(Number); return `${d}-${m}-${j}`; };
+
+function ontwerp(i) {
+  // Every card its own on the same green: the back's dressing (6), the front's bottom (5), suit
+  // corners (4), text colours (8) and the frame and rosette's colour turn every card.
+  return {
+    kleur: kleuren[i % kleuren.length], versiering: i % 6, draai: i % 4, onder: i % 5,
+    accent: i < 3 ? accenten[i] : accenten[3 + ((i - 3) % 5)],
+  };
+}
+
+function kaart([naam, punten, pitten], i) {
+  const o = ontwerp(i);
+  const plaats = i + 1;
+  const pp = plaatsPitten(pitten);
+  const pittenregel = `${pp}e bij de Pitten met : ${pitten}`;
+  const v = versieringen[o.versiering];
+  const voorSuits = reeks.map((s, k) => suit(s, hoeken[(k + o.draai) % 4])).join('');
+  const stukken = v.stukken.map(([n, p]) => `<div class="versiering" style="${plek(p)};width:${p.w}mm${p.spiegel ? ';transform:scaleX(-1)' : ''}">${tekening(n)}</div>`).join('');
+  const [onderNaam, onderBreedte] = onder[o.onder];
+  return `<div class="kaart" style="--accent:${o.accent.kleur}">
+    <div class="paneel voor" style="background:${lichtgroen};--naam:${o.kleur.naam};--plaats:${o.kleur.plaats}">
+      <div class="kop">Klaverjasclub</div><div class="club">“De Samenspelers”</div>${voorSuits}
+      <div class="rozet">${svg.rozet(o.accent, plaats)}</div>
+      <div class="onder" style="width:${onderBreedte}mm">${svg[onderNaam]}</div>
+      <div class="midden"><div class="naam">${naam}</div><div class="plaats">${plaats}e plaats</div>
+        <div class="regel">Jaar 2026</div><div class="regel">Punten : ${punten}</div><div class="regel">${pittenregel}</div></div>
+    </div>
+    <div class="paneel kerst" style="background:${lichtgroen}">
+      <div class="kop">Klaverjasclub</div><div class="club">“De Samenspelers”</div>${stukken}${v.kleuren.map(([s, p]) => suit(s, p)).join('')}
+      <div class="wens">Vrolijk kerstfeest<br>en een<br>gelukkig nieuwjaar<br>gewenst</div>
+      <div class="volgende">De eerst volgende<br>kaartavond is op<br><span class="datum">${datum()}</span></div>
+    </div>
+  </div>`;
+}
+
+function teken() {
+  const kaarten = leden.map(kaart);
+  let html = '';
+  for (let i = 0; i < kaarten.length; i += 2) html += `<div class="vel">${kaarten[i]}${kaarten[i + 1] || ''}</div>`;
+  document.getElementById('vellen').innerHTML = html;
+  document.getElementById('aantal').textContent = Math.ceil(kaarten.length / 2);
+}
+document.getElementById('volgende').addEventListener('change', teken);
+teken();
+</script>
+</body>
+</html>

@@ -11,7 +11,9 @@
     <NoWarn>$(NoWarn);Proj0003</NoWarn>
   </PropertyGroup>
 	
-  <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
+  <!-- $(CI), as in the other projects: GitHub's runners set it, Dependabot's updater doesn't. The
+       updater does set GITHUB_ACTIONS, and a locked restore can't refresh packages.lock.json. -->
+  <PropertyGroup Condition="'$(CI)' == 'true'">
     <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
     <RestoreLockedMode>true</RestoreLockedMode>
   </PropertyGroup>

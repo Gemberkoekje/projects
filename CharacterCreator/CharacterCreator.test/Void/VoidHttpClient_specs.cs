@@ -8,7 +8,7 @@ namespace CharacterCreator.test.Void;
 /// <summary>Calling VOID from the server with the signed-in person's token (DESIGN.md §6).</summary>
 public sealed class VoidHttpClient_specs
 {
-    private static readonly Uri VoidTest = new ("https://test-void-api.the-vortex.nl/");
+    private static readonly Uri VoidTest = new("https://test-void-api.the-vortex.nl/");
 
     [Test]
     public async Task it_asks_for_the_skills_with_the_bearer_token()

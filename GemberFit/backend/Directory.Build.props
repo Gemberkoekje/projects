@@ -35,6 +35,11 @@
     <PackageReference Include="StyleCop.Analyzers" PrivateAssets="all" />
   </ItemGroup>
 
+  <ItemGroup Label="Licences">
+    <!-- Accepts the Sonar Source-Available License v1.0 (Proj0503). A new licence text changes the hash and asks again. -->
+    <ThirdPartyLicense Include="SonarAnalyzer.CSharp" Hash="IBM9yngU7omFyJOMSFSy0w" />
+  </ItemGroup>
+
   <ItemGroup>
     <AdditionalFiles Include="*.csproj" Visible="false" />
   </ItemGroup>

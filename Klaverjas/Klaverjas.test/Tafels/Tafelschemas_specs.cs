@@ -96,9 +96,9 @@ public sealed class Tafelschemas_specs
     private static string Tekst(Tafelschema schema, int ronde)
         => string.Join(", ", schema.Rondes[ronde].Tafels.Select(t => $"{t.Wij1} {t.Zij1} {t.Wij2} {t.Zij2}"));
 
-    private static (int, int) Paar(int a, int b) => a < b ? (a, b) : (b, a);
+    private static (int Laag, int Hoog) Paar(int a, int b) => a < b ? (a, b) : (b, a);
 
-    private static IEnumerable<(int, int)> Paren(IReadOnlyList<int> stoelen)
+    private static IEnumerable<(int Laag, int Hoog)> Paren(IReadOnlyList<int> stoelen)
     {
         for (var i = 0; i < stoelen.Count; i++)
         {
