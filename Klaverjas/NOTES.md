@@ -944,3 +944,24 @@ different design with the same texts. It is decision D20 in PLAN.md; the approve
   - Chrome's print to PDF gives 10 A4 portrait pages with the green and the drawings;
   - a changed date reaches every back;
   - the Stand page shows the new button.
+
+## The table sheet fills its A5 (2026-12-16)
+
+_To understand this, start by reading the "Table score sheets" and "totals under hand 16" blocks in
+`Klaverjas.WebApp/wwwroot/css/afdruk.css`._
+
+Dad wants the table sheet ("the big one" of his score cards) a bit higher, with less blank space at the bottom and more room to
+write. Under "Eindtotaal" 3.8rem (19 mm) of every A5 was blank.
+
+**Changes** (CSS only):
+- **Hand and subtotal rows:** 1.25rem → 1.4rem (6.2 → 6.9 mm). The hands table grows from 27.37rem to 30.37rem.
+- **Totals:** taller by the same ratio, so they stay a little taller than a hand row (the user's "too high" of
+  2026-12-01). The Roem Totaal pair goes from 1.5rem to 1.7rem (t1 1.05, t2 .65) and Eindtotaal from 1.5rem to 1.7rem.
+- **What's left:** 0.42rem (2.1 mm) under the totals, plus the sheet's own padding.
+- **The distribution strip:** unchanged (26.35rem). It now ends 4rem above the 2592 row instead of 1rem.
+
+**Checked:**
+- 321 specs pass.
+- Proof prints through Chrome at 16 and 28 players: 6 and 11 pages, all A4 portrait, and the totals fit in every sheet.
+- At 600 dpi the label box's lines sit on the same pixel rows as the boxes beside it (252, 458, 658 in the crop).
+- Not tried on a real printer.
