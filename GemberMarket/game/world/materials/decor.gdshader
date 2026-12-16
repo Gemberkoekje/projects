@@ -22,6 +22,13 @@ uniform float hip = 0.88;
 uniform float shoulder = 1.42;
 uniform float saddle = 0.98;
 uniform float saddle_back = -0.2;
+uniform float paint_roughness = 0.3;
+uniform float clear_coat = 0.8;
+uniform float clear_coat_roughness = 0.06;
+uniform float glass_shade = 0.55;
+uniform float trim_roughness = 0.6;
+uniform float figure_roughness = 0.62;
+uniform float skin_roughness = 0.45;
 
 varying vec3 tint;
 varying float role;
@@ -79,24 +86,40 @@ void vertex() {
 }
 
 void fragment() {
+	// W3b: die-cast models and painted figures. Car paint is glossy enamel under a clear coat, bike frames
+	// enamel, glass dark and glossy, tyres and trim satin; figures are satin-painted, skin a touch glossier.
 	ALBEDO = tint;
-	ROUGHNESS = 0.85;
-	SPECULAR = 0.3;
-	if (role > 0.5 && role < 1.5) {
-		ROUGHNESS = 0.38;
-		SPECULAR = 0.6;
+	ROUGHNESS = figure_roughness;
+	SPECULAR = 0.35;
+	if (role < 0.5) {
+		ROUGHNESS = trim_roughness;
+	} else if (role > 0.5 && role < 1.5) {
+		ROUGHNESS = paint_roughness;
+		SPECULAR = 0.5;
+		CLEARCOAT = clear_coat;
+		CLEARCOAT_ROUGHNESS = clear_coat_roughness;
+	} else if (role > 3.5 && role < 4.5) {
+		ROUGHNESS = skin_roughness;
+	} else if (role > 4.5 && role < 5.5) {
+		ROUGHNESS = skin_roughness;
 	} else if (role > 5.5 && role < 6.5) {
 		float lit = clamp(brake, 0.0, 1.0);
 		ALBEDO = mix(tail_off, brake_on, lit);
 		EMISSION = brake_on * lit * brake_energy;
-		ROUGHNESS = 0.3;
+		ROUGHNESS = 0.2;
 	} else if (role > 6.5 && role < 7.5) {
-		ROUGHNESS = 0.1;
-		METALLIC = 0.2;
-		SPECULAR = 0.8;
+		ALBEDO = tint * glass_shade;
+		ROUGHNESS = 0.05;
+		METALLIC = 0.3;
+		SPECULAR = 0.9;
 	} else if (role > 7.5 && role < 8.5) {
 		ALBEDO = head_light;
 		EMISSION = head_light * 0.25;
-		ROUGHNESS = 0.2;
+		ROUGHNESS = 0.15;
+	} else if (role > 8.5 && role < 9.5) {
+		ROUGHNESS = paint_roughness;
+		SPECULAR = 0.5;
+		CLEARCOAT = 0.5 * clear_coat;
+		CLEARCOAT_ROUGHNESS = clear_coat_roughness;
 	}
 }

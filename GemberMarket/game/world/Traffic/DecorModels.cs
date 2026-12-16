@@ -5,12 +5,16 @@ namespace GemberMarket.Presentation.World.Traffic;
 
 /// <summary>
 /// The decorative road users' models, built in code (no generative AI, no downloaded assets): cars in five body
-/// shapes from their sizes in kit/traffic.json, a cyclist on an upright Dutch bicycle, and a pedestrian. Low-poly
-/// and flat-shaded like the town; the paint, clothes and lights come from each instance (materials/decor.gdshader).
+/// shapes from their sizes in kit/traffic.json, a cyclist on an upright Dutch bicycle, and a pedestrian. Cars and
+/// bicycles are low-poly and flat-shaded like die-cast models; the people rounded like painted model figures (W3b).
+/// The paint, clothes and lights come from each instance (materials/decor.gdshader).
 /// Models face +Z with their origin on the ground under their middle.
 /// </summary>
 internal static class DecorModels
 {
+    // How many sides a figure's limbs have (W3b).
+    private const int Sides = 6;
+
     private static readonly Color Tyre = Color.FromHtml("#1E2326");
     private static readonly Color Trim = Color.FromHtml("#2A2F33");
     private static readonly Color Hub = Color.FromHtml("#9AA0A4");
@@ -120,29 +124,31 @@ internal static class DecorModels
         mesh.Beam(head, head + new Vector3(0, 0.16f, -0.08f), 0.02f, 0.02f, Trim, DecorRole.None);
         mesh.Box(new Vector3(-0.3f, 1.02f, 0.3f), new Vector3(0.3f, 1.05f, 0.34f), Trim, DecorRole.None);
 
-        // The rider: legs to the pedals, a straight back, arms to the bars.
+        // The rider: legs to the pedals, a straight back, arms to the bars; rounded like the people on foot (W3b).
         foreach (var side in new[] { -1f, 1f })
         {
             var limb = side > 0 ? DecorLimb.LeftPedal : DecorLimb.RightPedal;
             var hipAt = new Vector3(side * 0.1f, 0.98f, -0.2f);
             var knee = new Vector3(side * 0.11f, 0.68f, 0.12f);
             var foot = new Vector3(side * 0.12f, 0.26f, 0.05f);
-            mesh.Beam(hipAt, knee, 0.065f, 0.07f, Colors.White, DecorRole.Trousers, limb);
-            mesh.Beam(knee, foot, 0.055f, 0.06f, Colors.White, DecorRole.Trousers, limb);
-            mesh.Box(foot + new Vector3(-0.05f, -0.04f, -0.06f), foot + new Vector3(0.05f, 0.03f, 0.12f), Shoes, DecorRole.None, limb);
+            mesh.Tube(hipAt + new Vector3(0, 0, -0.04f), knee, new Vector2(0.08f, 0.08f), new Vector2(0.06f, 0.06f), Sides, Colors.White, DecorRole.Trousers, limb);
+            mesh.Tube(knee + new Vector3(0, 0.04f, 0.02f), foot, new Vector2(0.06f, 0.06f), new Vector2(0.05f, 0.05f), Sides, Colors.White, DecorRole.Trousers, limb);
+            mesh.Ball(foot + new Vector3(0, -0.01f, 0.03f), new Vector3(0.055f, 0.045f, 0.11f), 6, 4, Shoes, DecorRole.None, limb);
             var shoulderAt = new Vector3(side * 0.2f, 1.45f, -0.1f);
             var hand = new Vector3(side * 0.26f, 1.06f, 0.3f);
-            mesh.Beam(shoulderAt, hand, 0.045f, 0.05f, Colors.White, DecorRole.Shirt);
-            mesh.Box(hand + new Vector3(-0.04f, -0.04f, -0.04f), hand + new Vector3(0.04f, 0.04f, 0.04f), Colors.White, DecorRole.Skin);
+            mesh.Tube(shoulderAt, hand, new Vector2(0.052f, 0.052f), new Vector2(0.042f, 0.042f), Sides, Colors.White, DecorRole.Shirt);
+            mesh.Ball(hand, new Vector3(0.04f, 0.045f, 0.05f), 6, 4, Colors.White, DecorRole.Skin);
         }
 
-        mesh.Beam(new Vector3(0, 0.94f, -0.22f), new Vector3(0, 1.5f, -0.12f), 0.19f, 0.12f, Colors.White, DecorRole.Shirt);
-        mesh.Box(new Vector3(-0.1f, 1.53f, -0.22f), new Vector3(0.1f, 1.76f, -0.01f), Colors.White, DecorRole.Skin);
-        mesh.Box(new Vector3(-0.11f, 1.7f, -0.25f), new Vector3(0.11f, 1.8f, -0.03f), Colors.White, DecorRole.Hair);
+        mesh.Tube(new Vector3(0, 0.9f, -0.23f), new Vector3(0, 1.52f, -0.12f), new Vector2(0.18f, 0.115f), new Vector2(0.215f, 0.125f), Sides + 2, Colors.White, DecorRole.Shirt);
+        Head(mesh, new Vector3(0, 1.64f, -0.1f));
         return mesh.Commit();
     }
 
-    /// <summary>A person walking: legs and arms swing about the hips and shoulders.</summary>
+    /// <summary>
+    /// A person walking: legs and arms swing about the hips and shoulders. Since W3b rounded like a painted model
+    /// figure rather than built from boxes.
+    /// </summary>
     public static ArrayMesh Person()
     {
         var mesh = new DecorMeshBuilder();
@@ -151,17 +157,23 @@ internal static class DecorModels
             var leg = side > 0 ? DecorLimb.LeftLeg : DecorLimb.RightLeg;
             var arm = side > 0 ? DecorLimb.LeftArm : DecorLimb.RightArm;
             var x = side * 0.095f;
-            mesh.Box(new Vector3(x - 0.07f, 0.07f, -0.075f), new Vector3(x + 0.07f, 0.9f, 0.075f), Colors.White, DecorRole.Trousers, leg);
-            mesh.Box(new Vector3(x - 0.065f, 0.0f, -0.08f), new Vector3(x + 0.065f, 0.08f, 0.14f), Shoes, DecorRole.None, leg);
-            var a = side * 0.245f;
-            mesh.Box(new Vector3(a - 0.05f, 0.84f, -0.055f), new Vector3(a + 0.05f, 1.43f, 0.055f), Colors.White, DecorRole.Shirt, arm);
-            mesh.Box(new Vector3(a - 0.045f, 0.74f, -0.045f), new Vector3(a + 0.045f, 0.85f, 0.045f), Colors.White, DecorRole.Skin, arm);
+            mesh.Tube(new Vector3(x, 0.94f, 0), new Vector3(x, 0.05f, -0.01f), new Vector2(0.08f, 0.085f), new Vector2(0.05f, 0.055f), Sides, Colors.White, DecorRole.Trousers, leg);
+            mesh.Ball(new Vector3(x, 0.045f, 0.035f), new Vector3(0.055f, 0.045f, 0.11f), 6, 4, Shoes, DecorRole.None, leg);
+            var a = side * 0.25f;
+            mesh.Tube(new Vector3(a, 1.44f, 0), new Vector3(side * 0.265f, 0.84f, 0.01f), new Vector2(0.055f, 0.055f), new Vector2(0.042f, 0.042f), Sides, Colors.White, DecorRole.Shirt, arm);
+            mesh.Ball(new Vector3(side * 0.265f, 0.79f, 0.01f), new Vector3(0.038f, 0.055f, 0.045f), 6, 4, Colors.White, DecorRole.Skin, arm);
         }
 
-        mesh.Box(new Vector3(-0.19f, 0.86f, -0.11f), new Vector3(0.19f, 1.46f, 0.11f), Colors.White, DecorRole.Shirt);
-        mesh.Box(new Vector3(-0.05f, 1.45f, -0.05f), new Vector3(0.05f, 1.5f, 0.05f), Colors.White, DecorRole.Skin);
-        mesh.Box(new Vector3(-0.1f, 1.5f, -0.1f), new Vector3(0.1f, 1.73f, 0.11f), Colors.White, DecorRole.Skin);
-        mesh.Box(new Vector3(-0.11f, 1.67f, -0.12f), new Vector3(0.11f, 1.77f, 0.09f), Colors.White, DecorRole.Hair);
+        mesh.Tube(new Vector3(0, 0.84f, 0), new Vector3(0, 1.5f, 0), new Vector2(0.18f, 0.115f), new Vector2(0.215f, 0.125f), Sides + 2, Colors.White, DecorRole.Shirt);
+        Head(mesh, new Vector3(0, 1.62f, 0.005f));
         return mesh.Commit();
+    }
+
+    // A painted figure's neck, head and hair, the head's middle at centre.
+    private static void Head(DecorMeshBuilder mesh, Vector3 centre)
+    {
+        mesh.Tube(centre + new Vector3(0, -0.2f, -0.01f), centre + new Vector3(0, -0.06f, -0.01f), new Vector2(0.05f, 0.05f), new Vector2(0.048f, 0.048f), Sides, Colors.White, DecorRole.Skin);
+        mesh.Ball(centre, new Vector3(0.09f, 0.115f, 0.1f), 8, 6, Colors.White, DecorRole.Skin);
+        mesh.Ball(centre + new Vector3(0, 0.05f, -0.025f), new Vector3(0.097f, 0.095f, 0.105f), 8, 6, Colors.White, DecorRole.Hair);
     }
 }
