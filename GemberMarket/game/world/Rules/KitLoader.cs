@@ -250,6 +250,14 @@ internal static class KitLoader
             Require(shot.Pitch is > 5 and <= 90, $"{file}: shot '{shot.Id}' pitch must be 5–90°", problems);
             Require(shot.Distance > 1, $"{file}: shot '{shot.Id}' distance must be positive", problems);
             Require(shot.At is >= 0 and <= 1, $"{file}: shot '{shot.Id}' at must be 0–1", problems);
+            var sun = shot.Sun;
+            if (sun.Elevation != 0)
+            {
+                Require(sun.Elevation is >= 2 and <= 90, $"{file}: shot '{shot.Id}' sun.elevation must be 2–90°", problems);
+                Require(sun.Turn is > -360 and < 360, $"{file}: shot '{shot.Id}' sun.turn must be between -360 and 360°", problems);
+                Require(Palette.IsValid(sun.Colour), $"{file}: shot '{shot.Id}' sun.colour is a colour like #FFC48A", problems);
+                Require(sun.Energy is > 0 and <= 16, $"{file}: shot '{shot.Id}' sun.energy must be above 0 and at most 16", problems);
+            }
         }
 
         Unique(file, "shot id", list.Shots.Select(s => s.Id), problems);

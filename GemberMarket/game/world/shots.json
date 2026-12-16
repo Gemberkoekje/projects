@@ -16,6 +16,7 @@
     {"id": "arrival-5-stopping", "vehicle": "tom", "time": "07:41:27", "yaw": -165, "pitch": 36, "distance": 38},
     {"id": "arrival-6-doors", "vehicle": "tom", "time": "07:41:40", "yaw": -140, "pitch": 30, "distance": 24},
     {"id": "arrival-7-cage-in", "vehicle": "tom", "time": "07:41:48", "yaw": -150, "pitch": 34, "distance": 28},
-    {"id": "arrival-8-leaving", "vehicle": "tom", "time": "07:45:50", "yaw": -160, "pitch": 44, "distance": 50}
+    {"id": "arrival-8-leaving", "vehicle": "tom", "time": "07:45:50", "yaw": -160, "pitch": 44, "distance": 50},
+    {"id": "evening-check", "site": "centrum", "yaw": -150, "pitch": 30, "distance": 60, "sun": {"elevation": 9, "turn": -95, "colour": "#FFB878", "energy": 1.8}}
   ]
 }

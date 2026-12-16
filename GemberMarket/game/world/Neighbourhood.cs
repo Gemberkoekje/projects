@@ -18,6 +18,10 @@ namespace GemberMarket.Presentation.World;
 public partial class Neighbourhood : Node3D
 {
     private readonly List<ShotView> views = [];
+    private readonly Dictionary<string, SunRule> suns = [];
+    private Vector3 sunRotation;
+    private Color sunColour;
+    private float sunEnergy;
 
     /// <summary>The id of the area to build: its outline, grown by <see cref="Margin"/>, chooses what is built.</summary>
     [Export]
@@ -66,6 +70,14 @@ public partial class Neighbourhood : Node3D
 
         views.Clear();
         views.AddRange(kit.Shots.Shots.Select(s => Resolve(s, selection, props.Positions, kit.Street.ShotTime)));
+        var sun = GetNode<DirectionalLight3D>("Sun");
+        (sunRotation, sunColour, sunEnergy) = (sun.RotationDegrees, sun.LightColor, sun.LightEnergy);
+        suns.Clear();
+        foreach (var shot in kit.Shots.Shots.Where(s => s.Sun.Elevation != 0))
+        {
+            suns[shot.Id] = shot.Sun;
+        }
+
         GD.Print(
             $"GemberMarket world: built '{AreaId}' with {selection.Segments.Count} segments, {selection.Lots.Count} lots "
             + $"({buildings.Footprints.Count} buildings), {streets.Bridges.Count} bridges, {streets.Gates.Count} gates "
@@ -78,12 +90,26 @@ public partial class Neighbourhood : Node3D
         return new WorldParts(kit, selection, models, streets.Bridges, buildings.StoreDoors);
     }
 
-    /// <summary>Frames the street camera for a view, and fits the sun's shadows to it.</summary>
+    /// <summary>
+    /// Frames the street camera for a view, and fits the sun's shadows to it; a view with its own sun in shots.json
+    /// gets that sun, every other view the scene's.
+    /// </summary>
     internal void Show(ShotView view)
     {
         ArgumentNullException.ThrowIfNull(view);
         GetNode<StreetCamera>("StreetCamera").Frame(view.Target, view.Yaw, view.Pitch, view.Distance);
-        GetNode<DirectionalLight3D>("Sun").DirectionalShadowMaxDistance = Math.Max(150, view.Distance * 2.6f);
+        var light = GetNode<DirectionalLight3D>("Sun");
+        light.DirectionalShadowMaxDistance = Math.Max(150, view.Distance * 2.6f);
+        if (suns.TryGetValue(view.Id, out var sun))
+        {
+            light.RotationDegrees = new Vector3(-(float)sun.Elevation, (float)sun.Turn, 0);
+            light.LightColor = Palette.Parse(sun.Colour);
+            light.LightEnergy = (float)sun.Energy;
+        }
+        else if (sunEnergy > 0)
+        {
+            (light.RotationDegrees, light.LightColor, light.LightEnergy) = (sunRotation, sunColour, sunEnergy);
+        }
     }
 
     /// <summary>
