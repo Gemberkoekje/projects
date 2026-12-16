@@ -15,7 +15,7 @@ internal static class BuildingKit
 {
     private const float GableDepth = 0.45f;
     private const float RoofEdge = 0.15f;
-    private static readonly Color Wood = new(0.24f, 0.17f, 0.12f);
+    private static readonly Color Wood = FinishTag.With(new Color(0.24f, 0.17f, 0.12f), Finish.Wood);
 
     /// <summary>Adds a building's parts to the lot's meshes, and a store's ground floor to <paramref name="stores"/>.</summary>
     public static void Build(BuildingPlot plot, LotRules rules, BuildingRules kit, MeshBuilder opaque, MeshBuilder glass, List<StoreFrontPlan> stores)
@@ -107,9 +107,10 @@ internal static class BuildingKit
         // A stone rim around the gable's edges: the outline grown a little, just behind the wall's face.
         var rim = Polygons.Offset(outline, 0.13f);
         var clip = Polygons.Corners(new Rect2(0.01f, -bevel, width - 0.02f, height + 2));
+        var stone = FinishTag.With(style.Trim, Finish.Stone);
         foreach (var piece in Polygons.Intersect(rim, clip))
         {
-            opaque.Extrude(frame, piece, -GableDepth + 0.04f, -0.03f, style.Trim, false);
+            opaque.Extrude(frame, piece, -GableDepth + 0.04f, -0.03f, stone, false);
         }
 
         var neck = Gables.NeckWidth(style.Gable, width);
@@ -191,7 +192,7 @@ internal static class BuildingKit
         }
 
         var doorColumn = plot.Mirrored ? columns - 1 : 0;
-        var stone = Palette.Shade(style.Trim, 0.82f);
+        var stone = FinishTag.With(Palette.Shade(style.Trim, 0.82f), Finish.Stone);
         switch (style.GroundFloor)
         {
             case GroundFloorType.StoopDoor:

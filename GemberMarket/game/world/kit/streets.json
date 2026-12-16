@@ -1,7 +1,7 @@
 {
   "placeholder": true,
   "roads": {
-    "oldTown": {"laneWidth": 2.75, "halfWidth": 6.4, "surface": "#857a70", "centreLine": false},
+    "oldTown": {"laneWidth": 2.75, "halfWidth": 6.4, "surface": "#857a70", "centreLine": false, "finish": "clinker"},
     "cityStreet": {"laneWidth": 3.0, "halfWidth": 5.8, "surface": "#5e6269", "centreLine": true},
     "mainRoad": {"laneWidth": 3.25, "halfWidth": 7.8, "surface": "#5a5e65", "centreLine": true},
     "motorway": {"laneWidth": 3.5, "halfWidth": 0, "surface": "#575b61", "centreLine": true}
@@ -10,17 +10,19 @@
   "marking": {"colour": "#f0ead9", "width": 0.15, "dash": 3.0, "gap": 5.0},
   "kerb": {"colour": "#dcd7cc", "width": 0.22, "height": 0.12},
   "pavement": "#b4ac9f",
-  "meadow": "#8ca66c",
+  "pavementFinish": "slabs",
+  "squareFinish": "setts",
+  "meadow": "#6f9446",
   "areas": {
-    "oldTown": "#7d9a57",
-    "park": "#7ea457",
+    "oldTown": "#5f8a3c",
+    "park": "#5b8f3a",
     "square": "#c4b297",
-    "suburb": "#8ca66c",
-    "village": "#8ca66c",
+    "suburb": "#6f9446",
+    "village": "#6f9446",
     "businessPark": "#a3a98c",
-    "rural": "#93ab6c"
+    "rural": "#78984a"
   },
-  "water": {"level": -1.3, "wall": "#7b5644", "coping": "#d8d3c7", "copingWidth": 0.5, "copingHeight": 0.12},
+  "water": {"level": -1.3, "shallow": "#36412f", "deep": "#16262a", "shore": 4.0, "wall": "#7b5644", "coping": "#d8d3c7", "copingWidth": 0.5, "copingHeight": 0.12},
   "bridge": {"footway": 1.8, "landing": 1.6, "parapetHeight": 0.85, "parapetWidth": 0.4, "maxArch": 10.0, "pier": 1.5, "brick": "#8e4a36", "stone": "#e3ddd1"},
   "gate": {"towerSide": 5.2, "towerHeight": 13.5, "spire": 7.0, "passageHeight": 5.2, "blockHeight": 10.5, "depth": 6.0, "brick": "#8a4632", "stone": "#e6e0d4", "roof": "#3c4448"},
   "furniture": {

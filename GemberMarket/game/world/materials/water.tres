@@ -1,6 +1,7 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://world/materials/resin.gdshader" id="1_resin"]
 
 [resource]
-albedo_color = Color(0.17, 0.26, 0.28, 1)
-metallic_specular = 0.6
-roughness = 0.12
+shader = ExtResource("1_resin")
+shader_parameter/roughness = 0.08

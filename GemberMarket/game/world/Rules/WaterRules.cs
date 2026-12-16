@@ -6,6 +6,15 @@ internal sealed record WaterRules
     /// <summary>The water surface's height; the quays are at 0.</summary>
     public required double Level { get; init; }
 
+    /// <summary>The resin's colour at the bank, where the painted bed shows through thinly (W3b).</summary>
+    public required string Shallow { get; init; }
+
+    /// <summary>The resin's colour where it is deepest (W3b).</summary>
+    public required string Deep { get; init; }
+
+    /// <summary>How far from the bank, in metres, the resin reaches its deep colour.</summary>
+    public required double Shore { get; init; }
+
     /// <summary>The brick of the canal walls.</summary>
     public required string Wall { get; init; }
 

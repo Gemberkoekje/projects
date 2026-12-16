@@ -75,9 +75,9 @@ internal static class GateBuilder
 
     private static Vector2[] Gate(MeshBuilder opaque, MeshBuilder glass, Vector2 centre2, Vector2 direction2, RoadProfile road, GateRules rules)
     {
-        var brick = Palette.Parse(rules.Brick);
-        var stone = Palette.Parse(rules.Stone);
-        var roof = Palette.Parse(rules.Roof);
+        var brick = FinishTag.With(Palette.Parse(rules.Brick), Finish.Brick);
+        var stone = FinishTag.With(Palette.Parse(rules.Stone), Finish.Stone);
+        var roof = FinishTag.With(Palette.Parse(rules.Roof), Finish.Slate);
         var centre = Polygons.To3(centre2);
         var outward = new Vector3(direction2.X, 0, direction2.Y);
         var lateral = outward.Cross(Vector3.Up);

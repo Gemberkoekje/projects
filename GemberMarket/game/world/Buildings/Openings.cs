@@ -36,7 +36,7 @@ internal static class Openings
 
         if (sill)
         {
-            opaque.Box(frame, left - 0.15f, right + 0.15f, v - 0.11f, v + 0.01f, 0, 0.14f, Palette.Shade(trim, 0.9f));
+            opaque.Box(frame, left - 0.15f, right + 0.15f, v - 0.11f, v + 0.01f, 0, 0.14f, FinishTag.With(Palette.Shade(trim, 0.9f), Finish.Stone));
         }
         else
         {

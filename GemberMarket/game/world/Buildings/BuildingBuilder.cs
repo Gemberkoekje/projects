@@ -51,7 +51,7 @@ internal sealed class BuildingBuilder
             var street = new Polyline(map.Map.CentreLine(faced).ToArray().Select(Polygons.From));
             var opaque = new MeshBuilder();
             var glass = new MeshBuilder();
-            foreach (var plot in LotSplitter.Split(lot, street, lotRules))
+            foreach (var plot in LotSplitter.Split(lot, street, lotRules, rules.Finishes))
             {
                 BuildingKit.Build(plot, lotRules, rules, opaque, glass, stores);
                 Footprints.Add(plot.Footprint);

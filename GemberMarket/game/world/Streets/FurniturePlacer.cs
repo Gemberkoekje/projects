@@ -2,6 +2,7 @@ using GemberMarket.Core.Map;
 using GemberMarket.Presentation.World.Geometry;
 using GemberMarket.Presentation.World.Rules;
 using Godot;
+using ShadowCasting = Godot.GeometryInstance3D.ShadowCastingSetting;
 
 namespace GemberMarket.Presentation.World.Streets;
 
@@ -64,8 +65,8 @@ internal sealed class FurniturePlacer
         PlaceBollards();
 
         var trunks = new List<Transform3D>();
-        var crowns = new List<Transform3D>();
-        var greens = new List<Color>();
+        var crowns = Enumerable.Range(0, PropMeshes.CrownVariants).Select(_ => new List<Transform3D>()).ToArray();
+        var greens = Enumerable.Range(0, PropMeshes.CrownVariants).Select(_ => new List<Color>()).ToArray();
         foreach (var tree in trees)
         {
             var trunkRadius = 0.13f + (0.012f * tree.Height);
@@ -73,19 +74,26 @@ internal sealed class FurniturePlacer
             var crownCentre = crownTop - tree.Crown;
             trunks.Add(new Transform3D(Basis.FromScale(new Vector3(trunkRadius * 2, crownCentre, trunkRadius * 2)), Polygons.To3(tree.At)));
             var turn = new Basis(Vector3.Up, tree.Turn) * Basis.FromScale(new Vector3(tree.Crown, tree.Crown, tree.Crown));
-            crowns.Add(new Transform3D(turn, Polygons.To3(tree.At, crownCentre)));
-            greens.Add(tree.Green);
+            crowns[tree.Variant].Add(new Transform3D(turn, Polygons.To3(tree.At, crownCentre)));
+            greens[tree.Variant].Add(tree.Green);
         }
 
         var ground = Vector3.Up * Layers.Pavement;
-        AddInstances(parent, "Tree trunks", PropMeshes.Trunk(Palette.Parse(furniture.Trunk)), materials.Opaque, trunks, []);
-        AddInstances(parent, "Tree crowns", PropMeshes.Crown(), materials.Foliage, crowns, greens);
-        AddInstances(parent, "Lamps", PropMeshes.Lamp(Palette.Parse(furniture.Lamp)), materials.Opaque, lamps.Select(p => new Transform3D(Basis.Identity, Polygons.To3(p) + ground)).ToList(), []);
-        AddInstances(parent, "Bollards", PropMeshes.Bollard(Palette.Parse(furniture.Bollard)), materials.Opaque, bollards.Select(p => new Transform3D(Basis.Identity, Polygons.To3(p) + ground)).ToList(), []);
+        var bark = FinishTag.With(Palette.Parse(furniture.Trunk), Finish.Wood);
+        AddInstances(parent, "Tree trunks", PropMeshes.Trunk(bark), materials.Opaque, trunks, []);
+        for (var variant = 0; variant < PropMeshes.CrownVariants; variant++)
+        {
+            AddInstances(parent, $"Tree crowns {variant}", PropMeshes.Crown(variant, coarse: false), materials.Foliage, crowns[variant], greens[variant], ShadowCasting.Off);
+            AddInstances(parent, $"Tree crown shadows {variant}", PropMeshes.Crown(variant, coarse: true), materials.Foliage, crowns[variant], [], ShadowCasting.ShadowsOnly);
+            AddInstances(parent, $"Tree branches {variant}", PropMeshes.Branches(variant, bark), materials.Opaque, crowns[variant], []);
+        }
+
+        AddInstances(parent, "Lamps", PropMeshes.Lamp(FinishTag.With(Palette.Parse(furniture.Lamp), Finish.Metal)), materials.Opaque, lamps.Select(p => new Transform3D(Basis.Identity, Polygons.To3(p) + ground)).ToList(), []);
+        AddInstances(parent, "Bollards", PropMeshes.Bollard(FinishTag.With(Palette.Parse(furniture.Bollard), Finish.Metal)), materials.Opaque, bollards.Select(p => new Transform3D(Basis.Identity, Polygons.To3(p) + ground)).ToList(), []);
         GD.Print($"GemberMarket world: {trees.Count} trees, {lamps.Count} lamps, {bollards.Count} bollards.");
     }
 
-    private static void AddInstances(Node3D parent, string name, MeshBuilder builder, Material material, List<Transform3D> transforms, List<Color> colours)
+    private static void AddInstances(Node3D parent, string name, MeshBuilder builder, Material material, List<Transform3D> transforms, List<Color> colours, ShadowCasting shadows = ShadowCasting.On)
     {
         if (transforms.Count == 0)
         {
@@ -110,7 +118,7 @@ internal sealed class FurniturePlacer
             }
         }
 
-        parent.AddChild(new MultiMeshInstance3D { Name = name, Multimesh = multimesh, CastShadow = GeometryInstance3D.ShadowCastingSetting.On });
+        parent.AddChild(new MultiMeshInstance3D { Name = name, Multimesh = multimesh, CastShadow = shadows });
     }
 
     // Trees along every bank: quays in town and the moat's grassy banks, 2.4 m in from the water's edge.
@@ -213,7 +221,7 @@ internal sealed class FurniturePlacer
 
         var height = random.Range(furniture.TreeHeight.Min, furniture.TreeHeight.Max) * scale;
         var green = Palette.Shade(Palette.Parse(random.Pick(furniture.TreeGreens)), random.Range(0.9, 1.08));
-        trees.Add(new Tree(at, height, crown, random.Range(0, Mathf.Tau), green));
+        trees.Add(new Tree(at, height, crown, random.Range(0, Mathf.Tau), green, random.Between(0, PropMeshes.CrownVariants - 1)));
     }
 
     private bool InGarden(Vector2 at) =>
@@ -333,5 +341,5 @@ internal sealed class FurniturePlacer
     private bool NearGate(Vector2 at, float clearance) =>
         gates.Any(g => Polygons.Contains(g, at) || Polygons.DistanceToOutline(g, at) < clearance);
 
-    private readonly record struct Tree(Vector2 At, float Height, float Crown, float Turn, Color Green);
+    private readonly record struct Tree(Vector2 At, float Height, float Crown, float Turn, Color Green, int Variant);
 }

@@ -17,8 +17,8 @@ internal static class BridgeBuilder
         ArgumentNullException.ThrowIfNull(span);
         ArgumentNullException.ThrowIfNull(rules);
         var bridge = rules.Bridge;
-        var brick = Palette.Parse(bridge.Brick);
-        var stone = Palette.Parse(bridge.Stone);
+        var brick = FinishTag.With(Palette.Parse(bridge.Brick), Finish.Brick);
+        var stone = FinishTag.With(Palette.Parse(bridge.Stone), Finish.Stone);
         var frame = FacadeFrame.Along(Polygons.To3(span.Start), Polygons.To3(span.End));
         var length = span.Length;
         var half = span.HalfWidth;

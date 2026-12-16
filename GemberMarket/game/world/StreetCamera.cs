@@ -3,32 +3,46 @@ using Godot;
 namespace GemberMarket.Presentation.World;
 
 /// <summary>
-/// The street camera: pitched down at the town like the design canvas, with a depth-of-field band around the
-/// point it looks at, so the near and far parts of the picture blur like a tilt-shift photograph of a model.
-/// The band is measured in multiples of the distance to that point, so it holds from street to overview.
+/// The street camera: pitched down at the town like the design canvas, and focused on the point it looks at
+/// like a macro photograph of a model layout (W3b). The depth of field is the thin lens's, through
+/// <see cref="CameraAttributesPhysical"/>: the camera is treated as if the town were a model at
+/// 1 : <see cref="ModelScale"/>, so the blur grows with how far a thing is in front of or behind the subject, as a real
+/// lens's does, rather than in a fixed band of the picture. Like a photographer, the lens opens up for wider views
+/// (<see cref="ApertureOpening"/>), so a view of the whole town still looks like a model and a close-up isn't mush.
+/// The f-numbers are in Godot's terms: its physical camera blurs less than a real lens at the same f-number.
 /// </summary>
 public partial class StreetCamera : Camera3D
 {
-    /// <summary>Things nearer than this share of the focus distance start to blur.</summary>
-    [Export]
-    public float NearBlurStart { get; set; } = 0.9f;
+    // The height of the sensor CameraAttributesPhysical assumes (a 36 × 24 mm frame), in millimetres.
+    private const float SensorHeight = 24;
 
-    /// <summary>Over this share of the focus distance the near blur grows to full.</summary>
+    /// <summary>The scale of the model the town is photographed as: 87 for H0.</summary>
     [Export]
-    public float NearBlurRamp { get; set; } = 0.14f;
+    public float ModelScale { get; set; } = 87;
 
-    /// <summary>Things further than this share of the focus distance start to blur.</summary>
+    /// <summary>The f-number at <see cref="ReferenceDistance"/>; smaller is a shallower depth of field.</summary>
     [Export]
-    public float FarBlurStart { get; set; } = 1.08f;
+    public float FNumber { get; set; } = 2;
 
-    /// <summary>Over this share of the focus distance the far blur grows to full.</summary>
+    /// <summary>The distance to the subject, in the town's metres, at which the lens is at <see cref="FNumber"/>.</summary>
     [Export]
-    public float FarBlurRamp { get; set; } = 0.3f;
+    public float ReferenceDistance { get; set; } = 50;
+
+    /// <summary>
+    /// How the f-number follows the distance to the subject: it is <see cref="FNumber"/> times
+    /// (<see cref="ReferenceDistance"/> / distance) to this power; 0 keeps one aperture for every view.
+    /// </summary>
+    [Export]
+    public float ApertureOpening { get; set; } = 0.6f;
+
+    /// <summary>The vertical field of view in degrees; the lens's focal length follows from it.</summary>
+    [Export]
+    public float FieldOfView { get; set; } = 32;
 
     /// <summary>The distance from the camera to the point it looks at, in metres.</summary>
     public float FocusDistance { get; private set; }
 
-    /// <summary>Looks at <paramref name="target"/> from <paramref name="distance"/> metres away.</summary>
+    /// <summary>Looks at <paramref name="target"/> from <paramref name="distance"/> metres away, focused on it.</summary>
     /// <param name="target">The point in the middle of the picture, in focus.</param>
     /// <param name="yaw">The camera's turn in degrees; 0 looks north, −90 east.</param>
     /// <param name="pitch">How far the camera looks down, in degrees.</param>
@@ -38,14 +52,28 @@ public partial class StreetCamera : Camera3D
         Basis = Basis.FromEuler(new Vector3(Mathf.DegToRad(-pitch), Mathf.DegToRad(yaw), 0));
         Position = target + (Basis.Z * distance);
         FocusDistance = distance;
-        Near = Math.Clamp(distance * 0.01f, 0.1f, 2f);
-        Far = (distance * 4) + 800;
-        if (Attributes is CameraAttributesPractical practical)
+        var near = Math.Clamp(distance * 0.01f, 0.1f, 2f);
+        var far = (distance * 4) + 800;
+        if (Attributes is CameraAttributesPhysical lens)
         {
-            practical.DofBlurNearDistance = distance * NearBlurStart;
-            practical.DofBlurNearTransition = distance * NearBlurRamp;
-            practical.DofBlurFarDistance = distance * FarBlurStart;
-            practical.DofBlurFarTransition = distance * FarBlurRamp;
+            // The focal length that gives the field of view on the 24 mm frame; the f-number that gives, at the
+            // town's full size, the blur the model would have at its own size: the thin lens's blur scales with
+            // f² / (N (u − f)), so N is scaled by the ratio of the model's (u − f) to the town's.
+            var focal = SensorHeight / 2 / MathF.Tan(Mathf.DegToRad(FieldOfView) / 2);
+            var town = (distance * 1000) - focal;
+            var model = Math.Max((distance * 1000 / ModelScale) - focal, focal * 0.25f);
+            lens.FrustumFocalLength = focal;
+            lens.FrustumFocusDistance = distance;
+            lens.FrustumNear = near;
+            lens.FrustumFar = far;
+            var fNumber = FNumber * MathF.Pow(ReferenceDistance / Math.Max(distance, 1), ApertureOpening);
+            lens.ExposureAperture = fNumber * model / town;
+        }
+        else
+        {
+            Fov = FieldOfView;
+            Near = near;
+            Far = far;
         }
     }
 }

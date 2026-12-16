@@ -39,4 +39,7 @@ internal sealed record ShotRule
 
     /// <summary>Distance from the camera to the point, in metres.</summary>
     public required double Distance { get; init; }
+
+    /// <summary>A sun for this view only; empty (elevation 0) for the scene's own sun.</summary>
+    public SunRule Sun { get; init; } = new() { Elevation = 0, Turn = 0, Colour = "#FFFFFF", Energy = 0 };
 }

@@ -1,6 +1,12 @@
 {
   "placeholder": true,
   "bevel": 0.16,
+  "finishes": {
+    "#d4bf98": "render", "#b9a07c": "render", "#e9e1cf": "render", "#d9d2c3": "render", "#3d4744": "render",
+    "#d8d2c4": "render", "#c9c3b5": "render", "#b9b5ad": "render", "#d5d1c8": "render", "#c6c9cc": "render",
+    "#cfd4d9": "render", "#c4cad0": "render",
+    "#4e4440": "slate", "#5b4f49": "slate", "#463d3a": "slate", "#62554d": "slate", "#4a403b": "slate", "#3e4447": "slate"
+  },
   "brand": {
     "name": "GemberMarket",
     "green": "#1F5C4A",

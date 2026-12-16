@@ -3,7 +3,8 @@ using Godot;
 namespace GemberMarket.Presentation.World.Traffic;
 
 /// <summary>
-/// Builds the decorative road users' meshes (cars, bicycles, people) with flat faces like the rest of the town.
+/// Builds the decorative road users' meshes (cars, bicycles, people): flat faces like the rest of the town, and
+/// smooth rounded tubes and balls for the people (W3b).
 /// Each vertex carries a fixed colour and, in its UV, a <see cref="DecorRole"/> (which per-instance colour or light it
 /// takes) and a <see cref="DecorLimb"/> (which part swings when walking or pedalling); materials/decor.gdshader reads
 /// both. Models face +Z with their origin on the ground under their middle.
@@ -129,6 +130,97 @@ internal sealed class DecorMeshBuilder
         }
     }
 
+    /// <summary>
+    /// A rounded tube from <paramref name="from"/> to <paramref name="to"/> with smooth normals, like a painted
+    /// figure's limb or body (W3b): an elliptical section (X: across, Y: front to back) that tapers from one end to
+    /// the other, its ends domed inside the two points.
+    /// </summary>
+    public void Tube(Vector3 from, Vector3 to, Vector2 radiusFrom, Vector2 radiusTo, int sides, Color colour, DecorRole role, DecorLimb limb = DecorLimb.None)
+    {
+        var along = to - from;
+        var length = along.Length();
+        if (length < 1e-4f)
+        {
+            return;
+        }
+
+        var axis = along / length;
+        var side = Math.Abs(axis.X) > 0.9f ? Vector3.Forward : Vector3.Right;
+        var depth = axis.Cross(side).Normalized();
+        var width = depth.Cross(axis).Normalized();
+        var domeFrom = Math.Min(0.45f * (radiusFrom.X + radiusFrom.Y) / 2, length / 3);
+        var domeTo = Math.Min(0.45f * (radiusTo.X + radiusTo.Y) / 2, length / 3);
+
+        // Rings from one end to the other: (centre, radii, how far the normal leans along the axis).
+        var rings = new (Vector3 Centre, Vector2 Radius, float Lean)[]
+        {
+            (from + (axis * domeFrom * 0.35f), radiusFrom * 0.7f, -0.7f),
+            (from + (axis * domeFrom), radiusFrom, 0f),
+            (to - (axis * domeTo), radiusTo, 0f),
+            (to - (axis * domeTo * 0.35f), radiusTo * 0.7f, 0.7f),
+        };
+        (Vector3 Point, Vector3 Normal) At(int ring, int i)
+        {
+            var angle = Mathf.Tau * i / sides;
+            var (centre, radius, lean) = rings[ring];
+            var across = (width * Mathf.Cos(angle) * radius.X) + (depth * Mathf.Sin(angle) * radius.Y);
+            var outward = ((width * Mathf.Cos(angle) / radius.X) + (depth * Mathf.Sin(angle) / radius.Y)).Normalized();
+            return (centre + across, (outward + (axis * lean)).Normalized());
+        }
+
+        for (var ring = 0; ring + 1 < rings.Length; ring++)
+        {
+            for (var i = 0; i < sides; i++)
+            {
+                var a = At(ring, i);
+                var b = At(ring, i + 1);
+                var c = At(ring + 1, i + 1);
+                var d = At(ring + 1, i);
+                SmoothTriangle(a, b, c, colour, role, limb);
+                SmoothTriangle(a, c, d, colour, role, limb);
+            }
+        }
+
+        for (var i = 0; i < sides; i++)
+        {
+            SmoothTriangle((from, -axis), At(0, i + 1), At(0, i), colour, role, limb);
+            SmoothTriangle((to, axis), At(rings.Length - 1, i), At(rings.Length - 1, i + 1), colour, role, limb);
+        }
+    }
+
+    /// <summary>An ellipsoid with smooth normals, as for a painted figure's head, hair, hand or shoe (W3b).</summary>
+    public void Ball(Vector3 centre, Vector3 radius, int segments, int rings, Color colour, DecorRole role, DecorLimb limb = DecorLimb.None)
+    {
+        (Vector3 Point, Vector3 Normal) At(int ring, int i)
+        {
+            var polar = Mathf.Pi * ring / rings;
+            var angle = Mathf.Tau * i / segments;
+            var unit = new Vector3(Mathf.Sin(polar) * Mathf.Cos(angle), Mathf.Cos(polar), Mathf.Sin(polar) * Mathf.Sin(angle));
+            var normal = new Vector3(unit.X / radius.X, unit.Y / radius.Y, unit.Z / radius.Z).Normalized();
+            return (centre + (unit * radius), normal);
+        }
+
+        for (var ring = 0; ring < rings; ring++)
+        {
+            for (var i = 0; i < segments; i++)
+            {
+                var a = At(ring, i);
+                var b = At(ring, i + 1);
+                var c = At(ring + 1, i + 1);
+                var d = At(ring + 1, i);
+                if (ring > 0)
+                {
+                    SmoothTriangle(a, b, c, colour, role, limb);
+                }
+
+                if (ring + 1 < rings)
+                {
+                    SmoothTriangle(a, c, d, colour, role, limb);
+                }
+            }
+        }
+    }
+
     /// <summary>The finished mesh: one surface with positions, normals, colours and tags.</summary>
     public ArrayMesh Commit()
     {
@@ -141,6 +233,31 @@ internal sealed class DecorMeshBuilder
         var mesh = new ArrayMesh();
         mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
         return mesh;
+    }
+
+    // A triangle with a normal at each corner, wound so it faces the way its normals do.
+    private void SmoothTriangle((Vector3 Point, Vector3 Normal) a, (Vector3 Point, Vector3 Normal) b, (Vector3 Point, Vector3 Normal) c, Color colour, DecorRole role, DecorLimb limb)
+    {
+        var face = (b.Point - a.Point).Cross(c.Point - a.Point);
+        if (face.LengthSquared() < 1e-14f)
+        {
+            return;
+        }
+
+        if (face.Dot(a.Normal + b.Normal + c.Normal) < 0)
+        {
+            (b, c) = (c, b);
+        }
+
+        var linear = colour.SrgbToLinear();
+        var tag = new Vector2((float)role, (float)limb);
+        foreach (var (point, normal) in new[] { a, c, b })
+        {
+            positions.Add(point);
+            normals.Add(normal);
+            colours.Add(linear);
+            tags.Add(tag);
+        }
     }
 
     // A box from its centre and three half-axes (any orthogonal set): six faces facing out.

@@ -67,11 +67,16 @@ internal sealed record BuildingStyle
     /// <summary>The height of the eaves: the ground floor and the floors above it.</summary>
     public float Eaves => GroundFloorHeight + ((Floors - 1) * FloorHeight);
 
-    /// <summary>Picks a style by the lot kind's rules, with the given random stream.</summary>
-    public static BuildingStyle Choose(LotRules rules, StableRandom random)
+    /// <summary>
+    /// Picks a style by the lot kind's rules, with the given random stream; walls and roofs carry their finish from
+    /// <paramref name="finishes"/> (kit/buildings.json): brick walls, tiled pitched roofs and gravel flat roofs unless
+    /// it says otherwise.
+    /// </summary>
+    public static BuildingStyle Choose(LotRules rules, StableRandom random, IReadOnlyDictionary<string, Finish> finishes)
     {
         ArgumentNullException.ThrowIfNull(rules);
         ArgumentNullException.ThrowIfNull(random);
+        ArgumentNullException.ThrowIfNull(finishes);
         var roof = random.Weighted(Sorted(rules.Roofs));
         return new BuildingStyle
         {
@@ -84,9 +89,11 @@ internal sealed record BuildingStyle
             GroundFloor = random.Weighted(Sorted(rules.GroundFloors)),
             Pitch = random.Range(rules.RoofPitch.Min, rules.RoofPitch.Max),
             WindowWidth = random.Range(rules.WindowWidth.Min, rules.WindowWidth.Max),
-            Wall = Palette.Shade(Palette.Parse(random.Pick(rules.Walls)), random.Range(0.94, 1.06)),
+            Wall = Finished(random.Pick(rules.Walls), random.Range(0.94, 1.06), finishes, Finish.Brick),
             Trim = Palette.Parse(random.Pick(rules.Trims)),
-            RoofColour = Palette.Shade(Palette.Parse(random.Pick(rules.RoofColours)), random.Range(0.92, 1.08)),
+            RoofColour = roof == RoofType.Flat
+                ? FinishTag.With(Palette.Shade(Palette.Parse(random.Pick(rules.RoofColours)), random.Range(0.92, 1.08)), Finish.Gravel)
+                : Finished(random.Pick(rules.RoofColours), random.Range(0.92, 1.08), finishes, Finish.Tile),
             Door = Palette.Parse(random.Pick(rules.Doors)),
             Shop = Palette.Parse(random.Pick(rules.Shops)),
             HoistBeam = random.Chance(rules.HoistBeam),
@@ -96,6 +103,10 @@ internal sealed record BuildingStyle
             SideWindows = random.Chance(rules.SideWindows),
         };
     }
+
+    // A colour from the kit, shaded, carrying the finish the kit names for it or the default.
+    private static Color Finished(string colour, float shade, IReadOnlyDictionary<string, Finish> finishes, Finish otherwise) =>
+        FinishTag.With(Palette.Shade(Palette.Parse(colour), shade), finishes.TryGetValue(colour, out var finish) ? finish : otherwise);
 
     // Weighted choices in enum order, so the result doesn't depend on the JSON's key order.
     private static List<KeyValuePair<T, double>> Sorted<T>(IReadOnlyDictionary<T, double> weights)

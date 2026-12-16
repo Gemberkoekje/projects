@@ -33,7 +33,7 @@ godot --path game -- --scenario baseline --seed 1              # the planning vi
 godot --path game -- --world                                   # the 3D Centrum neighbourhood (Track W) instead of the planning view
 godot --headless --path game --quit-after 5 -- --world         # smoke run of the world: prints the map it loaded through Core and what the world built
 # Screenshots need a display. In a cloud session, with the software Vulkan driver:
-VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json xvfb-run -a -s "-screen 0 1920x1080x24" godot --path game --audio-driver Dummy -- --shots out/shots   # writes out/shots/<view>.png for each view in game/world/shots.json (16 views, about 2.5 minutes)
+VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json xvfb-run -a -s "-screen 0 1920x1080x24" godot --path game --audio-driver Dummy -- --shots out/shots   # writes out/shots/<view>.png for each view in game/world/shots.json (17 views, about 4.5 minutes)
 VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json xvfb-run -a -s "-screen 0 1920x1080x24" godot --path game --audio-driver Dummy -- --scenario baseline --seed 1 --shots out/planning-shots
                                                                # the planning view: plays Baseline (day 2 through the panel's buttons) and writes 9 PNGs (about 5 s)
 # W3, the living street (PROGRESS.md, W3):

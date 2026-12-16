@@ -22,7 +22,7 @@ internal sealed class StreetBuilder
     {
         this.map = map;
         this.rules = rules;
-        pavement = Palette.Parse(rules.Pavement);
+        pavement = FinishTag.With(Palette.Parse(rules.Pavement), rules.PavementFinish);
         fine = Polygons.Bounds(map.Region).Grow(80);
     }
 
@@ -46,7 +46,7 @@ internal sealed class StreetBuilder
         var water = new MeshBuilder();
         foreach (var polygon in map.Water)
         {
-            water.Flat(polygon, (float)rules.Water.Level, Colors.White);
+            Fill(polygon, "water", 0, p => water.Flat(p, (float)rules.Water.Level, Resin(p), 3, fine));
         }
 
         var structures = new MeshBuilder();
@@ -84,7 +84,7 @@ internal sealed class StreetBuilder
             {
                 if (area.Area.Kind == AreaKind.Square)
                 {
-                    Fill(mesh, piece, Layers.Area(area.Area.Kind), Palette.Parse(colour), area.Area.Id);
+                    Fill(mesh, piece, Layers.Area(area.Area.Kind), FinishTag.With(Palette.Parse(colour), rules.SquareFinish), area.Area.Id);
                 }
                 else
                 {
@@ -93,7 +93,7 @@ internal sealed class StreetBuilder
 
                 if (area.Area.Kind == AreaKind.Square)
                 {
-                    Paving(mesh, piece, Palette.Parse(colour));
+                    Paving(mesh, piece, FinishTag.With(Palette.Parse(colour), rules.SquareFinish));
                 }
             }
         }
@@ -134,12 +134,27 @@ internal sealed class StreetBuilder
     private static void Fill(MeshBuilder mesh, Vector2[] polygon, float y, Color colour, string what) =>
         Fill(polygon, what, 0, p => mesh.Flat(p, y, colour));
 
-    // Grass: the colour drifts a little over the map, drier here and lusher there, like a model's flock.
+    // Grass: the colour drifts a little over the map, drier here and lusher there; the shader's flock does the rest.
     private void Grass(MeshBuilder mesh, Vector2[] polygon, float y, Color colour, string what)
     {
         var dry = new Color(0.68f, 0.66f, 0.42f);
-        Color At(Vector2 p) => Palette.Shade(colour.Lerp(dry, 0.45f * ValueNoise.At(p, 70, 11)), 0.9f + (0.18f * ValueNoise.At(p, 16, 12)));
+        Color At(Vector2 p) => FinishTag.With(Palette.Shade(colour.Lerp(dry, 0.45f * ValueNoise.At(p, 70, 11)), 0.9f + (0.18f * ValueNoise.At(p, 16, 12))), Finish.Flock);
         Fill(polygon, what, 0, p => mesh.Flat(p, y, At, 9, fine));
+    }
+
+    // The resin's colour over a piece of water: shallow at the bank, deepening towards the middle.
+    private Func<Vector2, Color> Resin(Vector2[] polygon)
+    {
+        var shallow = Palette.Parse(rules.Water.Shallow);
+        var deep = Palette.Parse(rules.Water.Deep);
+        var shore = (float)rules.Water.Shore;
+        var edges = Enumerable.Range(0, polygon.Length).Select(i => (polygon[i], polygon[(i + 1) % polygon.Length])).ToArray();
+        return p =>
+        {
+            var nearest = edges.Min(e => p.DistanceTo(Geometry2D.GetClosestPointToSegment(p, e.Item1, e.Item2)));
+            var t = Math.Clamp(nearest / shore, 0, 1);
+            return shallow.Lerp(deep, t * (2 - t));
+        };
     }
 
     private static void Fill(Vector2[] polygon, string what, int depth, Func<Vector2[], bool> flat)
@@ -164,7 +179,7 @@ internal sealed class StreetBuilder
     private void BuildRoads(MeshBuilder mesh)
     {
         var marking = Palette.Parse(rules.Marking.Colour);
-        var bike = Palette.Parse(rules.BikeLane.Colour);
+        var bike = FinishTag.With(Palette.Parse(rules.BikeLane.Colour), Finish.Plaster);
         foreach (var segment in map.Segments)
         {
             var profile = RoadProfile.Of(segment.Record, rules);
@@ -253,7 +268,7 @@ internal sealed class StreetBuilder
 
     private void BuildKerbs(MeshBuilder mesh)
     {
-        var colour = Palette.Parse(rules.Kerb.Colour);
+        var colour = FinishTag.With(Palette.Parse(rules.Kerb.Colour), Finish.Stone);
         var width = (float)rules.Kerb.Width;
         var height = (float)rules.Kerb.Height;
         foreach (var segment in map.Segments)
@@ -289,9 +304,10 @@ internal sealed class StreetBuilder
 
     private void BuildQuayWalls(MeshBuilder mesh)
     {
-        var wall = Palette.Parse(rules.Water.Wall);
-        var algae = Palette.Shade(wall.Lerp(new Color(0.25f, 0.3f, 0.2f), 0.6f), 0.8f);
-        var coping = Palette.Parse(rules.Water.Coping);
+        var brick = Palette.Parse(rules.Water.Wall);
+        var wall = FinishTag.With(brick, Finish.Brick);
+        var algae = FinishTag.With(Palette.Shade(brick.Lerp(new Color(0.25f, 0.3f, 0.2f), 0.6f), 0.8f), Finish.Brick);
+        var coping = FinishTag.With(Palette.Parse(rules.Water.Coping), Finish.Stone);
         var level = (float)rules.Water.Level;
         var copingWidth = (float)rules.Water.CopingWidth;
         var copingHeight = (float)rules.Water.CopingHeight;

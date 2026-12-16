@@ -128,6 +128,8 @@ internal static class KitLoader
         var file = BuildingsFile;
         Require(rules.Bevel is >= 0 and <= 0.5, $"{file}: bevel must be 0–0.5 m", problems);
         Colours(file + ": brand", [rules.Brand.Green, rules.Brand.Orange, rules.Brand.Sign], problems);
+        Colours(file + ": finishes", rules.Finishes.Keys.ToList(), problems);
+        Require(rules.Finishes.Values.All(f => f is Finish.Brick or Finish.Render or Finish.Tile or Finish.Slate), $"{file}: finishes may name brick, render, tile or slate", problems);
         Require(rules.Brand.Name.Length > 0, $"{file}: brand.name is empty", problems);
         Require(rules.Brand.Font.StartsWith("res://", StringComparison.Ordinal), $"{file}: brand.font must be a res:// path", problems);
         Require(rules.Lots.Count > 0, $"{file}: lots is empty", problems);
@@ -191,12 +193,13 @@ internal static class KitLoader
         Require(rules.Kerb.Width > 0 && rules.Kerb.Height >= 0, $"{file}: kerb needs a width", problems);
         Require(rules.Water.Level is < -0.3 and > -5, $"{file}: water.level must be between -5 and -0.3 m", problems);
         Require(rules.Water.CopingWidth > 0, $"{file}: water.copingWidth must be positive", problems);
+        Require(rules.Water.Shore > 0, $"{file}: water.shore must be positive", problems);
         Require(rules.Bridge.MaxArch > 2 && rules.Bridge.Pier > 0 && rules.Bridge.Footway >= 0 && rules.Bridge.Landing >= 0, $"{file}: bridge sizes must be positive", problems);
         Require(rules.Gate.PassageHeight < rules.Gate.BlockHeight && rules.Gate.BlockHeight < rules.Gate.TowerHeight, $"{file}: gate heights must rise: passage, block, tower", problems);
         var furniture = rules.Furniture;
         Require(furniture.QuayTreeSpacing > 1 && furniture.GardenTreeSpacing > 1 && furniture.ParkTreeSpacing > 1 && furniture.MeadowTreeSpacing > 1 && furniture.LampSpacing > 1 && furniture.BollardSpacing > 0.5, $"{file}: furniture spacings must be positive", problems);
         Require(furniture.GardenTreeChance is >= 0 and <= 1 && furniture.ParkTreeChance is >= 0 and <= 1 && furniture.MeadowTreeChance is >= 0 and <= 1, $"{file}: furniture chances must be 0–1", problems);
-        Colours(file, [rules.Pavement, rules.Meadow, rules.BikeLane.Colour, rules.Marking.Colour, rules.Kerb.Colour, rules.Water.Wall, rules.Water.Coping, rules.Bridge.Brick, rules.Bridge.Stone, rules.Gate.Brick, rules.Gate.Stone, rules.Gate.Roof, furniture.Trunk, furniture.Lamp, furniture.Bollard], problems);
+        Colours(file, [rules.Pavement, rules.Meadow, rules.BikeLane.Colour, rules.Marking.Colour, rules.Kerb.Colour, rules.Water.Wall, rules.Water.Coping, rules.Water.Shallow, rules.Water.Deep, rules.Bridge.Brick, rules.Bridge.Stone, rules.Gate.Brick, rules.Gate.Stone, rules.Gate.Roof, furniture.Trunk, furniture.Lamp, furniture.Bollard], problems);
         Colours(file + ": areas", rules.Areas.Values.ToList(), problems);
         Require(furniture.TreeHeight.IsValid(2, 30) && furniture.CrownRadius.IsValid(0.5, 10) && furniture.GardenTreeScale is > 0.2 and <= 1.5, $"{file}: tree sizes out of range", problems);
         Colours(file + ": furniture.treeGreens", furniture.TreeGreens, problems);
@@ -250,6 +253,14 @@ internal static class KitLoader
             Require(shot.Pitch is > 5 and <= 90, $"{file}: shot '{shot.Id}' pitch must be 5–90°", problems);
             Require(shot.Distance > 1, $"{file}: shot '{shot.Id}' distance must be positive", problems);
             Require(shot.At is >= 0 and <= 1, $"{file}: shot '{shot.Id}' at must be 0–1", problems);
+            var sun = shot.Sun;
+            if (sun.Elevation != 0)
+            {
+                Require(sun.Elevation is >= 2 and <= 90, $"{file}: shot '{shot.Id}' sun.elevation must be 2–90°", problems);
+                Require(sun.Turn is > -360 and < 360, $"{file}: shot '{shot.Id}' sun.turn must be between -360 and 360°", problems);
+                Require(Palette.IsValid(sun.Colour), $"{file}: shot '{shot.Id}' sun.colour is a colour like #FFC48A", problems);
+                Require(sun.Energy is > 0 and <= 16, $"{file}: shot '{shot.Id}' sun.energy must be above 0 and at most 16", problems);
+            }
         }
 
         Unique(file, "shot id", list.Shots.Select(s => s.Id), problems);
