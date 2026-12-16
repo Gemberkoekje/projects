@@ -325,6 +325,7 @@ In four stages, each committed with before-and-after images (`out/w3b-compare/st
 
 ### Open
 - For the designer's verdict on the look: W3 against W3b in `out/w3b-compare/final/` (W3 left), and the new shots in `out/shots/` (`evening-check.png` among them).
+- The designer's first verdict (2026-12-16), on the stills: "In general, I like the new look better, but I'd like to see it in motion." They judge it in motion on their own PC, with a GPU; its frame times from there settle Q69. On the hazy, colour-only overview: "For high up we'll have the map view", so the street look only has to hold up at street distance.
 - Weak spots:
   - Fine relief (setts, slates, mortar) fades out at mid distance, so the overview reads as colour and weathering rather than moulding; that's the trade against shimmer.
   - The physical sky has nothing to reflect but sky, so the glossy paint and resin show it mainly as a lighter top; there's no surrounding scene to mirror.
