@@ -296,3 +296,39 @@ A review of W3's code (a separate pass over the whole diff, for correctness and 
   - The market square has no one on it (people walk only on pavements), and cyclists still ride on the Ringweg where they have no other way (the map has no cycle paths there).
   - The follow camera's fixed −150° lets buildings and the quay's trees hide the van on parts of its route (in the capture, a tree covers it for about a second as it turns onto the Buitenkade); the capture starts at 07:40:57, where it's in view.
 - **Q60–Q66.**
+
+## W3b — Look pass (2026-12-16)
+The designer's direction after W3 (Q67, decided): the street should look like a photograph of a well-made, realistic model layout standing outside in daylight, not a more realistic town and not a layout in an attic; the day, night and seasons stay. People keep walking (Q68, decided). W3b is a look pass on Track W only: no change to Core, the planning view, the track contract or the traffic's behaviour.
+
+### Built
+In four stages, each committed with before-and-after images (`out/w3b-compare/stage*/`, before left):
+1. **Daylight and a macro lens** (`Centrum.tscn`, `StreetCamera`). A physical sky (`PhysicalSkyMaterial`) that follows the sun, so the light at another time of day comes from the sun's direction alone; a warmer, slightly larger sun; the AgX tonemapper with a little contrast and saturation. The depth of field is a real lens's (`CameraAttributesPhysical`, thin lens): the camera treats the town as an H0 model (1 : 87) and focuses on the point it looks at, so blur grows with how far a thing is from the subject instead of in a fixed band, and the lens opens up for wider views like a photographer's (the f-number scales with the distance; `StreetCamera`'s exports in the scene). A view in `shots.json` can set its own sun (`sun`: elevation, turn, colour, energy; `Rules/SunRule`); the new `evening-check` view looks at the store under a low orange sun, to check that no material bakes light in.
+2. **Flock, resin and foam** (`materials/scenery.gdshader`, `foam.gdshader`, `resin.gdshader`; `SceneryTextures`). The opaque scenery's material is now a shader that reads a *finish* per vertex (`Rules/Finish`, packed into the vertex colour's alpha by `Geometry/FinishTag`; untagged geometry stays plain paint) and draws it from world-space patterns and two tileable noise textures generated in code at start-up (value noise and cell noise, 512², deterministic): grass as flock with speckles, dry and earthy patches and a velvet rim; roads and bike lanes as plaster with a fine grain; yards as gravel. Water is still, glossy resin, shallow and greenish at the edge and deep towards the middle (`kit/streets.json`, `water`). Trees are clumped foam on visible branches: three crown variants built from noise-displaced balls (`PropMeshes`), each a `MultiMesh`, with a foam shader that adds pores and lighter tips. The area greens are deeper.
+3. **Moulded buildings and streets** (`scenery.gdshader`, `kit/buildings.json` `finishes`, `kit/streets.json`). Walls are brick in stretcher bond with recessed, lighter mortar, or render where the palette colour is a painted one; pitched roofs are clay tiles or slates, flat roofs gravel; old-town streets are herringbone street bricks (`finish` per road type), pavements slabs (`pavementFinish`), the Grote Markt setts (`squareFinish`); kerbs, copings, sills, stoops and gable rims dressed stone; quay walls, bridges and gates brick; lamps and bollards painted metal; trunks and the hoist beam wood. Paint has a satin sheen; the bevels of boxes and prisms are marked as raised edges and dry-brushed lighter; walls get a grimy wash at their foot; brick, render, roofs and stone a broad weathering wash and streaks running down. Relief is bump-mapped from the patterns, and fades out where it would shimmer at a distance. The town is the same: the finishes are chosen without drawing from the random stream.
+4. **Die-cast vehicles and painted figures** (`materials/decor.gdshader`, `Traffic/DecorModels`, `DecorMeshBuilder`, `tools/blender/e_van.py`). The decorative cars have glossy enamel under a clear coat, dark glossy glass and satin trim; bicycle frames enamel. The e-van's paint, glass, rims and lamps are glossier (rebuilt with `tools/blender/build.sh`; the roll cage and store front come out byte-identical). People on foot, the cyclists and the delivery driver are rounded like painted model figures (tapered tubes, a head with a hair cap, hands and shoes) instead of boxes, satin-painted; they walk and pedal as before.
+- **Frame time.** The foam crowns doubled the triangles the shadow passes draw, so each crown casts its shadow from a coarse copy (each clump 20 faces instead of 80, lying just inside the fine one) drawn only into the shadow maps; the screenshots look the same.
+
+### Differs from the brief, and why
+1. **The look moves away from the GDD's "slightly toy-like" and "mainly from rendering, not asset detail"** (GDD Visual direction; BUILD_BRIEF §8.3): the designer asked for realistic models (Q67). The detail is in procedural materials, not in the meshes: the building kit's geometry is unchanged, apart from the trees and the people.
+2. **`CameraAttributesPhysical` instead of `CameraAttributesPractical`** (§8.3): the practical attributes blur fixed bands, which reads as a tilt-shift effect; a model photograph needs the blur to follow the distance from the subject. Godot ignores the physical camera's exposure while physical light units are off, so the picture's brightness is unchanged. Its f-numbers blur less than a real lens's at the same number, so the scene's values are in Godot's terms (Q69).
+3. **The scenery's materials are shaders, not `StandardMaterial3D`s**, so the finishes can be drawn procedurally without textures (golden rule 6: nothing generated, no texture packs).
+4. **A 17th screenshot view**, `evening-check`, with its own sun; the other views are unchanged.
+5. **The people are no longer boxes** (W3's weak spot): about four times the vertices per figure; the frame times below include them.
+
+### Verified
+- `dotnet build` with no warnings; `dotnet test`: 263 passing.
+- All 17 world views after each stage, every image looked at (and close crops of the details), exit 0 and no errors logged. The world builds in about 3.1 s instead of 1.8 s (the noise textures and the foam crowns).
+- Determinism: two runs of all 17 views give byte-identical images (17 of 17), about 4.5 minutes each (W3's 16 took about 2.5).
+- VERIFY_PERF
+- The headless smoke run (`--quit-after 5 -- --world`) logs no errors: the same 58 segments, 433 buildings, 9 bridges, 4 gates, 885 trees, 238 lamps and 1218 bollards as W3, built in about 2.7 s.
+- The planning view's screenshots: 9 PNGs, exit 0, unchanged (Baseline ends at € 10,490.38, log hash `0599b1d69a5bb074`).
+
+### Open
+- For the designer's verdict on the look: W3 against W3b in `out/w3b-compare/final/` (W3 left), and the new shots in `out/shots/` (`evening-check.png` among them).
+- Weak spots:
+  - Fine relief (setts, slates, mortar) fades out at mid distance, so the overview reads as colour and weathering rather than moulding; that's the trade against shimmer.
+  - The physical sky has nothing to reflect but sky, so the glossy paint and resin show it mainly as a lighter top; there's no surrounding scene to mirror.
+  - Grass is one flat sheet of flock; real layouts have static grass tufts, bushes and hedges along walls.
+  - The figures are small at most views and only read as figures close up; cars are still the W3 shapes (no mirrors, no wheel arches).
+  - Lavapipe can't show whether the extra shading costs real frames on the designer's PC: `out/perf/summary.txt` from it is what counts.
+- **Q67–Q71.**

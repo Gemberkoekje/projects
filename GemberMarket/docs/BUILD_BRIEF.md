@@ -364,6 +364,8 @@ A low sun with soft shadows, SSAO, a gentle colour grade (the canvas raises satu
 - CC0 kits such as Kenney's are allowed as placeholders, with their licence files in `game/art/third_party/`.
 - Vans and trucks in bright GemberMarket livery, easy to spot in traffic. All other brands are fictional.
 
+*As built in W3b (look pass, Q67):* the street looks like a photograph of a realistic model layout outside in daylight. A physical sky and a macro lens (`CameraAttributesPhysical`, the town as an H0 model, focus on the subject) replace §8.3's tilt-shift bands. Surfaces get their detail from procedural shaders in `game/world/materials/`, not textures: a finish per vertex (brick, render, tiles, slates, street bricks, setts, slabs, stone, flock, plaster, gravel, wood, metal; `Rules/Finish`) chosen by the kit's data (`kit/buildings.json` `finishes`, `kit/streets.json`), drawn from world-space patterns and noise textures generated in code. Trees are foam clumps, water resin, cars die-cast, people painted figures that still walk (Q68). The e-van's paint is glossier in its Blender script (`PROGRESS.md`, W3b).
+
 ### 8.5 Centrum in 3D (J1)
 - The Street button, or a click on a van inside the Centrum neighbourhood, fades from the flat map to the 3D street view, with the follow camera on that van. The Map button, or the van leaving the neighbourhood, fades back.
 - The simulation drives everything in the street view: the followed van and every other van in the neighbourhood come from the frame buffer, decorative traffic matches the segments' densities, and delays show as braking and queuing.
