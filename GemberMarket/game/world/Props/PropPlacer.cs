@@ -88,7 +88,8 @@ internal sealed class PropPlacer
         var at = middle + (outward * (float)placement.Offset) + (along * (float)placement.Along);
         if (placement.Pave.Length > 0)
         {
-            yards.Flat(polygon, Layers.Yard, Palette.Parse(placement.Pave));
+            // A yard on a layout is fine gravel (W3b).
+            yards.Flat(polygon, Layers.Yard, FinishTag.With(Palette.Parse(placement.Pave), Finish.Gravel));
         }
 
         return (Polygons.To3(at, Layers.Yard), Turned(outward, placement.Turn));

@@ -1,5 +1,6 @@
 using GemberMarket.Core.Content;
 using GemberMarket.Core.Map;
+using GemberMarket.Presentation.World.Geometry;
 using GemberMarket.Presentation.World.Rules;
 using Godot;
 
@@ -10,7 +11,7 @@ namespace GemberMarket.Presentation.World.Streets;
 /// <param name="OuterHalf">Centre line to the outer edge of the bike lane, or of the carriageway when there is none.</param>
 /// <param name="PavementHalf">Centre line to the pavement's outer edge; no pavement when not beyond <paramref name="OuterHalf"/>.</param>
 /// <param name="Priority">Which surface lies on top where roads meet: busier roads win.</param>
-/// <param name="Surface">The carriageway's colour.</param>
+/// <param name="Surface">The carriageway's colour, carrying its finish.</param>
 /// <param name="CentreLine">Whether it gets a dashed centre line.</param>
 internal readonly record struct RoadProfile(float CarriageHalf, float OuterHalf, float PavementHalf, int Priority, Color Surface, bool CentreLine)
 {
@@ -30,6 +31,6 @@ internal readonly record struct RoadProfile(float CarriageHalf, float OuterHalf,
             RoadType.CityStreet => 1,
             _ => 0,
         };
-        return new RoadProfile(carriageHalf, outerHalf, (float)road.HalfWidth, priority, Palette.Parse(road.Surface), road.CentreLine && !segment.OneWay);
+        return new RoadProfile(carriageHalf, outerHalf, (float)road.HalfWidth, priority, FinishTag.With(Palette.Parse(road.Surface), road.Finish), road.CentreLine && !segment.OneWay);
     }
 }

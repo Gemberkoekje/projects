@@ -14,4 +14,7 @@ internal sealed record RoadRules
 
     /// <summary>Whether a two-way road gets a dashed centre line.</summary>
     public required bool CentreLine { get; init; }
+
+    /// <summary>What the carriageway is made of, as on a model (W3b): street bricks, or plaster for asphalt.</summary>
+    public Finish Finish { get; init; } = Finish.Plaster;
 }

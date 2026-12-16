@@ -1,7 +1,13 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://world/materials/scenery.gdshader" id="1_scenery"]
 
 [resource]
-vertex_color_use_as_albedo = true
-vertex_color_is_srgb = true
-metallic_specular = 0.3
-roughness = 0.9
+shader = ExtResource("1_scenery")
+shader_parameter/flock_speckle = 0.6
+shader_parameter/flock_patch = 0.22
+shader_parameter/flock_dry_amount = 0.28
+shader_parameter/flock_earth_amount = 0.35
+shader_parameter/gravel_tile = 2.4
+shader_parameter/gravel_contrast = 0.32
+shader_parameter/gravel_gap = 0.35

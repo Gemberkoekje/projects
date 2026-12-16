@@ -45,6 +45,33 @@ internal sealed class MeshBuilder
         indices.Add(first + 1);
     }
 
+    /// <summary>
+    /// A smooth-shaded triangle: each corner has its own normal, so neighbouring triangles that share corners and
+    /// normals shade as one curved surface (W3b's foam crowns). It faces the way its normals point on average.
+    /// </summary>
+    public void SmoothTriangle(Vector3 a, Vector3 b, Vector3 c, Vector3 na, Vector3 nb, Vector3 nc, Color colour)
+    {
+        var normal = (b - a).Cross(c - a);
+        if (normal.LengthSquared() < 1e-12f)
+        {
+            return;
+        }
+
+        if (normal.Dot(na + nb + nc) < 0)
+        {
+            (b, c) = (c, b);
+            (nb, nc) = (nc, nb);
+        }
+
+        var first = positions.Count;
+        Add(a, na.Normalized(), colour);
+        Add(b, nb.Normalized(), colour);
+        Add(c, nc.Normalized(), colour);
+        indices.Add(first);
+        indices.Add(first + 2);
+        indices.Add(first + 1);
+    }
+
     /// <summary>A quad with its corners in order around its edge, facing roughly <paramref name="facing"/>.</summary>
     public void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color colour, Vector3 facing)
     {

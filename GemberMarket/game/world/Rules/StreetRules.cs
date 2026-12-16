@@ -23,6 +23,12 @@ internal sealed record StreetRules
     /// <summary>Pavement colour.</summary>
     public required string Pavement { get; init; }
 
+    /// <summary>What pavements are made of (W3b).</summary>
+    public Finish PavementFinish { get; init; } = Finish.Plaster;
+
+    /// <summary>What paved squares are made of (W3b).</summary>
+    public Finish SquareFinish { get; init; } = Finish.Plaster;
+
     /// <summary>The ground where no area says otherwise.</summary>
     public required string Meadow { get; init; }
 
