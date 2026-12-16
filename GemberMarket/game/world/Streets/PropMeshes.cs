@@ -30,8 +30,10 @@ internal static class PropMeshes
     /// A crown of clump foliage about 1 m in radius around the origin, as a modeller builds a foam tree (W3b): a core
     /// clump with clumps round it and on top, each a lumpy, smooth-shaded ball in its own tone of white, so each
     /// instance's green tints it. <paramref name="variant"/> picks one of <see cref="CrownVariants"/> arrangements.
+    /// The <paramref name="coarse"/> version, each clump an unsplit icosahedron (20 faces instead of 80) that lies just
+    /// inside the fine one, casts the crowns' shadows: the shadow passes draw a quarter of the triangles.
     /// </summary>
-    public static MeshBuilder Crown(int variant)
+    public static MeshBuilder Crown(int variant, bool coarse)
     {
         var mesh = new MeshBuilder();
         var random = StableRandom.For("crown", variant, "tone");
@@ -39,7 +41,7 @@ internal static class PropMeshes
         foreach (var (centre, radius) in Clumps(variant))
         {
             var tone = random.Range(0.84, 1.1);
-            Clump(mesh, centre, radius, new Color(tone, tone, tone), (variant * 64) + index++);
+            Clump(mesh, centre, radius, new Color(tone, tone, tone), (variant * 64) + index++, coarse);
         }
 
         return mesh;
@@ -96,11 +98,11 @@ internal static class PropMeshes
         return clumps;
     }
 
-    // One clump: an icosahedron split once, its corners pushed in and out by smooth noise so it is lumpy, with smooth
-    // normals averaged over the faces round each corner.
-    private static void Clump(MeshBuilder mesh, Vector3 centre, float radius, Color colour, int seed)
+    // One clump: an icosahedron split once (or not, when coarse), its corners pushed in and out by smooth noise so it
+    // is lumpy, with smooth normals averaged over the faces round each corner.
+    private static void Clump(MeshBuilder mesh, Vector3 centre, float radius, Color colour, int seed, bool coarse)
     {
-        var (corners, triangles) = Icosphere();
+        var (corners, triangles) = Icosphere(coarse ? 0 : 1);
         var points = corners.Select(d => centre + (d * radius * (0.8f + (0.36f * Lumps(d * 2.3f, seed))))).ToArray();
         var normals = new Vector3[points.Length];
         for (var i = 0; i < triangles.Count; i += 3)
@@ -140,8 +142,8 @@ internal static class PropMeshes
         return Mathf.Lerp(Mathf.Lerp(x00, x10, f.Y), Mathf.Lerp(x01, x11, f.Y), f.Z);
     }
 
-    // The unit icosahedron split once: 42 shared corners and 80 faces.
-    private static (List<Vector3> Corners, List<int> Triangles) Icosphere()
+    // The unit icosahedron, split once (42 shared corners and 80 faces) or not at all (12 and 20).
+    private static (List<Vector3> Corners, List<int> Triangles) Icosphere(int splits)
     {
         var t = (1 + Mathf.Sqrt(5)) / 2;
         var corners = new List<Vector3>
@@ -164,12 +166,17 @@ internal static class PropMeshes
             return index;
         }
 
-        var split = new List<int>();
-        for (var i = 0; i < Icosahedron.Length; i += 3)
+        var split = new List<int>(Icosahedron);
+        for (var round = 0; round < splits; round++)
         {
-            var (a, b, c) = (Icosahedron[i], Icosahedron[i + 1], Icosahedron[i + 2]);
-            var (ab, bc, ca) = (Middle(a, b), Middle(b, c), Middle(c, a));
-            split.AddRange([a, ab, ca, b, bc, ab, c, ca, bc, ab, bc, ca]);
+            var faces = split.ToArray();
+            split.Clear();
+            for (var i = 0; i < faces.Length; i += 3)
+            {
+                var (a, b, c) = (faces[i], faces[i + 1], faces[i + 2]);
+                var (ab, bc, ca) = (Middle(a, b), Middle(b, c), Middle(c, a));
+                split.AddRange([a, ab, ca, b, bc, ab, c, ca, bc, ab, bc, ca]);
+            }
         }
 
         return (corners.Select(p => p.Normalized()).ToList(), split);

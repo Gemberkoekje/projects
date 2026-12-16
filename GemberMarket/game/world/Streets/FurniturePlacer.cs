@@ -2,6 +2,7 @@ using GemberMarket.Core.Map;
 using GemberMarket.Presentation.World.Geometry;
 using GemberMarket.Presentation.World.Rules;
 using Godot;
+using ShadowCasting = Godot.GeometryInstance3D.ShadowCastingSetting;
 
 namespace GemberMarket.Presentation.World.Streets;
 
@@ -82,7 +83,8 @@ internal sealed class FurniturePlacer
         AddInstances(parent, "Tree trunks", PropMeshes.Trunk(bark), materials.Opaque, trunks, []);
         for (var variant = 0; variant < PropMeshes.CrownVariants; variant++)
         {
-            AddInstances(parent, $"Tree crowns {variant}", PropMeshes.Crown(variant), materials.Foliage, crowns[variant], greens[variant]);
+            AddInstances(parent, $"Tree crowns {variant}", PropMeshes.Crown(variant, coarse: false), materials.Foliage, crowns[variant], greens[variant], ShadowCasting.Off);
+            AddInstances(parent, $"Tree crown shadows {variant}", PropMeshes.Crown(variant, coarse: true), materials.Foliage, crowns[variant], [], ShadowCasting.ShadowsOnly);
             AddInstances(parent, $"Tree branches {variant}", PropMeshes.Branches(variant, bark), materials.Opaque, crowns[variant], []);
         }
 
@@ -91,7 +93,7 @@ internal sealed class FurniturePlacer
         GD.Print($"GemberMarket world: {trees.Count} trees, {lamps.Count} lamps, {bollards.Count} bollards.");
     }
 
-    private static void AddInstances(Node3D parent, string name, MeshBuilder builder, Material material, List<Transform3D> transforms, List<Color> colours)
+    private static void AddInstances(Node3D parent, string name, MeshBuilder builder, Material material, List<Transform3D> transforms, List<Color> colours, ShadowCasting shadows = ShadowCasting.On)
     {
         if (transforms.Count == 0)
         {
@@ -116,7 +118,7 @@ internal sealed class FurniturePlacer
             }
         }
 
-        parent.AddChild(new MultiMeshInstance3D { Name = name, Multimesh = multimesh, CastShadow = GeometryInstance3D.ShadowCastingSetting.On });
+        parent.AddChild(new MultiMeshInstance3D { Name = name, Multimesh = multimesh, CastShadow = shadows });
     }
 
     // Trees along every bank: quays in town and the moat's grassy banks, 2.4 m in from the water's edge.
