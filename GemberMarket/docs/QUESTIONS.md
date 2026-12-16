@@ -276,7 +276,7 @@ This moves away from the GDD's "readable and slightly toy-like rather than photo
 ## Q69. How strong should the model photograph's depth of field be?
 Raised in W3b. The street camera treats the town as an H0 model (1 : 87) and focuses on the point it looks at; how shallow the focus is sets how small the town looks, and how much of a wide view stays sharp. Godot's physical camera blurs less than a real lens at the same f-number, so the numbers are in Godot's terms.
 Default: f/3.2 at 50 m from the subject, opening up in proportion to the distance (`Centrum.tscn`, `StreetCamera`: `FNumber`, `ReferenceDistance`, `ApertureOpening`), so a close view keeps the van, the store front and the pavement sharp and blurs the far quay, and the overview blurs its edges like a photo of a whole layout. Stronger blur sells the model more but costs readability at the edges of a wide view; tell me if you'd like it shallower or deeper. J1 will need the same choice for the follow camera.
-Affects every street view and the capture.
+Affects every street view, the capture and the frame time: the lens's wide blur is most of W3b's extra cost on the software renderer (`PROGRESS.md`, W3b, Verified); a lower bokeh quality is a cheap fallback for weaker PCs, at a coarser blur.
 
 ## Q70. What do night and winter look like on an outdoor layout?
 Raised in W3b. The materials carry no light, shadow or time of day, and the sky is a physical one that follows the sun, so a low or setting sun already works (`evening-check`). Nothing yet changes with the time or season.
