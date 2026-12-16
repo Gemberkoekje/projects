@@ -12,7 +12,7 @@ namespace GemberMarket.Presentation.World.Buildings;
 internal static class LotSplitter
 {
     /// <summary>The buildings on a lot, left to right as seen from the street; empty when the lot has no clear front.</summary>
-    public static List<BuildingPlot> Split(SelectedLot lot, Polyline street, LotRules rules)
+    public static List<BuildingPlot> Split(SelectedLot lot, Polyline street, LotRules rules, IReadOnlyDictionary<string, Finish> finishes)
     {
         ArgumentNullException.ThrowIfNull(lot);
         ArgumentNullException.ThrowIfNull(street);
@@ -30,7 +30,7 @@ internal static class LotSplitter
         var scale = backLine.Length / frontLine.Length;
         for (var i = 0; i + 1 < cuts.Count; i++)
         {
-            var style = BuildingStyle.Choose(rules, StableRandom.For(lot.Lot.Id, groups[i], "style"));
+            var style = BuildingStyle.Choose(rules, StableRandom.For(lot.Lot.Id, groups[i], "style"), finishes);
             var frontLeft = frontLine.PointAt(cuts[i]);
             var frontRight = frontLine.PointAt(cuts[i + 1]);
             var backLeft = backLine.PointAt(cuts[i] * scale);

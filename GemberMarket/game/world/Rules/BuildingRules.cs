@@ -14,4 +14,10 @@ internal sealed record BuildingRules
 
     /// <summary>One entry per lot kind.</summary>
     public required IReadOnlyList<LotRules> Lots { get; init; }
+
+    /// <summary>
+    /// What walls and pitched roofs of a colour are made of (W3b), by the colour as the lot kinds list it: walls are
+    /// brick and pitched roofs tiles unless named here (render, slate); flat roofs are always gravel.
+    /// </summary>
+    public IReadOnlyDictionary<string, Finish> Finishes { get; init; } = new Dictionary<string, Finish>();
 }

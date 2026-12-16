@@ -1,7 +1,7 @@
 {
   "placeholder": true,
   "roads": {
-    "oldTown": {"laneWidth": 2.75, "halfWidth": 6.4, "surface": "#857a70", "centreLine": false},
+    "oldTown": {"laneWidth": 2.75, "halfWidth": 6.4, "surface": "#857a70", "centreLine": false, "finish": "clinker"},
     "cityStreet": {"laneWidth": 3.0, "halfWidth": 5.8, "surface": "#5e6269", "centreLine": true},
     "mainRoad": {"laneWidth": 3.25, "halfWidth": 7.8, "surface": "#5a5e65", "centreLine": true},
     "motorway": {"laneWidth": 3.5, "halfWidth": 0, "surface": "#575b61", "centreLine": true}
@@ -10,6 +10,8 @@
   "marking": {"colour": "#f0ead9", "width": 0.15, "dash": 3.0, "gap": 5.0},
   "kerb": {"colour": "#dcd7cc", "width": 0.22, "height": 0.12},
   "pavement": "#b4ac9f",
+  "pavementFinish": "slabs",
+  "squareFinish": "setts",
   "meadow": "#6f9446",
   "areas": {
     "oldTown": "#5f8a3c",

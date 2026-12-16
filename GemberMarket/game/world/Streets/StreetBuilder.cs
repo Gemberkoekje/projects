@@ -268,7 +268,7 @@ internal sealed class StreetBuilder
 
     private void BuildKerbs(MeshBuilder mesh)
     {
-        var colour = Palette.Parse(rules.Kerb.Colour);
+        var colour = FinishTag.With(Palette.Parse(rules.Kerb.Colour), Finish.Stone);
         var width = (float)rules.Kerb.Width;
         var height = (float)rules.Kerb.Height;
         foreach (var segment in map.Segments)
@@ -304,9 +304,10 @@ internal sealed class StreetBuilder
 
     private void BuildQuayWalls(MeshBuilder mesh)
     {
-        var wall = Palette.Parse(rules.Water.Wall);
-        var algae = Palette.Shade(wall.Lerp(new Color(0.25f, 0.3f, 0.2f), 0.6f), 0.8f);
-        var coping = Palette.Parse(rules.Water.Coping);
+        var brick = Palette.Parse(rules.Water.Wall);
+        var wall = FinishTag.With(brick, Finish.Brick);
+        var algae = FinishTag.With(Palette.Shade(brick.Lerp(new Color(0.25f, 0.3f, 0.2f), 0.6f), 0.8f), Finish.Brick);
+        var coping = FinishTag.With(Palette.Parse(rules.Water.Coping), Finish.Stone);
         var level = (float)rules.Water.Level;
         var copingWidth = (float)rules.Water.CopingWidth;
         var copingHeight = (float)rules.Water.CopingHeight;

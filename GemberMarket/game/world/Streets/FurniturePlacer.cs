@@ -86,8 +86,8 @@ internal sealed class FurniturePlacer
             AddInstances(parent, $"Tree branches {variant}", PropMeshes.Branches(variant, bark), materials.Opaque, crowns[variant], []);
         }
 
-        AddInstances(parent, "Lamps", PropMeshes.Lamp(Palette.Parse(furniture.Lamp)), materials.Opaque, lamps.Select(p => new Transform3D(Basis.Identity, Polygons.To3(p) + ground)).ToList(), []);
-        AddInstances(parent, "Bollards", PropMeshes.Bollard(Palette.Parse(furniture.Bollard)), materials.Opaque, bollards.Select(p => new Transform3D(Basis.Identity, Polygons.To3(p) + ground)).ToList(), []);
+        AddInstances(parent, "Lamps", PropMeshes.Lamp(FinishTag.With(Palette.Parse(furniture.Lamp), Finish.Metal)), materials.Opaque, lamps.Select(p => new Transform3D(Basis.Identity, Polygons.To3(p) + ground)).ToList(), []);
+        AddInstances(parent, "Bollards", PropMeshes.Bollard(FinishTag.With(Palette.Parse(furniture.Bollard), Finish.Metal)), materials.Opaque, bollards.Select(p => new Transform3D(Basis.Identity, Polygons.To3(p) + ground)).ToList(), []);
         GD.Print($"GemberMarket world: {trees.Count} trees, {lamps.Count} lamps, {bollards.Count} bollards.");
     }
 

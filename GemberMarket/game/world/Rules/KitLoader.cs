@@ -128,6 +128,8 @@ internal static class KitLoader
         var file = BuildingsFile;
         Require(rules.Bevel is >= 0 and <= 0.5, $"{file}: bevel must be 0–0.5 m", problems);
         Colours(file + ": brand", [rules.Brand.Green, rules.Brand.Orange, rules.Brand.Sign], problems);
+        Colours(file + ": finishes", rules.Finishes.Keys.ToList(), problems);
+        Require(rules.Finishes.Values.All(f => f is Finish.Brick or Finish.Render or Finish.Tile or Finish.Slate), $"{file}: finishes may name brick, render, tile or slate", problems);
         Require(rules.Brand.Name.Length > 0, $"{file}: brand.name is empty", problems);
         Require(rules.Brand.Font.StartsWith("res://", StringComparison.Ordinal), $"{file}: brand.font must be a res:// path", problems);
         Require(rules.Lots.Count > 0, $"{file}: lots is empty", problems);

@@ -149,7 +149,8 @@ internal sealed class MeshBuilder
 
     /// <summary>
     /// A box around <paramref name="centre"/> with half-extent vectors along its three axes. A bevel cuts every
-    /// edge at 45°, which catches the low sun and makes the miniature look.
+    /// edge at 45°, which catches the low sun and makes the miniature look; the bevel's faces are marked as raised
+    /// edges (<see cref="FinishTag.AsEdge"/>), which the scenery shader dry-brushes lighter.
     /// </summary>
     public void Box(Vector3 centre, Vector3 halfX, Vector3 halfY, Vector3 halfZ, Color colour, float bevel = 0)
     {
@@ -184,16 +185,17 @@ internal sealed class MeshBuilder
             Quad(P(2, -1, -1, s), P(2, 1, -1, s), P(2, 1, 1, s), P(2, -1, 1, s), colour, uz * s);
         }
 
+        var edge = FinishTag.AsEdge(colour);
         foreach (var s in new[] { -1, 1 })
         {
             foreach (var t in new[] { -1, 1 })
             {
-                Quad(P(0, s, t, -1), P(0, s, t, 1), P(1, s, t, 1), P(1, s, t, -1), colour, (ux * s) + (uy * t));
-                Quad(P(0, s, -1, t), P(0, s, 1, t), P(2, s, 1, t), P(2, s, -1, t), colour, (ux * s) + (uz * t));
-                Quad(P(1, -1, s, t), P(1, 1, s, t), P(2, 1, s, t), P(2, -1, s, t), colour, (uy * s) + (uz * t));
+                Quad(P(0, s, t, -1), P(0, s, t, 1), P(1, s, t, 1), P(1, s, t, -1), edge, (ux * s) + (uy * t));
+                Quad(P(0, s, -1, t), P(0, s, 1, t), P(2, s, 1, t), P(2, s, -1, t), edge, (ux * s) + (uz * t));
+                Quad(P(1, -1, s, t), P(1, 1, s, t), P(2, 1, s, t), P(2, -1, s, t), edge, (uy * s) + (uz * t));
                 foreach (var r in new[] { -1, 1 })
                 {
-                    Triangle(P(0, s, t, r), P(1, s, t, r), P(2, s, t, r), colour, (ux * s) + (uy * t) + (uz * r));
+                    Triangle(P(0, s, t, r), P(1, s, t, r), P(2, s, t, r), edge, (ux * s) + (uy * t) + (uz * r));
                 }
             }
         }
@@ -212,7 +214,7 @@ internal sealed class MeshBuilder
 
     /// <summary>
     /// A vertical prism over a convex footprint on the map, from <paramref name="bottom"/> to <paramref name="top"/>,
-    /// with its vertical edges and its top edge bevelled.
+    /// with its vertical edges and its top edge bevelled; the bevels are marked as raised edges.
     /// </summary>
     public void Prism(IReadOnlyList<Vector2> footprint, float bottom, float top, float bevel, Color side, Color cap)
     {
@@ -222,13 +224,16 @@ internal sealed class MeshBuilder
         var b = Math.Min(bevel, Math.Min(0.3f * shortest, 0.45f * (top - bottom)));
         var cut = b > 1e-4f ? CutCorners(ring, b) : ring;
         var wallTop = top - Math.Max(b, 0);
+        var edge = FinishTag.AsEdge(side);
         for (var i = 0; i < cut.Length; i++)
         {
             var p = cut[i];
             var q = cut[(i + 1) % cut.Length];
             var outward = Polygons.OutwardNormal(p, q);
             var facing = new Vector3(outward.X, 0, outward.Y);
-            Quad(new Vector3(p.X, bottom, p.Y), new Vector3(q.X, bottom, q.Y), new Vector3(q.X, wallTop, q.Y), new Vector3(p.X, wallTop, p.Y), side, facing);
+            // With cut corners, every even side is the bevel across a corner.
+            var colour = b > 1e-4f && i % 2 == 0 ? edge : side;
+            Quad(new Vector3(p.X, bottom, p.Y), new Vector3(q.X, bottom, q.Y), new Vector3(q.X, wallTop, q.Y), new Vector3(p.X, wallTop, p.Y), colour, facing);
         }
 
         var lid = cut;
@@ -245,7 +250,7 @@ internal sealed class MeshBuilder
                     new Vector3(cut[j].X, wallTop, cut[j].Y),
                     new Vector3(lid[j].X, top, lid[j].Y),
                     new Vector3(lid[i].X, top, lid[i].Y),
-                    side,
+                    edge,
                     facing);
             }
         }
