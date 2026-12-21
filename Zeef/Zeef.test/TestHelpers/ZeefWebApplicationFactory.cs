@@ -80,8 +80,7 @@ internal sealed class ZeefWebApplicationFactory : WebApplicationFactory<Program>
         builder.UseSetting("Prowlarr:BaseUrl", "http://prowlarr.invalid/");
         builder.UseSetting("Prowlarr:ApiKey", "unused");
         builder.UseSetting("QBittorrent:BaseUrl", "http://qbittorrent.invalid/");
-        builder.UseSetting("QBittorrent:Username", "unused");
-        builder.UseSetting("QBittorrent:Password", "unused");
+        builder.UseSetting("QBittorrent:ApiKey", "unused");
         builder.UseSetting("ClamAv:Host", string.Empty);
 
         builder.ConfigureTestServices(services =>

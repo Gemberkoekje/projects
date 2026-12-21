@@ -74,8 +74,7 @@ services:
       Prowlarr__BaseUrl: ${PROWLARR_URL:?Set PROWLARR_URL in .env}
       Prowlarr__ApiKey: ${PROWLARR_API_KEY:?Set PROWLARR_API_KEY in .env}
       QBittorrent__BaseUrl: ${QBITTORRENT_URL:?Set QBITTORRENT_URL in .env}
-      QBittorrent__Username: ${QBITTORRENT_USERNAME:-admin}
-      QBittorrent__Password: ${QBITTORRENT_PASSWORD:?Set QBITTORRENT_PASSWORD in .env}
+      QBittorrent__ApiKey: ${QBITTORRENT_API_KEY:?Set QBITTORRENT_API_KEY in .env}
       ClamAv__Host: clamav
 
 volumes:
