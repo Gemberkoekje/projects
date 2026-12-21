@@ -202,26 +202,28 @@ public sealed class QBittorrentTorrentClient(
     }
 
     /// <summary>The magnet, or the .torrent's bytes, behind a release.</summary>
+    /// <remarks>
+    /// Prowlarr doesn't always put a link in the field its name suggests: for Knaben the magnet field
+    /// holds Prowlarr's own web link, which redirects to the magnet, and the download field is empty.
+    /// So a magnet is taken from either field, and otherwise a web link from either is fetched.
+    /// </remarks>
     private async Task<Result<TorrentSource>> SourceAsync(Release release, CancellationToken cancellationToken)
     {
-        if (release.MagnetUrl.StartsWith("magnet:", StringComparison.OrdinalIgnoreCase))
+        var magnet = new[] { release.MagnetUrl, release.DownloadUrl }.FirstOrDefault(IsMagnet) ?? string.Empty;
+        if (magnet.Length > 0)
         {
-            return new TorrentSource { Magnet = release.MagnetUrl };
+            return new TorrentSource { Magnet = magnet };
         }
 
-        if (string.IsNullOrWhiteSpace(release.DownloadUrl))
+        var link = new[] { release.DownloadUrl, release.MagnetUrl }.FirstOrDefault(IsWebLink) ?? string.Empty;
+        if (link.Length == 0)
         {
             return Result.WithMessages<TorrentSource>(ValidationMessage.Error("De release heeft geen downloadlink."));
         }
 
-        if (release.DownloadUrl.StartsWith("magnet:", StringComparison.OrdinalIgnoreCase))
-        {
-            return new TorrentSource { Magnet = release.DownloadUrl };
-        }
-
         try
         {
-            using var response = await downloads.GetAsync(new Uri(release.DownloadUrl), cancellationToken);
+            using var response = await downloads.GetAsync(new Uri(link), cancellationToken);
             var location = response.Headers.Location?.OriginalString ?? string.Empty;
             if ((int)response.StatusCode is >= 300 and < 400 && location.StartsWith("magnet:", StringComparison.OrdinalIgnoreCase))
             {
@@ -245,6 +247,11 @@ public sealed class QBittorrentTorrentClient(
             return Result.WithMessages<TorrentSource>(ValidationMessage.Error("De downloadlink is niet bereikbaar."));
         }
     }
+
+    private static bool IsMagnet(string link) => link.StartsWith("magnet:", StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsWebLink(string link)
+        => Uri.TryCreate(link, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
 
     /// <summary>Creates the software and games categories once per process; one that exists already answers 409.</summary>
     private async Task<Result> EnsureCategoriesAsync(CancellationToken cancellationToken)
