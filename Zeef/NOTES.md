@@ -24,8 +24,10 @@ _To understand this, start by reading DESIGN.md §4 (the five sieves) and §7, t
   its database, secrets and LAN name (gembernodes#370, its NOTES.md 2026-12-20 and 2026-12-21).
 - **qBittorrent's API key (2026-12-21):** the first downloads stuck at Chosen: Zeef logged in with
   a password, which was stale (below). It now sends the API key.
-- **Next:** the gembernodes PR with this change's image and `QBITTORRENT__APIKEY`, then DEPLOY.md
-  E3 (rate the indexers, a first download).
+- **Knaben's links (2026-12-21):** with the key in place (gembernodes#372), two of the first three
+  downloads reached qBittorrent; the third, from Knaben, had "no download link" (Gotchas).
+- **Next:** the gembernodes image bump for the Knaben fix, then DEPLOY.md E3 (rate the indexers, a
+  first download through to the library).
 - **Later in phase 2:** the import verifier (ffprobe, the `On Import` webhook) and tuning the score
   weights on real searches.
 
@@ -117,6 +119,13 @@ Deployment (2026-12-21):
 
 ### Gotchas
 
+- **Prowlarr's link fields don't always mean what they say.** For Knaben, the magnet field holds
+  Prowlarr's own web link (`…/7/download?apikey=…&link=…`, which redirects to the magnet) and the
+  download field is empty. Zeef took the magnet field only when it started with `magnet:`, so the
+  release had "geen downloadlink" and stayed at Chosen. Now a magnet is taken from either field,
+  and otherwise a web link from either (download field first) is fetched, following the redirect.
+  A spec fakes Prowlarr's redirect; it fails on the old adapter. The stored release keeps its
+  fields, so the waiting download goes on at the first tick after the deploy.
 - **qBittorrent 5.x renamed paused to stopped** (`stoppedUP`, `stoppedDL`), and 5.2's `torrents/add`
   answers with JSON. A request can't be sent twice (a sent `HttpContent` is disposed), so the
   adapter's `SendAsync` takes a factory that builds each request.
