@@ -85,17 +85,29 @@ body { margin: 0; background: #c9cfcb; color: #111; font-family: Verdana, Geneva
 .ts-pairs .prow { display: flex; align-items: flex-end; gap: .35rem; height: 1.2rem; }
 .ts-pairs .prow b { font-size: 1rem; min-width: 1.4rem; text-align: right; line-height: 1; }
 .ts-pairs .nm-line { flex: 1; border-bottom: 1.5px solid #222; }
-/* The distribution has no heading and sits at the top, with its own natural height: its 41 rows (26.35rem) end well above
-   the 2592 row, so they keep clear of the totals (Dad, 2026-12-02). At line height 1.1 they needed 27.52rem, more than
-   the hands' 27.37rem of then, stretched the hands, and ran on into the totals. The hands are 30.37rem now. */
-.ts-body { display: grid; grid-template-columns: 6.4rem minmax(0, 1fr); grid-template-rows: auto auto; gap: 0 .35rem; align-items: stretch; min-height: 0; }
+/* The control list is the first column; the label box under the hands reaches back to its left edge, so both read the
+   width and the gap from here. */
+.ts-body { --lijst: 6.4rem; --tussen: .35rem; display: grid; grid-template-columns: var(--lijst) minmax(0, 1fr); grid-template-rows: auto auto; gap: 0 var(--tussen); align-items: stretch; min-height: 0; }
 .tsheet table { border-collapse: collapse; width: 100%; }
 /* The hand and subtotal rows (1.4rem) and the totals fill the sheet down to its frame, for more room to write (Dad,
    2026-12-16). At 1.25rem they left 3.8rem (19 mm) blank under Eindtotaal. */
 .tsheet th, .tsheet td { border: 1px solid #666; padding: 0 .2rem; height: 1.4rem; font-weight: 400; overflow: hidden; white-space: nowrap; }
 .tsheet th { font-size: .66rem; height: 1.15rem; }
-.tsheet table.split { align-self: start; }
-.tsheet table.split td { font-size: .56rem; line-height: 1.05; height: auto; padding: 0 .15rem; border-color: #c4c4c4; text-align: center; }
+/* The control list ("puntenverdeling") as on Dad's old form, sheet 16p4ta (2026-12-21; mock/controlelijst.html): bold, in
+   his Excel's Calibri, one line per split with a bar between the halves, every other line light yellow, black lines, and
+   a thicker line above 11, 21 and 31 where his form has a thin blank row. It stretches to the hands' full height, so its
+   last line ends on the 2592 line. Its rows need 41 x .65rem (font .68rem x line height .9, plus the line), about 27rem,
+   less than the hands' 30.37rem: so the list never sets the height and never pushes the totals down (it did at
+   2026-12-02, when its rows were taller than the hands). The frame is the totals' 2px line: the list and the label box
+   under it share one line and read as one column. */
+.tsheet table.split { align-self: stretch; height: 100%; table-layout: fixed; border: 2px solid #333; font-family: Calibri, Carlito, Arial, sans-serif; }
+.tsheet table.split td { height: auto; padding: 0; border: none; border-top: 1px solid #222; font-size: .68rem; font-weight: 700; line-height: .9; color: #111; }
+.tsheet table.split tr:first-child td { border-top: none; }
+.tsheet table.split tr.geel td { background: #fff2cc; }
+.tsheet table.split tr.blok td { border-top: 2px solid #333; }
+.tsheet table.split td.l { width: 44%; text-align: right; }
+.tsheet table.split td.b { width: 12%; text-align: center; }
+.tsheet table.split td.r { width: 44%; text-align: left; }
 .tsheet table.hands { height: 100%; }
 .tsheet table.hands { table-layout: fixed; }
 .tsheet .c { text-align: center; }
@@ -121,9 +133,10 @@ body { margin: 0; background: #c9cfcb; color: #111; font-family: Verdana, Geneva
 .tsheet table.totalen td.pit i { position: absolute; right: .25rem; bottom: .05rem; font-style: normal; font-weight: 700; font-size: .95rem; color: #2a4fb0; line-height: 1; }
 .tsheet table.totalen svg { vertical-align: -.06rem; margin-right: .06rem; }
 .tsheet table.totalen td.hart { text-align: center; color: #d0202a; font-size: 2.6rem; line-height: 1; }
-/* "Roem Totaal" and "Eindtotaal": one box from under the distribution up to the Wij column. */
+/* "Roem Totaal" and "Eindtotaal": one box from the control list's left edge up to the Wij column (the user, 2026-12-21;
+   it started 1.74rem further right). The cell is the Spel column, so the box reaches back over the list and the gap. */
 .tsheet table.totalen td.lbl { position: relative; overflow: visible; border: none; }
-.tsheet table.totalen td.lbl div { position: absolute; right: -1px; width: 6.6rem; display: flex; align-items: center; justify-content: center; font-size: .86rem; border: 2px solid #333; border-right: none; }
+.tsheet table.totalen td.lbl div { position: absolute; left: calc(-1 * (var(--lijst) + var(--tussen))); right: -1px; display: flex; align-items: center; justify-content: center; font-size: .86rem; border: 2px solid #333; border-right: none; }
 /* The 2592 line hangs 1px into the hand table's own box, hence -2px at the top (measured in a 600 dpi print). */
 .tsheet table.totalen td.lbl div.roem { top: -2px; bottom: -1px; color: #d0202a; }
 .tsheet table.totalen td.lbl div.eind { top: 0; bottom: -1px; border-top: none; }

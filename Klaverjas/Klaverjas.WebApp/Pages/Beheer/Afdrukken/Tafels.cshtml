@@ -70,11 +70,14 @@
                         }
                     </div>
                     <div class="ts-body">
-                        @* No heading (Dad, 2026-12-02): the numbers start at the top, well clear of the totals. *@
+                        @* The control list as on Dad's old form (16p4ta): one line per split with a bar between the halves,
+                           every other line light yellow, and a thicker line above 11, 21 and 31 where his form has a thin blank row.
+                           No heading (Dad, 2026-12-02). *@
                         <table class="split">
                             @for (var i = 0; i <= 40; i++)
                             {
-                                <tr><td>@i – @(162 - i)</td><td>@(i + 41) – @(121 - i)</td></tr>
+                                @* Razor leaves out a null part, and the whole attribute when both are null. *@
+                                <tr class="@(i % 2 == 1 ? "geel" : null) @(i is 11 or 21 or 31 ? "blok" : null)"><td class="l">@i - @(162 - i)</td><td class="b">|</td><td class="r">@(i + 41) - @(121 - i)</td></tr>
                             }
                         </table>
                         <table class="hands">

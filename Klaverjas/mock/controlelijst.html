@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="nl" class="tafels"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock: controlelijst op het tafelbriefje · Klaverjas</title>
+<style>
+/* Mock (2026-12-21): the control list ("puntenverdeling") on the table sheet, made to look like the strip on
+   Dad's old form (sheet 16p4ta in "invul blad totaal.xlsm"). Left half: the sheet as printed before. Right half:
+   the new strip, and the label box under it starting at the strip's left edge. The sheet styles are copied from
+   Klaverjas.WebApp/wwwroot/css/afdruk.css of 2026-12-16; only the right half (.nieuw) differs. Approved by the user
+   on 2026-12-21. Plain HTML without script: the desktop app's browser pane runs no scripts for local files. */
+@page { size: A4 landscape; margin: 0; }
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+html.tafels { font-size: 4.95mm; }
+body { margin: 0; background: #c9cfcb; color: #111; font-family: Verdana, Geneva, "DejaVu Sans", sans-serif; }
+
+.uitleg { max-width: 297mm; margin: 6mm auto 0; font-size: 15px; line-height: 1.45; }
+.uitleg h1 { font-size: 20px; margin: 0 0 4px; }
+.uitleg p { margin: 0 0 6px; }
+.labels { max-width: 297mm; margin: 4mm auto 0; display: grid; grid-template-columns: 1fr 1fr; font-size: 15px; font-weight: 700; }
+.labels span { padding-left: 6mm; }
+@media print { .uitleg, .labels { display: none; } body { background: #fff; } .vel { margin: 0; box-shadow: none; } }
+
+.vel { break-after: page; margin: 2mm auto 8mm; background: #fff; box-shadow: 0 2px 10px rgba(0, 0, 0, .25); overflow: hidden; }
+.vel.gedraaid { width: 297mm; height: 210mm; position: relative; }
+.a4 { width: 297mm; height: 210mm; display: grid; grid-template-columns: 1fr 1fr; position: relative; }
+.a4 .cut { position: absolute; top: 0; bottom: 0; left: 50%; border-left: 2px dashed #9a9a9a; }
+.a4 .cut span { position: absolute; top: 45%; left: -.7rem; background: #fff; font-size: 1.1rem; color: #666; line-height: 1; }
+.a5 { padding: 1.1rem 1.2rem; display: flex; min-width: 0; min-height: 0; }
+.tsheet { flex: 1; min-width: 0; border: 1.5px solid #333; padding: .4rem .5rem; background: #fff; font-size: .78rem; display: flex; flex-direction: column; overflow: hidden; }
+.ts-head { display: flex; justify-content: space-between; align-items: baseline; gap: .2rem .6rem; border-bottom: 1px solid #555; padding-bottom: .15rem; }
+.ts-head b { font-size: .98rem; }
+.ts-head span { font-size: .72rem; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ts-pairs { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; padding: .15rem 0 .3rem; }
+.ts-pairs .who { font-size: .62rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #444; padding-left: 1.2rem; }
+.ts-pairs .pbody { display: flex; align-items: stretch; gap: .3rem; }
+.ts-pairs .arr { width: .95rem; height: 2.5rem; color: #c00; flex: none; }
+.ts-pairs .prows { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+.ts-pairs .prow { display: flex; align-items: flex-end; gap: .35rem; height: 1.2rem; }
+.ts-pairs .prow b { font-size: 1rem; min-width: 1.4rem; text-align: right; line-height: 1; }
+.ts-pairs .nm-line { flex: 1; border-bottom: 1.5px solid #222; }
+.ts-body { display: grid; grid-template-columns: 6.4rem minmax(0, 1fr); grid-template-rows: auto auto; gap: 0 .35rem; align-items: stretch; min-height: 0; }
+.tsheet table { border-collapse: collapse; width: 100%; }
+.tsheet th, .tsheet td { border: 1px solid #666; padding: 0 .2rem; height: 1.4rem; font-weight: 400; overflow: hidden; white-space: nowrap; }
+.tsheet th { font-size: .66rem; height: 1.15rem; }
+.tsheet table.split { align-self: start; }
+.tsheet table.split td { font-size: .56rem; line-height: 1.05; height: auto; padding: 0 .15rem; border-color: #c4c4c4; text-align: center; }
+.tsheet table.hands { height: 100%; }
+.tsheet table.hands { table-layout: fixed; }
+.tsheet .c { text-align: center; }
+.tsheet th.spel { font-size: .58rem; padding: 0; }
+.tsheet tr.chk td { background: #fff7cc; border-top: 2px solid #333; border-bottom: 2px solid #333; }
+.tsheet td.nr { font-size: .8rem; padding: 0; }
+.tsheet th.gs { font-size: .52rem; padding: 0; }
+.tsheet tr.chk td.ctrl { text-align: center; font-weight: 700; font-size: .8rem; color: #444; }
+.tsheet table.totalen { grid-column: 2; table-layout: fixed; }
+.tsheet table.totalen td { border: 2px solid #333; padding: 0; height: auto; }
+.tsheet table.totalen tr.t1 td { border-top: none; }
+.tsheet table.totalen tr.t1 { height: 1.05rem; }
+.tsheet table.totalen tr.t2 { height: .65rem; }
+.tsheet table.totalen tr.t3 { height: 1.7rem; }
+.tsheet table.totalen td.open { border-right: none; }
+.tsheet table.totalen td.wijs { border-left: none; font-size: .56rem; text-align: right; padding-right: .15rem; }
+.tsheet table.totalen td.pit { position: relative; vertical-align: top; text-align: center; }
+.tsheet table.totalen td.pit span { display: block; font-size: .56rem; color: #2a4fb0; padding-top: .05rem; }
+.tsheet table.totalen td.pit i { position: absolute; right: .25rem; bottom: .05rem; font-style: normal; font-weight: 700; font-size: .95rem; color: #2a4fb0; line-height: 1; }
+.tsheet table.totalen svg { vertical-align: -.06rem; margin-right: .06rem; }
+.tsheet table.totalen td.hart { text-align: center; color: #d0202a; font-size: 2.6rem; line-height: 1; }
+.tsheet table.totalen td.lbl { position: relative; overflow: visible; border: none; }
+.tsheet table.totalen td.lbl div { position: absolute; right: -1px; width: 6.6rem; display: flex; align-items: center; justify-content: center; font-size: .86rem; border: 2px solid #333; border-right: none; }
+.tsheet table.totalen td.lbl div.roem { top: -2px; bottom: -1px; color: #d0202a; }
+.tsheet table.totalen td.lbl div.eind { top: 0; bottom: -1px; border-top: none; }
+
+/* ---------- NEW: the control list as on Dad's old form ---------- */
+/* Bold, in Excel's Calibri, one line per split with a bar between the two halves, light-yellow stripes and
+   black lines, and the full height of the hands: its last line ends on the 2592 line, as on the old form. */
+/* The frame is the totals' 2px line, so the list and the label box under it read as one column. */
+.tsheet.nieuw table.split { align-self: stretch; height: 100%; table-layout: fixed; border: 2px solid #333; font-family: Calibri, Carlito, Arial, sans-serif; }
+.tsheet.nieuw table.split td { height: auto; font-size: .68rem; font-weight: 700; line-height: .9; padding: 0; border: none; border-top: 1px solid #222; color: #111; }
+.tsheet.nieuw table.split tr:first-child td { border-top: none; }
+.tsheet.nieuw table.split tr.g td { background: #fff2cc; }
+/* Where the old form has a thin blank row (after 10, 20 and 30), a thicker line. */
+.tsheet.nieuw table.split tr.blok td { border-top: 2px solid #333; }
+/* "Roem Totaal" and "Eindtotaal" start where the list starts: from the list's left edge (the list column, 6.4rem,
+   plus the gap, .35rem, to the left of the totals table) up to the Wij column. */
+.tsheet.nieuw table.totalen td.lbl div { left: -6.75rem; width: auto; }
+.tsheet.nieuw table.split td.l { width: 44%; text-align: right; }
+.tsheet.nieuw table.split td.b { width: 12%; text-align: center; }
+.tsheet.nieuw table.split td.r { width: 44%; text-align: left; }
+</style>
+</head>
+<body>
+<div class="uitleg">
+  <h1>Mock: de controlelijst op het tafelbriefje</h1>
+  <p>Eén A4 zoals het uit de printer komt, twee A5-briefjes naast elkaar. <b>Links</b> het briefje zoals het nu
+  geprint wordt. <b>Rechts</b> hetzelfde briefje met de controlelijst zoals op het oude formulier (blad 16p4ta):
+  vet, één regel per verdeling met een streep ertussen ("0 - 162 | 41 - 121"), om en om lichtgeel, zwarte lijnen,
+  en over de hele hoogte van de spellen tot aan de 2592. Na 10, 20 en 30 een dikkere lijn, waar het oude formulier
+  een dunne witregel heeft.</p>
+  <p>De blokken "Roem Totaal" en "Eindtotaal" beginnen links gelijk met de lijst. De rest van het briefje blijft
+  precies zoals het is.</p>
+</div>
+<div class="labels"><span>Nu</span><span>Nieuw: zoals het oude formulier</span></div>
+<div class="vel gedraaid"><div class="a4" id="a4">
+<div class="a5"><div class="tsheet">
+    <div class="ts-head"><b>Ronde 1</b><span>"De Samenspelers" · 21 december · week 52 · 4 tafels</span></div>
+    <div class="ts-pairs"><div class="pair"><div class="who">Wij</div><div class="pbody"><svg class="arr" viewBox="0 0 14 40" aria-hidden="true"><path d="M7 4 L7 36" stroke="currentColor" stroke-width="2.8"></path><path d="M1.5 10.5 L7 3 L12.5 10.5 M1.5 29.5 L7 37 L12.5 29.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"></path></svg><div class="prows"><div class="prow"><b>1</b><span class="nm-line"></span></div><div class="prow"><b>3</b><span class="nm-line"></span></div></div></div></div><div class="pair"><div class="who">Zij</div><div class="pbody"><svg class="arr" viewBox="0 0 14 40" aria-hidden="true"><path d="M7 4 L7 36" stroke="currentColor" stroke-width="2.8"></path><path d="M1.5 10.5 L7 3 L12.5 10.5 M1.5 29.5 L7 37 L12.5 29.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"></path></svg><div class="prows"><div class="prow"><b>2</b><span class="nm-line"></span></div><div class="prow"><b>4</b><span class="nm-line"></span></div></div></div></div></div>
+    <div class="ts-body">
+      <table class="split"><tbody>
+<tr><td>0 – 162</td><td>41 – 121</td></tr>
+<tr><td>1 – 161</td><td>42 – 120</td></tr>
+<tr><td>2 – 160</td><td>43 – 119</td></tr>
+<tr><td>3 – 159</td><td>44 – 118</td></tr>
+<tr><td>4 – 158</td><td>45 – 117</td></tr>
+<tr><td>5 – 157</td><td>46 – 116</td></tr>
+<tr><td>6 – 156</td><td>47 – 115</td></tr>
+<tr><td>7 – 155</td><td>48 – 114</td></tr>
+<tr><td>8 – 154</td><td>49 – 113</td></tr>
+<tr><td>9 – 153</td><td>50 – 112</td></tr>
+<tr><td>10 – 152</td><td>51 – 111</td></tr>
+<tr><td>11 – 151</td><td>52 – 110</td></tr>
+<tr><td>12 – 150</td><td>53 – 109</td></tr>
+<tr><td>13 – 149</td><td>54 – 108</td></tr>
+<tr><td>14 – 148</td><td>55 – 107</td></tr>
+<tr><td>15 – 147</td><td>56 – 106</td></tr>
+<tr><td>16 – 146</td><td>57 – 105</td></tr>
+<tr><td>17 – 145</td><td>58 – 104</td></tr>
+<tr><td>18 – 144</td><td>59 – 103</td></tr>
+<tr><td>19 – 143</td><td>60 – 102</td></tr>
+<tr><td>20 – 142</td><td>61 – 101</td></tr>
+<tr><td>21 – 141</td><td>62 – 100</td></tr>
+<tr><td>22 – 140</td><td>63 – 99</td></tr>
+<tr><td>23 – 139</td><td>64 – 98</td></tr>
+<tr><td>24 – 138</td><td>65 – 97</td></tr>
+<tr><td>25 – 137</td><td>66 – 96</td></tr>
+<tr><td>26 – 136</td><td>67 – 95</td></tr>
+<tr><td>27 – 135</td><td>68 – 94</td></tr>
+<tr><td>28 – 134</td><td>69 – 93</td></tr>
+<tr><td>29 – 133</td><td>70 – 92</td></tr>
+<tr><td>30 – 132</td><td>71 – 91</td></tr>
+<tr><td>31 – 131</td><td>72 – 90</td></tr>
+<tr><td>32 – 130</td><td>73 – 89</td></tr>
+<tr><td>33 – 129</td><td>74 – 88</td></tr>
+<tr><td>34 – 128</td><td>75 – 87</td></tr>
+<tr><td>35 – 127</td><td>76 – 86</td></tr>
+<tr><td>36 – 126</td><td>77 – 85</td></tr>
+<tr><td>37 – 125</td><td>78 – 84</td></tr>
+<tr><td>38 – 124</td><td>79 – 83</td></tr>
+<tr><td>39 – 123</td><td>80 – 82</td></tr>
+<tr><td>40 – 122</td><td>81 – 81</td></tr></tbody></table>
+      <table class="hands"><colgroup><col style="width:8%"><col style="width:23.5%"><col style="width:12%"><col style="width:23.5%"><col style="width:12%"><col style="width:10.5%"><col style="width:10.5%"></colgroup>
+        <tbody>
+<tr><th rowspan="2" class="spel">Spel</th><th colspan="2">Wij</th><th colspan="2">Zij</th><th rowspan="2" class="gs">Gever</th><th rowspan="2" class="gs">Speler</th></tr>
+
+<tr><th>Punten</th><th>Roem</th><th>Punten</th><th>Roem</th></tr>
+
+<tr><td class="c">1</td><td></td><td></td><td></td><td></td><td class="c nr">2</td><td class="c nr">3</td></tr>
+<tr><td class="c">2</td><td></td><td></td><td></td><td></td><td class="c nr">3</td><td class="c nr">4</td></tr>
+<tr><td class="c">3</td><td></td><td></td><td></td><td></td><td class="c nr">4</td><td class="c nr">1</td></tr>
+<tr><td class="c">4</td><td></td><td></td><td></td><td></td><td class="c nr">1</td><td class="c nr">2</td></tr>
+<tr class="chk"><td></td><td></td><td></td><td></td><td></td><td colspan="2" class="ctrl">648</td></tr>
+<tr><td class="c">5</td><td></td><td></td><td></td><td></td><td class="c nr">2</td><td class="c nr">3</td></tr>
+<tr><td class="c">6</td><td></td><td></td><td></td><td></td><td class="c nr">3</td><td class="c nr">4</td></tr>
+<tr><td class="c">7</td><td></td><td></td><td></td><td></td><td class="c nr">4</td><td class="c nr">1</td></tr>
+<tr><td class="c">8</td><td></td><td></td><td></td><td></td><td class="c nr">1</td><td class="c nr">2</td></tr>
+<tr class="chk"><td></td><td></td><td></td><td></td><td></td><td colspan="2" class="ctrl">1296</td></tr>
+<tr><td class="c">9</td><td></td><td></td><td></td><td></td><td class="c nr">2</td><td class="c nr">3</td></tr>
+<tr><td class="c">10</td><td></td><td></td><td></td><td></td><td class="c nr">3</td><td class="c nr">4</td></tr>
+<tr><td class="c">11</td><td></td><td></td><td></td><td></td><td class="c nr">4</td><td class="c nr">1</td></tr>
+<tr><td class="c">12</td><td></td><td></td><td></td><td></td><td class="c nr">1</td><td class="c nr">2</td></tr>
+<tr class="chk"><td></td><td></td><td></td><td></td><td></td><td colspan="2" class="ctrl">1944</td></tr>
+<tr><td class="c">13</td><td></td><td></td><td></td><td></td><td class="c nr">2</td><td class="c nr">3</td></tr>
+<tr><td class="c">14</td><td></td><td></td><td></td><td></td><td class="c nr">3</td><td class="c nr">4</td></tr>
+<tr><td class="c">15</td><td></td><td></td><td></td><td></td><td class="c nr">4</td><td class="c nr">1</td></tr>
+<tr><td class="c">16</td><td></td><td></td><td></td><td></td><td class="c nr">1</td><td class="c nr">2</td></tr>
+<tr class="chk"><td></td><td></td><td></td><td></td><td></td><td colspan="2" class="ctrl">2592</td></tr>
+      </tbody></table>
+      <table class="totalen"><colgroup><col style="width:8%"><col style="width:23.5%"><col style="width:12%"><col style="width:23.5%"><col style="width:12%"><col style="width:10.5%"><col style="width:10.5%"></colgroup>
+        <tbody>
+<tr class="t1"><td rowspan="2" class="lbl"><div class="roem">Roem Totaal</div></td><td rowspan="2" class="open"></td><td class="wijs"><svg width="10" height="7" viewBox="0 0 20 12" aria-hidden="true"><polygon points="0,6 7,0 7,3.5 20,3.5 20,8.5 7,8.5 7,12" fill="#d0202a"></polygon></svg>Roem</td><td rowspan="2" class="open"></td><td class="wijs"><svg width="10" height="7" viewBox="0 0 20 12" aria-hidden="true"><polygon points="0,6 7,0 7,3.5 20,3.5 20,8.5 7,8.5 7,12" fill="#d0202a"></polygon></svg>Roem</td><td rowspan="3" colspan="2" class="hart">♥</td></tr>
+
+<tr class="t2"><td rowspan="2" class="pit"><span><svg width="8" height="11" viewBox="0 0 12 18" aria-hidden="true"><polygon points="6,18 0,11 3.5,11 3.5,0 8.5,0 8.5,11 12,11" fill="#2a4fb0"></polygon></svg>Pitten</span><i>X</i></td><td rowspan="2" class="pit"><span><svg width="8" height="11" viewBox="0 0 12 18" aria-hidden="true"><polygon points="6,18 0,11 3.5,11 3.5,0 8.5,0 8.5,11 12,11" fill="#2a4fb0"></polygon></svg>Pitten</span><i>X</i></td></tr>
+
+<tr class="t3"><td class="lbl"><div class="eind">Eindtotaal</div></td><td></td><td></td></tr>
+      </tbody></table>
+    </div>
+  </div></div>
+<div class="a5"><div class="tsheet nieuw">
+    <div class="ts-head"><b>Ronde 1</b><span>"De Samenspelers" · 21 december · week 52 · 4 tafels</span></div>
+    <div class="ts-pairs"><div class="pair"><div class="who">Wij</div><div class="pbody"><svg class="arr" viewBox="0 0 14 40" aria-hidden="true"><path d="M7 4 L7 36" stroke="currentColor" stroke-width="2.8"></path><path d="M1.5 10.5 L7 3 L12.5 10.5 M1.5 29.5 L7 37 L12.5 29.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"></path></svg><div class="prows"><div class="prow"><b>1</b><span class="nm-line"></span></div><div class="prow"><b>3</b><span class="nm-line"></span></div></div></div></div><div class="pair"><div class="who">Zij</div><div class="pbody"><svg class="arr" viewBox="0 0 14 40" aria-hidden="true"><path d="M7 4 L7 36" stroke="currentColor" stroke-width="2.8"></path><path d="M1.5 10.5 L7 3 L12.5 10.5 M1.5 29.5 L7 37 L12.5 29.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"></path></svg><div class="prows"><div class="prow"><b>2</b><span class="nm-line"></span></div><div class="prow"><b>4</b><span class="nm-line"></span></div></div></div></div></div>
+    <div class="ts-body">
+      <table class="split"><tbody>
+<tr><td class="l">0 - 162</td><td class="b">|</td><td class="r">41 - 121</td></tr>
+<tr class="g"><td class="l">1 - 161</td><td class="b">|</td><td class="r">42 - 120</td></tr>
+<tr><td class="l">2 - 160</td><td class="b">|</td><td class="r">43 - 119</td></tr>
+<tr class="g"><td class="l">3 - 159</td><td class="b">|</td><td class="r">44 - 118</td></tr>
+<tr><td class="l">4 - 158</td><td class="b">|</td><td class="r">45 - 117</td></tr>
+<tr class="g"><td class="l">5 - 157</td><td class="b">|</td><td class="r">46 - 116</td></tr>
+<tr><td class="l">6 - 156</td><td class="b">|</td><td class="r">47 - 115</td></tr>
+<tr class="g"><td class="l">7 - 155</td><td class="b">|</td><td class="r">48 - 114</td></tr>
+<tr><td class="l">8 - 154</td><td class="b">|</td><td class="r">49 - 113</td></tr>
+<tr class="g"><td class="l">9 - 153</td><td class="b">|</td><td class="r">50 - 112</td></tr>
+<tr><td class="l">10 - 152</td><td class="b">|</td><td class="r">51 - 111</td></tr>
+<tr class="g blok"><td class="l">11 - 151</td><td class="b">|</td><td class="r">52 - 110</td></tr>
+<tr><td class="l">12 - 150</td><td class="b">|</td><td class="r">53 - 109</td></tr>
+<tr class="g"><td class="l">13 - 149</td><td class="b">|</td><td class="r">54 - 108</td></tr>
+<tr><td class="l">14 - 148</td><td class="b">|</td><td class="r">55 - 107</td></tr>
+<tr class="g"><td class="l">15 - 147</td><td class="b">|</td><td class="r">56 - 106</td></tr>
+<tr><td class="l">16 - 146</td><td class="b">|</td><td class="r">57 - 105</td></tr>
+<tr class="g"><td class="l">17 - 145</td><td class="b">|</td><td class="r">58 - 104</td></tr>
+<tr><td class="l">18 - 144</td><td class="b">|</td><td class="r">59 - 103</td></tr>
+<tr class="g"><td class="l">19 - 143</td><td class="b">|</td><td class="r">60 - 102</td></tr>
+<tr><td class="l">20 - 142</td><td class="b">|</td><td class="r">61 - 101</td></tr>
+<tr class="g blok"><td class="l">21 - 141</td><td class="b">|</td><td class="r">62 - 100</td></tr>
+<tr><td class="l">22 - 140</td><td class="b">|</td><td class="r">63 - 99</td></tr>
+<tr class="g"><td class="l">23 - 139</td><td class="b">|</td><td class="r">64 - 98</td></tr>
+<tr><td class="l">24 - 138</td><td class="b">|</td><td class="r">65 - 97</td></tr>
+<tr class="g"><td class="l">25 - 137</td><td class="b">|</td><td class="r">66 - 96</td></tr>
+<tr><td class="l">26 - 136</td><td class="b">|</td><td class="r">67 - 95</td></tr>
+<tr class="g"><td class="l">27 - 135</td><td class="b">|</td><td class="r">68 - 94</td></tr>
+<tr><td class="l">28 - 134</td><td class="b">|</td><td class="r">69 - 93</td></tr>
+<tr class="g"><td class="l">29 - 133</td><td class="b">|</td><td class="r">70 - 92</td></tr>
+<tr><td class="l">30 - 132</td><td class="b">|</td><td class="r">71 - 91</td></tr>
+<tr class="g blok"><td class="l">31 - 131</td><td class="b">|</td><td class="r">72 - 90</td></tr>
+<tr><td class="l">32 - 130</td><td class="b">|</td><td class="r">73 - 89</td></tr>
+<tr class="g"><td class="l">33 - 129</td><td class="b">|</td><td class="r">74 - 88</td></tr>
+<tr><td class="l">34 - 128</td><td class="b">|</td><td class="r">75 - 87</td></tr>
+<tr class="g"><td class="l">35 - 127</td><td class="b">|</td><td class="r">76 - 86</td></tr>
+<tr><td class="l">36 - 126</td><td class="b">|</td><td class="r">77 - 85</td></tr>
+<tr class="g"><td class="l">37 - 125</td><td class="b">|</td><td class="r">78 - 84</td></tr>
+<tr><td class="l">38 - 124</td><td class="b">|</td><td class="r">79 - 83</td></tr>
+<tr class="g"><td class="l">39 - 123</td><td class="b">|</td><td class="r">80 - 82</td></tr>
+<tr><td class="l">40 - 122</td><td class="b">|</td><td class="r">81 - 81</td></tr></tbody></table>
+      <table class="hands"><colgroup><col style="width:8%"><col style="width:23.5%"><col style="width:12%"><col style="width:23.5%"><col style="width:12%"><col style="width:10.5%"><col style="width:10.5%"></colgroup>
+        <tbody>
+<tr><th rowspan="2" class="spel">Spel</th><th colspan="2">Wij</th><th colspan="2">Zij</th><th rowspan="2" class="gs">Gever</th><th rowspan="2" class="gs">Speler</th></tr>
+
+<tr><th>Punten</th><th>Roem</th><th>Punten</th><th>Roem</th></tr>
+
+<tr><td class="c">1</td><td></td><td></td><td></td><td></td><td class="c nr">2</td><td class="c nr">3</td></tr>
+<tr><td class="c">2</td><td></td><td></td><td></td><td></td><td class="c nr">3</td><td class="c nr">4</td></tr>
+<tr><td class="c">3</td><td></td><td></td><td></td><td></td><td class="c nr">4</td><td class="c nr">1</td></tr>
+<tr><td class="c">4</td><td></td><td></td><td></td><td></td><td class="c nr">1</td><td class="c nr">2</td></tr>
+<tr class="chk"><td></td><td></td><td></td><td></td><td></td><td colspan="2" class="ctrl">648</td></tr>
+<tr><td class="c">5</td><td></td><td></td><td></td><td></td><td class="c nr">2</td><td class="c nr">3</td></tr>
+<tr><td class="c">6</td><td></td><td></td><td></td><td></td><td class="c nr">3</td><td class="c nr">4</td></tr>
+<tr><td class="c">7</td><td></td><td></td><td></td><td></td><td class="c nr">4</td><td class="c nr">1</td></tr>
+<tr><td class="c">8</td><td></td><td></td><td></td><td></td><td class="c nr">1</td><td class="c nr">2</td></tr>
+<tr class="chk"><td></td><td></td><td></td><td></td><td></td><td colspan="2" class="ctrl">1296</td></tr>
+<tr><td class="c">9</td><td></td><td></td><td></td><td></td><td class="c nr">2</td><td class="c nr">3</td></tr>
+<tr><td class="c">10</td><td></td><td></td><td></td><td></td><td class="c nr">3</td><td class="c nr">4</td></tr>
+<tr><td class="c">11</td><td></td><td></td><td></td><td></td><td class="c nr">4</td><td class="c nr">1</td></tr>
+<tr><td class="c">12</td><td></td><td></td><td></td><td></td><td class="c nr">1</td><td class="c nr">2</td></tr>
+<tr class="chk"><td></td><td></td><td></td><td></td><td></td><td colspan="2" class="ctrl">1944</td></tr>
+<tr><td class="c">13</td><td></td><td></td><td></td><td></td><td class="c nr">2</td><td class="c nr">3</td></tr>
+<tr><td class="c">14</td><td></td><td></td><td></td><td></td><td class="c nr">3</td><td class="c nr">4</td></tr>
+<tr><td class="c">15</td><td></td><td></td><td></td><td></td><td class="c nr">4</td><td class="c nr">1</td></tr>
+<tr><td class="c">16</td><td></td><td></td><td></td><td></td><td class="c nr">1</td><td class="c nr">2</td></tr>
+<tr class="chk"><td></td><td></td><td></td><td></td><td></td><td colspan="2" class="ctrl">2592</td></tr>
+      </tbody></table>
+      <table class="totalen"><colgroup><col style="width:8%"><col style="width:23.5%"><col style="width:12%"><col style="width:23.5%"><col style="width:12%"><col style="width:10.5%"><col style="width:10.5%"></colgroup>
+        <tbody>
+<tr class="t1"><td rowspan="2" class="lbl"><div class="roem">Roem Totaal</div></td><td rowspan="2" class="open"></td><td class="wijs"><svg width="10" height="7" viewBox="0 0 20 12" aria-hidden="true"><polygon points="0,6 7,0 7,3.5 20,3.5 20,8.5 7,8.5 7,12" fill="#d0202a"></polygon></svg>Roem</td><td rowspan="2" class="open"></td><td class="wijs"><svg width="10" height="7" viewBox="0 0 20 12" aria-hidden="true"><polygon points="0,6 7,0 7,3.5 20,3.5 20,8.5 7,8.5 7,12" fill="#d0202a"></polygon></svg>Roem</td><td rowspan="3" colspan="2" class="hart">♥</td></tr>
+
+<tr class="t2"><td rowspan="2" class="pit"><span><svg width="8" height="11" viewBox="0 0 12 18" aria-hidden="true"><polygon points="6,18 0,11 3.5,11 3.5,0 8.5,0 8.5,11 12,11" fill="#2a4fb0"></polygon></svg>Pitten</span><i>X</i></td><td rowspan="2" class="pit"><span><svg width="8" height="11" viewBox="0 0 12 18" aria-hidden="true"><polygon points="6,18 0,11 3.5,11 3.5,0 8.5,0 8.5,11 12,11" fill="#2a4fb0"></polygon></svg>Pitten</span><i>X</i></td></tr>
+
+<tr class="t3"><td class="lbl"><div class="eind">Eindtotaal</div></td><td></td><td></td></tr>
+      </tbody></table>
+    </div>
+  </div></div><div class="cut"><span>✂</span></div></div></div>
+
+</body></html>
