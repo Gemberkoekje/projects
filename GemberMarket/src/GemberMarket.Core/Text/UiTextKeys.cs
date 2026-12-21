@@ -22,6 +22,12 @@ public static class UiTextKeys
     /// <summary>The running phase's name.</summary>
     public const string PhaseRunning = "phase.running";
 
+    /// <summary>The running phase while it is quiet (no trip loading, on the road or at a store) and the clock is paused.</summary>
+    public const string PhaseQuiet = "phase.quiet";
+
+    /// <summary>The running phase while it is quiet and the clock fast-forwards to the next trip's loading or the day's end.</summary>
+    public const string PhaseQuietFast = "phase.quietFast";
+
     /// <summary>The review phase's name.</summary>
     public const string PhaseReview = "phase.review";
 

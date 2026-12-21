@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Threading.Tasks;
 using GemberMarket.Core.Bots;
 using GemberMarket.Core.Commands;
@@ -17,6 +18,7 @@ public partial class PlanningRoot : Control
 {
     private const string DefaultScenario = "baseline";
     private const int FramesPerShot = 4;
+    private const ulong QuietMorningLimitMs = 30_000;
 
     /// <summary>The command line, set before the view enters the tree.</summary>
     public CommandLine Options { get; set; } = CommandLine.Parse([]);
@@ -70,6 +72,7 @@ public partial class PlanningRoot : Control
 
             screen.Send([new StartDay()]);
             screen.Pause();
+            await Shoot(folder, "running-quiet");
             var firstArrival = session.ViewPlan().Trips.SelectMany(t => t.Stops).Select(s => s.Arrival).DefaultIfEmpty(session.Now).Min();
             screen.RunTo(firstArrival - 300);
             await Shoot(folder, "running");
@@ -81,13 +84,13 @@ public partial class PlanningRoot : Control
             screen.Send([new EndDay()]);
             await Shoot(folder, "review");
 
-            // Day 2 by hand, through the panel's own buttons: a trip, both stores with today's orders, then the day.
+            // Day 2 by hand, through the panel's own buttons: a trip, both stores with today's orders, then the day. The
+            // second Add stop takes the store the drop-down offers first, which is the one not on the trip yet (S3.1).
             screen.Send([new NextDay()]);
             var text = new UiText(session.Content.UiTexts);
             await Press(screen, text.T(UiTextKeys.TripsNew));
             await Press(screen, text.T(UiTextKeys.StopAdd));
             await Press(screen, text.T(UiTextKeys.StopFill));
-            await Choose(screen, session.ViewPlan().Stores[1].Name);
             await Press(screen, text.T(UiTextKeys.StopAdd));
             await Press(screen, text.T(UiTextKeys.StopFill), 1);
             await Shoot(folder, "plan-by-hand");
@@ -102,10 +105,12 @@ public partial class PlanningRoot : Control
             await Press(screen, text.T(UiTextKeys.EndDay));
             await Shoot(folder, "review-by-hand");
 
-            // The last day as the naive bot would play it, and the end of the scenario.
+            // The last day as the naive bot would play it, and the end of the scenario. Its quiet morning runs on the
+            // real clock, which has to fast-forward and land on the trip's loading (S3.1).
             screen.Send([new NextDay()]);
             NaiveBot.Plan(session, refused);
             screen.Send([new StartDay()]);
+            await PlayQuietMorning(screen, session);
             screen.Pause();
             screen.RunUntilBack();
             screen.Send([new EndDay()]);
@@ -129,6 +134,29 @@ public partial class PlanningRoot : Control
         }
     }
 
+    // Runs the clock at 1× in real time until the first trip starts loading. While nothing is on the road the clock
+    // fast-forwards, so this has to take a few seconds, not the minutes 1× would, and stop exactly at the loading.
+    private async Task PlayQuietMorning(PlanningScreen screen, GameSession session)
+    {
+        var loadStart = session.ViewPlan().Trips.Select(t => t.LoadStart).Min();
+        var minutes = (loadStart - session.Now) / 60;
+        var started = Time.GetTicksMsec();
+        screen.Play();
+        while (session.Now < loadStart && Time.GetTicksMsec() - started < QuietMorningLimitMs)
+        {
+            await Frames(1);
+        }
+
+        var seconds = ((Time.GetTicksMsec() - started) / 1000.0).ToString("0.0", CultureInfo.InvariantCulture);
+        var first = session.ViewPlan().Trips.First(t => t.LoadStart == loadStart);
+        if (session.Now != loadStart || first.Status != TripStatus.Loading)
+        {
+            throw new InvalidOperationException($"The quiet morning ran to {GameTime.Clock(session.Now)} in {seconds} s; it should stop at {GameTime.Clock(loadStart)} with the trip loading.");
+        }
+
+        GD.Print($"GemberMarket: the quiet morning ({minutes} game minutes) took {seconds} s at 1×.");
+    }
+
     // Presses the nth button with this text, as a player would, and waits for the screen to take the command.
     private async Task Press(PlanningScreen screen, string label, int nth = 0)
     {
@@ -136,26 +164,6 @@ public partial class PlanningRoot : Control
             ?? throw new InvalidOperationException($"There is no button '{label}' to press.");
         button.EmitSignal(BaseButton.SignalName.Pressed);
         await Frames(2);
-    }
-
-    // Picks an item in whichever drop-down offers it.
-    private async Task Choose(PlanningScreen screen, string item)
-    {
-        foreach (var choice in screen.FindChildren("*", nameof(OptionButton), true, false).OfType<OptionButton>())
-        {
-            for (var i = 0; i < choice.ItemCount; i++)
-            {
-                if (choice.GetItemText(i) == item)
-                {
-                    choice.Select(i);
-                    choice.EmitSignal(OptionButton.SignalName.ItemSelected, i);
-                    await Frames(1);
-                    return;
-                }
-            }
-        }
-
-        throw new InvalidOperationException($"No drop-down offers '{item}'.");
     }
 
     private async Task Frames(int count)

@@ -158,7 +158,7 @@ internal sealed class TrafficTestWorld
         Balance = RepoBalance.Value with
         {
             Placeholder = true,
-            Clock = new ClockBalance { BlockMinutes = 15, PlanTime = new ClockTime(5 * 3600), DayEnd = new ClockTime(22 * 3600), GameSecondsPerRealSecond = 90, Speeds = [1, 2, 4] },
+            Clock = new ClockBalance { BlockMinutes = 15, PlanTime = new ClockTime(5 * 3600), DayEnd = new ClockTime(22 * 3600), GameSecondsPerRealSecond = 90, Speeds = [1, 2, 4], QuietSpeed = 12 },
             Traffic = new TrafficBalance
             {
                 CongestionLevels = [1.25, 1.6, 2.2],

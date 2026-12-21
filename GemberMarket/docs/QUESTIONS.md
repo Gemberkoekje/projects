@@ -208,6 +208,8 @@ Default: about 100° when W3 animates a delivery, 260° only where a placement a
 Raised in S3. The planning view runs at 1× = 1.5 game minutes a real second (§8.1's default), with pause, 2× and 4× (`balance.json`, `clock`). Baseline's morning, from 05:00 to Tom's return at about 08:20, takes about 2¼ minutes at 1× and 35 seconds at 4×; once every trip is back the player ends the day, which runs the rest of it at once. The clock starts at 1× when the day starts and pauses itself on the session's auto-pauses (a reported incident).
 Default: as built. If waiting is dull, the cheap additions are a faster speed (8×) or "run to the next thing that happens". Q20 (the street view's pace) is separate.
 
+**Decided (2026-12-21),** after the designer's first play ("Needing to wait from 5:00 to 7:20 when the van starts to run is not very interesting"): fast-forward quiet time. While the day runs and every trip is planned or back, the clock runs at `clock.quietSpeed` (12×, 18 game minutes a real second, or the player's speed if faster) and lands on the next trip's loading; with every trip back it runs on to the day's end. Auto-pauses still stop it. Baseline's morning now takes about 7 seconds at 1×. From S3.1's second slice a store's call stops it too.
+
 ## Q51. What does a new trip start with, and can its vehicle change?
 Raised in S3. "New trip" makes a trip for the vehicle and driver picked beside the button, leaving when the earliest slot of the scenario's stores opens (07:30 in Baseline). The session has no command to change a trip's vehicle, so the panel offers none: delete the trip and make another.
 Default: as built. A `SetVehicle` command is small if the designer wants it (S5, with drag and drop).
@@ -227,4 +229,23 @@ Default: as built until S5's settings (§8.7).
 ## Q55. Names or ids in the day report's shelf table?
 Raised in S3. The day report (S2's `DayReport`) lists shelves by store and line id (`noordijk`, `toilet-paper`); the planning view shows it as is, while the failures and the log use names.
 Default: switch the shelf table to names in S5, when the report becomes a real screen. Cheap to do earlier if it reads badly.
+
+## Q56. What does the control room see of the stores while the day runs?
+Raised at S3's first play (2026-12-21): the stores give no feedback during the day, so once the van is back there is nothing to watch. The view already knew each store's stock; the side panel stopped showing the stores once the day started. The GDD lists real sales data from the tills among the later technologies, and live counters come close to it.
+**Decided (2026-12-21):** live stock and owners' calls. Each store shows its stock per line, ticking down with every 15-minute block, what it sold today, and when it runs out at the forecast's pace; the owner phones when a line will run out before closing, which pauses the clock by default. S3.1, slice 2. The till-data technology will have to offer more than these counters when it comes (better forecasts, for one).
+
+## Q57. Can the player send goods during the day?
+Raised at S3's first play: a store that runs short can't be helped until the next day. Every trip command is refused once the day starts, and a store refuses goods after its last slot (Oosterwijk 10:30, Noordijk 12:00).
+**Decided (2026-12-21):** yes. While the day runs the player can plan a new trip for an idle van and driver and send it; a store that phoned about a line takes that delivery outside its slots, until its receiving hours end. S3.1, slice 3. What such a trip costs is Q59.
+
+## Q58. How does Baseline become a challenge?
+Raised at S3's first play: the default plan (a trip, both stores, "Load today's order") is enough on all three days, despite the toilet paper selling out; the van never drove the Ringweg, so traffic never mattered.
+Measured: the naive bot plays that default plan. On seed 1 it hits all six slots in three days with one failure (Noordijk's toilet paper shelf empty from 13:30 on day 3: 2 lost sales, −2.3 goodwill). The van uses 2 to 5 of its 8 cages, the slots are 3 to 4 hours wide, the stores start with a day's stock and owners order 1.5 days ahead. The route depot → Oosterwijk → Noordijk crosses the Ringweg without driving along it (Zuidweg, Parklaan, Noorderlaan, Noordweg). And the region is small: the worst rush hour found adds about 10 minutes (Westerbroek → Noordijk at 08:00, 24 minutes against 14 free-flowing), so traffic matters only against slots measured in tens of minutes.
+**Decided (2026-12-21):** a week instead of three days; stores placed so the routes meet the Ringweg's rush hour; tighter slots; thinner store stocks; an announced demand event. S3.1, slice 4, tuned by sweeping hundreds of seeds headless: the naive bot should fail on most of them, and a bot that loads extra and tops up after calls should do clearly better.
+Still open, the stores. Candidates measured at 08:00 with Tom and Kevin: depot → Westerbroek 13 minutes (the Ringweg at level 3, or round by the Rijksweg); depot → XL 8 to 10 minutes (the Ringweg at level 3 for Kevin, the Rijksweg for Tom); Westerbroek → Noordijk 24 minutes (the Ringweg at level 3); XL → Noordijk 12 minutes (the Rijksweg and Oosterdijk).
+Default until slice 4: Westerbroek and Noordijk, the two villages on either side of town, joined by the Ringweg.
+
+## Q59. Is a trip during the day too cheap?
+Raised while planning S3.1: drivers are paid 8 hours whether they drive them or not, and extra ambient stock is paid only as it sells. So a second trip costs only its kilometres (a few euros), and loading extra costs nothing but backroom room. With slice 3's trips during the day, the winning play could become "always load extra, top up after every call".
+Default: leave the costs as they are and see in slice 4's seed sweep whether the topping-up bot wins too easily. If it does, candidates are a fee per call-out delivery, unsold extra stock coming back with a handling cost, or drivers paid by the hour.
 

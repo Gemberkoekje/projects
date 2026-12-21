@@ -1,6 +1,6 @@
 {
   "placeholder": true,
-  "clock": {"blockMinutes": 15, "planTime": "05:00", "dayEnd": "22:00", "gameSecondsPerRealSecond": 90, "speeds": [1, 2, 4]},
+  "clock": {"blockMinutes": 15, "planTime": "05:00", "dayEnd": "22:00", "gameSecondsPerRealSecond": 90, "speeds": [1, 2, 4], "quietSpeed": 12},
   "traffic": {
     "congestionLevels": [1.25, 1.6, 2.2],
     "accidentFactor": 6.0,

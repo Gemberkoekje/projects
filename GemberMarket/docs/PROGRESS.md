@@ -229,3 +229,29 @@ These refine the track contract as the brief sketched it. Both tracks build on t
 
 ### Open
 - **Q50–Q55** (new, in `QUESTIONS.md`). The designer's verdict on S3 is the gate for S4.
+
+## S3.1 — After the first play (2026-12-21)
+
+The designer's first play of S3, in short:
+- Waiting from 05:00 until the van starts at 07:20 isn't interesting.
+- A store already added as a stop stays first in the stop list; it should drop down so the next click adds the next store.
+- The stores give no feedback while the day runs, not even a counter of their goods selling. Once the van is back there is no reason to watch, and a store reporting a shortage can't be sent more until the next day.
+- Baseline is too easy: the default plan works on all three days, despite the toilet paper selling out. It needs more days; the van never used the Ringweg, so traffic never mattered; the stores' locations may need another look.
+
+Their decisions are Q50 and Q56–Q58, and Q59 is new; the plan is four slices, one pull request each (BUILD_BRIEF §10, S3.1). The gate's verdict comes after them.
+
+### Slice 1: the stop list and quiet time
+Built:
+- **The stop list** offers first the stores on no trip today, then those on another trip, last those already on this one, and picks the first, so pressing Add stop twice plans both of Baseline's stores (`PlanPanel.StoresForNewStop`).
+- **Quiet time:** while the day runs and every trip is planned or back, the clock runs at `clock.quietSpeed` (new in `balance.json`: 12×, 18 game minutes a real second, or the player's speed if that is faster) and lands exactly on the next trip's loading; with every trip back it runs on to the day's end. Auto-pauses still stop it. The top bar says "Running · quiet until 07:24, fast-forward" (`phase.quiet`, `phase.quietFast`). The speed stays presentation only (§5.2).
+- **Screenshot mode:** a new `running-quiet` shot just after the day starts. Day 2's hand plan presses Add stop twice instead of picking the second store. Day 3's quiet morning runs on the real clock at 1× and has to stop at the trip's loading within 30 s.
+- **Fixed in passing:** `FeedValidator` wrote a number in the computer's own format ("0,5" on a Dutch Windows), which failed `ScriptedFeedTests` there; it now writes invariant numbers.
+
+Verified:
+- `dotnet build` with no warnings; `dotnet test`: 264 passing (one new: `quietSpeed` must be 1 or more).
+- The planning screenshot mode writes its 10 PNGs, exits 0 and ends at € 10,490.38 as before; `running-quiet` and `plan-by-hand` looked at. Baseline's quiet morning, 135 game minutes, took 7.4 s at 1× on the real clock (about 90 s before) and stopped at 07:24 with the trip loading.
+- The plain headless run prints no errors.
+- Not yet by a person: playing it with the mouse.
+
+### Open
+- Slices 2–4; Q58's stores; Q59.
