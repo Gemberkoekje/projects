@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zeef mock: software en games</title>
+<style>
+    /* ---- What becomes wwwroot/css/site.css ---- */
+    :root {
+        --bg: #f4f3ee;
+        --kaart: #ffffff;
+        --tekst: #1c2320;
+        --zacht: #5f6b66;
+        --rand: #dcded8;
+        --accent: #2b6b58;
+        --accent-zacht: #e3efe9;
+        --goed: #2e7d4f;
+        --goed-bg: #e2f2e8;
+        --twijfel: #a85a06;
+        --twijfel-bg: #fbeedc;
+        --fout: #b3261e;
+        --fout-bg: #fbe7e5;
+        --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--tekst); background: var(--bg); }
+    h1 { font-size: 24px; font-weight: 800; margin: 0; letter-spacing: -0.01em; }
+    h2 { font-size: 17px; font-weight: 800; margin: 0; }
+    p { margin: 0; }
+    .zacht { color: var(--zacht); }
+    .klein { font-size: 13px; }
+
+    .scherm { display: flex; flex-direction: column; gap: 12px; }
+    .kop { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .kaart { background: var(--kaart); border: 1px solid var(--rand); border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+
+    .knop { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 10px; padding: 10px 14px; font: inherit; font-weight: 700; cursor: pointer; background: var(--accent); color: #fff; }
+    .knop.licht { background: var(--accent-zacht); color: var(--accent); }
+    .knop.gevaar { background: var(--fout-bg); color: var(--fout); }
+    .knop.breed { width: 100%; }
+    .knop.klein { padding: 7px 11px; font-size: 14px; }
+    .link { background: none; border: 0; padding: 0; font: inherit; font-size: 14px; color: var(--accent); font-weight: 700; cursor: pointer; text-align: left; }
+    .rij { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .rij.tussen { justify-content: space-between; }
+
+    .veld { width: 100%; font: inherit; padding: 11px 12px; border: 1px solid var(--rand); border-radius: 10px; background: #fff; color: var(--tekst); }
+    .zoekbalk { display: flex; gap: 8px; }
+    .zoekbalk .veld { flex: 1; }
+
+    .schakel { display: flex; background: #e9e8e2; border-radius: 10px; padding: 3px; }
+    .schakel span { flex: 1; text-align: center; padding: 7px 8px; border-radius: 8px; font-size: 14px; font-weight: 700; color: var(--zacht); }
+    .schakel span.aan { background: #fff; color: var(--tekst); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+
+    .badge { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; padding: 3px 9px; border-radius: 999px; }
+    .badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+    .badge.goed { background: var(--goed-bg); color: var(--goed); }
+    .badge.twijfel { background: var(--twijfel-bg); color: var(--twijfel); }
+    .badge.fout { background: var(--fout-bg); color: var(--fout); }
+    .badge.neutraal { background: #ecece7; color: var(--zacht); }
+
+    .titel { font-weight: 800; font-size: 16px; overflow-wrap: anywhere; }
+    .meta { font-size: 13px; color: var(--zacht); }
+    .chip { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: #efeee9; color: var(--zacht); }
+
+    .punten { margin: 0; padding: 8px 10px; list-style: none; background: #f7f7f3; border-radius: 10px; font-size: 14px; display: flex; flex-direction: column; gap: 3px; }
+    .punten li { display: flex; gap: 10px; }
+    .punten b { width: 34px; text-align: right; flex: none; }
+    .punten .min { color: var(--fout); }
+
+    .redenen { margin: 0; padding-left: 18px; font-size: 14px; color: var(--fout); }
+    .melding { font-size: 14px; padding: 9px 12px; border-radius: 10px; background: var(--twijfel-bg); color: #6b3d06; }
+    .melding.uitleg { background: var(--accent-zacht); color: #1f4d40; }
+
+    .balk { height: 8px; background: #e9e8e2; border-radius: 999px; overflow: hidden; }
+    .balk > i { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+
+    .sectie { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--zacht); margin: 6px 2px 0; }
+    .lijst { display: flex; flex-direction: column; gap: 10px; }
+
+    .tabs { display: flex; border-top: 1px solid var(--rand); background: var(--kaart); margin: 4px -16px -18px; padding: 6px 4px 10px; border-radius: 0 0 31px 31px; }
+    .tabs a { flex: 1; text-align: center; font-size: 12px; font-weight: 700; color: var(--zacht); text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 2px; padding-top: 4px; position: relative; }
+    .tabs a.aan { color: var(--accent); }
+    .tabs svg { width: 22px; height: 22px; }
+    .tabs .teller { position: absolute; top: 0; left: calc(50% + 6px); background: var(--fout); color: #fff; font-size: 11px; border-radius: 999px; padding: 0 5px; line-height: 16px; }
+    .tabs .teller.rustig { background: var(--accent); }
+
+    .tier { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 10px; }
+    .tier select { font: inherit; font-size: 14px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--rand); background: #fff; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chips span { font-size: 14px; padding: 4px 6px 4px 10px; border-radius: 8px; background: #efeee9; display: inline-flex; gap: 6px; align-items: center; }
+    .chips span::after { content: "×"; color: var(--zacht); font-weight: 700; padding: 0 3px; }
+    .getal { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 15px; }
+    .getal input { width: 64px; text-align: right; }
+
+    .merk { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; margin: 70px 0 20px; }
+    .merk svg { width: 76px; height: 76px; }
+
+    /* ---- Mock only: the phones side by side ---- */
+    .mock { display: block; padding: 24px 16px 48px; }
+    .uitleg-mock { max-width: 1180px; margin: 0 auto 20px; }
+    .uitleg-mock h1 { font-size: 26px; }
+    .uitleg-mock p { margin: 6px 0 0; color: var(--zacht); max-width: 900px; }
+    .telefoons { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; max-width: 1180px; margin: 0 auto; }
+    .stuk { width: 360px; max-width: 100%; }
+    .stuk > h2 { font-size: 15px; margin: 0 0 4px; }
+    .stuk > p { margin: 0 0 10px; font-size: 14px; color: var(--zacht); min-height: 40px; }
+    .telefoon { border: 3px solid #c9ccc4; border-radius: 34px; background: var(--bg); padding: 18px 16px; min-height: 740px; display: flex; flex-direction: column; }
+    .telefoon .scherm { flex: 1; }
+</style>
+</head>
+<body class="mock">
+
+<svg width="0" height="0" style="position:absolute">
+    <symbol id="i-zoek" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-bezig" viewBox="0 0 24 24"><path d="M12 4v10m0 0-4-4m4 4 4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-quarantaine" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6l-8-3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 8v5m0 3v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-regels" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-zeef" viewBox="0 0 64 64"><path d="M6 22h52l-6 6c-4 14-12 22-20 22S16 42 12 28Z" fill="#e3efe9" stroke="#2b6b58" stroke-width="3" stroke-linejoin="round"/><g stroke="#2b6b58" stroke-width="2" opacity=".55"><path d="M20 30h24M22 36h20M26 42h12M24 26v12M32 26v20M40 26v12"/></g><path d="M58 22h4" stroke="#2b6b58" stroke-width="3" stroke-linecap="round"/><circle cx="25" cy="12" r="3" fill="#2b6b58"/><circle cx="35" cy="8" r="2.5" fill="#a85a06"/><circle cx="41" cy="15" r="2" fill="#2b6b58"/></symbol>
+</svg>
+
+<div class="uitleg-mock">
+    <h1>Zeef, fase 2: software en games</h1>
+    <p>Mock, 20 december 2026 (DESIGN.md §7.1). Telefoon eerst, Nederlands. Teksten bij afkeuren en punten komen letterlijk uit de zeven in de code; de regels staan op hun standaardwaarden. Vier tabbladen: Zoeken, Bezig, Quarantaine, Regels. Films en series blijven in Seerr; "Plak een link" (fase 3) en de importcontrole (later in fase 2) staan er nog niet in.</p>
+</div>
+
+<div class="telefoons">
+
+    <!-- 1 · Aanmelden -->
+    <section class="stuk">
+        <h2>1 · Aanmelden</h2>
+        <p>Eén wachtwoord voor het huis. Daarna blijft het apparaat een jaar aangemeld.</p>
+        <div class="telefoon">
+            <div class="scherm">
+                <div class="merk">
+                    <svg><use href="#i-zeef"/></svg>
+                    <h1>Zeef</h1>
+                    <p class="zacht">Software en games, eerst door de zeef.</p>
+                </div>
+                <div class="kaart">
+                    <label class="klein zacht" for="ww">Wachtwoord</label>
+                    <input id="ww" class="veld" type="password" value="geheimpje">
+                    <button class="knop breed">Aanmelden</button>
+                </div>
+                <p class="klein zacht" style="text-align:center">Dit apparaat blijft een jaar aangemeld.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2 · Zoeken -->
+    <section class="stuk">
+        <h2>2 · Zoeken: wat door de zeef kwam</h2>
+        <p>Beste eerst. Groen is goed, oranje is twijfel. Zwakke resultaten en wat is afgekeurd staan ingeklapt.</p>
+        <div class="telefoon">
+            <div class="scherm">
+                <div class="schakel"><span class="aan">Software</span><span>Games</span></div>
+                <div class="zoekbalk">
+                    <input class="veld" value="blender">
+                    <button class="knop" aria-label="Zoeken"><svg width="20" height="20"><use href="#i-zoek"/></svg></button>
+                </div>
+                <p class="klein zacht">4 indexers doorzocht · 4 goed of twijfel · 2 zwak · 3 afgekeurd</p>
+
+                <div class="lijst">
+                    <article class="kaart">
+                        <div class="rij tussen"><span class="badge goed">Goed · 75</span><span class="meta">3 dagen</span></div>
+                        <p class="titel">Blender 4.5.3 LTS Windows x64</p>
+                        <p class="meta">412 MB · 188 seeders · Eenhoorn</p>
+                        <div class="rij tussen"><button class="link">Waarom 75 punten?</button><button class="knop klein">Downloaden</button></div>
+                    </article>
+                    <article class="kaart">
+                        <div class="rij tussen"><span class="badge goed">Goed · 58</span><span class="meta">5 dagen</span></div>
+                        <p class="titel">blender-4.5.3-linux-x64</p>
+                        <p class="meta">389 MB · 12 seeders · Eenhoorn</p>
+                        <div class="rij tussen"><button class="link">Waarom 58 punten?</button><button class="knop klein">Downloaden</button></div>
+                    </article>
+                    <article class="kaart">
+                        <div class="rij tussen"><span class="badge twijfel">Twijfel · 35</span><span class="meta">2 weken</span></div>
+                        <p class="titel">Blender 4.5.3 Portable Win64</p>
+                        <p class="meta">436 MB · 41 seeders · LinuxTracker</p>
+                        <div class="rij tussen"><button class="link">Waarom 35 punten?</button><button class="knop klein licht">Downloaden</button></div>
+                    </article>
+                    <article class="kaart">
+                        <div class="rij tussen"><span class="badge twijfel">Twijfel · 27</span><span class="meta">1 maand</span></div>
+                        <p class="titel">Blender 4.4.1 Windows x64</p>
+                        <p class="meta">398 MB · 5 seeders · LinuxTracker</p>
+                        <div class="rij tussen"><button class="link">Waarom 27 punten?</button><button class="knop klein licht">Downloaden</button></div>
+                    </article>
+                </div>
+
+                <button class="knop licht breed">Toon 2 zwakke resultaten</button>
+                <button class="link">Afgekeurd (3): waarom?</button>
+            </div>
+            <nav class="tabs">
+                <a class="aan"><svg><use href="#i-zoek"/></svg>Zoeken</a>
+                <a><svg><use href="#i-bezig"/></svg><span class="teller rustig">3</span>Bezig</a>
+                <a><svg><use href="#i-quarantaine"/></svg><span class="teller">2</span>Quarantaine</a>
+                <a><svg><use href="#i-regels"/></svg>Regels</a>
+            </nav>
+        </div>
+    </section>
+
+    <!-- 3 · Zoeken, uitgeklapt -->
+    <section class="stuk">
+        <h2>3 · Zoeken: waarom, en wat er afviel</h2>
+        <p>"Waarom" toont de punten. "Afgekeurd" toont elke reden. Een indexer die niet antwoordt, staat er als melding bij.</p>
+        <div class="telefoon">
+            <div class="scherm">
+                <div class="melding">Snelzoek antwoordde niet (time-out); de rest is wel doorzocht.</div>
+                <article class="kaart">
+                    <div class="rij tussen"><span class="badge goed">Goed · 75</span><span class="meta">3 dagen</span></div>
+                    <p class="titel">Blender 4.5.3 LTS Windows x64</p>
+                    <p class="meta">412 MB · 188 seeders · Eenhoorn, ook op LinuxTracker</p>
+                    <ul class="punten">
+                        <li><b>+40</b>Privétracker (Eenhoorn)</li>
+                        <li><b>+15</b>Dezelfde torrent op 2 indexers</li>
+                        <li><b>+20</b>188 seeders</li>
+                    </ul>
+                    <div class="rij tussen"><button class="link">Minder</button><button class="knop klein">Downloaden</button></div>
+                </article>
+
+                <p class="sectie">Afgekeurd (3)</p>
+                <article class="kaart">
+                    <p class="titel">Blender 4.5 PRO Unlocked + Free Download</p>
+                    <p class="meta">1,2 MB · 2.410 seeders · LinuxTracker</p>
+                    <ul class="redenen">
+                        <li>Verdacht woord in de titel: 'unlock'.</li>
+                        <li>Verdacht woord in de titel: 'free download'.</li>
+                    </ul>
+                </article>
+                <article class="kaart">
+                    <p class="titel">Blender 4.5.3 Studio Pack (12.4 GB)</p>
+                    <p class="meta">2,1 MB · 96 seeders · Eenhoorn</p>
+                    <ul class="redenen"><li>De titel belooft 12,4 GB, de download is 2,1 MB.</li></ul>
+                </article>
+                <article class="kaart">
+                    <p class="titel">Blender.4.5.3.x64</p>
+                    <p class="meta">410 MB · 530 seeders · OpenBay</p>
+                    <ul class="redenen"><li>OpenBay is niet vertrouwd voor software (zet het op Regels hoger).</li></ul>
+                </article>
+            </div>
+            <nav class="tabs">
+                <a class="aan"><svg><use href="#i-zoek"/></svg>Zoeken</a>
+                <a><svg><use href="#i-bezig"/></svg><span class="teller rustig">3</span>Bezig</a>
+                <a><svg><use href="#i-quarantaine"/></svg><span class="teller">2</span>Quarantaine</a>
+                <a><svg><use href="#i-regels"/></svg>Regels</a>
+            </nav>
+        </div>
+    </section>
+
+    <!-- 4 · Bezig -->
+    <section class="stuk">
+        <h2>4 · Bezig</h2>
+        <p>Elke download met zijn stap. Afgekeurd vóór de download? Dan één tik naar de volgende uit dezelfde zoekopdracht.</p>
+        <div class="telefoon">
+            <div class="scherm">
+                <h1>Bezig</h1>
+                <article class="kaart">
+                    <div class="rij tussen"><span class="badge neutraal">Downloaden</span><span class="meta">Software</span></div>
+                    <p class="titel">Blender 4.5.3 LTS Windows x64</p>
+                    <div class="balk"><i style="width:43%"></i></div>
+                    <p class="meta">43% van 412 MB · 1 bestand overgeslagen: Visit our site.url</p>
+                    <div class="rij"><button class="knop klein gevaar">Annuleren</button></div>
+                </article>
+                <article class="kaart">
+                    <div class="rij tussen"><span class="badge neutraal">Bestandslijst ophalen</span><span class="meta">Games</span></div>
+                    <p class="titel">0 A.D. Alpha 27 Windows</p>
+                    <p class="meta">Nog niets binnengehaald. Na 10 minuten zonder lijst geeft Zeef het op.</p>
+                    <div class="rij"><button class="knop klein gevaar">Annuleren</button></div>
+                </article>
+                <article class="kaart">
+                    <div class="rij tussen"><span class="badge neutraal">Virusscan</span><span class="meta">Software</span></div>
+                    <p class="titel">LibreOffice 25.8.2 Win x64</p>
+                    <div class="balk"><i style="width:60%"></i></div>
+                    <p class="meta">3 van 5 bestanden gescand</p>
+                </article>
+
+                <p class="sectie">Klaar en afgekeurd</p>
+                <article class="kaart">
+                    <div class="rij tussen"><span class="badge fout">Afgekeurd</span><span class="meta">vóór de download</span></div>
+                    <p class="titel">GIMP 3.0.6 Setup</p>
+                    <ul class="redenen"><li>Verboden bestandstype (.lnk): GIMP/Start here.lnk</li></ul>
+                    <div class="rij"><button class="knop klein">Probeer de volgende (Goed · 58)</button></div>
+                </article>
+                <article class="kaart">
+                    <div class="rij tussen"><span class="badge goed">In je bibliotheek</span><span class="meta">seedt nog</span></div>
+                    <p class="titel">Krita 5.3.1 Windows x64</p>
+                    <p class="meta">Software/Krita 5.3.1 Windows x64</p>
+                </article>
+            </div>
+            <nav class="tabs">
+                <a><svg><use href="#i-zoek"/></svg>Zoeken</a>
+                <a class="aan"><svg><use href="#i-bezig"/></svg><span class="teller rustig">3</span>Bezig</a>
+                <a><svg><use href="#i-quarantaine"/></svg><span class="teller">2</span>Quarantaine</a>
+                <a><svg><use href="#i-regels"/></svg>Regels</a>
+            </nav>
+        </div>
+    </section>
+
+    <!-- 5 · Quarantaine -->
+    <section class="stuk">
+        <h2>5 · Quarantaine</h2>
+        <p>Niet door de scan. Een virus komt er nooit uit. "Niet te scannen" mag je zelf vrijgeven. Na 14 dagen wist Zeef het vanzelf.</p>
+        <div class="telefoon">
+            <div class="scherm">
+                <h1>Quarantaine</h1>
+                <article class="kaart">
+                    <div class="rij tussen"><span class="badge fout">Virus gevonden</span><span class="meta">Games</span></div>
+                    <p class="titel">SuperTuxKart 1.5 Windows Repack</p>
+                    <ul class="redenen"><li>ClamAV vond Win.Trojan.Agent-1234 in SuperTuxKart/setup.exe</li></ul>
+                    <p class="meta">Kan niet vrijgegeven worden · wordt over 12 dagen gewist</p>
+                    <div class="rij"><button class="knop klein gevaar">Nu wissen</button></div>
+                </article>
+                <article class="kaart">
+                    <div class="rij tussen"><span class="badge twijfel">Niet te scannen</span><span class="meta">Software</span></div>
+                    <p class="titel">Debian 13.2 amd64 DVD-1</p>
+                    <ul class="redenen"><li>Niet te scannen (schijfkopie, 3,7 GB, boven de grens van ClamAV): debian-13.2.0-amd64-DVD-1.iso</li></ul>
+                    <p class="meta">Wordt over 13 dagen gewist</p>
+                    <div class="melding uitleg">Geef alleen vrij als je de bron vertrouwt. Het gaat dan naar Software/ en wordt niet meer geseed.</div>
+                    <div class="rij"><button class="knop klein">Toch vrijgeven</button><button class="knop klein gevaar">Wissen</button></div>
+                </article>
+            </div>
+            <nav class="tabs">
+                <a><svg><use href="#i-zoek"/></svg>Zoeken</a>
+                <a><svg><use href="#i-bezig"/></svg><span class="teller rustig">3</span>Bezig</a>
+                <a class="aan"><svg><use href="#i-quarantaine"/></svg><span class="teller">2</span>Quarantaine</a>
+                <a><svg><use href="#i-regels"/></svg>Regels</a>
+            </nav>
+        </div>
+    </section>
+
+    <!-- 6 · Regels -->
+    <section class="stuk">
+        <h2>6 · Regels</h2>
+        <p>Hoe streng de zeef is. Indexers komen uit Prowlarr; een nieuwe staat op Open tot je hem hoger zet.</p>
+        <div class="telefoon">
+            <div class="scherm">
+                <h1>Regels</h1>
+                <div class="kaart">
+                    <h2>Indexers</h2>
+                    <p class="klein zacht">Open en geblokkeerd tellen niet mee voor software. Privé +40, gecontroleerd +15.</p>
+                    <div class="tier">
+                        <span>Eenhoorn</span><select><option>Privé</option></select>
+                        <span>LinuxTracker</span><select><option>Gecontroleerd</option></select>
+                        <span>OpenBay</span><select><option>Open</option></select>
+                        <span>Snelzoek</span><select><option>Geblokkeerd</option></select>
+                    </div>
+                </div>
+                <div class="kaart">
+                    <h2>Verdachte woorden</h2>
+                    <div class="chips"><span>password</span><span>survey</span><span>unlock</span><span>free download</span><span>.lnk</span></div>
+                    <input class="veld" placeholder="Woord toevoegen">
+                </div>
+                <div class="kaart">
+                    <h2>Uploaders en groepen</h2>
+                    <p class="klein zacht">Goed (+15)</p>
+                    <div class="chips"><span>OfficialBuilds</span></div>
+                    <p class="klein zacht">Geblokkeerd</p>
+                    <div class="chips"><span>BADGROUP</span></div>
+                </div>
+                <div class="kaart">
+                    <h2>Drempels</h2>
+                    <div class="getal"><span>Minimaal seeders</span><input class="veld" value="5"></div>
+                    <div class="getal"><span>Groen vanaf</span><input class="veld" value="50"></div>
+                    <div class="getal"><span>Oranje vanaf</span><input class="veld" value="25"></div>
+                </div>
+                <button class="knop breed">Opslaan</button>
+            </div>
+            <nav class="tabs">
+                <a><svg><use href="#i-zoek"/></svg>Zoeken</a>
+                <a><svg><use href="#i-bezig"/></svg><span class="teller rustig">3</span>Bezig</a>
+                <a><svg><use href="#i-quarantaine"/></svg><span class="teller">2</span>Quarantaine</a>
+                <a class="aan"><svg><use href="#i-regels"/></svg>Regels</a>
+            </nav>
+        </div>
+    </section>
+
+</div>
+</body>
+</html>

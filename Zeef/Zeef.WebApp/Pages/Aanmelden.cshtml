@@ -1,0 +1,24 @@
+@page
+@model AanmeldenModel
+@{
+    ViewData["Title"] = "Aanmelden";
+    ViewData["ZonderTabs"] = true;
+}
+
+<div class="merk">
+    <img src="~/img/zeef.svg" alt="" />
+    <h1>Zeef</h1>
+    <p class="zacht">Software en games, eerst door de zeef.</p>
+</div>
+
+<form method="post" class="kaart">
+    <input type="hidden" asp-for="ReturnUrl" />
+    <label class="klein zacht" for="wachtwoord">Wachtwoord</label>
+    <input id="wachtwoord" class="veld" type="password" name="Wachtwoord" autocomplete="current-password" required autofocus />
+    @if (Model.Fout.Length > 0)
+    {
+        <p class="melding fout" role="alert">@Model.Fout</p>
+    }
+    <button class="knop breed">Aanmelden</button>
+</form>
+<p class="klein zacht" style="text-align:center">Dit apparaat blijft een jaar aangemeld.</p>

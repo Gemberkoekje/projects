@@ -1,0 +1,30 @@
+@model Resultaat
+@{
+    var release = Model.Release.Release;
+    var (klasse, woord) = Weergave.Badge(Model.Release.Badge);
+    var wisselId = $"waarom-{Model.Index}";
+    var bronnen = Model.Release.AlsoOn.Count > 0 ? $"{release.Indexer}, ook op {string.Join(", ", Model.Release.AlsoOn)}" : release.Indexer;
+}
+<article class="kaart">
+    <div class="rij tussen">
+        <span class="badge @klasse">@woord · @Model.Release.Score</span>
+        <span class="meta">@Weergave.Leeftijd(release.PublishedOn, Model.Nu)</span>
+    </div>
+    <p class="titel">@release.Title</p>
+    <p class="meta">@Weergave.Grootte(release.Size) · @Weergave.Getal(release.Seeders) seeders · @bronnen</p>
+    <input type="checkbox" class="wissel" id="@wisselId" />
+    <ul class="punten">
+        @foreach (var regel in Model.Release.Lines)
+        {
+            <li><b class="@(regel.Points < 0 ? "min" : null)">@(regel.Points > 0 ? "+" : string.Empty)@regel.Points</b>@regel.Reason</li>
+        }
+    </ul>
+    <div class="rij tussen">
+        <label class="link" for="@wisselId"><span class="dicht">Waarom @Model.Release.Score punten?</span><span class="open">Minder</span></label>
+        <form method="post" asp-page="/Index" asp-page-handler="Downloaden" class="inline" data-bezig="Toevoegen…">
+            <input type="hidden" name="zoekopdracht" value="@Model.Zoekopdracht" />
+            <input type="hidden" name="index" value="@Model.Index" />
+            <button class="knop klein @(Model.Release.Badge == Badge.Green ? null : "licht")">Downloaden</button>
+        </form>
+    </div>
+</article>

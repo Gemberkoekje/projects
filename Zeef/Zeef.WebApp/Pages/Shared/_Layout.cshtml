@@ -1,0 +1,46 @@
+@inject IDownloadOverviews Overzichten
+@{
+    var aangemeld = User.Identity is { IsAuthenticated: true } && ViewData["ZonderTabs"] is not true;
+    var tellers = aangemeld ? await Overzichten.CountsAsync(Context.RequestAborted) : new DownloadCounts();
+    var tab = ViewData["Tab"] as string ?? string.Empty;
+}
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f4f3ee" />
+    <meta name="robots" content="noindex" />
+    <meta name="apple-mobile-web-app-title" content="Zeef" />
+    <title>@(ViewData["Title"] is string titel ? $"{titel} · Zeef" : "Zeef")</title>
+    <link rel="icon" href="~/img/zeef.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @await RenderSectionAsync("Kop", required: false)
+</head>
+<body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="i-zoek" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+        <symbol id="i-bezig" viewBox="0 0 24 24"><path d="M12 4v10m0 0-4-4m4 4 4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+        <symbol id="i-quarantaine" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6l-8-3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 8v5m0 3v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+        <symbol id="i-regels" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    </svg>
+
+    <main class="scherm @(aangemeld ? "met-tabs" : string.Empty)">
+        @RenderBody()
+    </main>
+
+    @if (aangemeld)
+    {
+        <nav class="tabs" aria-label="Hoofdmenu">
+            <div class="tabs-binnen">
+                <a href="/" class="@(tab == "Zoeken" ? "aan" : null)" aria-current="@(tab == "Zoeken" ? "page" : null)"><svg aria-hidden="true"><use href="#i-zoek"/></svg>Zoeken</a>
+                <a href="/Bezig" class="@(tab == "Bezig" ? "aan" : null)" aria-current="@(tab == "Bezig" ? "page" : null)"><svg aria-hidden="true"><use href="#i-bezig"/></svg>@if (tellers.Running > 0) {<span class="teller rustig">@tellers.Running<span class="verborgen"> bezig</span></span>}Bezig</a>
+                <a href="/Quarantaine" class="@(tab == "Quarantaine" ? "aan" : null)" aria-current="@(tab == "Quarantaine" ? "page" : null)"><svg aria-hidden="true"><use href="#i-quarantaine"/></svg>@if (tellers.Quarantined > 0) {<span class="teller">@tellers.Quarantined<span class="verborgen"> in quarantaine</span></span>}Quarantaine</a>
+                <a href="/Regels" class="@(tab == "Regels" ? "aan" : null)" aria-current="@(tab == "Regels" ? "page" : null)"><svg aria-hidden="true"><use href="#i-regels"/></svg>Regels</a>
+            </div>
+        </nav>
+    }
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+</body>
+</html>

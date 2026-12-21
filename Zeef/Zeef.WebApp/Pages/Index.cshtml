@@ -1,0 +1,92 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Zoeken";
+    ViewData["Tab"] = "Zoeken";
+    var zoekopdracht = Model.Zoekopdracht;
+}
+
+<form method="post" asp-page-handler="Zoeken" class="lijst" data-bezig="Zoeken bij de indexers… dit kan een minuut duren.">
+    <fieldset class="schakel">
+        <legend class="verborgen">Wat zoek je?</legend>
+        <label><input type="radio" name="c" value="Software" checked="@(Model.Categorie != Category.Games)" /><span>Software</span></label>
+        <label><input type="radio" name="c" value="Games" checked="@(Model.Categorie == Category.Games)" /><span>Games</span></label>
+    </fieldset>
+    <div class="zoekbalk">
+        <input class="veld" type="search" name="q" value="@Model.Vraag" placeholder="Naam van het programma of spel" aria-label="Zoeken naar" autocomplete="off" enterkeyhint="search" required />
+        <button class="knop" aria-label="Zoeken"><svg aria-hidden="true"><use href="#i-zoek"/></svg></button>
+    </div>
+    <p class="klein zacht" data-bezig-tekst hidden></p>
+</form>
+
+@foreach (var fout in Model.Fouten)
+{
+    <p class="melding fout" role="alert">@fout</p>
+}
+
+@if (Model.HeeftZoekopdracht)
+{
+    <p class="klein zacht">
+        @Weergave.Meervoud(zoekopdracht.Searched, "indexer", "indexers") doorzocht
+        · @Model.Zichtbaar.Count goed of twijfel
+        · @Model.Zwak.Count zwak
+        · @zoekopdracht.Rejected.Count afgekeurd
+    </p>
+
+    @foreach (var waarschuwing in zoekopdracht.Warnings)
+    {
+        <p class="melding">@waarschuwing</p>
+    }
+
+    @if (Model.Zichtbaar.Count == 0)
+    {
+        <div class="kaart leeg">
+            <p>Niets kwam goed door de zeef.</p>
+            <p class="klein">Probeer een kortere naam, of kijk hieronder wat er afviel en waarom.</p>
+        </div>
+    }
+    else
+    {
+        <div class="lijst">
+            @foreach (var resultaat in Model.Zichtbaar)
+            {
+                <partial name="_Resultaat" model="resultaat" />
+            }
+        </div>
+    }
+
+    @if (Model.Zwak.Count > 0)
+    {
+        <details class="uitklap">
+            <summary class="knop licht breed"><span class="dicht">Toon @Weergave.Meervoud(Model.Zwak.Count, "zwak resultaat", "zwakke resultaten")</span><span class="open">Verberg de zwakke resultaten</span></summary>
+            <div class="lijst">
+                @foreach (var resultaat in Model.Zwak)
+                {
+                    <partial name="_Resultaat" model="resultaat" />
+                }
+            </div>
+        </details>
+    }
+
+    @if (zoekopdracht.Rejected.Count > 0)
+    {
+        <details class="uitklap">
+            <summary class="link"><span class="dicht">Afgekeurd (@zoekopdracht.Rejected.Count): waarom?</span><span class="open sectie">Afgekeurd (@zoekopdracht.Rejected.Count)</span></summary>
+            <div class="lijst">
+                @foreach (var afgekeurd in zoekopdracht.Rejected)
+                {
+                    <article class="kaart">
+                        <p class="titel">@afgekeurd.Release.Title</p>
+                        <p class="meta">@Weergave.Grootte(afgekeurd.Release.Size) · @Weergave.Getal(afgekeurd.Release.Seeders) seeders · @afgekeurd.Release.Indexer</p>
+                        <ul class="redenen">
+                            @foreach (var reden in afgekeurd.Reasons)
+                            {
+                                <li>@reden</li>
+                            }
+                        </ul>
+                    </article>
+                }
+            </div>
+        </details>
+    }
+}

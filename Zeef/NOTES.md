@@ -3,6 +3,180 @@
 _To understand this, start by reading [DESIGN.md](DESIGN.md), then [DEPLOY.md](DEPLOY.md), then
 gembernodes `apps/zeef/README.md` and `infrastructure/pvcs/zeef.yaml`._
 
+## Phase 2: the software and games path (started 2026-12-20; built, deployment written, not deployed)
+
+_To understand this, start by reading DESIGN.md §4 (the five sieves) and §7, then
+`Zeef.core/Models/SoftwareDownload.cs`, `Zeef.application/Pipeline/DownloadPipeline.cs` and
+`Zeef.WebApp/Program.cs`. For the pages: `mock/zeef.html` (the approved screens), then
+`Zeef.WebApp/Pages/Index.cshtml.cs` and `Zeef.test/Web/Pages_specs.cs`._
+
+### Where it stands
+
+- **Built and tested:** the solution (Kluskat as template); sieves 2 to 5 as pure functions in
+  `Zeef.core/Sieves`; the event-sourced `SoftwareDownload` aggregate; the pipeline the worker runs
+  every 5 s; adapters for Prowlarr, qBittorrent, ClamAV, the share (hardlinks) and Marten; the host
+  with one-password cookie sign-in and `/healthz`; CI (`zeef-build-and-push.yml`), Dockerfile and
+  docker-compose.
+- **The pages (2026-12-21), built to the approved mock:** Aanmelden, Zoeken, Bezig (with "Probeer
+  de volgende"), Quarantaine and Regels (Prowlarr's indexers with a tier each), the tab bar with
+  counters, and an error page.
+- **gembernodes:** `apps/zeef/clamav.yaml` (branch `claude/zeef-phase2`, its NOTES.md 2026-12-20).
+- **The deployment (2026-12-21):** gembernodes `apps/zeef/zeef.yaml` and its database, secrets and
+  LAN name, on the same gembernodes branch as ClamAV (its NOTES.md, 2026-12-21).
+- **Next:** merge this repository first, so CI builds the image; put that commit in `zeef.yaml`'s
+  image line; then the gembernodes PR, and DEPLOY.md part E.
+- **Later in phase 2:** the import verifier (ffprobe, the `On Import` webhook) and tuning the score
+  weights on real searches.
+
+### Decisions
+
+- **`.url` files are deselected, not rejected.** DESIGN §4.3 listed `.url` both as a reject and as
+  a deselect. An ad shortcut is common in good releases and harmless once skipped; `.lnk` stays a
+  reject. DESIGN.md is updated.
+- **"Toch vrijgeven" ends in Done, not Seeding.** A failed scan takes the torrent out of qBittorrent
+  (`deleteFiles: false`) before moving its files into quarantine, so a released download has nothing
+  left to seed: it is hardlinked from the quarantine folder, which is then purged. DESIGN §7.2 is
+  updated.
+- **Unscannable passes only for inert files.** Plain data and video, by magic bytes, may stay
+  unscanned (a 4 GB `data01.bin` of a game). An executable, archive, installer, disc image, script
+  or document that ClamAV couldn't read goes to quarantine as releasable. A ClamAV hit is never
+  releasable. Encrypted plus a password-lure file is a reason of its own.
+- **An open, blocked or unrated indexer is a hard reject for software** (DESIGN §4.1), with a reason
+  that points at Regels. A new Prowlarr indexer counts as open until it is rated.
+- **Zeef fetches Prowlarr's download link itself, without following redirects.** A redirect to a
+  magnet becomes the magnet; otherwise the `.torrent` bytes are uploaded. qBittorrent never sees
+  Prowlarr's URL, which carries the API key.
+- **qBittorrent:** added stopped at metadata (`stopCondition=MetadataReceived`), tagged
+  `zeef-<id>`, in category `software` or `games` with save path
+  `/data/@Downloads/complete/<category>` and automatic torrent management off. Zeef creates the
+  categories itself. Seeding ends on qBittorrent's global share limit (ratio 2 or 7 days, then
+  **Stop**): Zeef sees `stoppedUP` and removes the torrent with its staging copy.
+- **Hardlinks with libc `link()`** (`CreateHardLinkW` on Windows), never a silent copy. Promotion is
+  idempotent (an existing file of the same size counts as done) and refuses to overwrite a different
+  file. Every torrent path is resolved and must stay inside its folder.
+- **Timings:** metadata gets 10 minutes, quarantine is kept 14 days, a search can be chosen from for
+  a day (older searches are pruned on the next save).
+- **ClamAV is a feature gate** (DESIGN §6.5): without `ClamAv:Host`, `UnconfiguredMalwareScanner`
+  fails every scan, so nothing is ever promoted. `ClamAv:MaxStreamBytes` (1000 MiB) must equal
+  clamd's `StreamMaxLength`: a larger file is marked unscannable without sending it.
+- **Concurrency:** the worker and a button can race for one download; Marten's expected version
+  refuses the second save with a Dutch message instead of an exception.
+- **One nullable, on purpose:** `ReleaseResource.Seeders` is `int?`, because Prowlarr sends `null`
+  for an indexer that doesn't report seeders. It maps to 0, a hard reject.
+- **Local ports:** PostgreSQL 5438, web 8092 (8090 is taken on this PC by another project's
+  container).
+
+Pages (2026-12-21):
+
+- **A search is kept and shown by id** (`/?zoekopdracht=<id>`): a refresh doesn't search again,
+  and "Downloaden" names a result by its place in the kept search. `?q=&c=` only fills in the box
+  (the "Zoek opnieuw" link).
+- **Each indexer is asked on its own, side by side.** A silent one becomes a warning above the
+  results ("X antwoordde niet; de rest is wel doorzocht."); only when none answers does the search
+  fail. Prowlarr's 90 s time-out and an unreadable answer are Dutch messages, not exceptions.
+- **No JavaScript needed.** "Waarom N punten?" is a checkbox and its label (the list opens above the
+  buttons, the label turns into "Minder"); the weak and rejected results are `<details>`; Bezig
+  reloads itself every 10 s while something runs (meta refresh). `site.js` only asks before
+  Annuleren, Toch vrijgeven and Wissen, and greys out a form's buttons while it is sent.
+- **Regels is one form.** A chip's × and Enter in an add field save the whole form, so nothing typed
+  elsewhere is lost. A hidden first submit button makes Enter save instead of pressing the first ×.
+  An indexer that isn't on the page (Prowlarr down) keeps its tier.
+- **"Probeer de volgende"** offers the best non-hidden result of the newest kept search with the same
+  query and category that none of the shown downloads tried (same indexer and title). The search is
+  kept a day; after that the card links to "Zoek opnieuw".
+- **Scan progress lives in memory** (`ScanProgress`, a singleton the scanner reports to after each
+  file). It's only for the page: a restart loses it and Bezig says "Wacht op de virusscan" until
+  the next scan.
+- **Bezig shows a week**: everything running, plus what is seeding or ended in the last 7 days.
+  Quarantined downloads are only on Quarantaine.
+- **Outside Development an unexpected error lands on `/Fout`**; the details are in the log.
+
+Deployment (2026-12-21):
+
+- **The role and database are declared in gembernodes, not made by hand** (DEPLOY.md E2 first
+  planned psql and a `zeef-secrets` item). The same as Grafana's: CloudNativePG creates them from
+  the 1Password item `zeef-postgres`, which the pod reads too. The sign-in password went into
+  `zeef-stack` (`ZEEF__AUTH__PASSWORD`), next to the Prowlarr key and qBittorrent password Zeef
+  already reads from there, so there is no `zeef-secrets` item.
+- **The pod waits for its own login** (psql in an init container, as Grafana's), because the app
+  updates its schema at start and would crash-loop until the role and the database exist.
+
+### Gotchas
+
+- **qBittorrent 5.x renamed paused to stopped** (`stoppedUP`, `stoppedDL`), and 5.2's `torrents/add`
+  answers with JSON. A retried add must build a new multipart form: a sent `HttpContent` is
+  disposed.
+- **clamd drops the connection on a stream over `StreamMaxLength`**, with no answer. Over
+  `MaxFileSize`/`MaxScanSize` it does answer: `Heuristics.Limits.Exceeded.* FOUND`. Encrypted:
+  `Heuristics.Encrypted.* FOUND`. All measured against `clamav/clamav:1.5.5` (gembernodes NOTES.md).
+- **A Linux DVD or a big game ISO always lands in quarantine** (over 1000 MiB, and a disc image isn't
+  inert). Expected; "Toch vrijgeven" is the way out.
+- **`dotnet run file.cs` scripts default to AOT**, which turns off reflection JSON, and Marten fails.
+  Add `#:property PublishAot=false` to a throwaway script.
+- **`dotnet run --environment Development` doesn't reach the app** on the .NET 10 SDK (`-e` is the
+  SDK's own option for environment variables). Use the launch profile or `ASPNETCORE_ENVIRONMENT`.
+- **Known gap:** if moving the files into quarantine fails halfway, the download stays in Scanning.
+  The worker retries every tick (the move is idempotent) and logs an error each time; there is no
+  alert of its own yet.
+- **`DownloadOverview` can lag:** if its write fails after the events landed, the next save of that
+  download fixes it. The events are the truth.
+- **Qowaiv: a `Result<T>` with only an Info message is valid**, so `Result.WithMessages<T>(
+  ValidationMessage.Info(...))` throws `NoValue`. A failure needs an error message. Found by the
+  specs in three places.
+- **Marten compares a `DateTime` member as `timestamp without time zone`**, and Npgsql refuses a UTC
+  `DateTime` parameter there. `StoredTime.Of` sends the same wall-clock time without a kind: every
+  stored time is UTC and PostgreSQL ignores the `Z` when it casts. Found by the page specs (the
+  search store and Bezig both failed against PostgreSQL).
+- **`[TempData]` sets its property to null** on every request without the value, whatever its
+  initializer says. Check it with `is { Length: > 0 }`.
+- **`docker compose` checks every service's required variables**, also for `up -d postgres`: fill in
+  `.env` first.
+
+### Checked
+
+- 172 specs. The first 149: every rule of sieves 2 to 5, the aggregate's transitions, the pipeline with fakes (add,
+  metadata timeout, deselect and start, reject before any payload, clean → hardlink → seed, virus →
+  quarantine for good, scanner down → wait, oversized data file, failed hardlink → only the
+  promotion retried, seeding stopped, released quarantine, 14-day purge, torrent removed by hand),
+  the ClamAV answers and the `INSTREAM` framing against a fake clamd, the path guard and real
+  hardlinks on disk, qBittorrent's states, Prowlarr's mapping, the password check, and the frozen
+  events. Added with the pages: scan progress, the next candidate, the rule checks, per-indexer
+  warnings, and 9 page specs through HTTP on PostgreSQL 17 (Testcontainers): sign-in (a wrong
+  password, a year-long cookie, no redirect off the site), every page closed without it, a search
+  with points, weak and rejected results and a silent indexer, choose → Bezig with its counter →
+  cancel, a rejection → "Probeer de volgende", quarantine release / refusal / wipe, and Regels
+  (save, remove, refuse, Prowlarr down).
+- The pages in a browser at phone width, against a dev database seeded with the mock's examples:
+  every screen compared with the mock; Enter in an add field and a chip's × on Regels; a search
+  with Prowlarr down.
+- The CI steps locally: locked restore, Release build, tests, publish.
+- The host against PostgreSQL 17: Marten created its tables, `/healthz` answered 200, `/` redirected
+  to `/Aanmelden`, the worker ticked without errors.
+- A download's seven events written to and read back from PostgreSQL, with the snapshot intact; a
+  second save from the same version was refused.
+- `ClamAvMalwareScanner` against a real clamd: EICAR and EICAR-in-zip infected, clean data clean.
+
+### File map
+
+| Where | What |
+|---|---|
+| `Zeef.core/Sieves/` | `ReleaseScreen` (sieve 2), `FileListScreen` (3), `MagicBytes` and `ScanPolicy` (4), `LibraryLayout`, `ByteSize` |
+| `Zeef.core/Models/SoftwareDownload.cs`, `Events/SoftwareDownloadEvent.cs` | The aggregate and its 13 events |
+| `Zeef.core/Models/`, `Enums/`, `Validators/` | `Release`, `FileEntry`, `FileScan`, `RuleSet`, the screening records, the id; enums; the validator |
+| `Zeef.application/Pipeline/` | `DownloadPipeline` (one step per state) and `DownloadScanner` |
+| `Zeef.application/Commands/` | Search, choose, advance (the tick), release, cancel, purge |
+| `Zeef.application/Ports/`, `ReadModels/` | The eight ports; `DownloadOverview`, `DownloadCounts`, `DownloadStates`, `SoftwareSearch`, `TorrentStatus`, `Indexer` |
+| `Zeef.application/Queries/`, `Pipeline/ScanProgress.cs`, `Commands/SaveRules*.cs` | "Probeer de volgende"; scan progress for Bezig; saving the rules |
+| `Zeef.infrastructure/Adapters/` | `ProwlarrIndexerSearch`, `QBittorrentTorrentClient`, `ClamAvMalwareScanner` (+ the unconfigured one), `NfsHardlinkSoftwareLibrary` + `HardLink`, the data-protection key ring |
+| `Zeef.infrastructure/MartenDb/` | Event store, repository, rule set and search stores, `MartenDownloadOverviews`, `StoredTime`, `MartenSetup` |
+| `Zeef.WebApp/` | `Program.cs` (composition root), `Aanmelding`, `Worker/DownloadWorker`, settings |
+| `Zeef.WebApp/Pages/` | Aanmelden, Index (Zoeken), Bezig, Quarantaine, Regels, Fout; `Shared/_Layout` (tab bar), `_Resultaat` (a result card) |
+| `Zeef.WebApp/Weergave.cs`, `wwwroot/` | Dutch words for states, badges, tiers, sizes and ages; `site.css` (from the mock), `site.js`, `img/zeef.svg` |
+| `Zeef.test/` | The specs, by layer; `TestHelpers/ZeefWebApplicationFactory.cs` and `Html.cs` for the page specs |
+| `mock/zeef.html`, `mock/zeef.png` | The screens, approved 2026-12-20 |
+| `Dockerfile`, `docker-compose.yml`, `.env.example`, `../.github/workflows/zeef-build-and-push.yml` | Image, local run, CI |
+| `CLAUDE.md` | Conventions for this solution |
+
 ## Audiobooks: Audiobookshelf, AudioBookRequest and Chaptarr (2026-11-09, waiting for the merge)
 
 **Summary.** Audiobooks get the same chain as series: requested in AudioBookRequest, found and

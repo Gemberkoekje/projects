@@ -1,0 +1,79 @@
+@page
+@model QuarantaineModel
+@{
+    ViewData["Title"] = "Quarantaine";
+    ViewData["Tab"] = "Quarantaine";
+}
+
+<h1>Quarantaine</h1>
+
+@foreach (var fout in Model.Fouten)
+{
+    <p class="melding fout" role="alert">@fout</p>
+}
+
+@if (Model.Downloads.Count == 0)
+{
+    <div class="kaart leeg">
+        <p>Niets in quarantaine.</p>
+        <p class="klein">Wat niet door de virusscan komt, staat hier 14 dagen.</p>
+    </div>
+}
+
+@foreach (var download in Model.Downloads)
+{
+    var dagen = Model.DagenOver(download);
+    var gewist = dagen == 0 ? "wordt vandaag gewist" : $"wordt over {Weergave.Meervoud(dagen, "dag", "dagen")} gewist";
+    <article class="kaart">
+        <div class="rij tussen">
+            @if (download.Released)
+            {
+                <span class="badge goed">Wordt vrijgegeven</span>
+            }
+            else if (!download.Releasable)
+            {
+                <span class="badge fout">Virus gevonden</span>
+            }
+            else
+            {
+                <span class="badge twijfel">Niet te scannen</span>
+            }
+            <span class="meta">@Weergave.Categorie(download.Category)</span>
+        </div>
+        <p class="titel">@download.Title</p>
+        <ul class="redenen">
+            @foreach (var reden in download.Reasons)
+            {
+                <li>@reden</li>
+            }
+        </ul>
+
+        @if (download.Released)
+        {
+            <p class="meta">Gaat zo naar @Weergave.Bibliotheek(download).</p>
+        }
+        else if (!download.Releasable)
+        {
+            <p class="meta">Kan niet vrijgegeven worden · @gewist</p>
+            <form method="post" asp-page-handler="Wissen" class="rij">
+                <input type="hidden" name="id" value="@download.Id" />
+                <button class="knop klein gevaar" data-bevestig="@download.Title nu wissen?">Nu wissen</button>
+            </form>
+        }
+        else
+        {
+            <p class="meta">@(char.ToUpperInvariant(gewist[0]) + gewist[1..])</p>
+            <div class="melding uitleg">Geef alleen vrij als je de bron vertrouwt. Het gaat dan naar @(Weergave.Categorie(download.Category))/ en wordt niet meer geseed.</div>
+            <div class="rij">
+                <form method="post" asp-page-handler="Vrijgeven" class="inline">
+                    <input type="hidden" name="id" value="@download.Id" />
+                    <button class="knop klein" data-bevestig="@download.Title toch vrijgeven, zonder virusscan?">Toch vrijgeven</button>
+                </form>
+                <form method="post" asp-page-handler="Wissen" class="inline">
+                    <input type="hidden" name="id" value="@download.Id" />
+                    <button class="knop klein gevaar" data-bevestig="@download.Title wissen?">Wissen</button>
+                </form>
+            </div>
+        }
+    </article>
+}

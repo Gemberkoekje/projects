@@ -1,0 +1,126 @@
+@page
+@model BezigModel
+@{
+    ViewData["Title"] = "Bezig";
+    ViewData["Tab"] = "Bezig";
+}
+@section Kop {
+    @if (Model.Lopend.Count > 0)
+    {
+        @* Something is moving: look again in a little while. *@
+        <meta http-equiv="refresh" content="10" />
+    }
+}
+
+<h1>Bezig</h1>
+
+@foreach (var fout in Model.Fouten)
+{
+    <p class="melding fout" role="alert">@fout</p>
+}
+
+@if (Model.Lopend.Count == 0)
+{
+    <div class="kaart leeg">
+        <p>Er loopt niets.</p>
+        <a class="knop licht" href="/">Zoeken</a>
+    </div>
+}
+
+@foreach (var regel in Model.Lopend)
+{
+    var download = regel.Download;
+    <article class="kaart">
+        <div class="rij tussen">
+            <span class="badge neutraal">@Weergave.Stap(download.State)</span>
+            <span class="meta">@Weergave.Categorie(download.Category)</span>
+        </div>
+        <p class="titel">@download.Title</p>
+        @switch (download.State)
+        {
+            case DownloadState.Chosen:
+                <p class="meta">Zeef geeft hem aan qBittorrent. Lukt dat niet meteen, dan probeert hij het zo opnieuw.</p>
+                break;
+            case DownloadState.FetchingMetadata:
+                <p class="meta">Nog niets binnengehaald. Na 10 minuten zonder lijst geeft Zeef het op.</p>
+                break;
+            case DownloadState.Inspected:
+                <p class="meta">De bestandslijst is goedgekeurd; het downloaden begint zo.</p>
+                break;
+            case DownloadState.Downloading when regel.Voortgang >= 0:
+                <div class="balk" role="progressbar" aria-valuenow="@Weergave.Procent(regel.Voortgang)" aria-valuemin="0" aria-valuemax="100"><i style="width:@Weergave.Procent(regel.Voortgang)%"></i></div>
+                <p class="meta">@Weergave.Procent(regel.Voortgang)% van @Weergave.Grootte(download.Size)</p>
+                break;
+            case DownloadState.Downloading:
+                <p class="meta">qBittorrent geeft nu geen voortgang door.</p>
+                break;
+            case DownloadState.Scanning when regel.TeScannen > 0:
+                <div class="balk" role="progressbar" aria-valuenow="@regel.Gescand" aria-valuemin="0" aria-valuemax="@regel.TeScannen"><i style="width:@(regel.Gescand * 100 / regel.TeScannen)%"></i></div>
+                <p class="meta">@regel.Gescand van @Weergave.Meervoud(regel.TeScannen, "bestand", "bestanden") gescand</p>
+                break;
+            case DownloadState.Scanning:
+                <p class="meta">Wacht op de virusscan (@Weergave.Meervoud(download.FileCount, "bestand", "bestanden")).</p>
+                break;
+        }
+        @if (download.Skipped.Count > 0)
+        {
+            <p class="meta">@Weergave.Meervoud(download.Skipped.Count, "bestand", "bestanden") overgeslagen: @string.Join(", ", download.Skipped)</p>
+        }
+        <form method="post" asp-page-handler="Annuleren" class="rij">
+            <input type="hidden" name="id" value="@download.Id" />
+            <button class="knop klein gevaar" data-bevestig="@download.Title annuleren? Wat al binnen is, wordt gewist.">Annuleren</button>
+        </form>
+    </article>
+}
+
+@if (Model.Klaar.Count > 0)
+{
+    <p class="sectie">Klaar en afgekeurd</p>
+    @foreach (var regel in Model.Klaar)
+    {
+        var download = regel.Download;
+        <article class="kaart">
+            @switch (download.State)
+            {
+                case DownloadState.Seeding:
+                    <div class="rij tussen"><span class="badge goed">In je bibliotheek</span><span class="meta">seedt nog</span></div>
+                    <p class="titel">@download.Title</p>
+                    <p class="meta">@Weergave.Bibliotheek(download)</p>
+                    break;
+                case DownloadState.Done when download.LibraryPath.Length > 0:
+                    <div class="rij tussen"><span class="badge goed">In je bibliotheek</span><span class="meta">klaar</span></div>
+                    <p class="titel">@download.Title</p>
+                    <p class="meta">@Weergave.Bibliotheek(download)</p>
+                    break;
+                case DownloadState.Rejected:
+                    <div class="rij tussen"><span class="badge fout">Afgekeurd</span><span class="meta">vóór de download</span></div>
+                    <p class="titel">@download.Title</p>
+                    <ul class="redenen">
+                        @foreach (var reden in download.Reasons)
+                        {
+                            <li>@reden</li>
+                        }
+                    </ul>
+                    @if (regel.Volgende.IsValid)
+                    {
+                        var woord = Weergave.Badge(regel.Volgende.Value.Release.Badge).Woord;
+                        <form method="post" asp-page-handler="Volgende" class="rij" data-bezig="Toevoegen…">
+                            <input type="hidden" name="zoekopdracht" value="@regel.Volgende.Value.SearchId" />
+                            <input type="hidden" name="index" value="@regel.Volgende.Value.Index" />
+                            <button class="knop klein">Probeer de volgende (@woord · @regel.Volgende.Value.Release.Score)</button>
+                        </form>
+                        <p class="meta">@regel.Volgende.Value.Release.Release.Title · @regel.Volgende.Value.Release.Release.Indexer</p>
+                    }
+                    else
+                    {
+                        <a class="link" href="/?q=@Uri.EscapeDataString(download.Query)&c=@download.Category">Zoek opnieuw naar “@download.Query”</a>
+                    }
+                    break;
+                default:
+                    <div class="rij tussen"><span class="badge neutraal">@Weergave.Stap(download.State)</span><span class="meta">@Weergave.Categorie(download.Category)</span></div>
+                    <p class="titel">@download.Title</p>
+                    break;
+            }
+        </article>
+    }
+}

@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".globalconfig" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="Dockerfile" />
+    <File Path="docker-compose.yml" />
+  </Folder>
+  <Project Path="Zeef.core/Zeef.core.csproj" />
+  <Project Path="Zeef.application/Zeef.application.csproj" />
+  <Project Path="Zeef.infrastructure/Zeef.infrastructure.csproj" />
+  <Project Path="Zeef.WebApp/Zeef.WebApp.csproj" />
+  <Project Path="Zeef.test/Zeef.test.csproj" />
+</Solution>
