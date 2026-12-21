@@ -195,13 +195,13 @@ public sealed class CurveTrafficModelTests
         var road = world.Segment("main-2");
         _ = world.Model.SplitDelay(road, At("08:00"));
 
-        var before = GC.GetAllocatedBytesForCurrentThread();
-        for (var i = 0; i < 100; i++)
+        Allocations.AssertNone(() =>
         {
-            _ = world.Model.SplitDelay(road, At("08:00") + i);
-        }
-
-        Assert.Equal(before, GC.GetAllocatedBytesForCurrentThread());
+            for (var i = 0; i < 100; i++)
+            {
+                _ = world.Model.SplitDelay(road, At("08:00") + i);
+            }
+        });
     }
 
     private static Incident Accident(Map.RoadMap map, Content.TrafficContent content, string segment, string start, string end) =>

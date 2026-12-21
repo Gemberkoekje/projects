@@ -51,12 +51,12 @@ public sealed class SessionFrameTests
         var buffer = session.CreateBuffer();
         session.Fill(buffer, session.Now);
 
-        var before = GC.GetAllocatedBytesForCurrentThread();
-        for (var i = 0; i < 100; i++)
+        Allocations.AssertNone(() =>
         {
-            session.Fill(buffer, session.Now + (i * 0.1));
-        }
-
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+            for (var i = 0; i < 100; i++)
+            {
+                session.Fill(buffer, session.Now + (i * 0.1));
+            }
+        });
     }
 }

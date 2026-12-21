@@ -246,6 +246,7 @@ Built:
 - **Quiet time:** while the day runs and every trip is planned or back, the clock runs at `clock.quietSpeed` (new in `balance.json`: 12×, 18 game minutes a real second, or the player's speed if that is faster) and lands exactly on the next trip's loading; with every trip back it runs on to the day's end. Auto-pauses still stop it. The top bar says "Running · quiet until 07:24, fast-forward" (`phase.quiet`, `phase.quietFast`). The speed stays presentation only (§5.2).
 - **Screenshot mode:** a new `running-quiet` shot just after the day starts. Day 2's hand plan presses Add stop twice instead of picking the second store. Day 3's quiet morning runs on the real clock at 1× and has to stop at the trip's loading within 30 s.
 - **Fixed in passing:** `FeedValidator` wrote a number in the computer's own format ("0,5" on a Dutch Windows), which failed `ScriptedFeedTests` there; it now writes invariant numbers.
+- **Fixed in passing:** `ScriptedFeedTests.FillingDoesNotAllocate` failed once on CI (2,080 bytes) where the same commit passed in a second run: the runtime itself now and then allocates on the test thread during a measured loop. The five "does not allocate" tests now go through `Allocations.AssertNone`, which warms the body up and passes if one of three measured runs allocates nothing. An allocation planted in a test's loop still fails it (32,000 bytes).
 
 Verified:
 - `dotnet build` with no warnings; `dotnet test`: 264 passing (one new: `quietSpeed` must be 1 or more).
