@@ -225,7 +225,9 @@ everything else is formulas.
   number printed and a line behind it for the name, which players always write in themselves. A **big
   arrow** links each pair, because some players otherwise think they play with the person across the
   sheet. _(Dad, 2026-11-23.)_ Down the left is the
-  0 – 162 split strip, without a heading (Dad, 2026-12-02). The grid has hands 1–16 with points and roem for both pairs, the **Gever** (dealer) and
+  control list ("0 - 162 | 41 - 121"), without a heading (Dad, 2026-12-02). It looks like the one on Dad's old form
+  (16p4ta): bold, one line per split with a bar between the halves, every other line light yellow, black lines, a
+  thicker line above 11, 21 and 31, and the full height of the hands (the user, 2026-12-21). The grid has hands 1–16 with points and roem for both pairs, the **Gever** (dealer) and
   **Speler** (who must play) per hand, filled in by seat number. No suit symbols, and the Spel column
   is narrow: Punten wider, Roem narrower (Dad's pen notes, 2026-11-23). Dealing goes clockwise with partners opposite each other (first Wij, first Zij, second
   Wij, second Zij): the sheet's pairs read row by row. **The first writes, the second deals hand 1, the
@@ -239,8 +241,9 @@ everything else is formulas.
     "← Roem" points at it.
   - **Eindtotaal** (points + roem): written in the Punten column below that.
   - **Pitten:** a box in the Roem column, starting under "← Roem", with "↓ Pitten" and an X.
-  - The labels "Roem Totaal" and "Eindtotaal" sit in one box from under the distribution up to the Wij
-    column; the distribution ends at the 2592 row.
+  - The labels "Roem Totaal" and "Eindtotaal" sit in one box from the control list's left edge up to the
+    Wij column; the control list ends on the 2592 line, so the list and the box share that line (the user,
+    2026-12-21).
 
   The earlier block (Punten/Roem/Eindtotaal/Pitten rows labelled on the right) confused the players.
   _(Dad's wish 2026-11-23; layout from Dad's printed sheet 2026-12-01.)_

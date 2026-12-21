@@ -965,3 +965,52 @@ write. Under "Eindtotaal" 3.8rem (19 mm) of every A5 was blank.
 - Proof prints through Chrome at 16 and 28 players: 6 and 11 pages, all A4 portrait, and the totals fit in every sheet.
 - At 600 dpi the label box's lines sit on the same pixel rows as the boxes beside it (252, 458, 658 in the crop).
 - Not tried on a real printer.
+
+## The control list like Dad's old form (2026-12-21)
+
+_To understand this, start by reading the control list block in `Klaverjas.WebApp/wwwroot/css/afdruk.css`, the
+`table.split` loop in `Klaverjas.WebApp/Pages/Beheer/Afdrukken/Tafels.cshtml`, and the approved mock
+`mock/controlelijst.html`._
+
+The user asked for the table sheet's control list (the "puntenverdeling" strip, 0 - 162 down to 40 - 122) to look
+roughly like the one on Dad's old form, sheet `16p4ta` of "invul blad totaal.xlsm". The old form's strip was read
+from the git-ignored explainer (`explainer/index.html`, built from his workbook).
+
+**On the old form:** one Excel cell per line, "0 - 162 | 41 - 121", centred, Calibri bold; every other line light
+yellow (`#fff2cc`); black lines between the lines; the strip runs the full height, from beside the hands' header
+down to the 2592 row. After 10, 20 and 30 there is a thin blank row (Excel rows of the hand grid).
+
+**The user's calls, on the mock:**
+- One line per split with a bar between the halves, bold, light-yellow stripes, black lines, full height.
+- No blank rows after 10, 20 and 30 ("an entire white area"): a slightly thicker line above 11, 21 and 31 instead.
+- The "Roem Totaal" and "Eindtotaal" label box starts at the list's left edge ("more aesthetically pleasing"). It
+  used to be 6.6rem wide and started 1.74rem further right.
+
+**Changes**
+- **Markup:** each line is three cells, the left half right-aligned, the bar, the right half left-aligned, so the bars
+  line up. Odd lines get `geel`, lines 11, 21 and 31 get `blok`. Razor leaves out a null part of `class`, and the
+  whole attribute when both parts are null.
+- **The list:** Calibri bold .68rem (Carlito, then Arial as fallbacks; Dad prints on Windows, which has Calibri),
+  line height .9, 1px lines, 2px above the blocks, a 2px frame like the totals. Same 6.4rem column: the writing
+  columns keep their width. Verdana bold would not fit in 6.4rem at a readable size; Calibri is narrower.
+- **Full height:** the list stretches to the grid row (`height: 100%`, `align-self: stretch`). Its own rows need
+  about 27rem, less than the hands' 30.37rem, so the hands still set the height. On 2026-12-02 the list's rows were
+  taller than the hands and pushed the totals down; that can't happen while the rows stay this small.
+- **Label box:** `left: calc(-1 * (var(--lijst) + var(--tussen)))` instead of a fixed width. `--lijst` (6.4rem)
+  and `--tussen` (.35rem) are set on `.ts-body` and also make its grid column and gap.
+
+**Gotchas**
+- **Local mocks need no script.** The desktop app's browser pane runs no scripts for local files, so a mock that
+  builds its markup in a script shows an empty page there. The mock is plain HTML, written once from Chrome's
+  `--dump-dom` of a version that had the script.
+- **White rows that stretch:** a first try with real blank rows made the list taller than the hands and pushed the
+  totals down to the sheet's frame; a stretched table also stretches its blank rows. Moot now that they're lines.
+
+**Checked**
+- 321 specs pass (layout only, no new specs).
+- Locally, signed in with the development password: "Tafelbriefjes printen" for 16 players printed through Chrome
+  DevTools (`Page.printToPDF` with the page's own size) gives 6 A4 portrait pages. Turned back, each A5 has the new
+  list, and about 4 mm stays free under Eindtotaal, as before.
+- At 600 dpi: the list's left line and the label box's left line are in the same pixel column (x 47 in the crop)
+  above and below the 2592 line; the list's bottom line, the box's top line and the 2592 line are one line.
+- Not tried in Firefox or on a real printer.
