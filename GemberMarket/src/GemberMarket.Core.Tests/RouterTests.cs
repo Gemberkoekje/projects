@@ -183,13 +183,13 @@ public sealed class RouterTests
             world.Router.TryPlan(s, e, At("08:00"), At("08:00"), vet, plan);
         }
 
-        var before = GC.GetAllocatedBytesForCurrentThread();
-        for (var i = 0; i < 100; i++)
+        Allocations.AssertNone(() =>
         {
-            world.Router.TryPlan(s, e, At("07:00") + (i * 60), At("07:00"), vet, plan);
-        }
-
-        Assert.Equal(before, GC.GetAllocatedBytesForCurrentThread());
+            for (var i = 0; i < 100; i++)
+            {
+                world.Router.TryPlan(s, e, At("07:00") + (i * 60), At("07:00"), vet, plan);
+            }
+        });
     }
 
     private static IReadOnlyList<string> Plan(TrafficTestWorld world, string driver, string depart, string vehicle = "van") =>

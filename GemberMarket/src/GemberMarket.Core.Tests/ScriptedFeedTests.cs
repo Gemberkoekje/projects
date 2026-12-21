@@ -116,13 +116,13 @@ public sealed class ScriptedFeedTests
         };
         var (feed, buffer) = Fill(script, Eight);
 
-        var before = GC.GetAllocatedBytesForCurrentThread();
-        for (var i = 0; i < 1000; i++)
+        Allocations.AssertNone(() =>
         {
-            feed.Fill(buffer, Eight + (i * 0.37));
-        }
-
-        Assert.Equal(before, GC.GetAllocatedBytesForCurrentThread());
+            for (var i = 0; i < 1000; i++)
+            {
+                feed.Fill(buffer, Eight + (i * 0.37));
+            }
+        });
     }
 
     [Fact]

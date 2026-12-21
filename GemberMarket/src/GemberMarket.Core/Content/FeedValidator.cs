@@ -1,3 +1,4 @@
+using System.Globalization;
 using GemberMarket.Core.Map;
 using GemberMarket.Core.Visual;
 
@@ -148,7 +149,7 @@ internal sealed class FeedValidator
         {
             if (Math.Abs(previous.To - move.From) > Tolerance)
             {
-                Error($"{path}.from", $"the move before ended at {previous.To}, so this one starts there");
+                Error($"{path}.from", $"the move before ended at {previous.To.ToString(CultureInfo.InvariantCulture)}, so this one starts there");
             }
 
             return;

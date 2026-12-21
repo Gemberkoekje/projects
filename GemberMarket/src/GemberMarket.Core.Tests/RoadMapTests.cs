@@ -44,14 +44,15 @@ public sealed class RoadMapTests
         var s = map.SegmentIndexOf("bent");
         map.PoseAt(s, 0.5);
 
-        var before = GC.GetAllocatedBytesForCurrentThread();
         var sum = 0.0;
-        for (var i = 0; i <= 1000; i++)
+        Allocations.AssertNone(() =>
         {
-            sum += map.PoseAt(s, i / 1000.0).Position.X;
-        }
+            for (var i = 0; i <= 1000; i++)
+            {
+                sum += map.PoseAt(s, i / 1000.0).Position.X;
+            }
+        });
 
-        Assert.Equal(before, GC.GetAllocatedBytesForCurrentThread());
         Assert.True(sum > 0);
     }
 

@@ -200,8 +200,9 @@ public partial class PlanPanel : ScrollContainer
         }
 
         var add = new HBoxContainer();
-        var storeChoice = view.Stores.Count > 0 ? view.Stores[0].Id : "";
-        add.AddChild(Choice(view.Stores.Select(s => (s.Id, s.Name)), storeChoice, chosen => storeChoice = chosen));
+        var candidates = StoresForNewStop(view, trip);
+        var storeChoice = candidates.Count > 0 ? candidates[0].Id : "";
+        add.AddChild(Choice(candidates.Select(s => (s.Id, s.Name)), storeChoice, chosen => storeChoice = chosen));
         add.AddChild(PlanningTheme.ActionButton(text.T(UiTextKeys.StopAdd), () => Send(new AddStop { Trip = id, Store = storeChoice, Index = trip.Stops.Count })));
         content.AddChild(add);
         content.AddChild(PlanningTheme.ActionButton(text.T(UiTextKeys.TripDelete), () => Send(new DeleteTrip { Trip = id })));
@@ -353,6 +354,14 @@ public partial class PlanPanel : ScrollContainer
             content.AddChild(PlanningTheme.TextLabel(lines.Line(e), colour));
         }
     }
+
+    // The stores to offer for a new stop (S3.1): first those on no trip today, then those on another trip, last those
+    // already on this one, each group in the scenario's order. The first is chosen, so adding stops one after another
+    // takes the stores in turn.
+    private static List<StoreView> StoresForNewStop(PlanView view, TripView trip) =>
+        view.Stores
+            .OrderBy(store => trip.Stops.Any(s => s.Store == store.Id) ? 2 : view.Trips.Any(t => t.Stops.Any(s => s.Store == store.Id)) ? 1 : 0)
+            .ToList();
 
     // Leaving as the earliest slot of the scenario's stores opens, but not before the plan time.
     private static ClockTime DefaultDeparture(PlanView view)

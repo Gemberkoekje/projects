@@ -35,6 +35,7 @@ public partial class PlanningScreen : Control
     private readonly RichTextLabel report = new() { BbcodeEnabled = true, SelectionEnabled = true };
     private readonly int[] speeds;
     private readonly double gameSecondsPerSecond;
+    private readonly int quietSpeed;
     private PlanView view;
     private string selectedTrip = "";
     private int speed;
@@ -59,6 +60,7 @@ public partial class PlanningScreen : Control
         panel = new PlanPanel(text, eventLines) { CustomMinimumSize = new Vector2(PanelWidth, 0), SizeFlagsVertical = SizeFlags.ExpandFill };
         speeds = [0, .. session.Content.Balance.Clock.Speeds];
         gameSecondsPerSecond = session.Content.Balance.Clock.GameSecondsPerRealSecond;
+        quietSpeed = session.Content.Balance.Clock.QuietSpeed;
         time = session.Now;
         Theme = PlanningTheme.Create();
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -125,6 +127,9 @@ public partial class PlanningScreen : Control
     /// <summary>Stops the clock.</summary>
     public void Pause() => SetSpeed(0);
 
+    /// <summary>Starts the clock at 1×, as the player's 1× button does.</summary>
+    public void Play() => SetSpeed(1);
+
     /// <summary>Runs the clock until every trip is back, past any pause, and redraws.</summary>
     public void RunUntilBack()
     {
@@ -154,13 +159,7 @@ public partial class PlanningScreen : Control
             ("day", UiText.Number(view.Day + 1)),
             ("days", UiText.Number(session.Scenario.Days)),
             ("weekday", view.Weekday.ToString()));
-        phase.Text = text.T(view.Phase switch
-        {
-            DayPhase.Plan => UiTextKeys.PhasePlan,
-            DayPhase.Running => UiTextKeys.PhaseRunning,
-            DayPhase.Review => UiTextKeys.PhaseReview,
-            _ => UiTextKeys.PhaseEnded,
-        });
+        UpdatePhase();
         balance.Text = text.T(UiTextKeys.Balance, ("amount", UiText.Money(session.Balance)));
         UpdateClock();
         UpdateAction();
@@ -196,6 +195,7 @@ public partial class PlanningScreen : Control
         UpdateClock();
         UpdateAction();
         view = session.ViewPlan();
+        UpdatePhase();
         map.Show(view);
         timeline.Now = time;
         timeline.Show(view);
@@ -209,9 +209,17 @@ public partial class PlanningScreen : Control
     }
 
     // Moves the clock on by the frame's share of the speed; stops on an auto-pause and when the day has nothing left.
+    // While the day is quiet it runs at the quiet speed, or the player's if faster, and lands on the next trip's loading.
     private void Tick(double delta)
     {
-        var target = time + (delta * speeds[speed] * gameSecondsPerSecond);
+        var quietUntil = QuietUntil(view);
+        var rate = quietUntil >= 0 ? Math.Max(speeds[speed], quietSpeed) : speeds[speed];
+        var target = time + (delta * rate * gameSecondsPerSecond);
+        if (quietUntil > session.Now)
+        {
+            target = Math.Min(target, quietUntil);
+        }
+
         var before = session.Now;
         var result = session.Advance((int)Math.Floor(target));
         if (result.Paused)
@@ -331,6 +339,33 @@ public partial class PlanningScreen : Control
                 Send([new NextDay()]);
                 break;
         }
+    }
+
+    // The phase's name; while the day runs and is quiet, until when and whether the clock is fast-forwarding.
+    private void UpdatePhase()
+    {
+        var quietUntil = QuietUntil(view);
+        phase.Text = quietUntil >= 0
+            ? text.T(speed > 0 ? UiTextKeys.PhaseQuietFast : UiTextKeys.PhaseQuiet, ("time", UiText.Clock(quietUntil)))
+            : text.T(view.Phase switch
+            {
+                DayPhase.Plan => UiTextKeys.PhasePlan,
+                DayPhase.Running => UiTextKeys.PhaseRunning,
+                DayPhase.Review => UiTextKeys.PhaseReview,
+                _ => UiTextKeys.PhaseEnded,
+            });
+    }
+
+    // The day is quiet while it runs and no trip is loading, on the road or at a store (S3.1, Q50). Then it is quiet
+    // until the next planned trip starts loading, or the day's end if none is; −1 when it isn't quiet.
+    private static int QuietUntil(PlanView day)
+    {
+        if (day.Phase != DayPhase.Running || day.Trips.Any(t => t.Status is not (TripStatus.Planned or TripStatus.Back)))
+        {
+            return -1;
+        }
+
+        return day.Trips.Where(t => t.Status == TripStatus.Planned).Select(t => t.LoadStart).DefaultIfEmpty(day.DayEnd).Min();
     }
 
     private void UpdateClock() => clock.Text = UiText.Clock((int)Math.Floor(time));

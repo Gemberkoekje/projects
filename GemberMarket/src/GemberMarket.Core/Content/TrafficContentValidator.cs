@@ -193,6 +193,11 @@ internal sealed class TrafficContentValidator
             Error(file, "$.clock.speeds", "one or more speeds, each 1 or more, going up");
         }
 
+        if (balance.Clock.QuietSpeed < 1)
+        {
+            Error(file, "$.clock.quietSpeed", "quiet time runs at 1× or faster");
+        }
+
         var traffic = balance.Traffic;
         var levels = traffic.CongestionLevels;
         if (levels.Count != 3 || levels[0] < 1 || levels[1] <= levels[0] || levels[2] <= levels[1])

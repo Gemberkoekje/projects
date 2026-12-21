@@ -66,6 +66,10 @@ public sealed class TrafficContentTests
         AssertProblem(TrafficContentLoader.BalancePath, j => j["clock"]!["blockMinutes"] = 7, "$.clock.blockMinutes", "whole blocks");
 
     [Fact]
+    public void QuietTimeRunsAtOneOrFaster() =>
+        AssertProblem(TrafficContentLoader.BalancePath, j => j["clock"]!["quietSpeed"] = 0, "$.clock.quietSpeed", "1× or faster");
+
+    [Fact]
     public void EveryArchetypeHasOneRoutingEntry()
     {
         AssertProblem(TrafficContentLoader.BalancePath, j => Archetypes(j).RemoveAt(0), "$.routing.archetypes", "no entry for Cautious");

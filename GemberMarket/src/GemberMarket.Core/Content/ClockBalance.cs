@@ -19,4 +19,10 @@ public sealed record ClockBalance
 
     /// <summary>The planning view's clock speeds, as multiples of 1×; pause is always there too.</summary>
     public required IReadOnlyList<int> Speeds { get; init; }
+
+    /// <summary>
+    /// The planning view's speed, as a multiple of 1×, while the day is quiet: no trip is loading, on the road or at a
+    /// store. The clock runs at this speed, or the player's if that is faster, until something happens (S3.1, Q50).
+    /// </summary>
+    public required int QuietSpeed { get; init; }
 }

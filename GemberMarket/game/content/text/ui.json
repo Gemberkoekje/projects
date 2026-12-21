@@ -5,6 +5,8 @@
     "balance": "€ {amount}",
     "phase.plan": "Planning",
     "phase.running": "Running",
+    "phase.quiet": "Running · quiet until {time}",
+    "phase.quietFast": "Running · quiet until {time}, fast-forward",
     "phase.review": "Day review",
     "phase.ended": "Scenario over",
     "startDay": "Start the day",
