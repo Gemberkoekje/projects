@@ -28,13 +28,13 @@ jobs:
         working-directory: CharacterCreator
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       # Into a folder of its own: the runner's preinstalled SDKs share the workload manifests per
       # feature band, and a newer one there (10.0.403) changes the WebAssembly pack's version even
       # for the pinned SDK.
       - name: Setup .NET
-        uses: actions/setup-dotnet@v5
+        uses: actions/setup-dotnet@v6
         env:
           DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
         with:
@@ -60,13 +60,13 @@ jobs:
         working-directory: CharacterCreator
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       # Into a folder of its own: the runner's preinstalled SDKs share the workload manifests per
       # feature band, and a newer one there (10.0.403) changes the WebAssembly pack's version even
       # for the pinned SDK.
       - name: Setup .NET
-        uses: actions/setup-dotnet@v5
+        uses: actions/setup-dotnet@v6
         env:
           DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
         with:
@@ -79,10 +79,10 @@ jobs:
         run: dotnet publish CharacterCreator.WebApp/CharacterCreator.WebApp.csproj --configuration Release --output ./publish
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
       - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -93,7 +93,7 @@ jobs:
         run: echo "owner=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
 
       - name: Build and push CharacterCreator image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: ./CharacterCreator
           file: ./CharacterCreator/Dockerfile
