@@ -96,6 +96,8 @@ Raised by the designer after the review. Early and extra stock take room that th
 - Extra stock of a line is capped at half a day of that line's forecast (`balance.json`), within free room.
 - When ordered goods still don't fit, the store throws out unpaid stock to make room, extra before early, oldest first. It is never paid, the chain takes the loss, and the owner blames you. Paid stock is never thrown out.
 
+**Superseded (2026-12-21) by Q60:** with no orders there is nothing to make room for. A delivery takes what fits in the free room; the rest stays on the van and goes back to the depot.
+
 ## Q20. How fast does time run in the street view?
 Raised in M0. At 1× the clock runs 1.5 game minutes per real second (the canvas's pace). A van at 30 km/h then covers about 750 m per real second, and the whole Centrum neighbourhood is about 500 m across: in the street view it would cross the neighbourhood in under a second. The canvas hides this because its van is a loop, not the simulation's.
 Default: the street view has its own pace. Opening it drops the clock to street speed (about 3 game seconds per real second, so a van moves at a believable pace), and the usual speed controls work from there; going back to the map restores the speed you had. Speed is presentation only, so outcomes don't change. The cost is that watching the street makes the morning pass slowly; the auto-pauses still fire. W3 runs the scripted feed at this pace and J1 adds the switch. The alternative is to keep the clock and compress distances in 3D, which breaks the map's metres and the frame buffer's positions.
@@ -158,6 +160,8 @@ Affects S3's play test.
 ## Q36. How do owners order?
 Raised in S2. Each owner orders, for each line, enough for 1.5 days of their own forecast less the stock they expect to hold when it comes, times their personality's forecast factor (the over-orderer 1.3), rounded. If the orders for a temperature class would overfill the room, they are scaled down to fit, except the over-orderer's. Day 1's order is placed as if the day before.
 Default: as built, numbers in `balance.json`. Affects how much there is to deliver and how often the backroom is the limit.
+
+**Superseded (2026-12-21) by Q60:** owners no longer order.
 
 ## Q37. Is a busy day busy all day?
 Raised in S2. Demand's noise is one draw per store, line and day (±30 %); within the day, demand follows the profile and is rounded by a draw per 15-minute block. So a busy day is busy from opening to closing, and an empty shelf by evening is a sign of it.
@@ -222,6 +226,8 @@ Default: no colours while planning. The alternative is to colour the roads with 
 Raised in S3. Each stop has a button that sets its loads to the store's open order for today, line by line. It only fills the numbers; the player still picks the stores, their order, the departure and anything early or extra.
 Default: keep it; typing every order by hand for every stop is busywork, not planning. If the designer finds it takes a decision away, remove the button.
 
+**Superseded (2026-12-21) by Q60:** with no orders the button fills a stop with the week's average sales instead.
+
 ## Q54. Can the player change the auto-pauses?
 Raised in S3. The session pauses when the control room learns of an incident (its default auto-pause). The planning view shows why it paused and waits for a speed button. There is no auto-pause setting in the view yet; `SetAutoPause` exists for S5.
 Default: as built until S5's settings (§8.7).
@@ -248,4 +254,17 @@ Default until slice 4: Westerbroek and Noordijk, the two villages on either side
 ## Q59. Is a trip during the day too cheap?
 Raised while planning S3.1: drivers are paid 8 hours whether they drive them or not, and extra ambient stock is paid only as it sells. So a second trip costs only its kilometres (a few euros), and loading extra costs nothing but backroom room. With slice 3's trips during the day, the winning play could become "always load extra, top up after every call".
 Default: leave the costs as they are and see in slice 4's seed sweep whether the topping-up bot wins too easily. If it does, candidates are a fee per call-out delivery, unsold extra stock coming back with a handling cost, or drivers paid by the hour.
+Q60 answers part of it: with stores paying as goods sell, sending too much costs holding, room and spoiled chilled goods.
+
+## Q60. Orders, or sales figures to forecast from?
+Raised by the designer on 2026-12-21, after S3's first play: "Instead of the orders, the player gets how many items are sold yesterday, how many are sold average over the week, and whether there's any known upcoming modifiers (It's christmas! Meat sales will likely be up!), as well as how much is in stock now and how much more stock this supermarket can take. So it's no longer a fill the arbitrary demand, but an educated guess of how many will be sold."
+**Decided (2026-12-21):**
+- Owners stop ordering. They keep their goodwill and how strongly they react (the personality's goodwill factor); the over-orderer's ordering goes.
+- Each store shows, per line: its stock, the room left per temperature class, yesterday's sales, the last 7 days' average, the same weekday last week, and a sold-out marker ("sold out 13:30"), since a day with an empty shelf understates demand.
+- Announced modifiers are words with a rough size in a few steps (a bit, well, far up): "Market day in Noordijk on Saturday: toilet paper and cola well up." The player guesses the number.
+- The store pays for goods as they sell. Unsold stock belongs to the chain: it costs holding each day, takes the store's room, and chilled goods spoil at the chain's cost. Sending too little loses sales and goodwill.
+- A stop's button fills its loads with the week's average sales, as a starting point to adjust.
+- The scenario's first week of sales comes from the demand model's own draws for the days before day 1.
+- Gone: orders, early and extra stock and their rules (Q19, Q36), short deliveries, and the spoilage causes that blame an order (`OwnerOverOrder`, `EarlyDelivery`, `OverDelivery`). The GDD's technology "real sales data from the tills" loses its point; the designer's Claude Doc is the place to change that.
+S3.1, slice 2.
 

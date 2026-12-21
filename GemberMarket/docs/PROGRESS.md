@@ -238,7 +238,7 @@ The designer's first play of S3, in short:
 - The stores give no feedback while the day runs, not even a counter of their goods selling. Once the van is back there is no reason to watch, and a store reporting a shortage can't be sent more until the next day.
 - Baseline is too easy: the default plan works on all three days, despite the toilet paper selling out. It needs more days; the van never used the Ringweg, so traffic never mattered; the stores' locations may need another look.
 
-Their decisions are Q50 and Q56–Q58, and Q59 is new; the plan is four slices, one pull request each (BUILD_BRIEF §10, S3.1). The gate's verdict comes after them.
+Their decisions are Q50 and Q56–Q58, and Q59 is new. The same day they replaced the owners' orders with sales figures the player forecasts from (Q60). The plan is five slices, one pull request each (BUILD_BRIEF §10, S3.1). The gate's verdict comes after them.
 
 ### Slice 1: the stop list and quiet time
 Built:
@@ -254,4 +254,4 @@ Verified:
 - Not yet by a person: playing it with the mouse.
 
 ### Open
-- Slices 2–4; Q58's stores; Q59.
+- Slices 2–5; Q58's stores; Q59.
