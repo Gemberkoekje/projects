@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Zeef.infrastructure</RootNamespace>
+    <!-- LibraryImport (the hardlink call into libc) generates unsafe marshalling code. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Zeef.test" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- IXmlRepository for the data-protection key ring, and IHttpClientFactory's typed clients. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Marten" />
+    <PackageReference Include="Qowaiv" />
+    <PackageReference Include="Qowaiv.DomainModel" />
+    <PackageReference Include="Qowaiv.Validation.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Zeef.application/Zeef.application.csproj" />
+    <ProjectReference Include="../Zeef.core/Zeef.core.csproj" />
+  </ItemGroup>
+
+</Project>

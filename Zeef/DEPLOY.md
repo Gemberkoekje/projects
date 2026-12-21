@@ -622,3 +622,71 @@ after such a failure Prowlarr pauses the indexer for a while.
 - [ ] A MAM torrent is in category `chaptarr mam`, force-started, with every file wanted, and keeps
       seeding.
 - [ ] The first ABS backup appears in `/metadata/backups`.
+
+## Part E: Phase 2, the Zeef app for software and games (added 2026-12-20)
+
+The why and the checks are in [NOTES.md](NOTES.md) (phase 2) and gembernodes `NOTES.md`
+(2026-12-20).
+
+### E1. ClamAV (gembernodes `apps/zeef/clamav.yaml`)
+
+Nothing to prepare: no secret, no volume, no database. After the merge:
+
+```bash
+kubectl -n zeef get pods -l app=clamav
+kubectl -n zeef logs deploy/clamav
+```
+
+The pod is `1/1 Running` after a minute or two, once the signature databases are loaded. It has no
+UI and no address on `.234`; the Zeef app reaches it as `clamav:3310`.
+
+### E2. Before the Zeef app's gembernodes PR merges
+
+The manifests are in gembernodes: `apps/zeef/zeef.yaml` (the Deployment and its Service on `.234:80`),
+`apps/zeef/zeef-postgres-secret.yaml`, the role in `configuration/postgresql-cluster.yaml`, the
+database in `configuration/zeef-database.yaml`, and the `zeef.lan.gemberkoekje.nl` block in
+`infrastructure/lan-proxy`.
+
+1. **The image.** Merge this repository's Zeef changes first: `zeef-build-and-push.yml` then pushes
+   `ghcr.io/gemberkoekje/zeef:<commit>`. Put that commit in `zeef.yaml`'s `image:` line, which says
+   `SET-TO-THE-PROJECTS-MAIN-COMMIT` until then. The gembernodes PR's image check waits up to 20
+   minutes for an image that is still building, and fails on one that never comes.
+2. **1Password** (vault Gembercluster):
+   - A new item **`zeef-postgres`**: field `username` = `zeef`, field `password` =
+     `openssl rand -hex 24` (hex only: the Deployment puts it into a connection string). That's all
+     for the database: CloudNativePG creates the role with this password and the database `zeef`
+     owned by it, and the app creates its tables on its first start. No psql.
+   - In **`zeef-stack`**, a new field `ZEEF__AUTH__PASSWORD`: the one password that signs a device
+     in for a year. Something you can type on a phone; the sign-in page allows 10 tries per 5
+     minutes.
+   - `zeef-stack` already has `PROWLARR__AUTH__APIKEY` and `QBITTORRENT__PASSWORD` (B3), and the
+     Deployment reads both. Check that `QBITTORRENT__PASSWORD` is the WebUI's current password, for
+     the user `admin`: by default qBittorrent bans an address for an hour after 5 wrong ones.
+3. Nothing else. The plain settings are in the Deployment (Prowlarr's and qBittorrent's in-cluster
+   URLs, `Library__Root` `/data`, ClamAV's host). The pod runs as `1000:100` without `fsGroup`, and
+   mounts the whole `multimedia` claim at `/data`, so staging, quarantine and `Software/`/`Games/`
+   are on one filesystem, as the hardlinks need.
+
+### E3. After the deploy
+
+- **The pod:** `kubectl -n zeef get pods -l app=zeef` shows `1/1 Running`. Until the role and the
+  database exist, it waits in its init container (`kubectl -n zeef logs deploy/zeef -c
+  wait-for-postgres` shows psql's reason). Then `kubectl -n zeef logs deploy/zeef` shows "Zeef
+  started", and no warning that `ClamAv:Host` is missing.
+- **Sign in** at `https://zeef.lan.gemberkoekje.nl` (start page `https://lan.gemberkoekje.nl`), or
+  `http://192.168.1.234`. Each device stays signed in for a year.
+- **Regels first:** rate the indexers before the first search. Every unrated indexer counts as open,
+  and open indexers are never a source for software.
+- **qBittorrent:** nothing by hand. Zeef creates the categories `software` and `games` (saved under
+  `complete/<category>`) on its first download. They use the global share limit from B3 (ratio 2 or
+  7 days, then **Stop**), after which Zeef removes the torrent and its staging copy.
+- **Cleanuparr** works from the Sonarr, Radarr and Chaptarr queues, so Zeef's categories are outside
+  its reach. Check after the first software download that it left it alone.
+- **A first download:** something small and free from a rated indexer (a portable open-source tool).
+  Follow it on Bezig through the file list, the download and the scan. Then it is in
+  `Software/<title>` on the share, as a hardlink of the copy qBittorrent seeds:
+  `kubectl -n zeef exec deploy/zeef -- ls -li /data/Software/<title>` and the same file under
+  `/data/@Downloads/complete/software` show the same inode number.
+- **Quarantine:** a Linux ISO over 1000 MiB can't be scanned and is a disc image, so it lands on
+  Quarantaine as "Niet te scannen", with "Toch vrijgeven". That's the expected way to see that page
+  work.

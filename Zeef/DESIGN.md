@@ -15,7 +15,8 @@ Status (2026-11-06):
 - **Phase 0 (Servarr stack) and phase 0b (Jellyfin) are done and running.**
 - **Phase 1 is done:** Seerr for films and series, Maintainerr, and every UI on
   `https://<app>.lan.gemberkoekje.nl` (gembernodes PRs #122–#128).
-- **Phase 2**, the Zeef app for software & games, is next.
+- **Phase 2**, the Zeef app for software & games, is under way (2026-12-21): the software path is
+  built and tested, pages included; its deployment is written and waits for the merges.
 - **Audiobooks** (added 2026-11-08/09): AudioBookRequest → Chaptarr → Audiobookshelf, with
   Cleanuparr checking Chaptarr's downloads. Setup in [DEPLOY.md](DEPLOY.md) part D.
 
@@ -178,7 +179,7 @@ downloads nothing else. Zeef reads `/torrents/files` and decides.
 
 **Reject** if any file:
 
-- is a shortcut or script that installers don't ship: `.lnk .url .scr .pif .hta .vbs .vbe .js .jse
+- is a shortcut or script that installers don't ship: `.lnk .scr .pif .hta .vbs .vbe .js .jse
   .wsf .reg .cpl`;
 - hides an executable behind a double extension or padding: `setup.pdf.exe`, `game.iso   .exe`;
 - is named like a password lure: `password.txt`, "how to unlock", or a file pointing at a website
@@ -454,7 +455,7 @@ stateDiagram-v2
     Downloading --> Scanning: complete
     Scanning --> Quarantined: sieve 4 fails
     Scanning --> Seeding: hardlinked into Software/ or Games/
-    Quarantined --> Seeding: Toch vrijgeven (never for ClamAV hits)
+    Quarantined --> Done: Toch vrijgeven (never for ClamAV hits), hardlinked from quarantine
     Seeding --> Done: share limit reached, staging copy removed
     Rejected --> [*]
     Done --> [*]
@@ -548,6 +549,12 @@ seasons are cleared) and the LAN names with https (6.3).
 **Phase 2: the Zeef app, for what Seerr can't do: software & games, and the import verifier.** The
 screens in section 7 shrink accordingly. Zoeken covers software & games; Bezig, Quarantaine and Regels
 stay; films and series are left to Seerr.
+
+> **Status 2026-12-21:** the software path is built and tested: sieves 2–5, the
+> `SoftwareDownload` aggregate, the pipeline, the Prowlarr/qBittorrent/ClamAV/share adapters, and
+> the pages (Aanmelden, Zoeken, Bezig, Quarantaine, Regels) to the approved `mock/zeef.html`.
+> ClamAV and Zeef's own deployment are written in gembernodes (one branch, not merged); the image
+> comes from this repository's CI once it is merged. NOTES.md has the rest.
 
 - Prowlarr search with sieves 2 and 3.
 - ClamAV, Quarantaine and the Regels page.

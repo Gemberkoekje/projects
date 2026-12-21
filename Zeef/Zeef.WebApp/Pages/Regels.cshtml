@@ -1,0 +1,94 @@
+@page
+@model RegelsModel
+@{
+    ViewData["Title"] = "Regels";
+    ViewData["Tab"] = "Regels";
+    IndexerTier[] keuzes = [IndexerTier.Private, IndexerTier.Curated, IndexerTier.Open, IndexerTier.Blocked];
+}
+
+<h1>Regels</h1>
+
+@if (Model.Opgeslagen is { Length: > 0 })
+{
+    <p class="melding goed" role="status">@Model.Opgeslagen</p>
+}
+
+@foreach (var fout in Model.Fouten)
+{
+    <p class="melding fout" role="alert">@fout</p>
+}
+
+<form method="post" class="lijst">
+    @* The first button is what Enter presses, so an add field saves instead of removing a chip. *@
+    <button type="submit" class="verborgen" tabindex="-1" aria-hidden="true">Opslaan</button>
+
+    <section class="kaart">
+        <h2>Indexers</h2>
+        <p class="klein zacht">Open en geblokkeerd tellen niet mee voor software. Privé +40, gecontroleerd +15. Geblokkeerde worden niet eens gevraagd.</p>
+        @if (Model.IndexerFout.Length > 0)
+        {
+            <p class="melding">De indexers konden niet uit Prowlarr komen: @Model.IndexerFout Hun instellingen blijven zoals ze waren.</p>
+        }
+        else if (Model.Indexers.Count == 0)
+        {
+            <p class="melding">Prowlarr heeft geen torrent-indexers.</p>
+        }
+        else
+        {
+            <div class="tier">
+                @foreach (var indexer in Model.Indexers)
+                {
+                    var tier = Model.TierVan(indexer.Id);
+                    <label for="tier-@indexer.Id">@indexer.Name@(indexer.Enabled ? string.Empty : " (uit in Prowlarr)")</label>
+                    <select id="tier-@indexer.Id" name="Tiers[@indexer.Id]">
+                        @foreach (var keuze in keuzes)
+                        {
+                            <option value="@keuze" selected="@(keuze == tier)">@Weergave.Tier(keuze)</option>
+                        }
+                    </select>
+                }
+            </div>
+        }
+    </section>
+
+    <section class="kaart">
+        <h2>Verdachte woorden</h2>
+        <p class="klein zacht">Staat een van deze in de titel, dan valt het resultaat af.</p>
+        <div class="chips">
+            @foreach (var woord in Model.Woorden)
+            {
+                <span class="chip">@woord<input type="hidden" name="Woorden" value="@woord" /><button name="wegWoord" value="@woord" aria-label="@woord weghalen">×</button></span>
+            }
+        </div>
+        <input class="veld" name="NieuwWoord" placeholder="Woord toevoegen" aria-label="Woord toevoegen" autocomplete="off" enterkeyhint="done" />
+    </section>
+
+    <section class="kaart">
+        <h2>Uploaders en groepen</h2>
+        <p class="klein zacht">Goed (+15)</p>
+        <div class="chips">
+            @foreach (var naam in Model.Goed)
+            {
+                <span class="chip">@naam<input type="hidden" name="Goed" value="@naam" /><button name="wegGoed" value="@naam" aria-label="@naam weghalen">×</button></span>
+            }
+        </div>
+        <input class="veld" name="NieuwGoed" placeholder="Goede uploader of groep toevoegen" aria-label="Goede uploader of groep toevoegen" autocomplete="off" enterkeyhint="done" />
+        <p class="klein zacht">Geblokkeerd</p>
+        <div class="chips">
+            @foreach (var naam in Model.Geblokkeerd)
+            {
+                <span class="chip">@naam<input type="hidden" name="Geblokkeerd" value="@naam" /><button name="wegGeblokkeerd" value="@naam" aria-label="@naam weghalen">×</button></span>
+            }
+        </div>
+        <input class="veld" name="NieuwGeblokkeerd" placeholder="Uploader of groep blokkeren" aria-label="Uploader of groep blokkeren" autocomplete="off" enterkeyhint="done" />
+    </section>
+
+    <section class="kaart">
+        <h2>Drempels</h2>
+        <label class="getal"><span>Minimaal seeders</span><input class="veld" type="number" inputmode="numeric" min="0" max="1000" name="MinimumSeeders" value="@Model.MinimumSeeders" /></label>
+        <label class="getal"><span>Groen vanaf</span><input class="veld" type="number" inputmode="numeric" name="GroenVanaf" value="@Model.GroenVanaf" /></label>
+        <label class="getal"><span>Oranje vanaf</span><input class="veld" type="number" inputmode="numeric" min="0" name="OranjeVanaf" value="@Model.OranjeVanaf" /></label>
+    </section>
+
+    <button class="knop breed">Opslaan</button>
+</form>
