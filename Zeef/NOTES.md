@@ -3,7 +3,7 @@
 _To understand this, start by reading [DESIGN.md](DESIGN.md), then [DEPLOY.md](DEPLOY.md), then
 gembernodes `apps/zeef/README.md` and `infrastructure/pvcs/zeef.yaml`._
 
-## Phase 2: the software and games path (started 2026-12-20; built, deployment written, not deployed)
+## Phase 2: the software and games path (started 2026-12-20; deployed 2026-12-21)
 
 _To understand this, start by reading DESIGN.md §4 (the five sieves) and §7, then
 `Zeef.core/Models/SoftwareDownload.cs`, `Zeef.application/Pipeline/DownloadPipeline.cs` and
@@ -20,11 +20,12 @@ _To understand this, start by reading DESIGN.md §4 (the five sieves) and §7, t
 - **The pages (2026-12-21), built to the approved mock:** Aanmelden, Zoeken, Bezig (with "Probeer
   de volgende"), Quarantaine and Regels (Prowlarr's indexers with a tier each), the tab bar with
   counters, and an error page.
-- **gembernodes:** `apps/zeef/clamav.yaml` (branch `claude/zeef-phase2`, its NOTES.md 2026-12-20).
-- **The deployment (2026-12-21):** gembernodes `apps/zeef/zeef.yaml` and its database, secrets and
-  LAN name, on the same gembernodes branch as ClamAV (its NOTES.md, 2026-12-21).
-- **Next:** merge this repository first, so CI builds the image; put that commit in `zeef.yaml`'s
-  image line; then the gembernodes PR, and DEPLOY.md part E.
+- **Deployed (2026-12-21):** gembernodes `apps/zeef/clamav.yaml` and `apps/zeef/zeef.yaml`, with
+  its database, secrets and LAN name (gembernodes#370, its NOTES.md 2026-12-20 and 2026-12-21).
+- **qBittorrent's API key (2026-12-21):** the first downloads stuck at Chosen: Zeef logged in with
+  a password, which was stale (below). It now sends the API key.
+- **Next:** the gembernodes PR with this change's image and `QBITTORRENT__APIKEY`, then DEPLOY.md
+  E3 (rate the indexers, a first download).
 - **Later in phase 2:** the import verifier (ffprobe, the `On Import` webhook) and tuning the score
   weights on real searches.
 
@@ -96,16 +97,29 @@ Deployment (2026-12-21):
 - **The role and database are declared in gembernodes, not made by hand** (DEPLOY.md E2 first
   planned psql and a `zeef-secrets` item). The same as Grafana's: CloudNativePG creates them from
   the 1Password item `zeef-postgres`, which the pod reads too. The sign-in password went into
-  `zeef-stack` (`ZEEF__AUTH__PASSWORD`), next to the Prowlarr key and qBittorrent password Zeef
-  already reads from there, so there is no `zeef-secrets` item.
+  `zeef-stack` (`ZEEF__AUTH__PASSWORD`), next to the Prowlarr and qBittorrent keys Zeef already
+  reads from there, so there is no `zeef-secrets` item.
 - **The pod waits for its own login** (psql in an init container, as Grafana's), because the app
   updates its schema at start and would crash-loop until the role and the database exist.
+- **qBittorrent's API key, not its password** (changed after the first deploy). The adapter was
+  built on DESIGN.md's "qBittorrent needs a cookie login", written before the Servarr apps moved to
+  the key on 2026-11-11 (gembernodes NOTES.md, that evening). Deployed, it logged in as `admin`
+  with `QBITTORRENT__PASSWORD`, which no longer matched the WebUI's (checked against the hash in
+  `qBittorrent.conf`): five `invalid credentials` within 15 seconds, one login per waiting download
+  per tick, and qBittorrent banned the pod's address for an hour. Now every request carries
+  `Authorization: Bearer <QBittorrent:ApiKey>`, with no login and no cookie; a wrong key is a plain
+  403 ("qBittorrent weigert de API-sleutel van Zeef." on Bezig), never a ban.
+  - `zeef-stack`'s `QBITTORRENT__APIKEY` held the old key too: 5.3.0's, in `qBittorrent.conf`'s
+    `[WebUI]` section, which 5.2.4 doesn't read. The live one is `[Preferences]` `WebUI\APIKey`.
+    With the old key a request to `/api/v2/app/version` got 403; with the live one, 200.
+  - 174 specs: two new ones fake qBittorrent and check the key on every request, no
+    `auth/login`, and a 403 answered once, without a retry.
 
 ### Gotchas
 
 - **qBittorrent 5.x renamed paused to stopped** (`stoppedUP`, `stoppedDL`), and 5.2's `torrents/add`
-  answers with JSON. A retried add must build a new multipart form: a sent `HttpContent` is
-  disposed.
+  answers with JSON. A request can't be sent twice (a sent `HttpContent` is disposed), so the
+  adapter's `SendAsync` takes a factory that builds each request.
 - **clamd drops the connection on a stream over `StreamMaxLength`**, with no answer. Over
   `MaxFileSize`/`MaxScanSize` it does answer: `Heuristics.Limits.Exceeded.* FOUND`. Encrypted:
   `Heuristics.Encrypted.* FOUND`. All measured against `clamav/clamav:1.5.5` (gembernodes NOTES.md).

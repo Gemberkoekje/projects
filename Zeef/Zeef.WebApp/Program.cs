@@ -103,17 +103,14 @@ builder.Services.AddHttpClient<ProwlarrIndexerSearch>(client =>
 });
 builder.Services.AddScoped<IIndexerSearch>(sp => sp.GetRequiredService<ProwlarrIndexerSearch>());
 
-// qBittorrent: a cookie login, kept in one container across the factory's handler rotations, and a
-// second client that fetches Prowlarr's download links without following a redirect to a magnet.
-var qBittorrentCookies = new CookieContainer();
+// qBittorrent: its API key on every request (no login), and a second client that fetches Prowlarr's
+// download links without following a redirect to a magnet.
 builder.Services.AddSingleton(new QBittorrentSettings
 {
-    Username = Required("QBittorrent:Username"),
-    Password = Required("QBittorrent:Password"),
+    ApiKey = Required("QBittorrent:ApiKey"),
     CompletePath = $"{libraryRoot.TrimEnd('/')}/@Downloads/complete",
 });
-builder.Services.AddHttpClient(nameof(QBittorrentTorrentClient), client => client.BaseAddress = new Uri(Required("QBittorrent:BaseUrl")))
-    .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { UseCookies = true, CookieContainer = qBittorrentCookies });
+builder.Services.AddHttpClient(nameof(QBittorrentTorrentClient), client => client.BaseAddress = new Uri(Required("QBittorrent:BaseUrl")));
 builder.Services.AddHttpClient(QBittorrentTorrentClient.DownloadClientName)
     .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
 builder.Services.AddScoped(sp =>

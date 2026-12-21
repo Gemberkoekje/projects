@@ -34,7 +34,7 @@ the cluster's "pod stuck" alerts start emailing after 15 minutes.
   - Run it as a script, with auto-commit on: `CREATE DATABASE` can't run inside a transaction.
 - **A3. The 1Password item `zeef-stack`** (vault Gembercluster). The exact field labels are in the
   same README, step 3: three API keys (`openssl rand -hex 16`) and four database passwords. Later,
-  add `QBITTORRENT__PASSWORD`.
+  add `QBITTORRENT__PASSWORD` and `QBITTORRENT__APIKEY` (B3).
   - The operator retries a missing item with a growing back-off. To sync at once after saving it:
     `kubectl -n zeef annotate onepassworditem zeef-stack zeef/refresh="$(date +%s)" --overwrite`.
 - **A4. Loose series.** Move series folders that sit outside `TV Shows/` into it, in Sonarr's layout
@@ -94,7 +94,9 @@ In Options (the gear icon):
 
 - **Web UI:** your own password. Store it in `zeef-stack` as `QBITTORRENT__PASSWORD`. Leave
   "bypass authentication" off. Then make an **API key** on the same tab and Save. Sonarr, Radarr,
-  Chaptarr and Cleanuparr connect with that key (B6, B7, D3), not with the password.
+  Chaptarr and Cleanuparr connect with that key (B6, B7, D3), not with the password. Store it in
+  `zeef-stack` as `QBITTORRENT__APIKEY` too: the Zeef app reads it from there. A new key (after a
+  reset, or a move between versions) goes into all five.
 - **Downloads:**
   - Default Torrent Management Mode **Automatic**;
   - default save path `/data/@Downloads/complete`;
@@ -659,9 +661,10 @@ database in `configuration/zeef-database.yaml`, and the `zeef.lan.gemberkoekje.n
    - In **`zeef-stack`**, a new field `ZEEF__AUTH__PASSWORD`: the one password that signs a device
      in for a year. Something you can type on a phone; the sign-in page allows 10 tries per 5
      minutes.
-   - `zeef-stack` already has `PROWLARR__AUTH__APIKEY` and `QBITTORRENT__PASSWORD` (B3), and the
-     Deployment reads both. Check that `QBITTORRENT__PASSWORD` is the WebUI's current password, for
-     the user `admin`: by default qBittorrent bans an address for an hour after 5 wrong ones.
+   - `zeef-stack` already has `PROWLARR__AUTH__APIKEY` and `QBITTORRENT__APIKEY` (B3), and the
+     Deployment reads both. Check that `QBITTORRENT__APIKEY` is qBittorrent's current key, the one
+     in Sonarr's qBittorrent download client: a wrong one gets every call refused (403, shown on
+     Bezig), though never a ban.
 3. Nothing else. The plain settings are in the Deployment (Prowlarr's and qBittorrent's in-cluster
    URLs, `Library__Root` `/data`, ClamAV's host). The pod runs as `1000:100` without `fsGroup`, and
    mounts the whole `multimedia` claim at `/data`, so staging, quarantine and `Software/`/`Games/`

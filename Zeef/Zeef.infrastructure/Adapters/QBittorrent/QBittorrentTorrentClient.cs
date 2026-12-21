@@ -1,14 +1,16 @@
 using System.Globalization;
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json.Serialization;
 
 namespace Zeef.infrastructure.Adapters.QBittorrent;
 
 /// <summary>
-/// qBittorrent's WebAPI v2 (5.x) behind <see cref="ITorrentClient"/>. It logs in with a cookie, and
-/// logs in again when the cookie is refused. Software and games get categories of their own, so
-/// they save to <c>@Downloads/complete/software</c> and <c>…/games</c>.
+/// qBittorrent's WebAPI v2 (5.x) behind <see cref="ITorrentClient"/>. Every request carries the
+/// WebUI's API key (<c>Authorization: Bearer</c>), so there is no login: qBittorrent never bans an
+/// address for a wrong key, as it does after five failed password logins. Software and games get
+/// categories of their own, so they save to <c>@Downloads/complete/software</c> and <c>…/games</c>.
 /// </summary>
 /// <remarks>
 /// Prowlarr's download link can redirect to a magnet, which qBittorrent doesn't follow (DESIGN.md
@@ -146,10 +148,9 @@ public sealed class QBittorrentTorrentClient(
             return Result.WithMessages<string>(source.Messages);
         }
 
-        // A fresh form per attempt: the first attempt's request disposes its content.
-        HttpRequestMessage Add() => new(HttpMethod.Post, "api/v2/torrents/add") { Content = AddForm(source.Value, category, tag) };
-
-        var added = await SendAsync(Add, cancellationToken);
+        var added = await SendAsync(
+            () => new HttpRequestMessage(HttpMethod.Post, "api/v2/torrents/add") { Content = AddForm(source.Value, category, tag) },
+            cancellationToken);
         if (!added.IsValid)
         {
             return Result.WithMessages<string>(added.Messages);
@@ -295,7 +296,7 @@ public sealed class QBittorrentTorrentClient(
         return sent.IsValid ? Result.OK : Result.WithMessages(sent.Messages);
     }
 
-    /// <summary>Sends a request, logging in first when the cookie is missing or refused, and reads the answer.</summary>
+    /// <summary>Sends a request with the API key and reads the answer.</summary>
     private async Task<Result<T>> SendAsync<T>(
         Func<HttpRequestMessage> request,
         HttpStatusCode alsoFine,
@@ -304,56 +305,29 @@ public sealed class QBittorrentTorrentClient(
     {
         try
         {
-            for (var attempt = 0; attempt < 2; attempt++)
+            using var message = request();
+            message.Headers.Authorization = new AuthenticationHeaderValue("Bearer", settings.ApiKey);
+            using var response = await http.SendAsync(message, cancellationToken);
+            if (response.IsSuccessStatusCode || response.StatusCode == alsoFine)
             {
-                using var message = request();
-                using var response = await http.SendAsync(message, cancellationToken);
-                if (response.StatusCode == HttpStatusCode.Forbidden && attempt == 0)
-                {
-                    var login = await LoginAsync(cancellationToken);
-                    if (!login.IsValid)
-                    {
-                        return Result.WithMessages<T>(login.Messages);
-                    }
-
-                    continue;
-                }
-
-                if (response.IsSuccessStatusCode || response.StatusCode == alsoFine)
-                {
-                    return await read(response, cancellationToken);
-                }
-
-                logger.LogError("qBittorrent answered {StatusCode} to {Path}", (int)response.StatusCode, message.RequestUri?.OriginalString.Split('?')[0]);
-                return Result.WithMessages<T>(ValidationMessage.Error($"qBittorrent antwoordde {(int)response.StatusCode}."));
+                return await read(response, cancellationToken);
             }
 
-            return Result.WithMessages<T>(ValidationMessage.Error("qBittorrent weigert Zeef, ook na opnieuw inloggen."));
+            // 5.x answers a missing or wrong key with a plain 403 "Forbidden".
+            if (response.StatusCode == HttpStatusCode.Forbidden)
+            {
+                logger.LogError("qBittorrent refused Zeef's API key (403)");
+                return Result.WithMessages<T>(ValidationMessage.Error("qBittorrent weigert de API-sleutel van Zeef."));
+            }
+
+            logger.LogError("qBittorrent answered {StatusCode} to {Path}", (int)response.StatusCode, message.RequestUri?.OriginalString.Split('?')[0]);
+            return Result.WithMessages<T>(ValidationMessage.Error($"qBittorrent antwoordde {(int)response.StatusCode}."));
         }
         catch (HttpRequestException exception)
         {
             logger.LogError(exception, "qBittorrent unreachable");
             return Result.WithMessages<T>(ValidationMessage.Error("qBittorrent is niet bereikbaar."));
         }
-    }
-
-    private async Task<Result> LoginAsync(CancellationToken cancellationToken)
-    {
-        using var content = new FormUrlEncodedContent(new Dictionary<string, string>
-        {
-            ["username"] = settings.Username,
-            ["password"] = settings.Password,
-        });
-        using var response = await http.PostAsync(new Uri("api/v2/auth/login", UriKind.Relative), content, cancellationToken);
-        var body = await response.Content.ReadAsStringAsync(cancellationToken);
-
-        if (response.IsSuccessStatusCode && body.StartsWith("Ok", StringComparison.Ordinal))
-        {
-            return Result.OK;
-        }
-
-        logger.LogError("qBittorrent refused Zeef's login ({StatusCode})", (int)response.StatusCode);
-        return Result.WithMessages(ValidationMessage.Error("qBittorrent weigert de inlog van Zeef."));
     }
 
     /// <summary>A magnet, or the bytes of a .torrent.</summary>

@@ -380,16 +380,17 @@ The rules:
 
 - `zeef-stack` (phase 0): per Servarr app its API key and Postgres password
   (`SONARR__AUTH__APIKEY`, `SONARR__POSTGRES__PASSWORD`, …), Cleanuparr's Postgres password, and
-  the qBittorrent WebUI password (`QBITTORRENT__PASSWORD`, stored for Cleanuparr and Zeef). These
+  the qBittorrent WebUI password and API key (`QBITTORRENT__PASSWORD`, `QBITTORRENT__APIKEY`). These
   are the same keys Zeef, Prowlarr, Recyclarr and Cleanuparr use, so nobody copies keys out of a UI.
 - `zeef-secrets` (phase 1): `ConnectionStrings__Postgres`, `Auth__Password`, `Webhook__Secret`.
-  Zeef reads the API keys and the qBittorrent password from `zeef-stack`.
+  Zeef reads Prowlarr's and qBittorrent's API keys from `zeef-stack` (and, as built, its own
+  sign-in password `ZEEF__AUTH__PASSWORD`; its database login is the item `zeef-postgres`).
 
 Zeef's plain config, read through `Configuration["Section:Key"]`:
 
 - `Radarr:BaseUrl`, `Sonarr:BaseUrl`, `Prowlarr:BaseUrl`, `QBittorrent:BaseUrl` (service DNS
   names);
-- `QBittorrent:Username` and `Library:Root` (`/data`);
+- `Library:Root` (`/data`);
 - `ClamAv:Host`. This is a feature gate: with no host configured the software path can't promote
   anything.
 
@@ -479,7 +480,9 @@ next-best candidate in one tap.
     (the worker tick), verify import, release from quarantine, purge.
 - **`Zeef.infrastructure`:**
   - `RadarrMovieCatalog`, `SonarrSeriesCatalog`, `ProwlarrIndexerSearch` and
-    `QBittorrentTorrentClient`, all on `HttpClient`. qBittorrent needs a cookie login.
+    `QBittorrentTorrentClient`, all on `HttpClient`. qBittorrent takes its API key as
+    `Authorization: Bearer` on every request, as the Servarr apps do since 2026-11-11: no login, so
+    no ban for a wrong key.
   - `FfprobeMediaProbe`.
   - `ClamAvMalwareScanner`, which streams files to clamd with `INSTREAM` over TCP 3310.
   - `NfsHardlinkSoftwareLibrary`.
