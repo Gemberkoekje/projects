@@ -63,6 +63,13 @@ public partial class PlanningRoot : Control
             var folder = OutputPaths.Resolve(Options.ShotsDir);
             Directory.CreateDirectory(folder);
             await Shoot(folder, "plan-empty");
+            screen.Map.ShowRegion();
+            await Shoot(folder, "region");
+            screen.Map.ShowArea();
+            screen.Map.Magnify(0.62f);
+            screen.Map.CentreOn(new Vector2(-20_000, -10_000));
+            await Shoot(folder, "region-west");
+            screen.Map.ShowArea();
 
             var refused = new List<Rejection>();
             NaiveBot.Plan(session, refused);

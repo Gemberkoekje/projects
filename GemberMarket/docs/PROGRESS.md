@@ -304,3 +304,36 @@ For when the balance is set; no store, depot or road outside the town has moved.
 - Building the world takes 2 s for the village, 5 s for the town and 13 s for the city, and the screen stands still meanwhile. Only the demo builds the city.
 - `centrum-stop` and the routes to it haven't been balanced on the new map.
 - Q62, Q64, Q65 and Q66 wait for the designer.
+
+## R1 — The larger region, on the planning view (2026-12-22)
+
+The designer asked for a map that shows where the game can grow (Q68), saw a drawing of it, asked for facts about its roads (Q69) and distribution centres (Q70), and then said "Build it". To understand this, start by reading `tools/maps/region_plan.py`, `src/GemberMarket.Core/Content/RegionPlanFile.cs` and `game/scripts/Planning/RegionBackdrop.cs`.
+
+### Built
+- **The region**, `game/content/maps/region-plan.json` (placeholder), 48 × 32 km round today's map: 24 places, 7 sites, 6 plots for distribution centres, 68 road pieces between 45 new nodes, a railway, a ferry, water, and heights on a grid of 250 m. Drawn by `tools/maps/region_plan.py`; don't edit it by hand.
+- **Core** loads it strictly with the rest of the content (`RegionPlanLoader`, `RegionPlanValidator`, `GameContent.RegionPlan`) and checks that its ids don't clash with the map's, that every place can be reached from the map, and that nothing is planned on top of the map in play. `HeightGrid` gives the height at any point and the height lines.
+- **The planning view** opens on today's map as before, now called "Your area". Zooming out or the button "Whole region" shows the rest, faded and hatched, each name with "planned town", "planned city" and so on. A small map in the corner shows where you are; click or drag on it to go somewhere. The whole-region view has a short legend.
+- **Colours:** the towns and business parks on today's map have the colours of the approved drawing.
+
+### Track contract
+`region-plan.json` is a new file beside the map, with its own records. The map format, `region.json` and the frame buffer are unchanged. The plan's nodes and roads use the map's own words (`roadType`, `lanesPerDirection`, `speedLimit`, `bends`), so that a road can move to the map when its part of the region opens; it needs `narrow` turned into lanes or a speed then.
+
+### Decisions
+- **A file apart, not a bigger `region.json`:** the routes, the traffic, the bot and the saves see exactly the map they saw before.
+- **The region is drawn once per move**, by a control behind the map, because the map itself is drawn every frame while the day runs.
+- **The plots follow the measurements** (Q70) and replace the distribution centres of the first drawing, whose places cost 17 to 27% more than the best ones.
+- Left out for now: the woods and the wind farm of the first drawing.
+
+### Gotchas
+- The names' places depend on the zoom only, so that they don't jump while the map is dragged.
+- The ground and the sea are two pictures from one grid. Each is made as if the other weren't there; otherwise the coast gets a dark rim.
+- The check of areas against roads found a provincial road straight through a mall in the approved drawing. The mall now stands beside it, and the railway bends round plot A.
+
+### Verified
+- `dotnet test`: 279 passing, 15 of them new. `dotnet build` without warnings. Two runs of `region_plan.py` gave the same file; `region.json` is unchanged.
+- All 12 pictures of the planning view were made, and those of the region compared with the approved drawing. Clicks, drags and the wheel on the map, the small map and the buttons were tried in the running game.
+- Drawing the region takes about 7 ms, only when the view moves; working it out at the start takes 0.4 s (debug build).
+
+### Open
+- Drawing today's roads takes about 20 ms a frame in the debug build, also while nothing on them changes.
+- Q68 (the town's name, the order in which places open), Q69 (traffic per direction, from where people live and work) and Q70 (choosing a plot, and the rents) wait for the designer.

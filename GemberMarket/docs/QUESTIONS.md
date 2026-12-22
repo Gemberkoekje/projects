@@ -301,3 +301,31 @@ Default: as in the brief, until the designer decides.
 ## Q67. What makes the town a town and not a small city?
 Raised by the designer on 2026-12-22, about the first redraw of the town: "be careful that the town and city don't look too much alike", and "Perhaps make it a straight-edged canal instead of a moat or something?"
 **Decided (2026-12-22):** the town has a small, low old centre (about 370 × 440 m, two or three storeys), one stream through the middle, a canal with straight edges and quays on its west side, one gate, and houses with gardens. The city keeps the wide river, the bending canals, the star-shaped moat, the long terraces and the office towers. Stores, stops and streets in the Centrum have moved; the designer: "The balance isn't really set yet, so if the locations change it's not a huge problem, just a thing to work on later." What moved is in PROGRESS.md, W1.1.
+
+## Q68. A larger region round today's map?
+Raised by the designer on 2026-12-22: show where the game can grow, "even if the current game version doesn't use it": a sea and a beach, villages, towns, two or three cities, malls, train tracks, maybe an airport, some terrain height. The present town stays as it is, and the game zooms in on the part where the action is. No new assets: "an area marked as 'planned to be x' is enough."
+**Decided (2026-12-22):** a region of 48 × 32 km with three cities, six towns, fifteen villages, an airport, a container port, malls, greenhouses, factories, a railway, a polder below sea level and hills up to about 100 m, all marked as planned. The planning view opens on today's map ("Your area") and can zoom out to the whole region. The designer on the drawing: "I like it purely on a visual perspective."
+The traffic, the routes, the day and the saves don't use any of it. Every name is a placeholder. Still open: what today's town is called (it has no name of its own; "Gemberdam" is a suggestion), and in what order the places open.
+
+## Q69. Are the region's roads worth choosing between?
+Raised by the designer on 2026-12-22: "the routes and the busyness on it really determine whether the game is fun or not ... it's just the gameplay factors that I'd want facts on."
+Measured with a separate tool on the first drawing and on changed ones. The traffic followed the designer's plan: people drive from home to work, shops and back by the time of day, and most take their usual road. The stores, inhabitants and jobs were made up for it, so read the numbers as a comparison and not as a forecast.
+
+| | First drawing | As planned now |
+| --- | --- | --- |
+| Stores with a real choice of road during the day | 13% | 49% |
+| Stores whose second road takes at most 15% longer at 08:00 | 33% | 69% |
+| Extra driving time at 08:00, on average and at most | 6 and 14 min | 7 and 20 min |
+| An accident on the usual road: wait, or drive round | 15 and 4 min | 15 and 3 min |
+
+What made the difference, together: four more provincial roads (Nieuwe Polderweg, Beekdalseweg, Waardkerkseweg, Zeedijkweg), seven narrow stretches of motorway where traffic jams first, five provincial roads with two lanes each way, and drivers who keep to their usual road. Without the two-lane roads the 49% is 36%. The new roads alone don't help (10%), and habit alone gives 23%.
+Default: the region is drawn that way. It means that the traffic has to work per direction, from where people live and work, before the larger region can open; S1's traffic model doesn't do that yet.
+
+## Q70. Can the player choose where the distribution centres stand?
+Raised by the designer on 2026-12-22: "I am wondering whether the game is better if the player can decide on the location of the distribution centers themselves."
+Measured with the same tool, as the cost per day compared with the best place:
+- Staying at today's depot costs nothing extra with 10 stores spread evenly, about €50 a day with 20 or 30. When the chain grows towards one city it is €2, €193 and €271 a day with 10, 20 and 30 stores. So the place matters, and it matters more the more the player specialises.
+- A second centre saves at most about €40 a day at 20 stores and €185 to €317 a day at 30, before rent. The GDD opens it at 6 to 10 stores, which is too early to pay for itself.
+- Building anywhere at all is only about 5% better than choosing from 24 plots, so a short list of plots loses little and is easier to compare.
+Proposal: yes, from about six plots with rents that differ by €50 to €200 a day, so that the best place isn't obvious. Plots A to F on the map are those that came out well. The first move, or a second centre, comes at 15 to 20 stores.
+Default until the designer decides: the plots are only marked on the map; the depot stays where it is.

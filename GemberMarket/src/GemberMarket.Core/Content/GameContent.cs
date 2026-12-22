@@ -10,6 +10,9 @@ public sealed record GameContent
     /// <summary>The region's road map.</summary>
     public required RoadMap Map { get; init; }
 
+    /// <summary>What is planned round the map; only for showing, the day doesn't use it.</summary>
+    public required RegionPlanFile RegionPlan { get; init; }
+
     /// <summary>Road types, the balance, drivers, vehicle types, driver notes and the radio.</summary>
     public required TrafficContent Traffic { get; init; }
 

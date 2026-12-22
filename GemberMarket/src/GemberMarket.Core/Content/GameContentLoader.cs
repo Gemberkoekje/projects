@@ -3,7 +3,7 @@ using GemberMarket.Core.Map;
 
 namespace GemberMarket.Core.Content;
 
-/// <summary>Loads and checks all content for the day simulation (BUILD_BRIEF §7.1, §9.3): the map, the traffic content and S2's files.</summary>
+/// <summary>Loads and checks all content for the day simulation (BUILD_BRIEF §7.1, §9.3): the map, the region round it, the traffic content and S2's files.</summary>
 public static class GameContentLoader
 {
     /// <summary>The map every MVP scenario is played on.</summary>
@@ -40,9 +40,10 @@ public static class GameContentLoader
     public static GameContent Load(IContentSource source)
     {
         var map = MapLoader.Load(source, RegionMap);
+        var plan = RegionPlanLoader.Load(source, map);
         var traffic = TrafficContentLoader.Load(source, map);
         var problems = new List<ContentProblem>();
-        if (!TryRead(source, map, traffic, problems, out var content))
+        if (!TryRead(source, map, plan, traffic, problems, out var content))
         {
             throw new ContentLoadException(ContentReader.Sorted(problems));
         }
@@ -64,13 +65,14 @@ public static class GameContentLoader
         }
 
         var map = MapLoader.Load(source, RegionMap);
+        problems.AddRange(RegionPlanLoader.Check(source, map));
         problems.AddRange(TrafficContentLoader.Check(source, map));
         if (problems.Any(p => p.Severity == ProblemSeverity.Error))
         {
             return ContentReader.Sorted(problems);
         }
 
-        if (TryRead(source, map, TrafficContentLoader.Load(source, map), problems, out var content))
+        if (TryRead(source, map, RegionPlanLoader.Load(source, map), TrafficContentLoader.Load(source, map), problems, out var content))
         {
             problems.AddRange(GameContentValidator.Validate(content));
         }
@@ -79,7 +81,7 @@ public static class GameContentLoader
     }
 
     private static bool TryRead(
-        IContentSource source, RoadMap map, TrafficContent traffic, List<ContentProblem> problems, [MaybeNullWhen(false)] out GameContent content)
+        IContentSource source, RoadMap map, RegionPlanFile plan, TrafficContent traffic, List<ContentProblem> problems, [MaybeNullWhen(false)] out GameContent content)
     {
         ArgumentNullException.ThrowIfNull(source);
         content = null;
@@ -112,6 +114,7 @@ public static class GameContentLoader
         content = new GameContent
         {
             Map = map,
+            RegionPlan = plan,
             Traffic = traffic,
             Lines = lines,
             Stores = stores,
