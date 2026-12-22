@@ -56,11 +56,6 @@
         "resolved": "1.3.180",
         "contentHash": "/TDyrO3tUJOsnyTazvaX+qwwBt4aixQLNLtxmkyWQZE94IOZ9PnClHrwKUVn/NSXdXUUWrKMHTtlxUkZ1F8JWg=="
       },
-      "BouncyCastle.Cryptography": {
-        "type": "Transitive",
-        "resolved": "2.7.0",
-        "contentHash": "U+12df8UEWHgBi04YVf/Lgi2dy3SItlIYvHjjEVa/BngCQIzDCDRBk50DDByCfDvSbe5pRNFr3b7UrVK2kMcLw=="
-      },
       "ClosedXML.Parser": {
         "type": "Transitive",
         "resolved": "2.0.0",
@@ -128,14 +123,10 @@
         "resolved": "3.0.1",
         "contentHash": "s/s20YTVY9r9TPfTrN5g8zPF1YhwxyqO6PxUkrYTGI2B+OGPe9AdajWZrLhFqXIvqIW23fnUE4+ztrUWNU1+9g=="
       },
-      "MimeKit": {
+      "MimeKit.Core": {
         "type": "Transitive",
-        "resolved": "4.18.2",
-        "contentHash": "aYnwCCq+ZgQIsnHSJd3TMeGqf/Rz/9jYEItXpOoG3E2REOCZtLishwBSDFl2wQ/W2SB5wBsvE38DgHZ0IEyz4Q==",
-        "dependencies": {
-          "BouncyCastle.Cryptography": "2.7.0",
-          "System.Security.Cryptography.Pkcs": "10.0.13"
-        }
+        "resolved": "5.2.0",
+        "contentHash": "70fuALKkNl9z/fpuRfIv7EkCsE27c649E0crdYlRiTBQiI5r/m55gDgoXMzi8XRO88s5D+6LOVsXoPkeODWvaQ=="
       },
       "NetTopologySuite": {
         "type": "Transitive",
@@ -217,11 +208,6 @@
         "resolved": "1.7.4",
         "contentHash": "2VJGKUdPjA59aqv/ehvBS+oVoFQqqsiVZlbcyDmuwypgy96Ss1/b8U13Yufk0TXtzveMWAPQAfnZzH+bs1r7Vw=="
       },
-      "System.Security.Cryptography.Pkcs": {
-        "type": "Transitive",
-        "resolved": "10.0.13",
-        "contentHash": "a+EovgC1fBnwdlQ6cn3j4JFBfKqiFaFvoAhjisOoSvazLAcIznaBzPQP0oYnvccmeXfqUH1KebVZOxSeH6rMaw=="
-      },
       "Weasel.Core": {
         "type": "Transitive",
         "resolved": "9.51.0",
@@ -255,15 +241,15 @@
         "type": "Project",
         "dependencies": {
           "Klaverjas.core": "[1.0.0, )",
-          "Qowaiv": "[8.2.0, )",
-          "Qowaiv.Validation.Abstractions": "[2.1.0, )"
+          "Qowaiv": "[11.2.1, )",
+          "Qowaiv.Validation.Abstractions": "[11.2.1, )"
         }
       },
       "klaverjas.core": {
         "type": "Project",
         "dependencies": {
-          "Qowaiv": "[8.2.0, )",
-          "Qowaiv.Validation.Abstractions": "[2.1.0, )"
+          "Qowaiv": "[11.2.1, )",
+          "Qowaiv.Validation.Abstractions": "[11.2.1, )"
         }
       },
       "klaverjas.infrastructure": {
@@ -272,10 +258,10 @@
           "ClosedXML": "[0.105.1, )",
           "Klaverjas.application": "[1.0.0, )",
           "Klaverjas.core": "[1.0.0, )",
-          "MailKit": "[4.18.2, )",
+          "MailKit": "[5.2.0, )",
           "Marten": "[9.64.2, )",
-          "Qowaiv": "[8.2.0, )",
-          "Qowaiv.Validation.Abstractions": "[2.1.0, )",
+          "Qowaiv": "[11.2.1, )",
+          "Qowaiv.Validation.Abstractions": "[11.2.1, )",
           "QuestPDF": "[2026.9.2, )"
         }
       },
@@ -294,11 +280,11 @@
       },
       "MailKit": {
         "type": "CentralTransitive",
-        "requested": "[4.18.2, )",
-        "resolved": "4.18.2",
-        "contentHash": "ofqddpSbdrD00NqTD0ZyVfKvrl/ZZ70VFFEQ+DuR8r8CdbY3U02/sdb0CSQBNUqJifsXfVHIwRe1ToR2MvJJkw==",
+        "requested": "[5.2.0, )",
+        "resolved": "5.2.0",
+        "contentHash": "Ppqoq2BKkwwDDQJgsNmNRmr+qkDH6WSG8T3HrjX+qhkIzbohpHak0idVT/aF1L8VFhnMHOGIMAfxh9/2acxteg==",
         "dependencies": {
-          "MimeKit": "4.18.2"
+          "MimeKit.Core": "5.2.0"
         }
       },
       "Marten": {
@@ -316,15 +302,15 @@
       },
       "Qowaiv": {
         "type": "CentralTransitive",
-        "requested": "[8.2.0, )",
-        "resolved": "8.2.0",
-        "contentHash": "AZCOoAEMpAHJWhDocBpKmRFkpRk5GB3c1WYntivF0JKNrewqyBKm85X7LickaeHNHi9QeBDOq012x1wa2psOhg=="
+        "requested": "[11.2.1, )",
+        "resolved": "11.2.1",
+        "contentHash": "UqSDKhRCitnrRVDiNbVeXF5K+dyZdTkFQePvzkRl+38/mLv9xgmfYfUKjCR7nEbur0wrkw+DgwJBnitLtUwbtQ=="
       },
       "Qowaiv.Validation.Abstractions": {
         "type": "CentralTransitive",
-        "requested": "[2.1.0, )",
-        "resolved": "2.1.0",
-        "contentHash": "YWX9tsoLOqRX+dg3XwcSkgUUA/PxPADgbkbLFEv1gr03bI7hNMbyYrl21gu3gYodmNdB90+a/MAm0S9oDlqkEQ=="
+        "requested": "[11.2.1, )",
+        "resolved": "11.2.1",
+        "contentHash": "FD4X5Gyif++/PPrBL62F4TF8VCNSUKqQKeiACYxFkSsjjcZqd4fKp5QvkaXfdYbC/cQLgyyopPyPLx5TVvIhBQ=="
       },
       "QuestPDF": {
         "type": "CentralTransitive",
@@ -334,11 +320,6 @@
       }
     },
     "net10.0/linux-x64": {
-      "System.Security.Cryptography.Pkcs": {
-        "type": "Transitive",
-        "resolved": "10.0.13",
-        "contentHash": "a+EovgC1fBnwdlQ6cn3j4JFBfKqiFaFvoAhjisOoSvazLAcIznaBzPQP0oYnvccmeXfqUH1KebVZOxSeH6rMaw=="
-      },
       "QuestPDF": {
         "type": "CentralTransitive",
         "requested": "[2026.9.2, )",
@@ -347,11 +328,6 @@
       }
     },
     "net10.0/win-x64": {
-      "System.Security.Cryptography.Pkcs": {
-        "type": "Transitive",
-        "resolved": "10.0.13",
-        "contentHash": "a+EovgC1fBnwdlQ6cn3j4JFBfKqiFaFvoAhjisOoSvazLAcIznaBzPQP0oYnvccmeXfqUH1KebVZOxSeH6rMaw=="
-      },
       "QuestPDF": {
         "type": "CentralTransitive",
         "requested": "[2026.9.2, )",
