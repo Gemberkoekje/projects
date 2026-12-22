@@ -58,8 +58,6 @@
     "benchSpacing": 31,
     "stallChance": 0.86,
     "awnings": ["#b8432f", "#2f6f8f", "#3c7d4f", "#d19a2a", "#e9e2d2", "#7a4a6d"],
-    "figureSpacing": 6.5,
-    "figureChance": 0.3,
     "coats": ["#a83a30", "#2f5378", "#d9a63a", "#e8e2d4", "#4b6a4a", "#5a4a5f", "#7f8f9c", "#38393c"],
     "lawn": "#7a8f56",
     "parkPath": "#c2b08c",

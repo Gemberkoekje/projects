@@ -23,6 +23,7 @@ Coordinates are metres, x east and y south (BUILD_BRIEF §5.8).
 """
 import heapq
 import json
+import math
 import os
 
 import draw as c
@@ -223,7 +224,7 @@ def ground(neighbourhoods, waters):
 
 
 # --- The scripted feed: Tom's e-van delivers to Centrum along the stream; Sanne drives up Parkweg.
-SPEED = {"oldTown": 5.5, "cityStreet": 8.0, "mainRoad": 11.0}
+SPEED = {"oldTown": 5.5, "cityStreet": 8.0, "mainRoad": 11.0}    # m/s, a little under the road types' maximum speeds
 
 
 def way(start, end, streets):
@@ -253,7 +254,7 @@ def write_feed():
         s, back = leg
         a, b = part
         frm, to = (1 - a, 1 - b) if back else (a, b)
-        seconds = max(1, round(c.length_of(c.seg_line[s["id"]]) * (b - a) / SPEED[s["roadType"]]))
+        seconds = max(1, math.ceil(c.length_of(c.seg_line[s["id"]]) * (b - a) / SPEED[s["roadType"]]))
         return {"segment": s["id"], "from": round(frm, 3), "to": round(to, 3), "seconds": seconds, "motion": motion}
 
     def wait(leg, at, seconds, motion, doors=False):

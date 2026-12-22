@@ -11,6 +11,7 @@ internal sealed class ModelLibrary
 {
     private readonly Dictionary<string, ModelRules> models;
     private readonly Dictionary<string, PackedScene> scenes = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, Vector3> sizes = new(StringComparer.Ordinal);
     private readonly Dictionary<string, Dictionary<string, Mesh>> meshes = new(StringComparer.Ordinal);
 
     /// <summary>A library over the kit's model list.</summary>
@@ -30,6 +31,34 @@ internal sealed class ModelLibrary
         node.Rotation = new Vector3(0, -Mathf.DegToRad((float)model.Turn), 0);
         node.Scale = new Vector3((float)model.Scale[0], (float)model.Scale[1], (float)model.Scale[2]);
         return node;
+    }
+
+    /// <summary>How large a model is in metres, facing +Z.</summary>
+    /// <exception cref="InvalidDataException">The model or its scene is missing.</exception>
+    public Vector3 Size(string id)
+    {
+        if (!sizes.TryGetValue(id, out var size))
+        {
+            var root = Instance(id);
+            var (low, high) = (Vector3.Inf, -Vector3.Inf);
+            foreach (var mesh in root.FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>())
+            {
+                var place = mesh.Transform;
+                for (var parent = mesh.GetParent() as Node3D; parent is not null; parent = parent.GetParent() as Node3D)
+                {
+                    place = parent.Transform * place;
+                }
+
+                var bounds = place * mesh.GetAabb();
+                low = low.Min(bounds.Position);
+                high = high.Max(bounds.End);
+            }
+
+            root.Free();
+            sizes[id] = size = high - low;
+        }
+
+        return size;
     }
 
     /// <summary>A model's meshes by node name, unscaled: for kits of parts such as the store front.</summary>

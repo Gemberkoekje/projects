@@ -38,6 +38,39 @@ public sealed class ScriptedFeedTests
         Assert.True(feed.End > feed.Start);
     }
 
+    /// <summary>Nothing in the 3D world drives faster than the road's own speed, or else its road type's (Q73).</summary>
+    /// <param name="id">The feed.</param>
+    [Theory]
+    [InlineData("centrum-morning")]
+    [InlineData("centrum-delivery")]
+    public void TheWorldsOwnFeedsKeepToTheMaximumSpeeds(string id)
+    {
+        const double step = 0.25;
+        var content = GameContentLoader.Load(new DirectoryContentSource(RepoPaths.GameContent));
+        var map = MapLoader.Load(new DirectoryContentSource(RepoPaths.GameContent), "region");
+        var feed = FeedLoader.Load(new DirectoryContentSource(RepoPaths.GameWorld), id, map);
+        var before = feed.CreateBuffer();
+        var after = feed.CreateBuffer();
+        for (double time = feed.Start; time + step <= feed.End; time += step)
+        {
+            feed.Fill(before, time);
+            feed.Fill(after, time + step);
+            for (var v = 0; v < feed.Vehicles.Count; v++)
+            {
+                var (from, to) = (before.Vehicles[v], after.Vehicles[v]);
+                if (!from.OnMap || !to.OnMap || from.Segment != to.Segment)
+                {
+                    continue;
+                }
+
+                var road = map.Segment(from.Segment);
+                var maximum = road.SpeedLimit > 0 ? road.SpeedLimit : content.Traffic.RoadType(road.RoadType).Speed;
+                var speed = Math.Abs(to.Fraction - from.Fraction) * map.SegmentLength(from.Segment) / step * 3.6;
+                Assert.True(speed <= maximum + 0.1, $"{feed.Vehicles[v].Id} drives {speed:0.0} km/h on {road.Id}, where {maximum} is the maximum (at {time:0} s)");
+            }
+        }
+    }
+
     [Fact]
     public void AVehicleMovesAtASteadyPaceWithinAMove()
     {

@@ -7,8 +7,8 @@ namespace GemberMarket.Presentation.World.Streets;
 
 /// <summary>
 /// Fills the town the way a model village is filled: boats moored along the quays, parked bicycles, benches by
-/// the water, a market with cafés round a pump on every square, and painted figures. All of it is scenery that
-/// stands still; the living traffic of W3 comes from the frame buffer. Spots come from the map and a stable hash.
+/// the water, a market with cafés round a pump on every square, and painted figures there. All of it is scenery that
+/// stands still; whoever goes somewhere is in Life/. Spots come from the map and a stable hash.
 /// </summary>
 internal sealed class DressingPlacer
 {
@@ -18,13 +18,14 @@ internal sealed class DressingPlacer
     private readonly FurniturePlacer furniture;
     private readonly List<BridgeSpan> bridges;
     private readonly SpatialGrid<(Vector2 At, float Radius)> occupied = new(60, 32);
+    private readonly SpatialGrid<Vector2> standing = new(4);
     private readonly List<Transform3D> bicycles = [];
     private readonly List<Color> bicycleColours = [];
     private readonly List<Transform3D> benches = [];
     private readonly List<Transform3D> tables = [];
     private readonly List<Color> tableColours = [];
-    private readonly List<Transform3D>[] figures = [[], []];
-    private readonly List<Color>[] coats = [[], []];
+    private readonly List<Transform3D> figures = [];
+    private readonly List<Color> coats = [];
     private int boats;
     private int stalls;
 
@@ -61,22 +62,22 @@ internal sealed class DressingPlacer
 
         PlaceBenches();
         ParkBicycles();
-        PlaceFigures();
 
         Neighbourhood.AddMesh(parent, "Boats and market", [(opaque, materials.Opaque), (glass, materials.Glass)], true);
         Scatter.Add(parent, "Bicycles", DressingMeshes.Bicycle(), materials.Opaque, bicycles, bicycleColours);
         Scatter.Add(parent, "Benches", DressingMeshes.Bench(), materials.Opaque, benches, []);
         Scatter.Add(parent, "Cafe tables", DressingMeshes.CafeTable(), materials.Opaque, tables, []);
         Scatter.Add(parent, "Parasols", DressingMeshes.Parasol(), materials.Opaque, tables, tableColours);
-        for (var kind = 0; kind < figures.Length; kind++)
-        {
-            Scatter.Add(parent, $"Figures {kind}", DressingMeshes.FigureBody(kind == 1), materials.Opaque, figures[kind], []);
-            Scatter.Add(parent, $"Coats {kind}", DressingMeshes.FigureCoat(kind == 1), materials.Opaque, figures[kind], coats[kind]);
-        }
+        Scatter.Add(parent, "Figures", DressingMeshes.FigureBody(false), materials.Opaque, figures, []);
+        Scatter.Add(parent, "Coats", DressingMeshes.FigureCoat(false), materials.Opaque, figures, coats);
 
         Scatter.Add(parent, "Cows", DressingMeshes.Cow(), materials.Opaque, cows.Select(c => Place(c.At, c.Turn, Layers.Field)).ToList(), []);
-        GD.Print($"GemberMarket world: {boats} boats, {stalls} stalls, {tables.Count} cafe tables, {bicycles.Count} bicycles, {benches.Count} benches, {figures[0].Count + figures[1].Count} figures, {cows.Count} cows.");
+        GD.Print($"GemberMarket world: {boats} boats, {stalls} stalls, {tables.Count} cafe tables, {bicycles.Count} bicycles, {benches.Count} benches, {figures.Count} figures, {cows.Count} cows.");
     }
+
+    /// <summary>Whether somebody has <paramref name="room"/> to walk at a point: off what stands on the pavements and squares too.</summary>
+    public bool IsFree(Vector2 at, float room) =>
+        !furniture.IsNear(at, room + 0.05f) && !IsOccupied(at, room) && !standing.Near(at, room + 0.3f).Any(s => s.DistanceTo(at) < room + 0.3f) && furniture.IsWalkable(at, room);
 
     // Moored boats lie along the quay, their inner side a step from the wall.
     private void MoorBoats(MeshBuilder opaque, MeshBuilder glass)
@@ -183,12 +184,12 @@ internal sealed class DressingPlacer
                     stalls++;
                     if (random.Chance(0.75))
                     {
-                        AddFigure(at + new Vector2(random.Range(-1.2, 1.2), facing * random.Range(1.9, 2.6)), facing > 0 ? Mathf.Pi : 0, false, random);
+                        AddFigure(at + new Vector2(random.Range(-1.2, 1.2), facing * random.Range(1.9, 2.6)), facing > 0 ? Mathf.Pi : 0, random);
                     }
 
                     if (random.Chance(0.8))
                     {
-                        AddFigure(at + new Vector2(random.Range(-0.8, 0.8), facing * -1.0f), facing > 0 ? 0 : Mathf.Pi, false, random);
+                        AddFigure(at + new Vector2(random.Range(-0.8, 0.8), facing * -1.0f), facing > 0 ? 0 : Mathf.Pi, random);
                     }
                 }
             }
@@ -222,7 +223,7 @@ internal sealed class DressingPlacer
                 if (parasol.Chance(0.3))
                 {
                     var out2 = Vector2.FromAngle(parasol.Range(0, Mathf.Tau));
-                    AddFigure(at + (out2 * 1.35f), MathF.Atan2(-out2.X, -out2.Y), false, parasol);
+                    AddFigure(at + (out2 * 1.35f), MathF.Atan2(-out2.X, -out2.Y), parasol);
                 }
             }
         }
@@ -322,7 +323,7 @@ internal sealed class DressingPlacer
             var random = StableRandom.For("bench", key, "sitter");
             if (random.Chance(0.4))
             {
-                AddFigure(spot + (new Vector2(-land.Y, land.X) * 1.35f), MathF.Atan2(-land.X, -land.Y), false, random);
+                AddFigure(spot + (new Vector2(-land.Y, land.X) * 1.35f), MathF.Atan2(-land.X, -land.Y), random);
             }
         }
     }
@@ -365,58 +366,22 @@ internal sealed class DressingPlacer
         }
     }
 
-    private void PlaceFigures()
-    {
-        foreach (var segment in map.Segments.Where(s => s.Record.RoadType is RoadType.OldTown or RoadType.CityStreet))
-        {
-            var profile = RoadProfile.Of(segment.Record, streets);
-            for (var s = (float)rules.FigureSpacing; s < segment.Line.Length - 2; s += (float)rules.FigureSpacing)
-            {
-                foreach (var side in new[] { -1f, 1f })
-                {
-                    var random = StableRandom.For(segment.Record.Id, (int)(s * 10), side < 0 ? "figure left" : "figure right");
-                    if (!random.Chance(rules.FigureChance))
-                    {
-                        continue;
-                    }
-
-                    var along = s + random.Range(-2, 2);
-                    var direction = segment.Line.DirectionAt(along);
-                    var outward = new Vector2(-direction.Y, direction.X) * side;
-                    if (!InTown(segment.Line.PointAt(along)))
-                    {
-                        continue;
-                    }
-
-                    var at = segment.Line.PointAt(along) + (outward * (profile.OuterHalf + random.Range(1.4, 2.7)));
-                    var heading = direction * (random.Chance(0.5) ? 1 : -1);
-                    var turn = MathF.Atan2(heading.X, heading.Y);
-                    AddFigure(at, turn, true, random);
-                    if (random.Chance(0.35))
-                    {
-                        AddFigure(at - (outward * 0.7f), turn, true, random);
-                    }
-                }
-            }
-        }
-    }
-
-    // People and bicycles belong between the houses, not on the roads out through the fields.
+    // Bicycles belong between the houses, not on the roads out through the fields.
     private bool InTown(Vector2 at) =>
         map.NearHouses(at, 8) || Polygons.DistanceToOutline(map.Core, at) < Math.Min(150, map.Size.FieldClearance);
 
-    private void AddFigure(Vector2 at, float turn, bool walking, StableRandom random)
+    private void AddFigure(Vector2 at, float turn, StableRandom random)
     {
         var coat = Palette.Shade(Palette.Parse(random.Pick(rules.Coats)), random.Range(0.9, 1.1));
         var size = random.Range(0.92, 1.06);
-        if (furniture.IsNear(at, 0.55f) || !furniture.IsClear(at, 0.4f) || IsOccupied(at, walking ? 0.4f : -0.9f))
+        if (furniture.IsNear(at, 0.55f) || !furniture.IsClear(at, 0.4f) || IsOccupied(at, -0.9f))
         {
             return;
         }
 
-        var kind = walking ? 1 : 0;
-        figures[kind].Add(new Transform3D(new Basis(Vector3.Up, turn) * Basis.FromScale(Vector3.One * size), Polygons.To3(at, Layers.Area(AreaKind.Square))));
-        coats[kind].Add(coat);
+        figures.Add(new Transform3D(new Basis(Vector3.Up, turn) * Basis.FromScale(Vector3.One * size), Polygons.To3(at, Layers.Area(AreaKind.Square))));
+        coats.Add(coat);
+        standing.Add(at, at);
     }
 
     // Evenly spaced points along every bank: the point on the water's edge, the bank's direction and the way to land.

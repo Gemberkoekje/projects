@@ -32,6 +32,8 @@ public sealed class ProjectStructureTests
         Assert.Equal(godot, TargetFramework(Path.Combine("src", "GemberMarket.Core", "GemberMarket.Core.csproj")));
         Assert.Equal(godot, TargetFramework(Path.Combine("src", "GemberMarket.Core.Tests", "GemberMarket.Core.Tests.csproj")));
         Assert.Equal(godot, TargetFramework(Path.Combine("src", "GemberMarket.Cli", "GemberMarket.Cli.csproj")));
+        Assert.Equal(godot, TargetFramework(Path.Combine("src", "GemberMarket.StreetLife", "GemberMarket.StreetLife.csproj")));
+        Assert.Equal(godot, TargetFramework(Path.Combine("src", "GemberMarket.StreetLife.Tests", "GemberMarket.StreetLife.Tests.csproj")));
     }
 
     [Fact]

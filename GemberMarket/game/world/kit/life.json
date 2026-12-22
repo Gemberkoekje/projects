@@ -1,0 +1,22 @@
+{
+  "placeholder": true,
+  "density": {"oldTown": 0.018, "cityStreet": 0.036, "mainRoad": 0.052, "motorway": 0.09},
+  "jamSpacing": 7.5,
+  "bicyclesPerKm": {"oldTown": 12, "cityStreet": 10, "mainRoad": 6, "motorway": 0},
+  "walkersPerKm": {"oldTown": 95, "cityStreet": 32, "mainRoad": 14, "motorway": 0},
+  "carPace": [0.86, 0.98],
+  "cyclingSpeed": [13, 20],
+  "walkingSpeed": [3.8, 5.6],
+  "coupleChance": 0.28,
+  "cars": [
+    {"model": "car-city", "weight": 5, "length": 3.6, "width": 1.65, "wheelBase": 2.35, "paints": ["#c8cbcc", "#3b4a5c", "#a33a30", "#e4e0d5", "#5b7f8f", "#d8b04a", "#2f3337"]},
+    {"model": "car-hatchback", "weight": 6, "length": 4.2, "width": 1.78, "wheelBase": 2.6, "paints": ["#8d9296", "#2f3337", "#35506e", "#e8e6df", "#7c2d2a", "#5a6b52", "#b9b3a5"]},
+    {"model": "car-estate", "weight": 4, "length": 4.65, "width": 1.82, "wheelBase": 2.75, "paints": ["#2f3337", "#6f757a", "#26384d", "#dfddd6", "#4c4740", "#59707a"]},
+    {"model": "car-van", "weight": 1, "length": 4.95, "width": 1.92, "wheelBase": 3.0, "paints": ["#eceae4", "#eceae4", "#33527a", "#8c9094"]}
+  ],
+  "coats": ["#7c3f34", "#2f4a63", "#b88a3a", "#4c6048", "#c9bfae", "#3a3638", "#8a5a72", "#5f7f86", "#a65a3a", "#d6d2c8"],
+  "trousers": ["#2c3440", "#3d4a5c", "#4a4038", "#24262a", "#6d6455"],
+  "hair": ["#3a2a20", "#6b4a2e", "#a98352", "#1f1b1a", "#8d8a86", "#7a4326"],
+  "skin": ["#dba985", "#e3b594", "#dba985", "#c98f68", "#a06a47", "#6f4630"],
+  "bicycles": ["#2b2b2d", "#3d5a78", "#7c2d2a", "#3f6b52", "#c9c3b6", "#c78a33"]
+}
