@@ -30,10 +30,12 @@ tools/blender/build.sh                                         # deletes and reb
 godot --headless --path game --import                          # once after cloning: creates game/.godot
 godot --path game                                              # play: the planning view on Baseline (run dotnet build first; the editor's Play button builds for you)
 godot --path game -- --scenario baseline --seed 1              # the planning view on a given scenario and seed
-godot --path game -- --world                                   # the 3D Centrum neighbourhood (Track W) instead of the planning view
+godot --path game -- --world                                   # the 3D world (Track W) instead of the planning view; keys 1-3 change the size, ← and → the view
+godot --path game -- --world --size city                       # village, town (the region's Centrum, the default) or city, as game/world/sizes.json lists them
+python3 tools/maps/sizes.py                                    # redraws the demo's village and city (game/world/maps/); don't edit those by hand
 godot --headless --path game --quit-after 5 -- --world         # smoke run of the world: prints the map it loaded through Core and what the world built
 # Screenshots need a display. In a cloud session, with the software Vulkan driver:
-VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json xvfb-run -a -s "-screen 0 1920x1080x24" godot --path game --audio-driver Dummy -- --shots out/shots   # writes out/shots/<view>.png for each view in game/world/shots.json (about 75 s)
+VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json xvfb-run -a -s "-screen 0 1920x1080x24" godot --path game --audio-driver Dummy -- --shots out/shots   # writes out/shots/<view>.png for each view of the town (add --size village or city for the others)
 VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json xvfb-run -a -s "-screen 0 1920x1080x24" godot --path game --audio-driver Dummy -- --scenario baseline --seed 1 --shots out/planning-shots
                                                                # the planning view: plays Baseline (day 2 through the panel's buttons, day 3's quiet morning on the real clock)
                                                                # and writes 10 PNGs (about 12 s); on Windows run Godot's _console.exe the same way, without xvfb-run
@@ -52,7 +54,7 @@ Planned in later milestones (BUILD_BRIEF §8.6): CLI `bots`; Godot `--clicktest`
 - **Cloud sessions** start without .NET or Godot: install them as `../the-curator/CLAUDE.md` says, and check Godot's zip against `GODOT_EDITOR_SHA512` in `../.github/workflows/ci-the-curator.yml`. Xvfb is installed; the software Vulkan driver is `/opt/lavapipe/lvp_icd.json` (or install `mesa-vulkan-drivers`). Blender (apt has only 4.0): download `blender-4.5.17-linux-x64.tar.xz` and `blender-4.5.17.sha256` from `https://download.blender.org/release/Blender4.5/`, check the checksum, extract it to `/opt` and link `/usr/local/bin/blender` to `/opt/blender-4.5.17-linux-x64/blender`.
 
 ## Where the track contract lives
-- Map format: `src/GemberMarket.Core/Content/Map*.cs` (records), `MapLoader` and `MapValidator`; compiled into `Map/RoadMap`. The map: `game/content/maps/region.json`, drawn by `tools/maps/region.py` (the old town comes from its module `centrum.py`), x east and y south in metres; Godot places (x, y) at (x, 0, y).
+- Map format: `src/GemberMarket.Core/Content/Map*.cs` (records), `MapLoader` and `MapValidator`; compiled into `Map/RoadMap`. The map: `game/content/maps/region.json`, drawn by `tools/maps/region.py` (the town comes from its module `centrum.py`, the drawing tools from `draw.py`, which the demo's maps use too), x east and y south in metres; Godot places (x, y) at (x, 0, y).
 - Frame buffer: `src/GemberMarket.Core/Visual/`. Track W's scripted feeds: `game/world/feeds/<id>.json`, loaded by `FeedLoader`.
 - Change either only with a note in `docs/PROGRESS.md` (rule 7).
 - Not contract, Track W's own data: the building kit's rules in `game/world/kit/` (buildings per lot kind, streets per road type, the models in `models.json`), the models placed for screenshots in `game/world/placements.json` and the screenshot views in `game/world/shots.json`, read strictly like content. Hero assets: `tools/blender/` → `game/art/models/`; CC0 placeholders in `game/art/third_party/<kit>/` with their licence and `SOURCES.md`; fonts in `game/fonts/`.

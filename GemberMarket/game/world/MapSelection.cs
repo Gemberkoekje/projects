@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using GemberMarket.Core.Map;
 using GemberMarket.Presentation.World.Geometry;
+using GemberMarket.Presentation.World.Rules;
 using Godot;
 
 namespace GemberMarket.Presentation.World;
@@ -14,9 +15,18 @@ internal sealed class MapSelection
 {
     private readonly int[] degree;
 
-    private MapSelection(RoadMap map, Vector2[] core, Vector2[] region)
+    private const float WaterReach = 16;
+    private const float QuayReach = 40;
+    private readonly bool oldTown;
+    private readonly List<(AreaKind Kind, Vector2[] Outline, Rect2 Bounds)> neighbourhoods;
+    private readonly SpatialGrid<(Vector2 From, Vector2 To)> quays = new(WaterReach);
+    private readonly SpatialGrid<(Vector2 From, Vector2 To)> shores = new(WaterReach);
+
+    private MapSelection(RoadMap map, SizeRule size, bool oldTown, Vector2[] core, Vector2[] region)
     {
         Map = map;
+        Size = size;
+        this.oldTown = oldTown;
         Core = core;
         Region = region;
         degree = new int[map.NodeCount];
@@ -26,6 +36,7 @@ internal sealed class MapSelection
             var line = new Polyline(map.CentreLine(s).ToArray().Select(Polygons.From));
             if (!line.Points.Any(p => regionBounds.HasPoint(p) && Polygons.Contains(region, p)))
             {
+                Outlying.Add(new SelectedSegment(s, map.Segment(s), line, map.SegmentFrom(s), map.SegmentTo(s)));
                 continue;
             }
 
@@ -36,7 +47,8 @@ internal sealed class MapSelection
 
         foreach (var area in map.File.Areas)
         {
-            var pieces = Clip(Polygons.From(area.Polygon), region);
+            var outline = Polygons.From(area.Polygon);
+            var pieces = Clip(outline, region);
             if (pieces.Count == 0)
             {
                 continue;
@@ -44,11 +56,13 @@ internal sealed class MapSelection
 
             if (area.Kind == AreaKind.Water)
             {
-                Water.AddRange(pieces);
+                // Whole, so a river or a canal runs on through the fields.
+                Water.Add(outline);
             }
             else
             {
-                Areas.Add(new SelectedArea(area, pieces));
+                // A park whole too: its trees shouldn't stop halfway across the grass.
+                Areas.Add(new SelectedArea(area, area.Kind == AreaKind.Park ? [outline] : pieces));
             }
         }
 
@@ -62,13 +76,33 @@ internal sealed class MapSelection
         }
 
         WaterBounds = Water.Select(Polygons.Bounds).ToList();
+        neighbourhoods = Areas
+            .Where(a => a.Area.Kind is AreaKind.Suburb or AreaKind.Village)
+            .SelectMany(a => a.Pieces.Select(p => (a.Area.Kind, p, Polygons.Bounds(p))))
+            .ToList();
         QuayEdges = FindQuayEdges(Water);
+        foreach (var (from, to) in QuayEdges)
+        {
+            quays.Add(Polygons.Bounds([from, to]), (from, to));
+        }
+
+        foreach (var ring in Water)
+        {
+            for (var i = 0; i < ring.Length; i++)
+            {
+                var edge = (From: ring[i], To: ring[(i + 1) % ring.Length]);
+                shores.Add(Polygons.Bounds([edge.From, edge.To]), edge);
+            }
+        }
     }
 
     /// <summary>The compiled map.</summary>
     public RoadMap Map { get; }
 
-    /// <summary>The chosen area's outline: for Centrum, the moat's outer edge.</summary>
+    /// <summary>The size of place this is.</summary>
+    public SizeRule Size { get; }
+
+    /// <summary>The chosen area's outline: for Centrum, just outside the Singel and the Walstraat.</summary>
     public Vector2[] Core { get; }
 
     /// <summary>The core grown by the margin; what lies inside is built.</summary>
@@ -77,10 +111,13 @@ internal sealed class MapSelection
     /// <summary>Segments with any part of their centre line inside the region.</summary>
     public List<SelectedSegment> Segments { get; } = [];
 
-    /// <summary>Areas other than water, cut to the region.</summary>
+    /// <summary>The map's other segments: drawn as bare roads, so a road out of town doesn't stop in a field.</summary>
+    public List<SelectedSegment> Outlying { get; } = [];
+
+    /// <summary>Areas other than water, cut to the region; parks whole.</summary>
     public List<SelectedArea> Areas { get; } = [];
 
-    /// <summary>Water polygons cut to the region.</summary>
+    /// <summary>Water polygons that touch the region, whole.</summary>
     public List<Vector2[]> Water { get; } = [];
 
     /// <summary>Lots whose middle is inside the region.</summary>
@@ -96,18 +133,46 @@ internal sealed class MapSelection
 
     /// <summary>Chooses what to build around an area.</summary>
     /// <param name="map">The compiled map.</param>
-    /// <param name="areaId">The area to build, e.g. "centrum".</param>
-    /// <param name="margin">How far around it to build, in metres.</param>
+    /// <param name="size">The size of place: which area to build and how far around it.</param>
     /// <returns>The selection.</returns>
     /// <exception cref="InvalidDataException">The map has no such area.</exception>
-    public static MapSelection Create(RoadMap map, string areaId, float margin)
+    public static MapSelection Create(RoadMap map, SizeRule size)
     {
         ArgumentNullException.ThrowIfNull(map);
-        var area = map.File.Areas.FirstOrDefault(a => a.Id == areaId)
-            ?? throw new InvalidDataException($"Map '{map.Id}' has no area '{areaId}' to build.");
+        ArgumentNullException.ThrowIfNull(size);
+        var area = map.File.Areas.FirstOrDefault(a => a.Id == size.Area)
+            ?? throw new InvalidDataException($"Map '{map.Id}' has no area '{size.Area}' to build.");
+        foreach (var landmark in size.Landmarks.Where(l => map.File.Lots.All(lot => lot.Id != l.Lot)))
+        {
+            throw new InvalidDataException($"Landmark '{landmark.Id}': map '{map.Id}' has no lot '{landmark.Lot}'.");
+        }
+
         var core = Polygons.CounterClockwise(Polygons.From(area.Polygon));
-        return new MapSelection(map, core, Polygons.CounterClockwise(Polygons.Offset(core, margin)));
+        return new MapSelection(map, size, area.Kind == AreaKind.OldTown, core, Polygons.CounterClockwise(Polygons.Offset(core, (float)size.Margin)));
     }
+
+    /// <summary>Whether a point is in an old town, whose blocks are paved and built up to the last yard.</summary>
+    public bool InOldTown(Vector2 at) => oldTown && Polygons.Contains(Core, at);
+
+    /// <summary>
+    /// Whether a point is in the built-up area itself: the chosen area and its suburbs, where the size of place sets
+    /// how tall the houses are. The villages round it and the houses along the roads out of town keep the kit's own.
+    /// </summary>
+    public bool InBuiltUpArea(Vector2 at) => Polygons.Contains(Core, at) || InNeighbourhood(at, 0, AreaKind.Suburb);
+
+    /// <summary>Whether a point is between houses: in the chosen area, a suburb or a village, or within a distance of one.</summary>
+    public bool NearHouses(Vector2 at, float distance) =>
+        Polygons.Contains(Core, at) || InNeighbourhood(at, distance, AreaKind.Suburb) || InNeighbourhood(at, distance, AreaKind.Village);
+
+    /// <summary>Whether a point is in one of the parks, the part beyond the region included.</summary>
+    public bool InPark(Vector2 at) => Areas.Any(a => a.Area.Kind == AreaKind.Park && a.Pieces.Any(p => Polygons.Contains(p, at)));
+
+    /// <summary>
+    /// Whether the water's edge at a point is a brick quay: in and round an old town, and where its neighbourhoods
+    /// lie on the water. Elsewhere it is a grassy bank.
+    /// </summary>
+    public bool HasQuay(Vector2 at) =>
+        oldTown && Polygons.Contains(Region, at) && (Polygons.DistanceToOutline(Core, at) < Math.Max(QuayReach, Size.FieldClearance) || NearHouses(at, QuayReach));
 
     /// <summary>How many selected segments meet at a node.</summary>
     public int Degree(int node) => degree[node];
@@ -130,6 +195,16 @@ internal sealed class MapSelection
     public float DistanceToWater(Vector2 point, float limit)
     {
         var best = limit;
+        if (limit <= WaterReach)
+        {
+            foreach (var (from, to) in shores.Near(point, limit))
+            {
+                best = Math.Min(best, Polygons.DistanceToSegment(point, from, to));
+            }
+
+            return best;
+        }
+
         for (var i = 0; i < Water.Count; i++)
         {
             if (WaterBounds[i].Grow(limit).HasPoint(point))
@@ -141,11 +216,39 @@ internal sealed class MapSelection
         return best;
     }
 
+    /// <summary>
+    /// The distance from a point to the nearest bank, up to <paramref name="limit"/>; unlike
+    /// <see cref="DistanceToWater"/> it ignores the edges two pieces of water share.
+    /// </summary>
+    public float DistanceToWaterEdge(Vector2 point, float limit)
+    {
+        var best = limit;
+        foreach (var (from, to) in limit <= WaterReach ? quays.Near(point, limit) : QuayEdges)
+        {
+            best = Math.Min(best, Polygons.DistanceToSegment(point, from, to));
+        }
+
+        return best;
+    }
+
     /// <summary>A selected segment by its id.</summary>
     public bool TryGetSegment(string id, [MaybeNullWhen(false)] out SelectedSegment segment)
     {
         segment = Segments.Find(s => s.Record.Id == id);
         return segment is not null;
+    }
+
+    private bool InNeighbourhood(Vector2 at, float distance, AreaKind kind)
+    {
+        foreach (var (area, outline, bounds) in neighbourhoods)
+        {
+            if (area == kind && bounds.Grow(distance).HasPoint(at) && (Polygons.Contains(outline, at) || (distance > 0 && Polygons.DistanceToOutline(outline, at) < distance)))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static List<(Vector2 From, Vector2 To)> FindQuayEdges(List<Vector2[]> water)

@@ -18,6 +18,8 @@ Per milestone: what was built, what differs from `BUILD_BRIEF.md` and why, what'
 - **Tests:** 83, covering the map format's strictness and every validation rule, `RoadMap` geometry, clock times and windows, the scripted feed (positions, directions, joins between moves, traffic windows, looping, no allocation while filling, every validation rule, the real Centrum script) and the architecture rules (Core never references Godot and has no package references, one target framework, every enum has an empty value).
 
 ### The Centrum neighbourhood
+**Redrawn in W1.1 (2026-12-22);** the description below is the map as it was until then.
+
 Redrawn the same day after the designer answered Q21 ("European centers are seldom straight, so I expect concentric irregular circles etc."), with Delft and Breda as references. The canvas's prototype is a grid; the map no longer follows it, only its arrangement around the old town (Parkweg to the east, the ring road to the south).
 
 The old town is about 490 × 620 m, longer north–south, inside an irregular moat. Nothing in it is straight: three rings, roughly concentric but each its own shape, and side streets that kink where they cross a ring. Coordinates are metres, x east and y south; Godot places a map point at (x, 0, y), so north is −Z.
@@ -256,3 +258,49 @@ Verified:
 
 ### Open
 - Slices 2–5; Q58's stores; Q59.
+
+## W1.1 — The look, second pass (2026-12-22)
+
+The designer asked for a better-looking world, then set the direction (Q61: an outdoor model-train village) and asked for three sizes to compare. To understand this, start by reading `game/world/sizes.json`, `game/world/Neighbourhood.cs` and `game/world/Buildings/BuildingBuilder.cs`; for the maps, `tools/maps/city.py`.
+
+### Built
+- **Three sizes from one kit**, `game/world/sizes.json`: a village, the town (the region's own Centrum) and a city. Buttons in the demo and the keys 1 to 3 switch between them, ← and → step through the views; `--size` and `play.ps1 -Size` open one directly. Only the demo loads the village and city maps (Q62).
+- **The city**, `tools/maps/city.py`: a drawn skeleton (river, three canals, a bastioned moat, a dock, the main roads) and generated infill: crooked blocks in the old town, a street grid at its own angle in every district, suburbs, office blocks, parks, villages and ribbon houses, with a ragged edge (Q63). 433 nodes, 661 segments, 1,140 lots.
+- **Buildings:** gables, dormers, chimneys, cornices, shop fronts with awnings, ivy, solar panels, lit windows; courtyards, back gardens, sheds and forecourts behind and beside them; churches and town halls.
+- **Streets and land:** brick, slab and asphalt surfaces, quays and grassy banks, gardens, parks with ponds, a polder of fields with ditches, farms and cows; moored boats, houseboats and tour boats, market stalls, café tables, bicycles, benches and people standing about. Nothing moves but water and leaves; living traffic is W3's.
+- **Shaders** for surfaces, glass, water and leaves (`game/world/shaders/`), a low sun and colours toned like a model's.
+- **The town, redrawn** (Q67), `tools/maps/centrum.py`: a small, low old town on both banks of a stream; the Singelgracht, a canal with straight edges, on its west side, with quays and one gate, the Molenpoort; eight neighbourhoods of houses with gardens and a small office park; fields right up to the canal in the south-west. The region now has 230 nodes, 354 segments and 616 lots.
+- **The planning view** draws the streets inside a neighbourhood as thin as they really are until you zoom in. At a fixed width, the redrawn town was one white patch.
+- **Q30 and Q34 answered:** houses along the side streets, a church and a town hall on the Grote Markt.
+
+### What moved in the Centrum
+For when the balance is set; no store, depot or road outside the town has moved.
+- `centrum-stop` from (434, 441) to (380, 429), still on the Buitenkade, which is one-way south. The scripted e-van comes in from Parkweg along the Oosterstraat and leaves by the Walstraat.
+- The nodes `<street>-poort`, `molenstraat-west`, `kerkstraat-noord` and `parkweg-noord` are gone. `westersingel-molenstraat`, `noordsingel-kerkstraat` and `zuiderstraat-ring` have moved; the other nodes that join the town to the region are where they were.
+- The neighbourhoods' streets are 30 km/h, so route choice doesn't use them as shortcuts.
+- Planned times between the other sites changed by 0.1 minute at most. To and from the Centrum, by e-van, they changed by 0.6 minutes at most: slower in from the east (Oosterwijk and the XL), faster out to Noordijk.
+- The trip variation is drawn per road segment, so a single day's drive can differ by 2 minutes or so from the same drive on the old map.
+- Baseline (seed 1, naive bot) ends day 3 on €10,490.35; it was €10,490.38. No slot is hit or missed that wasn't before.
+
+### Decisions
+- The map format and the frame buffer are unchanged. What the demo adds (sizes, landmarks, floors per size) is in the world's own files.
+- **What is drawn when** (`Streets/Scatter.cs`, `MeshBuilder.InSquares`): everything scattered over the map, the ground and the streets are cut into squares of 160 to 200 m, so squares out of the picture cost nothing. Trees and bushes have three versions, for near, middle and far, and cast the shadow of the next simpler one.
+- **Built side by side, added in order:** lots, courts and fields are planned on several threads, but their results are taken in map order, so the picture doesn't depend on which finishes first. Godot objects are made on the main thread only.
+
+### Gotchas
+- `Geometry2D.TriangulatePolygon` can return too few triangles for an outline that touches itself, without an error. `MeshBuilder.Flat` checks that they add up to the polygon's area; `StreetBuilder.Fill` halves a polygon that fails.
+- Making an `ArrayMesh` on a worker thread worked and then crashed Godot on exit, in a finalizer.
+- Layers a few millimetres apart flicker from 2 km up: the fields lie 6 cm above their ditches.
+- One MultiMesh for all trees is never culled and is drawn again for each of the four shadow cascades: 66 million triangles a frame in the town, and 7 million once it was cut into squares.
+- Time frames only while nothing else uses the graphics card. With its memory full, the same scene took 60 ms instead of 6.
+- What is drawn at a fixed width on a flat map has to be looked at again when the map gets more streets.
+
+### Verified
+- `dotnet test`: 264 passing. `dotnet build` without warnings.
+- The views of all three sizes (26 pictures) were each looked at, and two runs gave identical files. Every pair of sites was driven at three departure times on the old map and the new one.
+- Frame rates at 1080p without vsync, RTX 3070: village 205, town 178, city about 160 frames a second. Before the scattered things were cut into squares the town ran at 65 and the city at 25.
+
+### Open
+- Building the world takes 2 s for the village, 5 s for the town and 13 s for the city, and the screen stands still meanwhile. Only the demo builds the city.
+- `centrum-stop` and the routes to it haven't been balanced on the new map.
+- Q62, Q64, Q65 and Q66 wait for the designer.

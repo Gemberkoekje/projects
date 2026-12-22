@@ -1,4 +1,5 @@
 using GemberMarket.Core.Map;
+using GemberMarket.Presentation.World.Buildings;
 using GemberMarket.Presentation.World.Geometry;
 using GemberMarket.Presentation.World.Rules;
 using Godot;
@@ -23,8 +24,20 @@ internal sealed class StreetBuilder
         this.map = map;
         this.rules = rules;
         pavement = Palette.Parse(rules.Pavement);
-        fine = Polygons.Bounds(map.Region).Grow(80);
+        fine = Polygons.Bounds(map.Core).Grow(MathF.Min((float)map.Size.Margin, 420) + 80);
+        Fields = new FieldBuilder(map, rules);
+        Gardens = new GardenBuilder(rules);
+        Parks = new ParkBuilder(map, rules);
     }
+
+    /// <summary>The polder round the town: its trees and cows, once built.</summary>
+    public FieldBuilder Fields { get; }
+
+    /// <summary>The back gardens: their bushes, once built.</summary>
+    public GardenBuilder Gardens { get; }
+
+    /// <summary>The parks: where their lawns are open, once built.</summary>
+    public ParkBuilder Parks { get; }
 
     /// <summary>The bridges found while building; furniture keeps off them.</summary>
     public List<BridgeSpan> Bridges { get; private set; } = [];
@@ -32,25 +45,29 @@ internal sealed class StreetBuilder
     /// <summary>The town gates' outlines; furniture keeps off them.</summary>
     public List<Vector2[]> Gates { get; private set; } = [];
 
-    /// <summary>Builds everything into meshes under <paramref name="parent"/>.</summary>
-    public void Build(Node3D parent, WorldMaterials materials)
+    /// <summary>Builds everything into meshes under <paramref name="parent"/>, with the given yards and gardens laid out.</summary>
+    public void Build(Node3D parent, WorldMaterials materials, IReadOnlyList<Yard> yards)
     {
         ArgumentNullException.ThrowIfNull(parent);
         ArgumentNullException.ThrowIfNull(materials);
         Bridges = BridgeFinder.Find(map, rules);
 
         var ground = new MeshBuilder();
-        BuildGround(ground);
-        BuildRoads(ground);
-
-        var water = new MeshBuilder();
-        foreach (var polygon in map.Water)
-        {
-            water.Flat(polygon, (float)rules.Water.Level, Colors.White);
-        }
-
         var structures = new MeshBuilder();
         var glass = new MeshBuilder();
+        BuildGround(ground);
+        BankWalk(ground);
+        BuildRoads(ground);
+        Fields.Build(ground, structures, glass);
+        Gardens.Build(ground, structures, yards);
+
+        var water = new MeshBuilder();
+        Parks.Build(ground, water, structures);
+        foreach (var polygon in map.Water)
+        {
+            Fill(water, polygon, (float)rules.Water.Level, Colors.White, "water");
+        }
+
         BuildQuayWalls(structures);
         BuildKerbs(structures);
         foreach (var bridge in Bridges)
@@ -58,11 +75,14 @@ internal sealed class StreetBuilder
             BridgeBuilder.Build(structures, bridge, rules, pavement);
         }
 
-        Gates = GateBuilder.Build(structures, glass, map, rules, Bridges);
+        if (map.Size.Gates)
+        {
+            Gates = GateBuilder.Build(structures, glass, map, rules, Bridges);
+        }
 
-        Neighbourhood.AddMesh(parent, "Ground", [(ground, materials.Opaque)], false);
+        Neighbourhood.AddMeshInSquares(parent, "Ground", [(ground, materials.Opaque)], false);
         Neighbourhood.AddMesh(parent, "Water", [(water, materials.Water)], false);
-        Neighbourhood.AddMesh(parent, "Structures", [(structures, materials.Opaque), (glass, materials.Glass)], true);
+        Neighbourhood.AddMeshInSquares(parent, "Structures", [(structures, materials.Opaque), (glass, materials.Glass)], true);
     }
 
     private void BuildGround(MeshBuilder mesh)
@@ -84,17 +104,59 @@ internal sealed class StreetBuilder
             {
                 if (area.Area.Kind == AreaKind.Square)
                 {
-                    Fill(mesh, piece, Layers.Area(area.Area.Kind), Palette.Parse(colour), area.Area.Id);
+                    using (mesh.On(SurfaceKind.Clinker))
+                    {
+                        Fill(mesh, piece, Layers.Area(area.Area.Kind), Palette.Shade(Palette.Parse(colour), 0.82f), area.Area.Id);
+                    }
+
+                    Paving(mesh, piece, Palette.Parse(colour));
+                }
+                else if (area.Area.Kind == AreaKind.OldTown)
+                {
+                    // Courts and alleys between the houses are paved; what is green has its own garden or park.
+                    using (mesh.On(SurfaceKind.Clinker))
+                    {
+                        Fill(mesh, piece, Layers.Area(area.Area.Kind), Palette.Parse(colour), area.Area.Id);
+                    }
                 }
                 else
                 {
                     Grass(mesh, piece, Layers.Area(area.Area.Kind), Palette.Parse(colour), area.Area.Id);
                 }
+            }
+        }
+    }
 
-                if (area.Area.Kind == AreaKind.Square)
+    // A walk under the trees where the old town's wall stood: wherever there is grass between the town and its water.
+    private void BankWalk(MeshBuilder mesh)
+    {
+        const float step = 2;
+        const float shortest = 12;
+        var ring = Polygons.Offset(map.Core, 5.8f);
+        if (!map.Size.Gates || map.Water.Count == 0 || ring.Length < 3)
+        {
+            return;
+        }
+
+        var line = new Polyline([.. ring, ring[0]]);
+        var walk = new List<Vector2>();
+        using (mesh.On(SurfaceKind.Gravel))
+        {
+            for (var at = 0f; at <= line.Length + step; at += step)
+            {
+                var point = line.PointAt(Math.Min(at, line.Length));
+                if (at <= line.Length && !map.InWater(point) && !map.NearHouses(point, 4) && map.DistanceToWater(point, 40) is > 2.5f and < 40)
                 {
-                    Paving(mesh, piece, Palette.Parse(colour));
+                    walk.Add(point);
+                    continue;
                 }
+
+                if (walk.Count * step > shortest)
+                {
+                    Ribbon(mesh, [.. walk], -1.3f, 1.3f, Layers.GardenPath, Palette.Parse(rules.Dressing.ParkPath));
+                }
+
+                walk.Clear();
             }
         }
     }
@@ -109,9 +171,13 @@ internal sealed class StreetBuilder
             return;
         }
 
-        Fill(mesh, field, y + 0.002f, Palette.Shade(colour, 1.06f), "square");
+        using (mesh.On(SurfaceKind.Sett))
+        {
+            Fill(mesh, field, y + 0.002f, colour, "square");
+        }
+
         var bounds = Polygons.Bounds(field);
-        var line = Palette.Shade(colour, 0.95f);
+        var line = Palette.Shade(colour, 1.12f);
         for (var x = Mathf.Ceil(bounds.Position.X / 5) * 5; x < bounds.End.X; x += 5)
         {
             foreach (var band in Polygons.Intersect(field, Polygons.Corners(new Rect2(x - 0.09f, bounds.Position.Y, 0.18f, bounds.Size.Y))))
@@ -131,7 +197,7 @@ internal sealed class StreetBuilder
 
     // A flat piece of ground. Clipping can leave an outline that touches itself, which won't triangulate:
     // such a piece is halved until the halves do.
-    private static void Fill(MeshBuilder mesh, Vector2[] polygon, float y, Color colour, string what) =>
+    internal static void Fill(MeshBuilder mesh, Vector2[] polygon, float y, Color colour, string what) =>
         Fill(polygon, what, 0, p => mesh.Flat(p, y, colour));
 
     // Grass: the colour drifts a little over the map, drier here and lusher there, like a model's flock.
@@ -139,7 +205,10 @@ internal sealed class StreetBuilder
     {
         var dry = new Color(0.68f, 0.66f, 0.42f);
         Color At(Vector2 p) => Palette.Shade(colour.Lerp(dry, 0.45f * ValueNoise.At(p, 70, 11)), 0.9f + (0.18f * ValueNoise.At(p, 16, 12)));
-        Fill(polygon, what, 0, p => mesh.Flat(p, y, At, 9, fine));
+        using (mesh.On(SurfaceKind.Grass))
+        {
+            Fill(polygon, what, 0, p => mesh.Flat(p, y, At, 9, fine));
+        }
     }
 
     private static void Fill(Vector2[] polygon, string what, int depth, Func<Vector2[], bool> flat)
@@ -165,7 +234,8 @@ internal sealed class StreetBuilder
     {
         var marking = Palette.Parse(rules.Marking.Colour);
         var bike = Palette.Parse(rules.BikeLane.Colour);
-        foreach (var segment in map.Segments)
+        var all = map.Segments.Concat(map.Outlying).ToList();
+        foreach (var segment in all)
         {
             var profile = RoadProfile.Of(segment.Record, rules);
             var points = segment.Line.Points.ToArray();
@@ -176,16 +246,36 @@ internal sealed class StreetBuilder
                 var outlines = Geometry2D.OffsetPolyline(points, profile.PavementHalf, Geometry2D.PolyJoinType.Miter, Geometry2D.PolyEndType.Round);
                 foreach (var piece in outlines.Where(o => Polygons.SignedArea(o) > 0 == Polygons.SignedArea(outlines[0]) > 0).SelectMany(o => Polygons.Subtract(o, map.Water)))
                 {
-                    Fill(mesh, piece, Layers.Pavement, pavement, segment.Record.Id);
+                    using (mesh.On(SurfaceKind.Slab))
+                    {
+                        Fill(mesh, piece, Layers.Pavement, pavement, segment.Record.Id);
+                    }
                 }
             }
 
             var y = Layers.Carriageway(profile.Priority);
-            Ribbon(mesh, points, -profile.CarriageHalf, profile.CarriageHalf, y, profile.Surface);
+            using (mesh.On(Paved(segment)))
+            {
+                Ribbon(mesh, points, -profile.CarriageHalf, profile.CarriageHalf, y, profile.Surface);
+                var start = Trim(segment, segment.From);
+                var end = segment.Line.Length - Trim(segment, segment.To);
+                if (segment.Record.RoadType == RoadType.OldTown && end - start > 1)
+                {
+                    // A gutter of darker clinkers along each kerb, stopping where the kerb does.
+                    var gutter = Palette.Shade(profile.Surface, 0.74f);
+                    var kerbside = segment.Line.Slice(start, end);
+                    Ribbon(mesh, kerbside, profile.CarriageHalf - 0.42f, profile.CarriageHalf, y + 0.001f, gutter);
+                    Ribbon(mesh, kerbside, -profile.CarriageHalf, -profile.CarriageHalf + 0.42f, y + 0.001f, gutter);
+                }
+            }
+
             if (segment.Record.BikeLane)
             {
-                Ribbon(mesh, points, profile.CarriageHalf, profile.OuterHalf, y, bike);
-                Ribbon(mesh, points, -profile.OuterHalf, -profile.CarriageHalf, y, bike);
+                using (mesh.On(SurfaceKind.Asphalt))
+                {
+                    Ribbon(mesh, points, profile.CarriageHalf, profile.OuterHalf, y, bike);
+                    Ribbon(mesh, points, -profile.OuterHalf, -profile.CarriageHalf, y, bike);
+                }
             }
 
             var from = Trim(segment, segment.From);
@@ -207,13 +297,13 @@ internal sealed class StreetBuilder
         // so neither surface spills into the other.
         for (var node = 0; node < map.Map.NodeCount; node++)
         {
-            if (map.Degree(node) < 2)
+            var centre = Polygons.From(map.Map.NodePosition(node));
+            var meeting = all.Where(s => s.From == node || s.To == node).ToList();
+            if (meeting.Count < 2)
             {
                 continue;
             }
 
-            var centre = Polygons.From(map.Map.NodePosition(node));
-            var meeting = map.Segments.Where(s => s.From == node || s.To == node).ToList();
             if (meeting.Count == 2)
             {
                 foreach (var segment in meeting)
@@ -222,7 +312,10 @@ internal sealed class StreetBuilder
                     var away = segment.From == node ? segment.Line.DirectionAt(0) : -segment.Line.DirectionAt(segment.Line.Length);
                     var turn = away.Angle();
                     var half = Enumerable.Range(0, 13).Select(i => centre + (Vector2.FromAngle(turn - (Mathf.Pi / 2) + (i * Mathf.Pi / 12)) * profile.CarriageHalf)).ToArray();
-                    mesh.Flat(half, Layers.Carriageway(profile.Priority) + 0.002f, profile.Surface);
+                    using (mesh.On(Paved(segment)))
+                    {
+                        mesh.Flat(half, Layers.Carriageway(profile.Priority) + 0.002f, profile.Surface);
+                    }
                 }
 
                 continue;
@@ -232,19 +325,22 @@ internal sealed class StreetBuilder
             var top = profiles.OrderByDescending(p => p.Priority).First();
             var radius = profiles.Max(p => p.OuterHalf) + 0.1f;
             var disc = Enumerable.Range(0, 24).Select(i => centre + (Vector2.FromAngle(i * Mathf.Tau / 24) * radius)).ToArray();
-            mesh.Flat(disc, Layers.Carriageway(top.Priority) + 0.002f, top.Surface);
+            using (mesh.On(top.Priority == 0 ? SurfaceKind.Clinker : SurfaceKind.Asphalt))
+            {
+                mesh.Flat(disc, Layers.Carriageway(top.Priority) + 0.002f, top.Surface);
+            }
         }
     }
+
+    // Old-town streets are paved with clinkers, the rest with asphalt.
+    private static SurfaceKind Paved(SelectedSegment segment) =>
+        segment.Record.RoadType == RoadType.OldTown ? SurfaceKind.Clinker : SurfaceKind.Asphalt;
 
     // How far from a node a segment's kerbs and markings stop: clear of the other roads meeting there.
     private float Trim(SelectedSegment segment, int node)
     {
-        if (map.Degree(node) < 2)
-        {
-            return 0;
-        }
-
         return map.Segments
+            .Concat(map.Outlying)
             .Where(s => s != segment && (s.From == node || s.To == node))
             .Select(s => RoadProfile.Of(s.Record, rules).OuterHalf + 0.9f)
             .DefaultIfEmpty(0)
@@ -256,6 +352,7 @@ internal sealed class StreetBuilder
         var colour = Palette.Parse(rules.Kerb.Colour);
         var width = (float)rules.Kerb.Width;
         var height = (float)rules.Kerb.Height;
+        using var stone = mesh.On(SurfaceKind.Stone);
         foreach (var segment in map.Segments)
         {
             var profile = RoadProfile.Of(segment.Record, rules);
@@ -302,7 +399,24 @@ internal sealed class StreetBuilder
             var inward = new Vector3(inward2.X, 0, inward2.Y);
             var a = Polygons.To3(p);
             var b = Polygons.To3(q);
-            mesh.Quad(a + (Vector3.Up * 0.02f), b + (Vector3.Up * 0.02f), b + (Vector3.Up * (level - 0.6f)), a + (Vector3.Up * (level - 0.6f)), wall, inward);
+            if (!map.HasQuay((p + q) / 2))
+            {
+                // A grassy bank, sloping under the water.
+                var foot = (inward * 2.1f) + (Vector3.Up * (level - 0.35f));
+                var stretch = new Vector3(along.X, 0, along.Y) * 0.35f;
+                using (mesh.On(SurfaceKind.Grass))
+                {
+                    mesh.Quad(a, b, b + foot + stretch, a + foot - stretch, Palette.Shade(Palette.Parse(rules.Meadow), 0.86f), Vector3.Up);
+                }
+
+                continue;
+            }
+
+            using (mesh.On(SurfaceKind.Brick))
+            {
+                mesh.Quad(a + (Vector3.Up * 0.02f), b + (Vector3.Up * 0.02f), b + (Vector3.Up * (level - 0.6f)), a + (Vector3.Up * (level - 0.6f)), wall, inward);
+            }
+
             var lip = inward * 0.01f;
             mesh.Quad(a + lip + (Vector3.Up * (level + 0.22f)), b + lip + (Vector3.Up * (level + 0.22f)), b + lip + (Vector3.Up * (level - 0.3f)), a + lip + (Vector3.Up * (level - 0.3f)), algae, inward);
 
@@ -315,11 +429,12 @@ internal sealed class StreetBuilder
             // The coping's top is copingHeight above the quay; it overhangs the water by 12 cm.
             var centre = Polygons.To3(middle - (inward2 * ((copingWidth / 2) - 0.12f)), (copingHeight - 0.1f) / 2);
             var halfLength = (p.DistanceTo(q) / 2) + 0.1f;
+            using var stone = mesh.On(SurfaceKind.Stone);
             mesh.Box(centre, new Vector3(along.X, 0, along.Y) * halfLength, Vector3.Up * ((copingHeight + 0.1f) / 2), inward * (copingWidth / 2), coping, 0.03f);
         }
     }
 
-    private static void Ribbon(MeshBuilder mesh, Vector2[] line, float left, float right, float y, Color colour)
+    internal static void Ribbon(MeshBuilder mesh, Vector2[] line, float left, float right, float y, Color colour)
     {
         var a = Polyline.Offset(line, left);
         var b = Polyline.Offset(line, right);

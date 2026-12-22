@@ -77,6 +77,9 @@ internal sealed record LotRules
     /// <summary>Chance of shutters beside the ground floor's windows.</summary>
     public required double Shutters { get; init; }
 
+    /// <summary>Chance of flowers in boxes under the first floor's windows.</summary>
+    public required double WindowBoxes { get; init; }
+
     /// <summary>Chance of windows in a row's exposed end walls.</summary>
     public required double SideWindows { get; init; }
 }

@@ -21,9 +21,6 @@ internal sealed record FurnitureRules
     /// <summary>Grid spacing of the scattered trees in the meadows outside the built area.</summary>
     public required double MeadowTreeSpacing { get; init; }
 
-    /// <summary>Chance a meadow grid point gets a tree.</summary>
-    public required double MeadowTreeChance { get; init; }
-
     /// <summary>Height of a full-grown tree (quays, park, meadows).</summary>
     public required ValueRange TreeHeight { get; init; }
 
@@ -41,6 +38,24 @@ internal sealed record FurnitureRules
 
     /// <summary>Crown colours; each tree picks one.</summary>
     public required IReadOnlyList<string> TreeGreens { get; init; }
+
+    /// <summary>Crown colours of the few trees that stand out: blossom, russet, yellow-green.</summary>
+    public required IReadOnlyList<string> TreeAccents { get; init; }
+
+    /// <summary>Chance a tree takes one of the accents.</summary>
+    public required double AccentChance { get; init; }
+
+    /// <summary>Chance a tree in the park, a garden or the meadows is a tall, dark evergreen.</summary>
+    public required double ConiferChance { get; init; }
+
+    /// <summary>Crown colour of the evergreens.</summary>
+    public required string Conifer { get; init; }
+
+    /// <summary>Grid spacing of the clumps of bushes on open grass.</summary>
+    public required double BushSpacing { get; init; }
+
+    /// <summary>Chance a grid point gets a clump.</summary>
+    public required double BushChance { get; init; }
 
     /// <summary>Trunk colour.</summary>
     public required string Trunk { get; init; }

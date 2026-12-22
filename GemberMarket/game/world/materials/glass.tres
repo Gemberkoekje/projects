@@ -1,8 +1,6 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/glass.gdshader" id="1_shader"]
 
 [resource]
-vertex_color_use_as_albedo = true
-vertex_color_is_srgb = true
-metallic = 0.2
-metallic_specular = 0.8
-roughness = 0.12
+shader = ExtResource("1_shader")

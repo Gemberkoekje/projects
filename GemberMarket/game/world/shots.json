@@ -1,12 +1,16 @@
 {
   "placeholder": true,
   "shots": [
-    {"id": "quay-store", "site": "centrum", "yaw": -150, "pitch": 46, "distance": 105},
+    {"id": "quay-store", "site": "centrum", "yaw": -75, "pitch": 38, "distance": 105},
     {"id": "market-square", "area": "grote-markt", "yaw": -20, "pitch": 46, "distance": 120},
-    {"id": "moat-gate", "segment": "molenstraat-4", "at": 0.7, "yaw": -62, "pitch": 46, "distance": 100},
-    {"id": "overview", "area": "centrum", "yaw": -20, "pitch": 52, "distance": 820},
+    {"id": "town-gate", "segment": "molenstraat-2", "at": 0.4, "yaw": -62, "pitch": 40, "distance": 110},
+    {"id": "canal-boats", "segment": "singel-2", "at": 0.5, "yaw": -65, "pitch": 24, "distance": 95},
+    {"id": "back-gardens", "area": "singelkwartier", "yaw": 30, "pitch": 36, "distance": 125},
+    {"id": "market-stalls", "area": "grote-markt", "yaw": -35, "pitch": 22, "distance": 48},
+    {"id": "overview", "area": "centrum", "yaw": -20, "pitch": 50, "distance": 1150},
+    {"id": "to-scale", "area": "centrum", "yaw": 0, "pitch": 62, "distance": 2000},
     {"id": "e-van-delivery", "placement": "e-van-centrum", "yaw": -140, "pitch": 30, "distance": 22},
-    {"id": "store-front", "site": "centrum", "yaw": -150, "pitch": 16, "distance": 34},
+    {"id": "store-front", "site": "centrum", "yaw": -40, "pitch": 14, "distance": 30},
     {"id": "ringweg-placeholders", "placement": "truck-ringweg", "yaw": -30, "pitch": 34, "distance": 40},
     {"id": "depot", "placement": "van-depot", "yaw": -15, "pitch": 24, "distance": 70}
   ]

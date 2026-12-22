@@ -1,0 +1,61 @@
+{
+  "placeholder": true,
+  "default": "town",
+  "sizes": [
+    {
+      "id": "village",
+      "name": "Village",
+      "from": "demo",
+      "map": "village",
+      "area": "dorp",
+      "margin": 190,
+      "fieldClearance": 2,
+      "meadowTreeChance": 0.07,
+      "gates": false,
+      "floors": {"terrace": [1, 2], "shopWithHomes": [2, 2], "store": [1, 1]},
+      "landmarks": [
+        {"id": "dorpskerk", "kind": "church", "lot": "kerk", "at": 0.5, "width": 60, "scale": 0.52}
+      ],
+      "placements": "sizes/village-placements.json",
+      "shots": "sizes/village-shots.json"
+    },
+    {
+      "id": "town",
+      "name": "Town",
+      "from": "game",
+      "map": "region",
+      "area": "centrum",
+      "margin": 490,
+      "fieldClearance": 40,
+      "meadowTreeChance": 0.34,
+      "gates": true,
+      "floors": {"canalHouse": [2, 3], "shopWithHomes": [2, 3], "terrace": [2, 2], "office": [2, 4]},
+      "landmarks": [
+        {"id": "grote-kerk", "kind": "church", "lot": "grote-kerk", "at": 0.5, "width": 60},
+        {"id": "stadhuis", "kind": "townHall", "lot": "stadhuis", "at": 0.5, "width": 60}
+      ],
+      "placements": "placements.json",
+      "shots": "shots.json"
+    },
+    {
+      "id": "city",
+      "name": "City",
+      "from": "demo",
+      "map": "city",
+      "area": "centrum",
+      "margin": 980,
+      "fieldClearance": 175,
+      "meadowTreeChance": 0.07,
+      "gates": false,
+      "floors": {"canalHouse": [4, 5], "shopWithHomes": [4, 5], "terrace": [4, 5], "office": [6, 11]},
+      "landmarks": [
+        {"id": "paleis", "kind": "townHall", "lot": "paleis", "at": 0.5, "width": 60},
+        {"id": "oude-kerk", "kind": "church", "lot": "oude-kerk", "at": 0.5, "width": 60},
+        {"id": "wester-kerk", "kind": "church", "lot": "wester-kerk", "at": 0.5, "width": 60, "scale": 1.1},
+        {"id": "zuider-kerk", "kind": "church", "lot": "zuider-kerk", "at": 0.5, "width": 60, "scale": 0.92}
+      ],
+      "placements": "sizes/city-placements.json",
+      "shots": "sizes/city-shots.json"
+    }
+  ]
+}

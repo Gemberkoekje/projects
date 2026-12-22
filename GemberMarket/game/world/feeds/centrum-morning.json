@@ -10,24 +10,34 @@
       "livery": "gemberMarketEVan",
       "start": "07:40",
       "moves": [
-        {"segment": "parkweg-2", "from": 1.0, "to": 0.0, "seconds": 27, "motion": "driving"},
-        {"segment": "oosterstraat-5", "from": 1.0, "to": 0.3, "seconds": 3, "motion": "driving"},
-        {"segment": "oosterstraat-5", "from": 0.3, "to": 0.0, "seconds": 1, "motion": "slowing"},
-        {"segment": "oosterstraat-4", "from": 1.0, "to": 0.0, "seconds": 8, "motion": "driving"},
-        {"segment": "oosterstraat-3", "from": 1.0, "to": 0.0, "seconds": 15, "motion": "driving"},
-        {"segment": "buitenkade-9", "from": 0.0, "to": 0.8, "seconds": 10, "motion": "driving"},
-        {"segment": "buitenkade-9", "from": 0.8, "to": 1.0, "seconds": 2, "motion": "slowing"},
-        {"segment": "buitenkade-9", "from": 1, "to": 1, "seconds": 8, "motion": "stopped"},
-        {"segment": "buitenkade-9", "from": 1, "to": 1, "seconds": 240, "motion": "unloading", "doorsOpen": true},
-        {"segment": "buitenkade-9", "from": 1, "to": 1, "seconds": 6, "motion": "stopped"},
-        {"segment": "buitenkade-1", "from": 0.0, "to": 1.0, "seconds": 13, "motion": "driving"},
-        {"segment": "gasthuissteeg-3", "from": 0.0, "to": 1.0, "seconds": 14, "motion": "driving"},
-        {"segment": "singel-1", "from": 1.0, "to": 0.0, "seconds": 31, "motion": "driving"},
-        {"segment": "oosterstraat-4", "from": 0.0, "to": 1.0, "seconds": 8, "motion": "driving"},
-        {"segment": "oosterstraat-5", "from": 0.0, "to": 0.6, "seconds": 3, "motion": "slowing"},
-        {"segment": "oosterstraat-5", "from": 0.6, "to": 0.6, "seconds": 15, "motion": "queuing"},
-        {"segment": "oosterstraat-5", "from": 0.6, "to": 1.0, "seconds": 2, "motion": "driving"},
-        {"segment": "parkweg-2", "from": 0.0, "to": 1.0, "seconds": 27, "motion": "driving"}
+        {"segment": "parkweg-5", "from": 1.0, "to": 0.0, "seconds": 11, "motion": "driving"},
+        {"segment": "parkweg-4", "from": 1.0, "to": 0.0, "seconds": 10, "motion": "driving"},
+        {"segment": "parkweg-3", "from": 1.0, "to": 0.0, "seconds": 7, "motion": "driving"},
+        {"segment": "oosterstraat-buiten-3", "from": 1.0, "to": 0.0, "seconds": 7, "motion": "driving"},
+        {"segment": "oosterstraat-buiten-2", "from": 1.0, "to": 0.0, "seconds": 6, "motion": "driving"},
+        {"segment": "oosterstraat-buiten-1", "from": 1.0, "to": 0.0, "seconds": 4, "motion": "driving"},
+        {"segment": "oosterstraat-5", "from": 0.0, "to": 1.0, "seconds": 6, "motion": "driving"},
+        {"segment": "oosterstraat-4", "from": 1.0, "to": 0.0, "seconds": 5, "motion": "driving"},
+        {"segment": "oosterstraat-3", "from": 1.0, "to": 0.0, "seconds": 11, "motion": "driving"},
+        {"segment": "buitenkade-5", "from": 0.0, "to": 1.0, "seconds": 16, "motion": "driving"},
+        {"segment": "buitenkade-2", "from": 0.0, "to": 0.8, "seconds": 7, "motion": "driving"},
+        {"segment": "buitenkade-2", "from": 0.8, "to": 1.0, "seconds": 2, "motion": "slowing"},
+        {"segment": "buitenkade-2", "from": 1, "to": 1, "seconds": 8, "motion": "stopped"},
+        {"segment": "buitenkade-2", "from": 1, "to": 1, "seconds": 240, "motion": "unloading", "doorsOpen": true},
+        {"segment": "buitenkade-2", "from": 1, "to": 1, "seconds": 6, "motion": "stopped"},
+        {"segment": "buitenkade-6", "from": 0.0, "to": 1.0, "seconds": 7, "motion": "driving"},
+        {"segment": "buitenkade-8", "from": 0.0, "to": 1.0, "seconds": 10, "motion": "driving"},
+        {"segment": "walstraat-3", "from": 0.0, "to": 1.0, "seconds": 7, "motion": "driving"},
+        {"segment": "walstraat-4", "from": 0.0, "to": 1.0, "seconds": 14, "motion": "driving"},
+        {"segment": "walstraat-6", "from": 0.0, "to": 1.0, "seconds": 13, "motion": "driving"},
+        {"segment": "oosterstraat-buiten-1", "from": 0.0, "to": 1.0, "seconds": 4, "motion": "driving"},
+        {"segment": "oosterstraat-buiten-2", "from": 0.0, "to": 1.0, "seconds": 6, "motion": "driving"},
+        {"segment": "oosterstraat-buiten-3", "from": 0.0, "to": 0.6, "seconds": 4, "motion": "slowing"},
+        {"segment": "oosterstraat-buiten-3", "from": 0.6, "to": 0.6, "seconds": 15, "motion": "queuing"},
+        {"segment": "oosterstraat-buiten-3", "from": 0.6, "to": 1.0, "seconds": 3, "motion": "driving"},
+        {"segment": "parkweg-3", "from": 0.0, "to": 1.0, "seconds": 7, "motion": "driving"},
+        {"segment": "parkweg-4", "from": 0.0, "to": 1.0, "seconds": 10, "motion": "driving"},
+        {"segment": "parkweg-5", "from": 0.0, "to": 1.0, "seconds": 11, "motion": "driving"}
       ]
     },
     {
@@ -36,16 +46,28 @@
       "livery": "gemberMarketVan",
       "start": "07:41",
       "moves": [
-        {"segment": "parkweg-2", "from": 1.0, "to": 0.0, "seconds": 27, "motion": "driving"},
-        {"segment": "parkweg-1", "from": 1.0, "to": 0.0, "seconds": 36, "motion": "driving"}
+        {"segment": "parkweg-5", "from": 1.0, "to": 0.0, "seconds": 11, "motion": "driving"},
+        {"segment": "parkweg-4", "from": 1.0, "to": 0.0, "seconds": 10, "motion": "driving"},
+        {"segment": "parkweg-3", "from": 1.0, "to": 0.0, "seconds": 7, "motion": "driving"},
+        {"segment": "parkweg-2", "from": 0.0, "to": 1.0, "seconds": 2, "motion": "driving"},
+        {"segment": "parkweg-6", "from": 1.0, "to": 0.0, "seconds": 9, "motion": "driving"},
+        {"segment": "parkweg-8", "from": 1.0, "to": 0.0, "seconds": 10, "motion": "driving"},
+        {"segment": "parkweg-7", "from": 1.0, "to": 0.0, "seconds": 7, "motion": "driving"},
+        {"segment": "parkweg-1", "from": 1.0, "to": 0.0, "seconds": 24, "motion": "driving"}
       ]
     }
   ],
   "traffic": [
-    {"segment": "parkweg-2", "start": "07:40", "end": "07:48", "density": 0.5, "speedFactor": 0.7, "congestion": 1},
-    {"segment": "parkweg-1", "start": "07:40", "end": "07:48", "density": 0.4, "speedFactor": 0.8, "congestion": 1},
-    {"segment": "oosterstraat-5", "start": "07:40", "end": "07:48", "density": 0.6, "speedFactor": 0.5, "congestion": 2},
-    {"segment": "buitenkade-9", "start": "07:40", "end": "07:48", "density": 0.15, "speedFactor": 1, "congestion": 0},
-    {"segment": "buitenkade-1", "start": "07:40", "end": "07:48", "density": 0.15, "speedFactor": 1, "congestion": 0}
+    {"segment": "parkweg-5", "start": "07:40", "end": "07:48", "density": 0.45, "speedFactor": 0.75, "congestion": 1},
+    {"segment": "parkweg-4", "start": "07:40", "end": "07:48", "density": 0.45, "speedFactor": 0.75, "congestion": 1},
+    {"segment": "parkweg-3", "start": "07:40", "end": "07:48", "density": 0.45, "speedFactor": 0.75, "congestion": 1},
+    {"segment": "parkweg-2", "start": "07:40", "end": "07:48", "density": 0.45, "speedFactor": 0.75, "congestion": 1},
+    {"segment": "parkweg-6", "start": "07:40", "end": "07:48", "density": 0.45, "speedFactor": 0.75, "congestion": 1},
+    {"segment": "parkweg-8", "start": "07:40", "end": "07:48", "density": 0.45, "speedFactor": 0.75, "congestion": 1},
+    {"segment": "parkweg-7", "start": "07:40", "end": "07:48", "density": 0.45, "speedFactor": 0.75, "congestion": 1},
+    {"segment": "parkweg-1", "start": "07:40", "end": "07:48", "density": 0.45, "speedFactor": 0.75, "congestion": 1},
+    {"segment": "oosterstraat-buiten-3", "start": "07:40", "end": "07:48", "density": 0.6, "speedFactor": 0.5, "congestion": 2},
+    {"segment": "buitenkade-2", "start": "07:40", "end": "07:48", "density": 0.15, "speedFactor": 1, "congestion": 0},
+    {"segment": "buitenkade-6", "start": "07:40", "end": "07:48", "density": 0.15, "speedFactor": 1, "congestion": 0}
   ]
 }

@@ -88,7 +88,10 @@ internal sealed class PropPlacer
         var at = middle + (outward * (float)placement.Offset) + (along * (float)placement.Along);
         if (placement.Pave.Length > 0)
         {
-            yards.Flat(polygon, Layers.Yard, Palette.Parse(placement.Pave));
+            using (yards.On(SurfaceKind.Asphalt))
+            {
+                yards.Flat(polygon, Layers.Yard, Palette.Parse(placement.Pave));
+            }
         }
 
         return (Polygons.To3(at, Layers.Yard), Turned(outward, placement.Turn));

@@ -4,6 +4,6 @@ namespace GemberMarket.Presentation.World.Rules;
 /// <param name="Buildings">kit/buildings.json.</param>
 /// <param name="Streets">kit/streets.json.</param>
 /// <param name="Models">kit/models.json.</param>
-/// <param name="Placements">placements.json.</param>
-/// <param name="Shots">shots.json.</param>
+/// <param name="Placements">The size's placed models.</param>
+/// <param name="Shots">The size's views.</param>
 internal sealed record Kit(BuildingRules Buildings, StreetRules Streets, ModelList Models, PlacementList Placements, ShotList Shots);

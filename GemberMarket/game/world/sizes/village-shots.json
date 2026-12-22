@@ -1,0 +1,11 @@
+{
+  "placeholder": true,
+  "shots": [
+    {"id": "green", "area": "brink", "yaw": -20, "pitch": 40, "distance": 150},
+    {"id": "main-street", "segment": "dorpsstraat-oost", "at": 0.077, "yaw": -62, "pitch": 24, "distance": 62},
+    {"id": "store", "site": "supermarkt", "yaw": 10, "pitch": 26, "distance": 62},
+    {"id": "canal", "segment": "vaartweg", "at": 0.068, "yaw": 35, "pitch": 28, "distance": 90},
+    {"id": "overview", "area": "dorp", "yaw": -20, "pitch": 50, "distance": 640},
+    {"id": "to-scale", "area": "dorp", "yaw": 0, "pitch": 62, "distance": 2000}
+  ]
+}

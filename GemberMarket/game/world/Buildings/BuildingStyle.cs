@@ -64,8 +64,13 @@ internal sealed record BuildingStyle
     /// <summary>Whether an exposed end wall has windows.</summary>
     public required bool SideWindows { get; init; }
 
-    /// <summary>The height of the eaves: the ground floor and the floors above it.</summary>
-    public float Eaves => GroundFloorHeight + ((Floors - 1) * FloorHeight);
+    /// <summary>
+    /// The height of the eaves: the ground floor and the floors above it. A store with nothing above it gets some
+    /// brickwork over its fascia, which would otherwise share its place with the edge of the roof.
+    /// </summary>
+    public float Eaves => GroundFloorHeight + ((Floors - 1) * FloorHeight) + (Floors == 1 && GroundFloor == GroundFloorType.Store ? OverFascia : 0);
+
+    private const float OverFascia = 0.95f;
 
     /// <summary>Picks a style by the lot kind's rules, with the given random stream.</summary>
     public static BuildingStyle Choose(LotRules rules, StableRandom random)
@@ -86,7 +91,7 @@ internal sealed record BuildingStyle
             WindowWidth = random.Range(rules.WindowWidth.Min, rules.WindowWidth.Max),
             Wall = Palette.Shade(Palette.Parse(random.Pick(rules.Walls)), random.Range(0.94, 1.06)),
             Trim = Palette.Parse(random.Pick(rules.Trims)),
-            RoofColour = Palette.Shade(Palette.Parse(random.Pick(rules.RoofColours)), random.Range(0.92, 1.08)),
+            RoofColour = RoofColourOf(roof, rules, random),
             Door = Palette.Parse(random.Pick(rules.Doors)),
             Shop = Palette.Parse(random.Pick(rules.Shops)),
             HoistBeam = random.Chance(rules.HoistBeam),
@@ -95,6 +100,14 @@ internal sealed record BuildingStyle
             Shutters = random.Chance(rules.Shutters),
             SideWindows = random.Chance(rules.SideWindows),
         };
+    }
+
+    // A flat roof can't be tiled: where the pick is a tile's red, it gets gravel instead.
+    private static Color RoofColourOf(RoofType roof, LotRules rules, StableRandom random)
+    {
+        var picked = Palette.Parse(random.Pick(rules.RoofColours));
+        var tiled = roof == RoofType.Flat && picked.R > picked.B * 1.35f;
+        return Palette.Shade(tiled ? new Color(0.57f, 0.55f, 0.51f) : picked, random.Range(0.92, 1.08));
     }
 
     // Weighted choices in enum order, so the result doesn't depend on the JSON's key order.

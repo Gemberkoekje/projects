@@ -25,8 +25,15 @@ internal static class BridgeBuilder
         var bottom = (float)rules.Water.Level - 0.6f;
         var top = Layers.BridgeTop;
 
-        mesh.Extrude(frame, SideOutline(span, bridge, bottom, top), -half, half, brick);
-        mesh.Quad(frame.At(0, Layers.BridgeDeck, -half), frame.At(length, Layers.BridgeDeck, -half), frame.At(length, Layers.BridgeDeck, half), frame.At(0, Layers.BridgeDeck, half), pavement, Vector3.Up);
+        using (mesh.On(SurfaceKind.Brick))
+        {
+            mesh.Extrude(frame, SideOutline(span, bridge, bottom, top), -half, half, brick);
+        }
+
+        using (mesh.On(SurfaceKind.Slab))
+        {
+            mesh.Quad(frame.At(0, Layers.BridgeDeck, -half), frame.At(length, Layers.BridgeDeck, -half), frame.At(length, Layers.BridgeDeck, half), frame.At(0, Layers.BridgeDeck, half), pavement, Vector3.Up);
+        }
 
         var parapetHeight = (float)bridge.ParapetHeight;
         var parapetWidth = (float)bridge.ParapetWidth;
@@ -36,13 +43,22 @@ internal static class BridgeBuilder
         {
             var inner = side * (half - parapetWidth);
             var outer = side * half;
+            using var stoneWork = mesh.On(SurfaceKind.Stone);
             mesh.Box(frame, 0, length, -0.35f, top + 0.004f, Math.Min(outer - (side * 0.02f), outer + (side * 0.08f)), Math.Max(outer - (side * 0.02f), outer + (side * 0.08f)), stone);
-            mesh.Box(frame, from, to, top, parapetHeight, Math.Min(inner, outer), Math.Max(inner, outer), brick, 0.04f);
+            using (mesh.On(SurfaceKind.Brick))
+            {
+                mesh.Box(frame, from, to, top, parapetHeight, Math.Min(inner, outer), Math.Max(inner, outer), brick, 0.04f);
+            }
+
             mesh.Box(frame, from - 0.08f, to + 0.08f, parapetHeight, parapetHeight + 0.12f, Math.Min(inner, outer) - 0.06f, Math.Max(inner, outer) + 0.06f, stone, 0.03f);
             foreach (var end in new[] { from, to })
             {
                 var centre = side * (half - (parapetWidth / 2));
-                mesh.Box(frame, end - 0.35f, end + 0.35f, top, parapetHeight + 0.3f, centre - 0.35f, centre + 0.35f, brick, 0.05f);
+                using (mesh.On(SurfaceKind.Brick))
+                {
+                    mesh.Box(frame, end - 0.35f, end + 0.35f, top, parapetHeight + 0.3f, centre - 0.35f, centre + 0.35f, brick, 0.05f);
+                }
+
                 mesh.Box(frame, end - 0.42f, end + 0.42f, parapetHeight + 0.3f, parapetHeight + 0.42f, centre - 0.42f, centre + 0.42f, stone, 0.04f);
             }
         }

@@ -8,6 +8,14 @@
     "sign": "#FFFFFF",
     "font": "res://fonts/SpaceGrotesk/SpaceGrotesk-Bold.ttf"
   },
+  "courts": {
+    "yardDepth": [4.5, 8],
+    "annexChance": 0.75,
+    "annexDepth": [3, 5.5],
+    "backHouseChance": 0.86,
+    "backHouseDepth": [6.5, 10],
+    "rows": 4
+  },
   "lots": [
     {
       "kind": "canalHouse",
@@ -24,15 +32,16 @@
       "roofPitch": [52, 60],
       "gables": {"step": 3, "neck": 3, "bell": 2, "spout": 1, "straight": 1, "cornice": 3},
       "groundFloors": {"stoopDoor": 6, "shopFront": 1},
-      "walls": ["#9c4a35", "#b5654a", "#874033", "#c08a5e", "#8d5a44", "#a9705a", "#6f4436", "#d4bf98", "#b9a07c", "#e9e1cf", "#3d4744"],
+      "walls": ["#9a4f3b", "#ad654d", "#84463a", "#b98a62", "#8a5c49", "#a5725e", "#6f4a3e", "#d9c59e", "#c9b28a", "#ebe4d3", "#a9b4ac", "#4a5552"],
       "trims": ["#f3efe6", "#ebe4d4"],
-      "roofColours": ["#4e4440", "#5b4f49", "#463d3a", "#62554d", "#7a3428"],
+      "roofColours": ["#5a5654", "#6a625c", "#4c4a4b", "#ae6249", "#9c5140", "#b87355"],
       "doors": ["#2f4f3e", "#1f2b2f", "#6b2a22", "#2c3e5c", "#7a5a3a"],
       "shops": ["#2f6f8f", "#3c7d4f", "#8f3b52", "#b8901c", "#4a4f8c", "#2d6b6b"],
       "hoistBeam": 0.75,
       "dormers": 0,
       "awnings": 0.5,
       "shutters": 0.25,
+      "windowBoxes": 0.22,
       "sideWindows": 0.75
     },
     {
@@ -50,15 +59,16 @@
       "roofPitch": [45, 55],
       "gables": {"cornice": 4, "straight": 1, "spout": 1, "step": 1, "bell": 1},
       "groundFloors": {"shopFront": 1},
-      "walls": ["#9c4a35", "#b5654a", "#874033", "#c08a5e", "#a9705a", "#d4bf98", "#e9e1cf", "#d9d2c3", "#8d5a44"],
+      "walls": ["#9a4f3b", "#ad654d", "#84463a", "#b98a62", "#a5725e", "#d9c59e", "#ebe4d3", "#d6cdbb", "#8a5c49", "#c3b7a6"],
       "trims": ["#f3efe6", "#ebe4d4"],
-      "roofColours": ["#4e4440", "#5b4f49", "#463d3a", "#62554d", "#7a3428"],
+      "roofColours": ["#5a5654", "#6a625c", "#4c4a4b", "#ae6249", "#9c5140", "#b87355"],
       "doors": ["#2f4f3e", "#1f2b2f", "#6b2a22", "#2c3e5c"],
       "shops": ["#2f6f8f", "#3c7d4f", "#8f3b52", "#b8901c", "#4a4f8c", "#2d6b6b", "#c0532f"],
       "hoistBeam": 0.3,
       "dormers": 0.4,
       "awnings": 0.65,
       "shutters": 0,
+      "windowBoxes": 0.3,
       "sideWindows": 0.85
     },
     {
@@ -76,15 +86,16 @@
       "roofPitch": [40, 48],
       "gables": {},
       "groundFloors": {"door": 2, "bayWindow": 3},
-      "walls": ["#a1442f", "#8e3a28", "#b65a3c", "#7f3a2d", "#c26b4a", "#9a5a3c"],
+      "walls": ["#99503b", "#8a4635", "#ac6249", "#7c4336", "#b67455", "#94614a"],
       "trims": ["#f3efe6", "#e8e2d2"],
-      "roofColours": ["#7a3428", "#64291f", "#4a403b", "#3e4447"],
+      "roofColours": ["#ae6249", "#9c5140", "#5d5a58", "#b87355", "#7d5a4a"],
       "doors": ["#2f4f3e", "#1f2b2f", "#6b2a22", "#2c3e5c", "#b8901c"],
       "shops": ["#2f6f8f"],
       "hoistBeam": 0,
       "dormers": 0.45,
       "awnings": 0,
       "shutters": 0,
+      "windowBoxes": 0.25,
       "sideWindows": 0.3
     },
     {
@@ -102,15 +113,16 @@
       "roofPitch": [40, 40],
       "gables": {},
       "groundFloors": {"store": 1},
-      "walls": ["#8a3f2d"],
+      "walls": ["#8c4a39"],
       "trims": ["#f3efe6"],
-      "roofColours": ["#4a4440"],
+      "roofColours": ["#8b867d"],
       "doors": ["#1f2b2f"],
       "shops": ["#1F5C4A"],
       "hoistBeam": 0,
       "dormers": 0,
       "awnings": 0,
       "shutters": 0,
+      "windowBoxes": 0,
       "sideWindows": 1
     },
     {
@@ -137,6 +149,7 @@
       "dormers": 0,
       "awnings": 0,
       "shutters": 0,
+      "windowBoxes": 0,
       "sideWindows": 1
     },
     {
@@ -163,6 +176,7 @@
       "dormers": 0,
       "awnings": 0,
       "shutters": 0,
+      "windowBoxes": 0,
       "sideWindows": 0
     },
     {
@@ -189,6 +203,7 @@
       "dormers": 0,
       "awnings": 0,
       "shutters": 0,
+      "windowBoxes": 0,
       "sideWindows": 0
     }
   ]
