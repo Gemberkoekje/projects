@@ -1,0 +1,12 @@
+{
+  "placeholder": true,
+  "shots": [
+    {"id": "harbour", "area": "oude-haven", "yaw": -30, "pitch": 32, "distance": 190},
+    {"id": "market", "area": "havenmarkt", "yaw": -20, "pitch": 38, "distance": 130},
+    {"id": "quay", "area": "handelshaven", "yaw": 20, "pitch": 30, "distance": 260},
+    {"id": "store", "site": "supermarkt", "yaw": 150, "pitch": 28, "distance": 62},
+    {"id": "yard", "area": "laadplaats", "yaw": -110, "pitch": 36, "distance": 74},
+    {"id": "overview", "area": "centrum", "yaw": -20, "pitch": 48, "distance": 1500},
+    {"id": "to-scale", "area": "centrum", "yaw": 0, "pitch": 62, "distance": 3400}
+  ]
+}

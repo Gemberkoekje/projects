@@ -1,27 +1,46 @@
-"""Writes game/world/feeds/centrum-delivery.json: one delivery by e-van, from the depot to the Centrum and back.
+"""Writes the feeds of single deliveries by e-van that the 3D world plays (`--feed noordijk-delivery`, or as a film from
+game/world/films/): game/world/feeds/centrum-delivery.json, from the depot to the Centrum and back on the region's
+map, and one for each place on the tour (places.py), past its store.
 
-The 3D world plays it (`--feed centrum-delivery`, or as a film, game/world/films/centrum-delivery.json). The van
-takes the quickest way on game/content/maps/region.json. It slows down for bends and corners, gets going and brakes
-at an even rate, and stops at the store to unload. A move has one steady speed, so where the speed changes the
-script has a move for every second or two.
+The van takes the quickest way. It slows down for bends and corners, gets going and brakes at an even rate, and stops
+at the store to unload. A move has one steady speed, so where the speed changes the script has a move for every second
+or two. For a store that takes its goods in at the back (game/world/deliveries.json) it stops in the street just past
+the loading bay, long enough for the world to show it backing in and driving out again.
 
-Run it after region.py, from any folder: python3 tools/maps/delivery_feed.py
+Run it after region.py, places.py and city.py, from any folder: python3 tools/maps/delivery_feed.py [feeds]
 """
 import heapq
 import json
 import math
 import os
+import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-MAP_PATH = os.path.join(ROOT, "game", "content", "maps", "region.json")
+REGION_PATH = os.path.join(ROOT, "game", "content", "maps", "region.json")
+WORLD = os.path.join(ROOT, "game", "world")
 ROAD_TYPES_PATH = os.path.join(ROOT, "game", "content", "roadTypes.json")
-FEED = "centrum-delivery"
-FEED_PATH = os.path.join(ROOT, "game", "world", "feeds", FEED + ".json")
 
 DEPOT, STORE = "depot", "centrum-stop"
 GATE = ("havenweg-1", 1000.0)     # the van turns out of the depot's yard here, at this x
 START = "07:05"
 UNLOADING = 125                   # seconds; the world fits as many roll cages as go into it
+
+# Each place on the tour: where the van comes from and goes to, and the end of the street behind the store at which it
+# turns in; points on the map, the nearest node counts.
+PLACES = {
+    "noordijk": {"from": (0, 0), "in": (0, -250), "to": (-60, -560)},
+    "zeeduin": {"from": (0, 0), "in": (-420, -66), "to": (-817, 144)},
+    "gembermond": {"from": (38, 301), "in": (-60, 440), "to": (284, 546)},
+    "hogedijk": {"from": (0, 0), "in": (-220, -118), "to": (260, -652)},
+    "outlet": {"from": (-41, -274), "in": (1300, -900), "to": (-41, -274)},
+    "city": {"from": (412, -20), "in": (60, 194), "to": (-326, 402)},
+}
+PLACE_UNLOADING = 100             # seconds at a back door
+INSET = 0.4                       # metres; the world builds a store's back wall this far inside its lot
+
+# Backing into a loading bay: the corner takes 8.5 m of the street, and the van's middle is 1.55 m before its rear axle.
+PAST = 8.5 + 1.55 + 1.0           # metres; how far past the loading bay's middle the van stops in the street
+BACKWARDS, FORWARDS = 1.25, 2.3   # m/s, on average
 
 UNDER = 0.94                      # how close to the maximum speed the van drives
 ROUNDING = {"oldTown": 6.0, "cityStreet": 9.0, "mainRoad": 10.0, "motorway": 30.0}  # metres before and after a corner
@@ -64,11 +83,16 @@ def quickest(near, start, end):
 class Leg:
     """A stretch of one segment that the van drives, with its place in the whole drive."""
 
-    def __init__(self, segment, back, line, first=0.0):
+    def __init__(self, segment, back, line, first=0.0, last=1.0):
         self.segment, self.back = segment, back
         self.points = list(reversed(line)) if back else line
         self.length = sum(math.dist(p, q) for p, q in zip(self.points, self.points[1:]))
         self.first = first        # where on the segment the van joins it, as driven
+        self.last = last          # and where it stops
+
+    @property
+    def driven(self):
+        return self.length * (self.last - self.first)
 
     def fraction(self, driven):
         """The map's fraction for a share of the segment as driven."""
@@ -77,7 +101,7 @@ class Leg:
 
 def speeds(legs, stops):
     """The van's speed at every STEP metres along the legs, standing still at the distances in `stops`."""
-    total = sum(leg.length * (1 - leg.first) for leg in legs)
+    total = sum(leg.driven for leg in legs)
     count = int(total / STEP) + 1
     top = [0.0] * (count + 1)
     corners, s = [], 0.0
@@ -95,7 +119,7 @@ def speeds(legs, stops):
                 corners.append((at, turn, ROUNDING[leg.segment["roadType"]]))
             before = direction
             at += math.dist(p, q)
-        s = start + leg.length
+        s = start + leg.last * leg.length
     for at, turn, rounding in corners:
         if turn < math.radians(6):
             continue
@@ -115,7 +139,7 @@ def speeds(legs, stops):
 
 def drive(legs, first_speed, last_speed):
     """The moves for a drive along the legs; a speed of 0 at an end means that the van stands there."""
-    total = sum(leg.length * (1 - leg.first) for leg in legs)
+    total = sum(leg.driven for leg in legs)
     v = speeds(legs, [total] if last_speed == 0 else [])
     if first_speed is not None:
         v[0] = min(v[0], first_speed)
@@ -138,7 +162,7 @@ def drive(legs, first_speed, last_speed):
     moves, s = [], 0.0
     for leg in legs:
         start = s - leg.first * leg.length
-        end = start + leg.length
+        end = start + leg.last * leg.length
         while s < end - 1e-6:
             # A steady stretch in one move; otherwise a piece of PIECE seconds.
             e = s
@@ -151,7 +175,7 @@ def drive(legs, first_speed, last_speed):
                     e = min(end, e + 0.5)
                 if end - e < 2:
                     e = end
-            a, b = leg.fraction((s - start) / leg.length), leg.fraction(1.0 if e >= end - 1e-6 else (e - start) / leg.length)
+            a, b = leg.fraction((s - start) / leg.length), leg.fraction(leg.last if e >= end - 1e-6 else (e - start) / leg.length)
             if moves and moves[-1]["segment"] == leg.segment["id"]:
                 a = moves[-1]["to"]
             slowing = speed(e) < v0 - 0.4
@@ -188,44 +212,132 @@ def with_lanes(moves, legs):
     return result
 
 
-def main():
-    with open(MAP_PATH, encoding="utf-8") as f:
-        region = json.load(f)
-    place = {n["id"]: (n["x"], n["y"]) for n in region["nodes"]}
-    lines, near, by_id = {}, {}, {}
-    for s in region["segments"]:
-        line = [place[s["from"]], *[tuple(b) for b in s.get("bends", [])], place[s["to"]]]
-        lines[s["id"]], by_id[s["id"]] = line, s
-        seconds = sum(math.dist(p, q) for p, q in zip(line, line[1:])) / top_speed(s)
-        near.setdefault(s["from"], []).append((seconds, s["to"], s, False))
-        if not s.get("oneWay"):
-            near.setdefault(s["to"], []).append((seconds, s["from"], s, True))
+class Roads:
+    """A map's segments, to find a way over."""
 
-    # Out of the yard onto the depot's street, on to the node the routes start from, and to the store.
-    gate = by_id[GATE[0]]
-    (ax, _), (bx, _) = lines[gate["id"]][0], lines[gate["id"]][-1]
-    assert gate["to"] == DEPOT and len(lines[gate["id"]]) == 2, "the depot's street is expected to run straight to the depot's node"
-    joins = (GATE[1] - ax) / (bx - ax)
-    there = [Leg(gate, False, lines[gate["id"]], joins)] + [Leg(s, back, lines[s["id"]]) for s, back in quickest(near, DEPOT, STORE)]
-    back = [Leg(s, b, lines[s["id"]]) for s, b in quickest(near, STORE, DEPOT)]
+    def __init__(self, path):
+        with open(path, encoding="utf-8") as f:
+            self.map = json.load(f)
+        self.place = {n["id"]: (n["x"], n["y"]) for n in self.map["nodes"]}
+        self.lines, self.near, self.by_id = {}, {}, {}
+        for s in self.map["segments"]:
+            line = [self.place[s["from"]], *[tuple(b) for b in s.get("bends", [])], self.place[s["to"]]]
+            self.lines[s["id"]], self.by_id[s["id"]] = line, s
+            seconds = sum(math.dist(p, q) for p, q in zip(line, line[1:])) / top_speed(s)
+            self.near.setdefault(s["from"], []).append((seconds, s["to"], s, False))
+            if not s.get("oneWay"):
+                self.near.setdefault(s["to"], []).append((seconds, s["from"], s, True))
+
+    def node_at(self, point):
+        return min(self.place, key=lambda n: (math.dist(self.place[n], point), n))
+
+    def legs(self, start, end):
+        return [Leg(s, back, self.lines[s["id"]]) for s, back in quickest(self.near, start, end)]
+
+
+def write(feed, map_id, there, back, before, unloading, after):
+    """The feed: along the legs `there`, standing still before, while and after it unloads, and along the legs `back`."""
     moves = with_lanes(drive(there, 4.0, 0), there)
     last = moves[-1]
-    for seconds, motion, doors in ((8, "stopped", False), (UNLOADING, "unloading", True), (5, "stopped", False)):
+    for seconds, motion, doors in ((before, "stopped", False), (unloading, "unloading", True), (after, "stopped", False)):
         moves.append({"segment": last["segment"], "from": last["to"], "to": last["to"], "seconds": seconds, "motion": motion,
                       **({"doorsOpen": True} if doors else {})})
     moves += with_lanes(drive(back, 0.0, None), back)
 
     vehicle = {"id": "tom", "name": "Tom de Vries", "livery": "gemberMarketEVan", "start": START}
-    out = ["{", f'  "id": "{FEED}",', '  "map": "region",', '  "placeholder": true,', '  "vehicles": [', "    {"]
+    out = ["{", f'  "id": "{feed}",', f'  "map": "{map_id}",', '  "placeholder": true,', '  "vehicles": [', "    {"]
     out += [f'      "{k}": {json.dumps(v)},' for k, v in vehicle.items()]
     out += ['      "moves": [']
     out += ["        " + json.dumps(m, separators=(", ", ": ")) + ("," if i < len(moves) - 1 else "") for i, m in enumerate(moves)]
     out += ["      ]", "    }", "  ]", "}"]
-    with open(FEED_PATH, "w", encoding="utf-8", newline="\n") as f:
+    with open(os.path.join(WORLD, "feeds", feed + ".json"), "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(out) + "\n")
-    way = sum(leg.length * (1 - leg.first) for leg in there)
+    way = sum(leg.driven for leg in there)
     going = sum(m["seconds"] for m in moves[:moves.index(last) + 1])
-    print(f"{FEED}: {len(moves)} moves, {way:.0f} m to the store in {going:.0f} s, {sum(m['seconds'] for m in moves):.0f} s in all")
+    print(f"{feed}: {len(moves)} moves, {way:.0f} m to the store in {going:.0f} s, {sum(m['seconds'] for m in moves):.0f} s in all; stops on {last['segment']} at {last['to']}")
+
+
+def centrum():
+    """From the depot to the Centrum and back."""
+    roads = Roads(REGION_PATH)
+    # Out of the yard onto the depot's street, on to the node the routes start from, and to the store.
+    gate = roads.by_id[GATE[0]]
+    line = roads.lines[gate["id"]]
+    assert gate["to"] == DEPOT and len(line) == 2, "the depot's street is expected to run straight to the depot's node"
+    there = [Leg(gate, False, line, (GATE[1] - line[0][0]) / (line[1][0] - line[0][0]))] + roads.legs(DEPOT, STORE)
+    write("centrum-delivery", "region", there, roads.legs(STORE, DEPOT), 8, UNLOADING, 5)
+
+
+def behind(lot):
+    """The frame of a store's back wall: its middle, along it to the right as seen from behind, and away from it."""
+    polygon = [tuple(p) for p in lot["polygon"]]
+    half = len(polygon) // 2
+    front = [sum(p[i] for p in polygon[:half]) / half for i in (0, 1)]
+    left, right = polygon[-1], polygon[half]
+    middle = [(left[i] + right[i]) / 2 for i in (0, 1)]
+    wide = math.dist(left, right)
+    u = ((right[0] - left[0]) / wide, (right[1] - left[1]) / wide)
+    n = (-u[1], u[0])
+    if (middle[0] - front[0]) * n[0] + (middle[1] - front[1]) * n[1] < 0:
+        n = (-n[0], -n[1])
+    return [middle[i] - n[i] * INSET for i in (0, 1)], (n[1], -n[0]), n
+
+
+def along(line, point):
+    """How far along a line the point nearest to `point` is, and how far away that is."""
+    best, run = (math.inf, 0.0), 0.0
+    for p, q in zip(line, line[1:]):
+        length = math.dist(p, q)
+        t = max(0.0, min(1.0, ((point[0] - p[0]) * (q[0] - p[0]) + (point[1] - p[1]) * (q[1] - p[1])) / length ** 2))
+        best = min(best, (math.dist(point, (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)), run + length * t))
+        run += length
+    return best[1], best[0]
+
+
+def place(map_id):
+    """Past one place's store: in, unloaded, and out again."""
+    roads, where = Roads(os.path.join(WORLD, "maps", map_id + ".json")), PLACES[map_id]
+    with open(os.path.join(WORLD, "deliveries.json"), encoding="utf-8") as f:
+        rule = next(s for s in json.load(f)["stores"] if s["map"] == map_id)
+    lot = next(l for l in roads.map["lots"] if l["id"] == rule["lot"])
+    before, after = 8, 5
+    if rule["kind"] == "frontDoor":
+        # Beside the entrance, a little further on, so the doors at the back are in front of it.
+        street = roads.by_id[lot["faces"]]
+        at = along(roads.lines[street["id"]], [sum(p[i] for p in lot["polygon"]) / len(lot["polygon"]) for i in (0, 1)])[0]
+        past = 7.0
+    else:
+        middle, u, n = behind(lot)
+        turn = math.radians(rule.get("facing", 0))
+        ahead = [n[i] * math.cos(turn) + u[i] * math.sin(turn) for i in (0, 1)]
+        van = [middle[i] + u[i] * rule["van"][0] + n[i] * rule["van"][1] for i in (0, 1)]
+        # The first street in front of the van.
+        for metres in range(6, 80):
+            point = [van[i] + ahead[i] * metres for i in (0, 1)]
+            street = min(roads.by_id.values(), key=lambda s: along(roads.lines[s["id"]], point)[1])
+            at, away = along(roads.lines[street["id"]], point)
+            if away < 0.8:
+                break
+        else:
+            raise AssertionError(f"no street in front of the loading bay in {map_id}")
+        past = PAST
+        before, after = round(3 + (metres + PAST) / BACKWARDS), round(2.5 + (metres + PAST) / FORWARDS)
+
+    length = sum(math.dist(p, q) for p, q in zip(roads.lines[street["id"]], roads.lines[street["id"]][1:]))
+    came = min((street["from"], street["to"]), key=lambda n: math.dist(roads.place[n], where["in"]))
+    backwards = came == street["to"]
+    assert not (backwards and street.get("oneWay")), f"{street['id']} goes the other way"
+    stop = ((length - at if backwards else at) + past) / length
+    assert stop < 1 - 1 / length, f"{street['id']} is too short to stop past the loading bay: {stop:.2f}"
+    line = roads.lines[street["id"]]
+    there = roads.legs(roads.node_at(where["from"]), came) + [Leg(street, backwards, line, 0.0, stop)]
+    back = [Leg(street, backwards, line, stop, 1.0)] + roads.legs(street["from"] if backwards else street["to"], roads.node_at(where["to"]))
+    write(map_id + "-delivery", map_id, there, back, before, PLACE_UNLOADING, after)
+
+
+def main():
+    for name in sys.argv[1:] or ["centrum", *PLACES]:
+        centrum() if name == "centrum" else place(name)
 
 
 if __name__ == "__main__":

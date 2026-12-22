@@ -14,4 +14,11 @@ internal sealed record DeliveryRules
 
     /// <summary>Where the stores take their goods in.</summary>
     public required IReadOnlyList<DeliveryPointRule> Stores { get; init; }
+
+    /// <summary>Where a store takes its goods in; the front door when the file doesn't say.</summary>
+    /// <param name="map">The map's id.</param>
+    /// <param name="lot">The store's lot.</param>
+    /// <returns>The rule.</returns>
+    public DeliveryPointRule At(string map, string lot) =>
+        Stores.FirstOrDefault(s => s.Map == map && s.Lot == lot) ?? new DeliveryPointRule { Map = map, Lot = lot, Kind = DeliveryPointKind.FrontDoor };
 }

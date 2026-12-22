@@ -1,0 +1,10 @@
+{
+  "placeholder": true,
+  "shots": [
+    {"id": "green", "area": "brink-groen", "yaw": -25, "pitch": 38, "distance": 150},
+    {"id": "store", "site": "supermarkt", "yaw": -70, "pitch": 28, "distance": 62},
+    {"id": "yard", "area": "laadplaats", "yaw": 150, "pitch": 34, "distance": 70},
+    {"id": "village", "area": "dorp", "yaw": -30, "pitch": 48, "distance": 560},
+    {"id": "to-scale", "area": "dorp", "yaw": 0, "pitch": 62, "distance": 2000}
+  ]
+}

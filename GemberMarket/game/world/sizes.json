@@ -56,7 +56,96 @@
         {"id": "zuider-kerk", "kind": "church", "lot": "zuider-kerk", "at": 0.5, "width": 60, "scale": 0.92}
       ],
       "placements": "sizes/city-placements.json",
-      "shots": "sizes/city-shots.json"
+      "shots": "sizes/city-shots.json",
+      "film": "city-delivery"
+    },
+    {
+      "id": "noordijk",
+      "name": "Noordijk",
+      "from": "demo",
+      "map": "noordijk",
+      "area": "dorp",
+      "margin": 220,
+      "fieldClearance": 2,
+      "meadowTreeChance": 0.12,
+      "gates": false,
+      "floors": {"terrace": [1, 2], "shopWithHomes": [2, 2], "store": [1, 1]},
+      "landmarks": [
+        {"id": "dorpskerk", "kind": "church", "lot": "dorpskerk", "at": 0.5, "width": 60, "scale": 0.5}
+      ],
+      "placements": "sizes/noordijk-placements.json",
+      "shots": "sizes/noordijk-shots.json",
+      "film": "noordijk-delivery"
+    },
+    {
+      "id": "outlet",
+      "name": "Outlet centre",
+      "from": "demo",
+      "map": "outlet",
+      "area": "outlet",
+      "margin": 260,
+      "fieldClearance": 12,
+      "meadowTreeChance": 0.1,
+      "gates": false,
+      "floors": {"shopWithHomes": [2, 2], "store": [1, 1]},
+      "landmarks": [],
+      "placements": "sizes/outlet-placements.json",
+      "shots": "sizes/outlet-shots.json",
+      "film": "outlet-delivery"
+    },
+    {
+      "id": "zeeduin",
+      "name": "Zeeduin",
+      "from": "demo",
+      "map": "zeeduin",
+      "area": "centrum",
+      "margin": 820,
+      "fieldClearance": 40,
+      "meadowTreeChance": 0.05,
+      "gates": false,
+      "floors": {"canalHouse": [2, 2], "shopWithHomes": [2, 3], "terrace": [1, 2], "office": [4, 7], "store": [2, 2]},
+      "landmarks": [
+        {"id": "zeekerk", "kind": "church", "lot": "zeekerk", "at": 0.5, "width": 60, "scale": 0.6}
+      ],
+      "placements": "sizes/zeeduin-placements.json",
+      "shots": "sizes/zeeduin-shots.json",
+      "film": "zeeduin-delivery"
+    },
+    {
+      "id": "gembermond",
+      "name": "Gembermond",
+      "from": "demo",
+      "map": "gembermond",
+      "area": "centrum",
+      "margin": 980,
+      "fieldClearance": 60,
+      "meadowTreeChance": 0.06,
+      "gates": false,
+      "floors": {"canalHouse": [3, 4], "shopWithHomes": [3, 4], "terrace": [3, 4], "office": [4, 6], "store": [3, 3]},
+      "landmarks": [
+        {"id": "havenkerk", "kind": "church", "lot": "havenkerk", "at": 0.5, "width": 60, "scale": 0.9}
+      ],
+      "placements": "sizes/gembermond-placements.json",
+      "shots": "sizes/gembermond-shots.json",
+      "film": "gembermond-delivery"
+    },
+    {
+      "id": "hogedijk",
+      "name": "Hoge Dijk",
+      "from": "demo",
+      "map": "hogedijk",
+      "area": "dorp",
+      "margin": 220,
+      "fieldClearance": 2,
+      "meadowTreeChance": 0.12,
+      "gates": false,
+      "floors": {"terrace": [1, 2], "shopWithHomes": [2, 2], "store": [1, 1]},
+      "landmarks": [
+        {"id": "dijkkerk", "kind": "church", "lot": "dijkkerk", "at": 0.5, "width": 60, "scale": 0.45}
+      ],
+      "placements": "sizes/hogedijk-placements.json",
+      "shots": "sizes/hogedijk-shots.json",
+      "film": "hogedijk-delivery"
     }
   ]
 }

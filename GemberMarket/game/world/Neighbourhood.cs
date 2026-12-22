@@ -37,7 +37,9 @@ public partial class Neighbourhood : Node3D
         ArgumentNullException.ThrowIfNull(size);
         ApplyRenderQuality();
         var started = Time.GetTicksMsec();
-        var kit = KitLoader.Load(new GodotContentSource("res://world/"), size);
+        var source = new GodotContentSource("res://world/");
+        var kit = KitLoader.Load(source, size);
+        var deliveries = KitLoader.LoadDeliveries(source, kit.Models);
         var selection = MapSelection.Create(map, size);
         var materials = WorldMaterials.Load();
         var models = new ModelLibrary(kit.Models);
@@ -53,25 +55,29 @@ public partial class Neighbourhood : Node3D
         AddChild(generated);
 
         var buildings = new BuildingBuilder(models);
-        buildings.Build(generated, selection, kit.Buildings, kit.Streets, materials);
-        var streets = new StreetBuilder(selection, kit.Streets);
+        buildings.Build(generated, selection, kit.Buildings, kit.Streets, deliveries, materials);
+        var streets = new StreetBuilder(selection, kit.Streets, buildings.Backs.Values);
         streets.Build(generated, materials, buildings.Yards);
         // Keep the store's delivery bay clear of trees, so vans can stop there and the front shows.
         var bays = selection.Lots.Where(l => l.Lot.Kind == LotKind.Store).Select(l => Polygons.Offset(l.Polygon, 12)).ToList();
-        var furniture = new FurniturePlacer(selection, kit.Streets, buildings.Footprints, streets.Bridges, streets.Gates, bays, streets.Gardens.Outlines);
-        furniture.Build(generated, materials, streets.Fields.Trees, [.. streets.Gardens.Bushes, .. streets.Parks.Flowers], streets.Parks.IsLawn);
+        var furniture = new FurniturePlacer(selection, kit.Streets, buildings.Footprints, streets.Bridges, streets.Gates, bays, streets.Gardens.Outlines, streets.Driveways.Select(d => d.Outline));
+        furniture.Build(generated, materials, [.. streets.Fields.Trees, .. streets.CarParks.Trees], [.. streets.Gardens.Bushes, .. streets.Parks.Flowers], streets.Parks.IsLawn);
         var dressing = new DressingPlacer(selection, kit.Streets, furniture, streets.Bridges);
         dressing.Build(generated, materials, streets.Fields.Cows);
+        streets.Dunes.Scatter(generated, materials);
+        streets.Shore.Scatter(generated, materials);
+        var parked = ParkedCars.Build(generated, streets.CarParks.Bays, KitLoader.LoadLife(source, kit.Models).Cars, kit.Streets.Dressing.ParkedChance, models);
+        YardDressing.Build(generated, buildings.Backs.Values, selection.Areas.Where(a => a.Area.Kind == AreaKind.Yard).SelectMany(a => a.Pieces).ToList(), models, materials.Opaque);
         var props = new PropPlacer();
         props.Build(generated, map, kit.Placements, kit.Streets, models, materials);
 
-        Built = new BuiltWorld(generated, map, selection, kit, models, materials, buildings.Entrances, props.StandIns, props.Standing, dressing.IsFree);
+        Built = new BuiltWorld(generated, map, selection, kit, models, materials, deliveries, buildings.Entrances, buildings.BackDoors, buildings.Backs, props.StandIns, props.Standing, dressing.IsFree);
         views.Clear();
         views.AddRange(kit.Shots.Shots.Select(s => Resolve(s, selection, props.Positions)));
         GD.Print(
             $"GemberMarket world: built the {size.Id} '{size.Area}' with {selection.Segments.Count} segments, {selection.Lots.Count} lots "
-            + $"({buildings.Footprints.Count} buildings), {streets.Bridges.Count} bridges, {streets.Gates.Count} gates "
-            + $"and {props.Positions.Count} placed models in {Time.GetTicksMsec() - started} ms.");
+            + $"({buildings.Footprints.Count} buildings), {streets.Bridges.Count} bridges, {streets.Gates.Count} gates, "
+            + $"{parked} parked cars and {props.Positions.Count} placed models in {Time.GetTicksMsec() - started} ms.");
         if (views.Count > 0)
         {
             Show(views[0]);

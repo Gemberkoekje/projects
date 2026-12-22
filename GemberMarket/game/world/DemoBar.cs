@@ -5,8 +5,9 @@ using Godot;
 namespace GemberMarket.Presentation.World;
 
 /// <summary>
-/// The buttons over the 3D world's demo: one row to choose the size of place, one to choose a view of it. Keys 1, 2,
-/// 3 choose a size too, and the left and right arrows step through the views.
+/// The buttons over the 3D world's demo: one row to choose a place, from small to large and then those on the
+/// tour, and one to choose a view of it. The number keys choose a place too, and the left and right arrows step
+/// through the views.
 /// </summary>
 public partial class DemoBar : CanvasLayer
 {

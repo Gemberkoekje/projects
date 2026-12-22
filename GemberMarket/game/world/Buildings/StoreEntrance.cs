@@ -3,7 +3,7 @@ using Godot;
 namespace GemberMarket.Presentation.World.Buildings;
 
 /// <summary>A store's entrance: where it is, and its two sliding doors.</summary>
-internal sealed class StoreEntrance
+internal sealed class StoreEntrance : IStoreDoor
 {
     // How far each door slides, most of its width (tools/blender/store_front.py: 1.20 m).
     private const float Slide = 1.12f;

@@ -104,6 +104,26 @@ internal sealed class MeshBuilder
         indices.Add(first + 1);
     }
 
+    /// <summary>
+    /// An upward-facing triangle of a hilly surface, shaded smoothly: each corner has the normal and the colour of the
+    /// whole surface there.
+    /// </summary>
+    public void Smooth((Vector3 At, Vector3 Normal, Color Colour) a, (Vector3 At, Vector3 Normal, Color Colour) b, (Vector3 At, Vector3 Normal, Color Colour) c)
+    {
+        if ((b.At - a.At).Cross(c.At - a.At).Y < 0)
+        {
+            (b, c) = (c, b);
+        }
+
+        var first = positions.Count;
+        Add(a.At, a.Normal, a.Colour);
+        Add(b.At, b.Normal, b.Colour);
+        Add(c.At, c.Normal, c.Colour);
+        indices.Add(first);
+        indices.Add(first + 2);
+        indices.Add(first + 1);
+    }
+
     /// <summary>A quad with its corners in order around its edge, facing roughly <paramref name="facing"/>.</summary>
     public void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color colour, Vector3 facing)
     {
@@ -271,12 +291,13 @@ internal sealed class MeshBuilder
     /// with its vertical edges and its top edge bevelled.
     /// </summary>
     public void Prism(IReadOnlyList<Vector2> footprint, float bottom, float top, float bevel, Color side, Color cap) =>
-        Prism(footprint, bottom, top, bevel, side, cap, default);
+        Prism(footprint, bottom, top, bevel, side, cap, []);
 
-    /// <summary>The same with a doorway cut into one wall, from the bottom up.</summary>
-    public void Prism(IReadOnlyList<Vector2> footprint, float bottom, float top, float bevel, Color side, Color cap, WallHole hole)
+    /// <summary>The same with doorways, from the bottom up; at most one in a wall.</summary>
+    public void Prism(IReadOnlyList<Vector2> footprint, float bottom, float top, float bevel, Color side, Color cap, IReadOnlyList<WallHole> holes)
     {
         ArgumentNullException.ThrowIfNull(footprint);
+        ArgumentNullException.ThrowIfNull(holes);
         var ring = Polygons.CounterClockwise(footprint);
         var shortest = Enumerable.Range(0, ring.Length).Min(i => ring[i].DistanceTo(ring[(i + 1) % ring.Length]));
         var b = Math.Min(bevel, Math.Min(0.3f * shortest, 0.45f * (top - bottom)));
@@ -288,6 +309,7 @@ internal sealed class MeshBuilder
             var q = cut[(i + 1) % cut.Length];
             var outward = Polygons.OutwardNormal(p, q);
             var facing = new Vector3(outward.X, 0, outward.Y);
+            var hole = holes.FirstOrDefault(h => facing.Dot(h.Frame.N) > 0.999f);
             foreach (var (from, to, low) in hole.WallPieces(p, q, facing, bottom))
             {
                 Quad(new Vector3(from.X, low, from.Y), new Vector3(to.X, low, to.Y), new Vector3(to.X, wallTop, to.Y), new Vector3(from.X, wallTop, from.Y), side, facing);

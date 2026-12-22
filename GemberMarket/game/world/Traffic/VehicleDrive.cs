@@ -45,6 +45,7 @@ internal sealed class VehicleDrive
     private readonly List<Run> runs = [];
     private readonly List<(double Time, double Mark)> samples = [];
     private readonly List<(double From, double To)> unloading = [];
+    private readonly List<Backing> backings = [];
     private readonly DrivePath path;
     private readonly double[] distances;
     private readonly Vector2[] rears;
@@ -101,6 +102,14 @@ internal sealed class VehicleDrive
     /// <returns>The pose.</returns>
     public VehiclePose PoseAt(double time)
     {
+        foreach (var backing in backings)
+        {
+            if (backing.Covers(time))
+            {
+                return backing.PoseAt(time);
+            }
+        }
+
         const double h = 0.15;
         var s = DistanceAt(time);
         var before = DistanceAt(time - h);
@@ -120,6 +129,29 @@ internal sealed class VehicleDrive
             (after - (2 * s) + before) / (h * h),
             -bend * speed * speed,
             -forward.AngleTo(front));
+    }
+
+    /// <summary>Lets the vehicle back off the street for a stop, and drive out again after it, while the feed has it standing still.</summary>
+    /// <param name="stop">When it is unloaded, one of <see cref="Unloading"/>.</param>
+    /// <param name="at">Where its middle has to be then.</param>
+    /// <param name="facing">The way it looks there.</param>
+    /// <exception cref="InvalidDataException">It can't get there from where it stands, or there is too little time.</exception>
+    public void BackInto((double From, double To) stop, Vector2 at, Vector2 facing)
+    {
+        const double still = 0.02;
+        var i = Math.Clamp((int)((stop.From - Start) / SampleStep), 0, distances.Length - 1);
+        var (first, last) = (i, i);
+        while (first > 0 && distances[first - 1] > distances[i] - still)
+        {
+            first--;
+        }
+
+        while (last < distances.Length - 1 && distances[last + 1] < distances[i] + still)
+        {
+            last++;
+        }
+
+        backings.Add(new Backing(PoseAt(stop.From), at, facing, (Start + (first * SampleStep), Start + (last * SampleStep)), stop));
     }
 
     /// <summary>When the vehicle passes a point of a segment for the first time.</summary>

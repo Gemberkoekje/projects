@@ -19,8 +19,14 @@ internal sealed class StreetBuilder
     private readonly Rect2 fine;
 
     /// <summary>A builder for one selection.</summary>
-    public StreetBuilder(MapSelection map, StreetRules rules)
+    /// <param name="map">The selection.</param>
+    /// <param name="rules">The street rules.</param>
+    /// <param name="backs">The stores that take their goods in at the back: vans have to be able to get there.</param>
+    public StreetBuilder(MapSelection map, StreetRules rules, IEnumerable<StoreBackPlan> backs)
     {
+        ArgumentNullException.ThrowIfNull(map);
+        ArgumentNullException.ThrowIfNull(rules);
+        ArgumentNullException.ThrowIfNull(backs);
         this.map = map;
         this.rules = rules;
         pavement = Palette.Parse(rules.Pavement);
@@ -28,7 +34,17 @@ internal sealed class StreetBuilder
         Fields = new FieldBuilder(map, rules);
         Gardens = new GardenBuilder(rules);
         Parks = new ParkBuilder(map, rules);
+        Dunes = new DuneBuilder(map, rules);
+        Shore = new ShoreBuilder(map, rules);
+        CarParks = new CarParkBuilder(map, rules);
+        foreach (var back in backs)
+        {
+            AddDriveway(back);
+        }
     }
+
+    /// <summary>Where vehicles cross the pavements into yards and car parks, once built.</summary>
+    public List<Driveway> Driveways { get; } = [];
 
     /// <summary>The polder round the town: its trees and cows, once built.</summary>
     public FieldBuilder Fields { get; }
@@ -38,6 +54,15 @@ internal sealed class StreetBuilder
 
     /// <summary>The parks: where their lawns are open, once built.</summary>
     public ParkBuilder Parks { get; }
+
+    /// <summary>The dunes: their plants, once built.</summary>
+    public DuneBuilder Dunes { get; }
+
+    /// <summary>The beach: who is on it, once built.</summary>
+    public ShoreBuilder Shore { get; }
+
+    /// <summary>The car parks: their bays and trees, once built.</summary>
+    public CarParkBuilder CarParks { get; }
 
     /// <summary>The bridges found while building; furniture keeps off them.</summary>
     public List<BridgeSpan> Bridges { get; private set; } = [];
@@ -60,12 +85,17 @@ internal sealed class StreetBuilder
         BuildRoads(ground);
         Fields.Build(ground, structures, glass);
         Gardens.Build(ground, structures, yards);
+        Dunes.Build(ground);
+        Shore.Build(ground, structures, glass);
+        CarParks.Build(ground, structures);
+        Driveways.AddRange(CarParks.Entrances);
+        BuildDriveways(ground);
 
         var water = new MeshBuilder();
         Parks.Build(ground, water, structures);
         foreach (var polygon in map.Water)
         {
-            Fill(water, polygon, (float)rules.Water.Level, Colors.White, "water");
+            Fill(water, polygon, (float)rules.Water.Level, Shore.IsSea(polygon) ? Colors.Black : Colors.White, "water");
         }
 
         BuildQuayWalls(structures);
@@ -83,6 +113,47 @@ internal sealed class StreetBuilder
         Neighbourhood.AddMeshInSquares(parent, "Ground", [(ground, materials.Opaque)], false);
         Neighbourhood.AddMesh(parent, "Water", [(water, materials.Water)], false);
         Neighbourhood.AddMeshInSquares(parent, "Structures", [(structures, materials.Opaque), (glass, materials.Glass)], true);
+    }
+
+    // From where the van stands the way it looks, to the first street.
+    private void AddDriveway(StoreBackPlan back)
+    {
+        for (var away = 2f; away < 60; away += 0.5f)
+        {
+            var at = back.VanAt + (back.VanFacing * away);
+            if (map.Segments.Any(s => s.Line.DistanceTo(at) < Math.Max(RoadProfile.Of(s.Record, rules).PavementHalf, RoadProfile.Of(s.Record, rules).OuterHalf) + 0.3f))
+            {
+                if (Driveway.TryFind(map, rules, at, back.Rule.Kind == DeliveryPointKind.LoadingArea ? 8 : 4.6f, false, out var driveway))
+                {
+                    // On to where the yard starts, which may lie behind a verge.
+                    var yards = map.Areas.Where(a => a.Area.Kind == AreaKind.Yard).SelectMany(a => a.Pieces).ToList();
+                    var edge = away;
+                    while (edge > 0 && !yards.Any(y => Polygons.Contains(y, back.VanAt + (back.VanFacing * edge))))
+                    {
+                        edge -= 0.5f;
+                    }
+
+                    var toYard = driveway.Segment.Line.DistanceTo(back.VanAt + (back.VanFacing * edge)) + 1.2f;
+                    Driveways.Add(driveway with { Reach = Math.Max(driveway.Reach, toYard) });
+                }
+
+                return;
+            }
+        }
+
+        GD.PushWarning($"GemberMarket world: no street runs past the loading bay of '{back.LotId}'.");
+    }
+
+    private void BuildDriveways(MeshBuilder mesh)
+    {
+        foreach (var driveway in Driveways)
+        {
+            var colour = Palette.Parse(rules.Areas[driveway.ToCarPark ? AreaKind.CarPark : AreaKind.Yard]);
+            using (mesh.On(driveway.ToCarPark ? SurfaceKind.Asphalt : SurfaceKind.Clinker))
+            {
+                Fill(mesh, driveway.Outline, Layers.Driveway, colour, "driveway");
+            }
+        }
     }
 
     private void BuildGround(MeshBuilder mesh)
@@ -111,6 +182,13 @@ internal sealed class StreetBuilder
 
                     Paving(mesh, piece, Palette.Parse(colour));
                 }
+                else if (area.Area.Kind is AreaKind.Beach or AreaKind.Dunes or AreaKind.CarPark or AreaKind.Yard)
+                {
+                    using (mesh.On(Ground(area.Area.Kind)))
+                    {
+                        Fill(mesh, piece, Layers.Area(area.Area.Kind), Palette.Parse(colour), area.Area.Id);
+                    }
+                }
                 else if (area.Area.Kind == AreaKind.OldTown)
                 {
                     // Courts and alleys between the houses are paved; what is green has its own garden or park.
@@ -126,6 +204,14 @@ internal sealed class StreetBuilder
             }
         }
     }
+
+    private static SurfaceKind Ground(AreaKind kind) => kind switch
+    {
+        AreaKind.Beach => SurfaceKind.Sand,
+        AreaKind.Dunes => SurfaceKind.Dune,
+        AreaKind.CarPark => SurfaceKind.Asphalt,
+        _ => SurfaceKind.Clinker,
+    };
 
     // A walk under the trees where the old town's wall stood: wherever there is grass between the town and its water.
     private void BankWalk(MeshBuilder mesh)
@@ -366,16 +452,9 @@ internal sealed class StreetBuilder
         foreach (var segment in map.Segments)
         {
             var profile = RoadProfile.Of(segment.Record, rules);
-            var from = Trim(segment, segment.From);
-            var to = segment.Line.Length - Trim(segment, segment.To);
-            if (to - from < 1)
+            foreach (var (side, start, end) in new[] { -1f, 1f }.SelectMany(side => KerbPieces(segment, side, KerbFrom(segment, segment.From, side), segment.Line.Length - KerbFrom(segment, segment.To, side)).Select(p => (side, p.From, p.To))))
             {
-                continue;
-            }
-
-            var line = segment.Line.Slice(from, to);
-            foreach (var side in new[] { -1f, 1f })
-            {
+                var line = segment.Line.Slice(start, end);
                 var inner = Polyline.Offset(line, side * profile.OuterHalf);
                 var outer = Polyline.Offset(line, side * (profile.OuterHalf + width));
                 for (var i = 0; i + 1 < line.Length; i++)
@@ -391,6 +470,54 @@ internal sealed class StreetBuilder
                     mesh.Quad(d, c, c + up, d + up, colour, outward);
                 }
             }
+        }
+    }
+
+    // How far from a node the kerb on one side of a segment starts: at the corner where it meets the kerb of the next
+    // road, which lies further away the sharper the two meet, and is nowhere on the side where no other road leaves.
+    private float KerbFrom(SelectedSegment segment, int node, float side)
+    {
+        const float step = 0.2f;
+        const float longest = 45;
+        var others = map.Segments.Concat(map.Outlying)
+            .Where(s => s != segment && (s.From == node || s.To == node))
+            .Select(s => (Line: s.Line, Half: RoadProfile.Of(s.Record, rules).OuterHalf - 0.05f))
+            .ToList();
+        var half = RoadProfile.Of(segment.Record, rules).OuterHalf;
+        var along = 0f;
+        while (others.Count > 0 && along < Math.Min(longest, segment.Line.Length))
+        {
+            var at = segment.From == node ? along : segment.Line.Length - along;
+            var direction = segment.Line.DirectionAt(at);
+            var kerb = segment.Line.PointAt(at) + (new Vector2(-direction.Y, direction.X) * side * half);
+            if (others.All(o => o.Line.DistanceTo(kerb) >= o.Half))
+            {
+                break;
+            }
+
+            along += step;
+        }
+
+        return along;
+    }
+
+    // A kerb runs the length of its street, but for the driveways.
+    private IEnumerable<(float From, float To)> KerbPieces(SelectedSegment segment, float side, float from, float to)
+    {
+        var start = from;
+        foreach (var driveway in Driveways.Where(d => d.Segment == segment && d.Side * side > 0).OrderBy(d => d.Along))
+        {
+            if (driveway.Along - driveway.Half > start + 0.2f)
+            {
+                yield return (start, Math.Min(to, driveway.Along - driveway.Half));
+            }
+
+            start = Math.Max(start, driveway.Along + driveway.Half);
+        }
+
+        if (to > start + 0.2f)
+        {
+            yield return (start, to);
         }
     }
 

@@ -479,6 +479,59 @@ def add_streets(plan, named=(), one_way=(), access=None, options=None):
         add_segment(f"{key}-{counts[key]}", name, numbers[chain[0]], numbers[chain[-1]], road, [points[v] for v in chain[1:-1]], bike=road == "mainRoad", **more)
 
 
+def one_way_streets(keys, share=1.0):
+    """Makes narrow streets one-way, neighbours in opposite directions (QUESTIONS.md, Q72), as long as every corner can
+    still be reached and left. `keys` are what the lines' keys start with."""
+    out, back = {}, {}
+    for s in segments:
+        out.setdefault(s["from"], set()).add(s["to"])
+        back.setdefault(s["to"], set()).add(s["from"])
+        if not s.get("oneWay"):
+            out.setdefault(s["to"], set()).add(s["from"])
+            back.setdefault(s["from"], set()).add(s["to"])
+
+    def reaches_all(ways):
+        first = nodes[0]["id"]
+        seen, todo = {first}, [first]
+        while todo:
+            for other in ways.get(todo.pop(), ()):
+                if other not in seen:
+                    seen.add(other)
+                    todo.append(other)
+        return len(seen) == len(nodes)
+
+    lines = {}
+    for s in segments:
+        key = s["id"].rsplit("-", 1)[0]
+        if key.startswith(keys) and not s.get("oneWay"):
+            lines.setdefault(key, []).append(s)
+    pick = random.Random(23)
+    turn = {}
+    for key, parts in sorted(lines.items(), key=lambda l: (round(halfway(seg_line[l[1][0]["id"]])[0][0] / 60), halfway(seg_line[l[1][0]["id"]])[0][1])):
+        if pick.random() > share:
+            continue
+        # The direction a street runs in, whichever way it was drawn, and every other one the other way.
+        u = unit(node_pos[parts[0]["from"]], node_pos[parts[-1]["to"]])
+        heading = round(math.degrees(math.atan2(u[1], u[0])) % 180 / 45) % 4
+        turn[heading] = not turn.get(heading, False)
+        for s in parts:
+            a, b = (s["from"], s["to"]) if (u[0] + 0.01 * u[1] > 0) == turn[heading] else (s["to"], s["from"])
+            if a not in out.get(b, ()):
+                continue
+            out[b].discard(a)
+            back[a].discard(b)
+            if not (reaches_all(out) and reaches_all(back)):
+                out[b].add(a)
+                back[a].add(b)
+                continue
+            if a != s["from"]:
+                s["from"], s["to"] = a, b
+                if "bends" in s:
+                    s["bends"].reverse()
+                seg_line[s["id"]].reverse()
+            s["oneWay"] = True
+
+
 def length_until(line, p):
     """How far along a line the place nearest to a point is."""
     run, best = 0.0, (math.inf, 0.0)
@@ -599,7 +652,7 @@ def place(line, side, setback, depth, middle, width):
     return [at(d, setback) for d in ds] + [at(d, setback + depth) for d in reversed(ds)]
 
 
-def add_rows(neighbourhoods, rows, shops, ribbons=None, special=(), first=(), quays="gracht", store=""):
+def add_rows(neighbourhoods, rows, shops, ribbons=None, special=(), first=(), quays="gracht", store="", keep=()):
     """Buildings along every street of the map: rows as each neighbourhood's style has them.
 
     neighbourhoods: (id, outline, style) for each piece of town.
@@ -607,7 +660,8 @@ def add_rows(neighbourhoods, rows, shops, ribbons=None, special=(), first=(), qu
     shops: the lines with shops along them in the old town.
     ribbons: where roads outside the neighbourhoods have houses along them: (x, y, radius) by line.
     special: what must stand somewhere in particular: (lot, kind, a point it stands at, setback, depth, width, site).
-    first: lots drawn already. quays: what a quay's key contains. store: what a store's site is called."""
+    first: lots drawn already. quays: what a quay's key contains. store: what a store's site is called.
+    keep: ground that stays open, such as a yard or a car park, or a function that gives it once `special` is placed."""
     free, ribbons = QuickFree(), ribbons or {}
     for area in areas:
         if area["kind"] in ("water", "square", "park"):
@@ -648,6 +702,8 @@ def add_rows(neighbourhoods, rows, shops, ribbons=None, special=(), first=(), qu
         add(lot_id, kind, near, polygon, site)
         if site:
             sites.append({"id": site, "kind": "store", "name": store, "node": lines[near]["to"], "lot": lot_id})
+    for polygon in keep() if callable(keep) else keep:
+        free.take(polygon)
 
     def style_at(p):
         return next((style for _, block, style in neighbourhoods if style in rows and inside(block, p)), "")

@@ -8,9 +8,9 @@ internal enum DeliveryPointKind
     /// <summary>Through the entrance: old-town stores with houses on both sides.</summary>
     FrontDoor,
 
-    /// <summary>Through a door at the back, reached by a yard or an alley. Not built yet.</summary>
+    /// <summary>Through a roller door in the back wall. The van backs off the street into a loading bay.</summary>
     BackDoor,
 
-    /// <summary>At docks on the store's own ground. Not built yet.</summary>
+    /// <summary>A yard with docks for trucks at the back, and a roller door at the level of the ground for vans.</summary>
     LoadingArea,
 }

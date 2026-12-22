@@ -84,7 +84,11 @@ public sealed class Traveller
     internal List<Way> Holds { get; } = [];
 
     // How far its tail is past the start of a way it is on, has been on or will go to.
-    internal float TailPast(Way way) => (float)(StartOf(Way) - StartOf(way)) + Rear;
+    internal float TailPast(Way way)
+    {
+        var start = Start;
+        return (float)(start - ways[IndexOf(way, start)].Start) + Rear;
+    }
 
     internal float Front => Along + (Length / 2);
 
@@ -151,14 +155,14 @@ public sealed class Traveller
     // Writes down where it is after a step.
     internal void Remember()
     {
-        driven.Add(StartOf(Way) + Along);
+        driven.Add(Start + Along);
         sides.Add(Side);
     }
 
     // Adds the ways it has chosen to go next, in place of the ones it had in mind.
     internal void Plan(IEnumerable<Way> next)
     {
-        var now = ways.FindLastIndex(w => w.Way == Way);
+        var now = Now();
         ways.RemoveRange(now + 1, ways.Count - now - 1);
         Ahead.Clear();
         foreach (var way in next)
@@ -193,17 +197,25 @@ public sealed class Traveller
         seen = 0;
     }
 
-    private double StartOf(Way way)
+    // Where the way it is on starts.
+    private double Start => ways[Now()].Start;
+
+    private int Now() => IndexOf(Way, (driven.Count > 0 ? driven[^1] : 0) - Along);
+
+    // Round a small block it may have been on the same way before, or have it in mind again further on: the one that
+    // starts nearest to a place counts.
+    private int IndexOf(Way way, double near)
     {
-        for (var i = ways.Count - 1; i >= 0; i--)
+        var found = -1;
+        for (var i = 0; i < ways.Count; i++)
         {
-            if (ways[i].Way == way)
+            if (ways[i].Way == way && (found < 0 || Math.Abs(ways[i].Start - near) < Math.Abs(ways[found].Start - near)))
             {
-                return ways[i].Start;
+                found = i;
             }
         }
 
-        throw new InvalidOperationException("A traveller is on a way it never took.");
+        return found >= 0 ? found : throw new InvalidOperationException("A traveller is on a way it never took.");
     }
 
     private Vector2 PointAt(double distance, float side)

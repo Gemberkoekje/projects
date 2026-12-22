@@ -1,5 +1,6 @@
 using GemberMarket.Core.Content;
 using GemberMarket.Core.Game;
+using GemberMarket.Core.Map;
 using GemberMarket.Core.Visual;
 
 namespace GemberMarket.Core.Tests;
@@ -23,14 +24,27 @@ public sealed class ScriptedFeedTests
         Assert.False(buffer.Vehicles[0].OnMap);
     }
 
-    /// <summary>The feeds the 3D world plays drive on the game's own map, so a change to the map can't quietly strand them.</summary>
-    /// <param name="id">The feed.</param>
-    [Theory]
-    [InlineData("centrum-morning")]
-    [InlineData("centrum-delivery")]
-    public void TheWorldsOwnFeedsFitTheRegion(string id)
+    /// <summary>The feeds the 3D world plays: on the game's own map, and on those of the places on the tour (Q66).</summary>
+    public static TheoryData<string, string> WorldFeeds => new()
     {
-        var map = MapLoader.Load(new DirectoryContentSource(RepoPaths.GameContent), "region");
+        { "centrum-morning", "region" },
+        { "centrum-delivery", "region" },
+        { "noordijk-delivery", "noordijk" },
+        { "outlet-delivery", "outlet" },
+        { "zeeduin-delivery", "zeeduin" },
+        { "gembermond-delivery", "gembermond" },
+        { "hogedijk-delivery", "hogedijk" },
+        { "city-delivery", "city" },
+    };
+
+    /// <summary>Every feed fits its map, so a change to the map can't quietly strand it.</summary>
+    /// <param name="id">The feed.</param>
+    /// <param name="on">Its map.</param>
+    [Theory]
+    [MemberData(nameof(WorldFeeds))]
+    public void TheWorldsOwnFeedsFitTheirMaps(string id, string on)
+    {
+        var map = LoadMap(on);
 
         var feed = FeedLoader.Load(new DirectoryContentSource(RepoPaths.GameWorld), id, map);
 
@@ -40,14 +54,14 @@ public sealed class ScriptedFeedTests
 
     /// <summary>Nothing in the 3D world drives faster than the road's own speed, or else its road type's (Q73).</summary>
     /// <param name="id">The feed.</param>
+    /// <param name="on">Its map.</param>
     [Theory]
-    [InlineData("centrum-morning")]
-    [InlineData("centrum-delivery")]
-    public void TheWorldsOwnFeedsKeepToTheMaximumSpeeds(string id)
+    [MemberData(nameof(WorldFeeds))]
+    public void TheWorldsOwnFeedsKeepToTheMaximumSpeeds(string id, string on)
     {
         const double step = 0.25;
         var content = GameContentLoader.Load(new DirectoryContentSource(RepoPaths.GameContent));
-        var map = MapLoader.Load(new DirectoryContentSource(RepoPaths.GameContent), "region");
+        var map = LoadMap(on);
         var feed = FeedLoader.Load(new DirectoryContentSource(RepoPaths.GameWorld), id, map);
         var before = feed.CreateBuffer();
         var after = feed.CreateBuffer();
@@ -70,6 +84,9 @@ public sealed class ScriptedFeedTests
             }
         }
     }
+
+    private static RoadMap LoadMap(string id) =>
+        MapLoader.Load(new DirectoryContentSource(id == "region" ? RepoPaths.GameContent : RepoPaths.GameWorld), id);
 
     [Fact]
     public void AVehicleMovesAtASteadyPaceWithinAMove()

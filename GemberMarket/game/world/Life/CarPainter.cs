@@ -17,7 +17,6 @@ internal sealed class CarPainter
     private const string Body = "Body";
     private const string Wheel = "Wheel";
     private const string BrakeLights = "BrakeLights";
-    private const string Paint = "paint";
     private static readonly string[] Signals = ["SignalLeft", "SignalRight"];
 
     // A wheel's middle is this far inside the car's side.
@@ -47,7 +46,7 @@ internal sealed class CarPainter
                 : throw new InvalidDataException($"Model '{rule.Model}' has no part '{name}'.");
             Crowd Draw(string name, Mesh mesh, bool shadows) => new(parent, $"{rule.Model} {name}", mesh, shadows);
             kinds.Add(new Kind(
-                Draw(Body, Painted(Part(Body)), true),
+                Draw(Body, CarPaint.Painted(Part(Body)), true),
                 Draw(Wheel, Part(Wheel), true),
                 Draw(BrakeLights, Lit(Part(BrakeLights), new Color(1f, 0.10f, 0.05f), 3.0f), false),
                 Signals.Select(s => Draw(s, Lit(Part(s), new Color(1f, 0.45f, 0.05f), 3.2f), false)).ToArray(),
@@ -99,24 +98,6 @@ internal sealed class CarPainter
 
     /// <summary>Shows everything added since <see cref="Clear"/>.</summary>
     public void Show() => kinds.ForEach(k => k.Each(c => c.Show(4)));
-
-    // The model's paint is white, and takes the colour of each copy.
-    private static ArrayMesh Painted(Mesh mesh)
-    {
-        var own = (ArrayMesh)mesh.Duplicate();
-        for (var s = 0; s < own.GetSurfaceCount(); s++)
-        {
-            if (own.SurfaceGetMaterial(s) is StandardMaterial3D { ResourceName: Paint } paint)
-            {
-                var coloured = (StandardMaterial3D)paint.Duplicate();
-                coloured.VertexColorUseAsAlbedo = true;
-                coloured.VertexColorIsSrgb = true;
-                own.SurfaceSetMaterial(s, coloured);
-            }
-        }
-
-        return own;
-    }
 
     private static ArrayMesh Lit(Mesh mesh, Color colour, float energy)
     {

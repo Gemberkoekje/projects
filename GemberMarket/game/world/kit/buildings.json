@@ -100,8 +100,8 @@
     },
     {
       "kind": "store",
-      "width": [18, 40],
-      "depth": [16, 18],
+      "width": [18, 96],
+      "depth": [80, 80],
       "floors": [3, 3],
       "groundFloorHeight": [4.6, 4.6],
       "floorHeight": [3.0, 3.0],

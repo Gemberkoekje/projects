@@ -54,6 +54,7 @@ shadow_enabled = true
 shadow_bias = 0.02
 shadow_normal_bias = 0.6
 directional_shadow_max_distance = 300.0
+directional_shadow_pancake_size = 120.0
 
 [node name="StreetCamera" type="Camera3D" parent="."]
 attributes = SubResource("Attributes_street")

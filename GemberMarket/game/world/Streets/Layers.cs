@@ -12,13 +12,16 @@ internal static class Layers
     /// <summary>The meadow everywhere outside the areas.</summary>
     public const float Meadow = 0;
 
-    /// <summary>The ground of a map area, by kind: parks above the old town's gardens above the countryside.</summary>
+    /// <summary>The ground of a map area, by kind: parks above the old town's gardens above the dunes above the countryside.</summary>
     public static float Area(AreaKind kind) => kind switch
     {
         AreaKind.Rural => 0.004f,
         AreaKind.Suburb or AreaKind.Village or AreaKind.BusinessPark => 0.008f,
+        AreaKind.Dunes => 0.010f,
         AreaKind.OldTown => 0.012f,
+        AreaKind.CarPark => 0.014f,
         AreaKind.Park => 0.016f,
+        AreaKind.Yard => Yard,
         AreaKind.Square => 0.034f,
         _ => 0.002f,
     };
@@ -49,6 +52,9 @@ internal static class Layers
 
     /// <summary>Pavements, out to the building line.</summary>
     public const float Pavement = 0.03f;
+
+    /// <summary>Where vehicles cross a pavement into a yard or a car park.</summary>
+    public const float Driveway = 0.034f;
 
     /// <summary>A bridge's footway.</summary>
     public const float BridgeDeck = 0.032f;

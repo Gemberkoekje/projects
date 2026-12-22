@@ -21,15 +21,13 @@ internal sealed class FeedPlayer
     /// <summary>Works out the feed's drives and adds its vehicles to the world.</summary>
     /// <param name="world">The built world.</param>
     /// <param name="feed">The feed, for the world's map.</param>
-    /// <param name="rules">The liveries, docks and delivery points.</param>
     /// <exception cref="InvalidDataException">The rules lack something the feed or the map needs.</exception>
-    public FeedPlayer(BuiltWorld world, ScriptedFeed feed, DeliveryRules rules)
+    public FeedPlayer(BuiltWorld world, ScriptedFeed feed)
     {
         ArgumentNullException.ThrowIfNull(world);
         ArgumentNullException.ThrowIfNull(feed);
-        ArgumentNullException.ThrowIfNull(rules);
         this.world = world;
-        this.rules = rules;
+        rules = world.Deliveries;
         Root = new Node3D { Name = "Feed" };
         world.Root.AddChild(Root);
         for (var i = 0; i < feed.Vehicles.Count; i++)
@@ -44,7 +42,14 @@ internal sealed class FeedPlayer
             var actor = new VehicleActor(Root, info.Id, world.Models.Instance(modelId), world.Models.Size(modelId), drive);
             foreach (var (from, to) in drive.Unloading)
             {
-                actor.Add(Unload(info, drive.PoseAt(from), from, to));
+                var point = Nearest(info, drive.PoseAt(from));
+                if (point.Kind != DeliveryPointKind.FrontDoor)
+                {
+                    var back = world.Backs[point.Lot];
+                    drive.BackInto((from, to), back.VanAt, back.VanFacing);
+                }
+
+                actor.Add(Unload(info, point.Point, drive.PoseAt(from), from, to));
             }
 
             vehicles.Add(actor);
@@ -112,36 +117,44 @@ internal sealed class FeedPlayer
         }
     }
 
-    private Unloading Unload(VehicleInfo info, VehiclePose pose, double from, double to)
+    // The nearest delivery point: a stop is only a place on the street, so far.
+    private (DeliveryPointKind Kind, string Lot, DeliveryPoint Point) Nearest(VehicleInfo info, VehiclePose pose)
     {
-        // The nearest delivery point: a stop is only a place on the street, so far.
-        var points = rules.Stores.Select(Point).OrderBy(p => p.At.DistanceTo(Polygons.To3(pose.At))).ToList();
-        if (points.Count == 0)
-        {
-            throw new InvalidDataException($"Vehicle '{info.Id}' unloads, but world/{KitLoader.DeliveriesFile} has no delivery point.");
-        }
+        var points = rules.Stores.Where(s => s.Map == world.Map.Id).Select(s => (s.Kind, s.Lot, Point: Point(s))).OrderBy(p => p.Point.At.DistanceTo(Polygons.To3(pose.At))).ToList();
+        return points.Count > 0
+            ? points[0]
+            : throw new InvalidDataException($"Vehicle '{info.Id}' unloads, but world/{KitLoader.DeliveriesFile} has no delivery point on map '{world.Map.Id}'.");
+    }
 
+    private Unloading Unload(VehicleInfo info, DeliveryPoint point, VehiclePose pose, double from, double to)
+    {
         var brand = world.Kit.Buildings.Brand;
         var driver = new WalkingFigure($"Driver {info.Id}", Palette.Parse(brand.Orange), new Color(0.20f, 0.24f, 0.30f), Palette.Parse(brand.Green), world.Materials.Opaque);
-        var stop = new Unloading(Root, VehicleActor.Place(pose), points[0], from, to, new RoadHeight(world.Selection, world.Kit.Streets, pose.At).At, driver, world.Models);
+        var stop = new Unloading(Root, VehicleActor.Place(pose), point, from, to, new RoadHeight(world.Selection, world.Kit.Streets, pose.At).At, driver, world.Models);
         GD.Print($"GemberMarket world: '{info.Id}' takes {stop.Cages} roll cage(s) into a store.");
         return stop;
     }
 
     private DeliveryPoint Point(DeliveryPointRule rule)
     {
+        if (world.Backs.TryGetValue(rule.Lot, out var back))
+        {
+            var door = world.BackDoors[rule.Lot];
+            return new DeliveryPoint(rule.Kind, door.At, door.Outward, door, back.Inside);
+        }
+
         if (!world.Entrances.TryGetValue(rule.Lot, out var entrance))
         {
             throw new InvalidDataException($"world/{KitLoader.DeliveriesFile}: no store is built on lot '{rule.Lot}'.");
         }
 
-        return new DeliveryPoint(rule.Kind, entrance.At, entrance.Outward, entrance);
+        return new DeliveryPoint(rule.Kind, entrance.At, entrance.Outward, entrance, []);
     }
 
     // The way out of a depot's yard to the segment the depot faces.
     private IReadOnlyList<Vector2> YardTo(string segment)
     {
-        foreach (var dock in rules.Docks)
+        foreach (var dock in rules.Docks.Where(d => d.Map == world.Map.Id))
         {
             var lot = world.Map.File.Lots.FirstOrDefault(l => l.Id == dock.Lot)
                 ?? throw new InvalidDataException($"world/{KitLoader.DeliveriesFile}: the map has no lot '{dock.Lot}'.");

@@ -29,7 +29,7 @@ internal sealed class GroundPlan
             streets.Add(bounds, (segment.Line, half, bounds));
         }
 
-        foreach (var piece in map.Areas.Where(a => a.Area.Kind is AreaKind.Square or AreaKind.Park).SelectMany(a => a.Pieces))
+        foreach (var piece in map.Areas.Where(a => a.Area.Kind is AreaKind.Square or AreaKind.Park or AreaKind.Yard or AreaKind.CarPark or AreaKind.Dunes).SelectMany(a => a.Pieces))
         {
             Take(piece);
         }

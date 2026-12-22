@@ -18,14 +18,15 @@ Run from this folder (`GemberMarket/`).
 .\play.ps1                                                     # Windows: finds Godot 4.6.3 (.NET), builds, imports and starts the planning view on Baseline
                                                                # (-Seed <n>, -Scenario <id>, -World, -Film <id>); double-click play.cmd for the same
 dotnet build                                                   # Core, tests, CLI and the Godot project (into game/.godot/mono/temp/bin)
-dotnet test                                                    # 326 tests at W3.2, about 20 s: 283 of Core and 43 of the street life
+dotnet test                                                    # 363 tests at W3.3, about 25 s: 295 of Core and 68 of the street life
 dotnet run --project src/GemberMarket.Cli -- map-svg region    # writes out/region.svg; open it in a browser to check the map
 dotnet run --project src/GemberMarket.Cli -- map-svg region --area centrum   # out/region-centrum.svg, a close-up of one area
 dotnet run --project src/GemberMarket.Cli -- route --from depot --to noordijk --depart 08:08 --driver tom,kevin --accident noordweg-4@08:07
                                                                # drives each driver and prints notes, bulletins, roads and the delay by cause
 dotnet run --project src/GemberMarket.Cli -- run baseline --seed 1 --bot naive   # plays every day headless; writes out/run-baseline-1/day-N.md and events.log
 python3 tools/maps/region.py                                   # redraws region.json and the centrum-morning feed; don't edit those by hand
-python3 tools/maps/delivery_feed.py                            # redraws the centrum-delivery feed (one van from the depot to the Centrum and back); run it after region.py
+python3 tools/maps/places.py                                   # redraws the places on the tour (game/world/maps/: noordijk, outlet, zeeduin, gembermond, hogedijk; give names to redraw only those)
+python3 tools/maps/delivery_feed.py                            # redraws the feeds of single deliveries (centrum-delivery and one per place on the tour); run it after region.py, places.py, sizes.py and a change of deliveries.json
 python3 tools/maps/region_plan.py                              # redraws region-plan.json, what is planned round that map; run it after region.py
 tools/blender/build.sh                                         # deletes and rebuilds every hero asset (game/art/models/*.glb) with Blender, in about 3 s
                                                                # (BLENDER=/path/to/blender if it isn't on PATH); then reimport with the next line
@@ -33,7 +34,7 @@ godot --headless --path game --import                          # once after clon
 godot --path game                                              # play: the planning view on Baseline (run dotnet build first; the editor's Play button builds for you)
 godot --path game -- --scenario baseline --seed 1              # the planning view on a given scenario and seed
 godot --path game -- --world                                   # the 3D world (Track W) instead of the planning view; keys 1-3 change the size, ← and → the view
-godot --path game -- --world --size city                       # village, town (the region's Centrum, the default) or city, as game/world/sizes.json lists them
+godot --path game -- --world --size city                       # village, town (the region's Centrum, the default), city, or a place on the tour such as noordijk, as game/world/sizes.json lists them
 godot --path game -- --film centrum-delivery                   # a film of a scripted feed, game/world/films/<id>.json; with --shots <dir> three pictures of every take
 godot --path game -- --feed centrum-morning                    # any scripted feed, the camera behind its first vehicle
 godot --path game --audio-driver Dummy --write-movie <full path>.avi --fixed-fps 60 -- --film centrum-delivery

@@ -45,7 +45,7 @@ internal static class Scatter
 
         var all = new Node3D { Name = name };
         parent.AddChild(all);
-        foreach (var square in Enumerable.Range(0, places.Count).GroupBy(i => ((int)MathF.Floor(places[i].Origin.X / Square), (int)MathF.Floor(places[i].Origin.Z / Square))))
+        foreach (var square in Enumerable.Range(0, places.Count).GroupBy(i => SquareOf(places[i])))
         {
             var from = 0f;
             for (var i = 0; i < meshes.Length; i++)
@@ -66,6 +66,32 @@ internal static class Scatter
             }
         }
     }
+
+    /// <summary>A model's part, drawn at any distance with its own materials.</summary>
+    /// <param name="parent">The node the copies are added to.</param>
+    /// <param name="name">What they are, for the scene tree.</param>
+    /// <param name="mesh">The part.</param>
+    /// <param name="places">Where each copy stands.</param>
+    /// <param name="colours">Each copy's colour, or empty when the mesh has its own.</param>
+    public static void Add(Node3D parent, string name, ArrayMesh mesh, List<Transform3D> places, List<Color> colours)
+    {
+        ArgumentNullException.ThrowIfNull(parent);
+        ArgumentNullException.ThrowIfNull(places);
+        ArgumentNullException.ThrowIfNull(colours);
+        if (places.Count == 0)
+        {
+            return;
+        }
+
+        var all = new Node3D { Name = name };
+        parent.AddChild(all);
+        foreach (var square in Enumerable.Range(0, places.Count).GroupBy(i => SquareOf(places[i])))
+        {
+            AddSquare(all, Copies(mesh, [.. square], places, colours), 0, 0, GeometryInstance3D.ShadowCastingSetting.On);
+        }
+    }
+
+    private static (int X, int Z) SquareOf(Transform3D place) => ((int)MathF.Floor(place.Origin.X / Square), (int)MathF.Floor(place.Origin.Z / Square));
 
     private static MultiMesh Copies(ArrayMesh mesh, int[] which, List<Transform3D> places, List<Color> colours)
     {

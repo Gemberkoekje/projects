@@ -173,11 +173,13 @@ internal sealed class FootwayBuilder(IReadOnlyList<Junction> junctions, List<Way
                 var end = At(ends[way]);
                 for (var i = 1; i < steps; i++)
                 {
-                    // On the inside of a bend the points beside the road run back on themselves: those are left out.
+                    // On the inside of a bend the points beside the road run back on themselves: those are left out, and
+                    // near the end also those past it. Further away a road may well lead off the other way at first.
                     var distance = arm.CrossingAt + (length * i / steps);
                     var point = At(arm, side, beside[i], distance);
                     var forward = arm.Line.DirectionAt(distance);
-                    if (Vector2.Dot(point - line[^1], forward) > 0.2f && Vector2.Dot(end - point, forward) > 0.2f)
+                    var near = length * (steps - i) / steps < 12;
+                    if (Vector2.Dot(point - line[^1], forward) > 0.2f && (!near || Vector2.Dot(end - point, forward) > 0.2f))
                     {
                         line.Add(point);
                     }

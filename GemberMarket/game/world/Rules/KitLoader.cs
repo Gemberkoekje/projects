@@ -124,11 +124,16 @@ internal static class KitLoader
 
             foreach (var store in rules.Stores)
             {
-                Require(store.Kind == DeliveryPointKind.FrontDoor, $"{DeliveriesFile}: store '{store.Lot}': only frontDoor is built so far (docs/QUESTIONS.md, Q71)", problems);
+                var at = $"{DeliveriesFile}: store '{store.Lot}' on map '{store.Map}'";
+                var behind = store.Kind is DeliveryPointKind.BackDoor or DeliveryPointKind.LoadingArea;
+                Require(store.Kind != DeliveryPointKind.None, $"{at}: needs a kind", problems);
+                Require(store.Van.Count == (behind ? 2 : 0), $"{at}: van, of two numbers, goes with a back door or a loading area, and only with those", problems);
+                Require(store.Kind == DeliveryPointKind.LoadingArea == store.Docks.Count > 0, $"{at}: docks go with a loading area, and only with that", problems);
+                Require(Math.Abs(store.Facing) <= 90, $"{at}: facing must be -90–90°", problems);
             }
 
-            Unique(DeliveriesFile, "dock at lot", rules.Docks.Select(d => d.Lot), problems);
-            Unique(DeliveriesFile, "store on lot", rules.Stores.Select(s => s.Lot), problems);
+            Unique(DeliveriesFile, "dock at lot", rules.Docks.Select(d => $"{d.Map}/{d.Lot}"), problems);
+            Unique(DeliveriesFile, "store on lot", rules.Stores.Select(s => $"{s.Map}/{s.Lot}"), problems);
         }
 
         Throw(problems);
@@ -381,7 +386,7 @@ internal static class KitLoader
         Require(dressing.BoatSpacing > 5 && dressing.BicycleSpacing > 1 && dressing.BenchSpacing > 3, $"{file}: dressing spacings must be positive", problems);
         Colours(file + ": dressing", [dressing.Lawn, dressing.ParkPath], problems);
         Require(dressing.GardenDepth is >= 0 and <= 60, $"{file}: dressing.gardenDepth must be 0–60 m", problems);
-        foreach (var (name, chance) in new[] { ("boatChance", dressing.BoatChance), ("houseBoatChance", dressing.HouseBoatChance), ("bicycleChance", dressing.BicycleChance), ("stallChance", dressing.StallChance), ("shedChance", dressing.ShedChance), ("vegetableChance", dressing.VegetableChance) })
+        foreach (var (name, chance) in new[] { ("boatChance", dressing.BoatChance), ("houseBoatChance", dressing.HouseBoatChance), ("bicycleChance", dressing.BicycleChance), ("stallChance", dressing.StallChance), ("parkedChance", dressing.ParkedChance), ("shedChance", dressing.ShedChance), ("vegetableChance", dressing.VegetableChance) })
         {
             Require(chance is >= 0 and <= 1, $"{file}: dressing.{name} is a chance, 0–1", problems);
         }

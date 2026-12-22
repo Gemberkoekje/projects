@@ -368,6 +368,10 @@ internal sealed class MapSvgWriter
         AreaKind.BusinessPark => "#e6e3dc",
         AreaKind.Rural => "#e1e9cf",
         AreaKind.Square => "#d9d0bf",
+        AreaKind.Beach => "#efe2bd",
+        AreaKind.Dunes => "#dcdcb4",
+        AreaKind.Yard => "#d6d3cc",
+        AreaKind.CarPark => "#d3d4d6",
         _ => "#ff00ff",
     };
 

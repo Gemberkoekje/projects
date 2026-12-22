@@ -1,11 +1,13 @@
 shader_type spatial;
 // Canal water: dark and slightly green, with small ripples that carry the sky. "motion" 0 holds it still, which
-// keeps screenshots identical from run to run.
+// keeps screenshots identical from run to run. White vertices are a canal, black ones the sea.
 
 #include "noise.gdshaderinc"
 
 uniform vec3 deep : source_color = vec3(0.13, 0.19, 0.17);
 uniform vec3 shallow : source_color = vec3(0.27, 0.34, 0.27);
+uniform vec3 sea_deep : source_color = vec3(0.12, 0.24, 0.29);
+uniform vec3 sea_shallow : source_color = vec3(0.30, 0.43, 0.44);
 uniform float motion = 1.0;
 
 varying vec3 world_position;
@@ -30,7 +32,8 @@ void fragment() {
 	float near = 1.0 - smoothstep(0.10, 0.60, fwidth(p.x) + fwidth(p.y));
 	vec3 bent = normalize(vec3(-slope.x * 0.13 * mix(0.25, 1.0, near), 1.0, -slope.y * 0.13 * mix(0.25, 1.0, near)));
 	float clouds = fbm(p * 0.045);
-	ALBEDO = mix(deep, shallow, 0.25 + 0.45 * clouds + 0.18 * (here - 0.5));
+	float depth = 0.25 + 0.45 * clouds + 0.18 * (here - 0.5);
+	ALBEDO = mix(mix(sea_deep, sea_shallow, depth), mix(deep, shallow, depth), COLOR.r);
 	NORMAL = normalize((VIEW_MATRIX * vec4(bent, 0.0)).xyz);
 	ROUGHNESS = mix(0.22, 0.10, near);
 	SPECULAR = 0.55;

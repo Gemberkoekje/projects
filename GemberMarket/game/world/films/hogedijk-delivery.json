@@ -1,0 +1,16 @@
+{
+  "id": "hogedijk-delivery",
+  "placeholder": true,
+  "name": "Film: a delivery",
+  "size": "hogedijk",
+  "feed": "hogedijk-delivery",
+  "vehicle": "tom",
+  "takes": [
+    {"id": "dike", "from": "passing", "segment": "dorpsdijk-3", "at": 0.3, "seconds": 9, "camera": "along",
+      "looks": [{"yaw": 0, "pitch": 21, "distance": 26, "ahead": 3}, {"yaw": -22, "pitch": 17, "distance": 24, "ahead": 3}]},
+    {"id": "backing", "from": "unloading", "after": -13, "seconds": 12.5, "camera": "along",
+      "looks": [{"yaw": 48, "pitch": 26, "distance": 46, "ahead": -4}, {"yaw": 32, "pitch": 20, "distance": 26, "ahead": -3}]},
+    {"id": "roll-cage", "from": "unloading", "after": 26, "seconds": 13, "camera": "along",
+      "looks": [{"yaw": 32, "pitch": 19, "distance": 19, "ahead": -3}, {"yaw": 44, "pitch": 17, "distance": 15, "ahead": -5}]}
+  ]
+}
