@@ -115,7 +115,7 @@ public partial class WorldRoot : Node3D
     {
         StopPlaying();
         var feed = FeedLoader.Load(Source, feedId, World.Built.Map);
-        var player = new FeedPlayer(World.Built, feed, KitLoader.LoadDeliveries(Source, World.Built.Kit.Models));
+        var player = new FeedPlayer(World.Built, feed);
         var film = films.Count > 0 ? films[0] : FilmPlayer.Following(player, feedId);
         var shown = new FilmPlayer(World, player, film);
         var streets = StreetLifeView.Around(World.Built, KitLoader.LoadLife(Source, World.Built.Kit.Models), KitLoader.LoadRoadTypes(Content), player, shown.Shown);
@@ -137,7 +137,7 @@ public partial class WorldRoot : Node3D
         playing.Clear();
     }
 
-    private void Choose(int index) => Soon($"Building the {sizes.Sizes[index].Name.ToLowerInvariant()}…", () =>
+    private void Choose(int index) => Soon($"Building: {sizes.Sizes[index].Name}…", () =>
     {
         Build(sizes.Sizes[index]);
         BringToLife();

@@ -429,3 +429,52 @@ Unchanged: the map format, the frame buffer and the feed format are as they were
 - Cars don't park, and nobody goes into a house or a shop. Everybody comes from the edge of the map or is there from the start.
 - Q72 (which streets are one-way) and the rules' side of Q73 (whether the maximum is a maximum in the simulation too, and what the player sees of it) wait for the designer.
 - W3's gate, the designer's verdict on the look, stays open.
+
+## W3.3 — The places on the tour, with back doors and loading bays (2026-12-22)
+
+The third of the five steps towards the tour film (Q66): five places that were only marked on the region plan have a map and stand in 3D, and their stores take their goods in at the back (Q71). Lindervoort, the sixth place, is the demo's city, now under its own name. To understand this, start by reading `tools/maps/places.py`, `game/world/deliveries.json`, `game/world/Buildings/StoreBackPlan.cs` and `game/world/Traffic/Backing.cs`.
+
+### Built
+- **Five maps**, drawn by `tools/maps/places.py`: Noordijk (a village round a green), the outlet centre (a mall with big car parks beside the motorway), Zeeduin (a seaside town: square, boulevard, beach, dunes), Gembermond (a harbour city) and Hoge Dijk (a village along a dike). They are sizes of the demo like the village and the city (`sizes.json`), each with its own views and film.
+- **Back doors and docks.** What `deliveries.json` says about a store decides what its back looks like: a front door only, a roller door with a canopy, or a loading area with docks and trailers. Behind the roller door is a room in which the roll cages stay in sight. Waste containers, pallets, crates and empty cages stand along the wall.
+- **A small loading bay and a car park beside it.** The designer on the first layout: "I suggest making it a parking lot with a smaller loading bay area". `CarParkBuilder` tries how the rows of bays fit best, leaves room to drive in front of each, and plants islands in the big ones; parked cars are the project's own models. At the outlet centre the docks and the van's door take half of the space behind the store, and the staff park on the other half.
+- **Driveways** where a loading bay or a car park meets its street: the kerb is cut there and no lamp, tree or bicycle stands in the way.
+- **The van reverses in.** The feed has it standing in the street just past the driveway; meanwhile the world shows it backing round the corner to the door, being unloaded, and driving out again the same way (`Backing`). The line is that of the rear axle.
+- **One delivery per place**, `game/world/feeds/<place>-delivery.json`, drawn by `tools/maps/delivery_feed.py`, which works out from the store's own lot where the van has to stop; and a short film of each.
+- **Sea, beach and dunes** in Zeeduin (`ShoreBuilder`, `DuneBuilder`, `BeachDressing`): hills that are level where a road or a house is near, marram grass and thorn bushes, beach huts, parasols and pavilions.
+- **Kerbs that meet at the corner**, however sharp it is. They stopped at one distance from the junction, so at a sharp corner one ran on over the other road. This changes every map.
+- **One-way streets** in the new cities and in Lindervoort, by the rule in Q72: many narrow streets, neighbours in opposite directions, as long as every corner can still be reached and left.
+
+### Track contract
+- **The map format has four more kinds of area**: `beach`, `dunes`, `yard` and `carPark` (Core's `AreaKind`). The planning map and `map-svg` draw them in colours of their own. The region's map uses none of them.
+- The frame buffer and the feed format are as they were. The feed doesn't know about reversing: to the simulation the van stands in the street all that time.
+- Not contract, but changed: every store and dock in `deliveries.json` names its map, and a store has a kind, the place of its door and of the van, and its docks.
+
+### Decisions
+- **Gembermond, Zeeduin, Noordijk and Hoge Dijk have a back door, the outlet centre a loading area, and Lindervoort a front door**, because its store stands in a row in the old town.
+- **Stores can be up to 96 m wide**, so that each is one building that fills its lot.
+- **The ground floor of a store has no windows at the back**: the stockrooms are there.
+
+### Gotchas
+- **Narrow streets that meet at a sharp angle.** The street life only looked at the two edges of a road to see whether it was clear of the next one. A narrow one-way street can lie between those edges, so cars stopped too close to the corner and drove through people and each other. The middle of the road counts too now.
+- **One lucky run isn't proof.** The city's test looks at three minutes of one life. Eight lives of the city as it was after W3.2 had 34 waits of more than a minute, and 13 times two of them came too close; with the one-way streets and these fixes it is 8 and 2. Five other rules that sounded right were tried the same way and helped nothing or made it worse, so they aren't in. The test allows two in a thousand drivers to wait that long now.
+- **A route that comes back past the same short street** put a cyclist 83 m further on for one step (`Traveller.IndexOf`).
+- **A road that loops back to where it started** lost the first part of its pavement, so people walked straight over the bend.
+- **A camera inside a house.** Nearly half of the first shots were blocked by a roof, or taken from inside a building. The spots are now worked out on paper first, with every lot as a solid block as high as its highest roof, before the game is started to look.
+- **What is drawn on a wall gets the wall's pattern.** The staff doors had bricks on them until `StoreBackBuilder` said that its parts are plain.
+- **The dunes' tiles** stuck out past the edge of their area as steps of five metres. The hills now start one tile inside it, and the area's edge lies under the middle of the road.
+- **Shadows that stop at a straight line near the camera.** Godot presses everything that stands more than `directional_shadow_pancake_size` (20 m) towards the sun from a shadow zone onto one plane, and a soft shadow from that plane smears out to almost nothing. With the camera low between tall houses the street in front was therefore sunny. It is 120 m now (`Centrum.tscn`).
+
+### Verified
+- `dotnet test`: 363 passing. The street life's rules are now tested on all eight maps, and every delivery feed on its own map: it fits, and it keeps to the maximum speeds. `dotnet build` without warnings, in Debug and in Release.
+- Redrawing all maps and feeds with the scripts gives the files that are stored.
+- The views of all eight sizes were looked at, and three pictures of every take of the six new films. The demo's buttons were looked at with all eight places.
+- On paper, each van that backs in stays at least 3.4 m away from the houses' lots and doesn't touch the parked cars. At the outlet centre 6% of its outline passes over the verge.
+- Frame rates at 1080p without vsync, RTX 3070: village 200, Noordijk 180, Hoge Dijk 150, outlet centre 145, town 135, Zeeduin 130, Gembermond and Lindervoort 105. None of the older maps is slower than before. They were measured before the shadow distance went from 20 to 120 m.
+
+### Open
+- The places stand on maps of their own. The country between them, and the roads that join them, are step 4 of the tour (Q66); Lindervoort's roads out of town have to be lined up with the region plan then.
+- Hoge Dijk's dike is as flat as the rest of the country.
+- At the busiest junctions of the cities a driver can still wait for more than a minute.
+- Whether the three kinds of delivery point differ in the rules (Q71) waits for the designer.
+- W3's gate, the designer's verdict on the look, stays open.

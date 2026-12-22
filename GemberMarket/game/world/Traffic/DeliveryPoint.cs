@@ -8,5 +8,6 @@ namespace GemberMarket.Presentation.World.Traffic;
 /// <param name="Kind">Which kind of place it is.</param>
 /// <param name="At">The middle of the threshold.</param>
 /// <param name="Outward">The direction out of the building.</param>
-/// <param name="Entrance">The entrance whose doors open for the roll cages.</param>
-internal sealed record DeliveryPoint(DeliveryPointKind Kind, Vector3 At, Vector3 Outward, StoreEntrance Entrance);
+/// <param name="Door">The door that opens for the roll cages.</param>
+/// <param name="Inside">Where the roll cages are left inside, in the order in which they come in; empty when nobody can look in.</param>
+internal sealed record DeliveryPoint(DeliveryPointKind Kind, Vector3 At, Vector3 Outward, IStoreDoor Door, IReadOnlyList<Vector3> Inside);

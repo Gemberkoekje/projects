@@ -50,4 +50,10 @@ internal enum SurfaceKind
 
     /// <summary>Hedges, ivy and window boxes.</summary>
     Hedge = 14,
+
+    /// <summary>The beach's sand.</summary>
+    Sand = 15,
+
+    /// <summary>Dunes: grass, with sand showing through it.</summary>
+    Dune = 16,
 }

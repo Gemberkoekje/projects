@@ -7,9 +7,10 @@ namespace GemberMarket.Presentation.World.Traffic;
 
 /// <summary>
 /// The driver unloads: walks round to the back, opens the doors, lets the tail lift out, and takes the roll cages down
-/// one at a time and into the store. As many cages as fit in the time the feed gives; the others stay in the hold, for the
-/// next stop. The whole scene is played once beforehand and kept as frames, so any moment of it can be shown at any
-/// time. Decoration: how many cages the store gets is the simulation's to say.
+/// one at a time and into the store. Behind a roller door they stay in sight, so the driver leaves them side by side.
+/// As many cages as fit in the time the feed gives; the others stay in the hold, for the next stop. The whole scene is
+/// played once beforehand and kept as frames, so any moment of it can be shown at any time. Decoration: how many cages
+/// the store gets is the simulation's to say.
 /// </summary>
 internal sealed class Unloading
 {
@@ -30,6 +31,9 @@ internal sealed class Unloading
     private const double Before = 8.5;
     private const double After = 9;
 
+    // A roller door takes this long to open or shut, and stays open in between.
+    private const float Rolling = 3.4f;
+
     // Where the cages stand in the hold: from the van's middle, to the left and forward. The first comes out first.
     private static readonly Vector2[] Places = [new(0, -1.95f), new(-0.41f, -0.72f), new(0.41f, -0.72f), new(-0.41f, 0.01f), new(0.41f, 0.01f)];
 
@@ -41,6 +45,7 @@ internal sealed class Unloading
     private readonly List<Node3D> cages = [];
     private readonly List<Frame> frames = [];
     private readonly Frame now;
+    private bool opening;
 
     /// <summary>Plays the scene and adds its models under <paramref name="parent"/>, out of sight.</summary>
     /// <param name="parent">Where to add the driver and the roll cages.</param>
@@ -137,7 +142,7 @@ internal sealed class Unloading
             cages[c].Transform = Stand(a.Cage[c].Lerp(b.Cage[c], t), Mathf.LerpAngle(a.CageTurn[c], b.CageTurn[c], t));
         }
 
-        point.Entrance.SetOpen(Mathf.Lerp(a.Store, b.Store, t));
+        point.Door.SetOpen(Mathf.Lerp(a.Store, b.Store, t));
         VanRig.SetRearDoors(model, Mathf.Lerp(a.Doors, b.Doors, t));
         VanRig.SetTailLift(model, Mathf.Lerp(a.LiftOut, b.LiftOut, t), Mathf.Lerp(a.LiftHeight, b.LiftHeight, t));
     }
@@ -176,7 +181,7 @@ internal sealed class Unloading
     {
         driver.Node.Visible = false;
         cages.ForEach(c => c.Visible = false);
-        point.Entrance.SetOpen(0);
+        point.Door.SetOpen(0);
     }
 
     private static Transform3D Stand(Vector3 at, float turn) => new(new Basis(Vector3.Up, turn), at);
@@ -205,7 +210,10 @@ internal sealed class Unloading
         now.Holding = 0;
         Play(1.4, u => now.LiftOut = Ease(u));
         Play(0.6, u => now.LiftHeight = Mathf.Lerp(VanRig.LiftStowedHeight, LiftDown, Ease(u)));
+        opening = true;
     }
+
+    private bool Rolls => point.Inside.Count > 0;
 
     private void Deliver(int i)
     {
@@ -245,7 +253,7 @@ internal sealed class Unloading
             Face(van.Basis.Z);
         });
         Play(0.3, u => now.Holding = 1 - u);
-        var way = WayIn(end);
+        var way = WayIn(end, i);
         var first = To3(way.DirectionAt(0.3));
         var behind = end - (first * Reach);
         var side = Vector3.Up.Cross(first) * (Vector3.Up.Cross(first).Dot(now.Driver - end) >= 0 ? 1 : -1);
@@ -274,8 +282,16 @@ internal sealed class Unloading
             now.CageTurn[i] = Mathf.LerpAngle(now.CageTurn[i], Facing(direction), 0.12f);
             MoveDriver(Grounded(now.Cage[i] - (direction * Reach)));
             Face(direction);
-            now.Store = Math.Clamp(now.Store + (at > threshold - 3.4 ? (float)FrameStep / 0.9f : 0), 0, 1);
+            now.Store = Rolls ? now.Store : Math.Clamp(now.Store + (at > threshold - 3.4 ? (float)FrameStep / 0.9f : 0), 0, 1);
         });
+        if (Rolls)
+        {
+            // Lets go of it and walks back out past the others.
+            Play(0.4, u => now.Holding = 1 - u);
+            WalkTo([point.At - (point.Outward * 1.6f), point.At + (point.Outward * 2.0f), Local(0.9f, 0, -5.2f), Local(0, 0, -4.35f)]);
+            Play(0.3, _ => Face(van.Basis.Z));
+            return;
+        }
 
         // The doors slide shut behind them; the driver comes back out alone.
         Play(0.4, u => now.Holding = 1 - u);
@@ -295,6 +311,7 @@ internal sealed class Unloading
 
     private void Leave()
     {
+        opening = false;
         Play(0.5, u => now.LiftHeight = Mathf.Lerp(LiftDown, VanRig.LiftStowedHeight, Ease(u)));
         Play(1.4, u => now.LiftOut = 1 - Ease(u));
         Play(1.4, u =>
@@ -308,9 +325,16 @@ internal sealed class Unloading
         Hold(0.1);
     }
 
-    // From behind the van to in front of the door, then square to the front and in.
-    private DrivePath WayIn(Vector3 start)
+    // From behind the van to in front of the door, then square to the front and in; inside to where the cage is left.
+    private DrivePath WayIn(Vector3 start, int i)
     {
+        if (Rolls)
+        {
+            var place = point.Inside[i % point.Inside.Count];
+            var out2 = To3(new Vector2(point.Outward.X, point.Outward.Z));
+            return new DrivePath([Point(start, 1), Point(point.At + (out2 * 1.7f), 1.6f), Point(point.At - (out2 * 1.3f), 1.2f), Point(place + (out2 * 1.0f), 0.8f), Point(place, 1)]);
+        }
+
         var before = point.At + (point.Outward * 3.0f);
         return new DrivePath([Point(start, 1), Point(before, 2.4f), Point(point.At - (point.Outward * 1.6f), 1)]);
     }
@@ -325,6 +349,11 @@ internal sealed class Unloading
             move(k / (float)count);
             var step = new Vector2(now.Driver.X - before.X, now.Driver.Z - before.Z).Length();
             now.Walked += step;
+            if (Rolls)
+            {
+                now.Store = Mathf.MoveToward(now.Store, opening ? 1 : 0, (float)FrameStep / Rolling);
+            }
+
             now.Pace = Mathf.Lerp(now.Pace, Math.Clamp(step / (float)FrameStep / 1.1f, 0, 1), 0.25f);
             frames.Add(now.Copy());
         }

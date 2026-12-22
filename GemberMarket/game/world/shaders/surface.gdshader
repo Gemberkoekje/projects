@@ -209,6 +209,27 @@ void fragment() {
 		bent = normalize(n + near * 0.8 * (across * (value_noise(uv * 6.0) - 0.5) + along * (value_noise(uv * 6.0 + 31.0) - 0.5)));
 		roughness = 1.0;
 		specular = 0.15;
+	} else if (kind == 15 || kind == 16) {
+		// Sand, blown into ripples; on the dunes with marram grass over most of it, thinnest on the tops and slopes.
+		vec2 p = world_position.xz;
+		float near = detail(p / 0.4);
+		vec3 sand = kind == 15 ? colour : vec3(0.66, 0.53, 0.32);
+		float drift = fbm(p * 0.05);
+		float ripple = value_noise(vec2(dot(p, vec2(0.92, 0.39)) * 5.5 + 2.0 * value_noise(p * 0.6), dot(p, vec2(-0.39, 0.92)) * 0.9));
+		sand *= 0.84 + 0.24 * drift;
+		sand *= mix(1.0, 0.90 + 0.20 * ripple, near);
+		sand *= 0.96 + 0.08 * value_noise(p * 1.9);
+		if (kind == 16) {
+			float bare = fbm(p * 0.075 + 5.0) + 0.55 * (1.0 - n.y) * 2.2 + 0.012 * height;
+			float tufts = fbm(p * 1.1);
+			vec3 grass = colour * (0.62 + 0.44 * drift + 0.40 * tufts);
+			grass *= mix(1.0, 0.66 + 0.68 * fbm(p * 5.3), near);
+			colour = mix(grass, sand, smoothstep(0.56, 0.70, bare + 0.16 * (tufts - 0.5)));
+		} else {
+			colour = sand;
+		}
+		roughness = 1.0;
+		specular = 0.1;
 	} else {
 		// Paint and everything else: barely uneven, so large plain faces don't look like plastic.
 		colour *= 0.95 + 0.09 * value_noise(uv * 1.4 + vec2(height));

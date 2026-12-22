@@ -1,0 +1,11 @@
+{
+  "placeholder": true,
+  "shots": [
+    {"id": "square", "area": "marktplein", "yaw": -20, "pitch": 40, "distance": 120},
+    {"id": "car-park", "area": "parkeerterrein-1", "yaw": -35, "pitch": 38, "distance": 200},
+    {"id": "store", "site": "supermarkt", "yaw": -35, "pitch": 30, "distance": 90},
+    {"id": "docks", "area": "laadplaats", "yaw": 145, "pitch": 34, "distance": 90},
+    {"id": "overview", "area": "outlet", "yaw": -35, "pitch": 50, "distance": 760},
+    {"id": "to-scale", "area": "outlet", "yaw": 0, "pitch": 62, "distance": 2000}
+  ]
+}

@@ -385,8 +385,8 @@ public partial class PlanMap : Control
     internal static Color AreaColour(AreaKind kind) => kind switch
     {
         AreaKind.Water => Palette.Water,
-        AreaKind.Park or AreaKind.Rural => Palette.Park,
-        AreaKind.BusinessPark => Palette.BusinessPark,
+        AreaKind.Park or AreaKind.Rural or AreaKind.Dunes => Palette.Park,
+        AreaKind.BusinessPark or AreaKind.Yard or AreaKind.CarPark => Palette.BusinessPark,
         _ => Palette.Town,
     };
 }

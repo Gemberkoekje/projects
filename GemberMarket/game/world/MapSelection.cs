@@ -61,8 +61,8 @@ internal sealed class MapSelection
             }
             else
             {
-                // A park whole too: its trees shouldn't stop halfway across the grass.
-                Areas.Add(new SelectedArea(area, area.Kind == AreaKind.Park ? [outline] : pieces));
+                // A park whole too: its trees shouldn't stop halfway across the grass, nor the coast at the town's edge.
+                Areas.Add(new SelectedArea(area, area.Kind is AreaKind.Park or AreaKind.Beach or AreaKind.Dunes ? [outline] : pieces));
             }
         }
 
@@ -80,7 +80,11 @@ internal sealed class MapSelection
             .Where(a => a.Area.Kind is AreaKind.Suburb or AreaKind.Village)
             .SelectMany(a => a.Pieces.Select(p => (a.Area.Kind, p, Polygons.Bounds(p))))
             .ToList();
-        QuayEdges = FindQuayEdges(Water);
+        // A beach runs down into the water; every other bank is a quay or grass.
+        var beaches = Areas.Where(a => a.Area.Kind == AreaKind.Beach).SelectMany(a => a.Pieces).ToList();
+        var banks = FindQuayEdges(Water).ToLookup(e => beaches.Any(b => Polygons.DistanceToOutline(b, (e.From + e.To) / 2) < 1.2f));
+        QuayEdges = [.. banks[false]];
+        ShoreEdges = [.. banks[true]];
         foreach (var (from, to) in QuayEdges)
         {
             quays.Add(Polygons.Bounds([from, to]), (from, to));
@@ -125,9 +129,12 @@ internal sealed class MapSelection
 
     /// <summary>
     /// The water's edges that meet land, each with the water on its left (counter-clockwise rings): every edge
-    /// but those two water pieces share where the map cuts a canal at a bridge.
+    /// but those two water pieces share where the map cuts a canal at a bridge, and a beach's (<see cref="ShoreEdges"/>).
     /// </summary>
     public List<(Vector2 From, Vector2 To)> QuayEdges { get; }
+
+    /// <summary>The water's edges where a beach runs down into it, the same way round; not among <see cref="QuayEdges"/>.</summary>
+    public List<(Vector2 From, Vector2 To)> ShoreEdges { get; }
 
     private List<Rect2> WaterBounds { get; }
 

@@ -22,6 +22,7 @@ internal sealed class FurniturePlacer
     private readonly List<Vector2[]> gates;
     private readonly SpatialGrid<(Vector2[] Outline, Rect2 Bounds)> footprints = new(8);
     private readonly List<Vector2[]> clear;
+    private readonly List<Vector2[]> driveways;
     private readonly SpatialGrid<(Vector2[] Outline, Rect2 Bounds)> gardens = new(0);
     private readonly List<(Polyline Line, RoadProfile Profile, Rect2 Bounds)> roads;
     private readonly SpatialGrid<(Polyline Line, RoadProfile Profile, Rect2 Bounds)> nearRoads = new(20);
@@ -35,20 +36,22 @@ internal sealed class FurniturePlacer
 
     /// <summary>
     /// A placer that keeps off the given buildings, bridges and gates, and keeps trees out of the
-    /// <paramref name="clear"/> zones (the store's delivery bay) and loose bushes out of the <paramref name="gardens"/>.
+    /// <paramref name="clear"/> zones (the store's delivery bay) loose bushes out of the <paramref name="gardens"/>, and everything off the <paramref name="driveways"/>.
     /// </summary>
-    public FurniturePlacer(MapSelection map, StreetRules rules, IEnumerable<Vector2[]> footprints, List<BridgeSpan> bridges, List<Vector2[]> gates, List<Vector2[]> clear, IEnumerable<Vector2[]> gardens)
+    public FurniturePlacer(MapSelection map, StreetRules rules, IEnumerable<Vector2[]> footprints, List<BridgeSpan> bridges, List<Vector2[]> gates, List<Vector2[]> clear, IEnumerable<Vector2[]> gardens, IEnumerable<Vector2[]> driveways)
     {
         ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(rules);
         ArgumentNullException.ThrowIfNull(footprints);
         ArgumentNullException.ThrowIfNull(gardens);
+        ArgumentNullException.ThrowIfNull(driveways);
         this.map = map;
         this.rules = rules;
         furniture = rules.Furniture;
         this.bridges = bridges;
         this.gates = gates;
         this.clear = clear;
+        this.driveways = driveways.ToList();
         foreach (var garden in gardens)
         {
             this.gardens.Add(Polygons.Bounds(garden), (garden, Polygons.Bounds(garden)));
@@ -184,7 +187,7 @@ internal sealed class FurniturePlacer
 
     /// <summary>Whether a point is clear and on a street's pavement, not on grass beyond it.</summary>
     public bool IsPavement(Vector2 at, float clearance) =>
-        IsClear(at, clearance) && !clear.Any(c => Polygons.Contains(c, at)) && roads.Any(r => r.Profile.PavementHalf > r.Profile.OuterHalf && r.Line.DistanceTo(at) < r.Profile.PavementHalf);
+        IsClear(at, clearance) && !OnDriveway(at, clearance) && !clear.Any(c => Polygons.Contains(c, at)) && roads.Any(r => r.Profile.PavementHalf > r.Profile.OuterHalf && r.Line.DistanceTo(at) < r.Profile.PavementHalf);
 
     // Trees along every bank: quays in town and the moat's grassy banks, 2.4 m in from the water's edge.
     private void PlaceBankTrees()
@@ -279,6 +282,7 @@ internal sealed class FurniturePlacer
             || NearBuilding(at, 0.4f + (crown * 0.45f))
             || NearBridgeOrGate(at, 2.5f)
             || clear.Any(c => Polygons.Contains(c, at))
+            || OnDriveway(at, 1)
             || nearTrees.Near(at, 0).Any(t => t.At.DistanceTo(at) < (t.Crown + crown) * 0.75f))
         {
             return;
@@ -294,8 +298,11 @@ internal sealed class FurniturePlacer
     private Color Green(StableRandom random, double accentChance) =>
         Palette.Shade(Palette.Parse(random.Pick(random.Chance(accentChance) ? furniture.TreeAccents : furniture.TreeGreens)), random.Range(1.12, 1.38));
 
+    private bool OnDriveway(Vector2 at, float clearance) =>
+        driveways.Any(d => Polygons.Contains(d, at) || Polygons.DistanceToOutline(d, at) < clearance);
+
     private bool InGarden(Vector2 at) =>
-        !map.Areas.Any(a => a.Area.Kind is AreaKind.Square or AreaKind.Park && a.Pieces.Any(p => Polygons.Contains(p, at)))
+        !map.Areas.Any(a => a.Area.Kind is AreaKind.Square or AreaKind.Park or AreaKind.Yard or AreaKind.CarPark && a.Pieces.Any(p => Polygons.Contains(p, at)))
         && !NearRoad(at, 1.6f, onPavement: false);
 
     private bool InMeadow(Vector2 at) =>
@@ -329,6 +336,7 @@ internal sealed class FurniturePlacer
                     || NearRoad(at, 0.3f, onPavement: true)
                     || NearBuilding(at, 0.5f)
                     || NearGate(at, 1.5f)
+                    || OnDriveway(at, 0.4f)
                     || nearTrees.Near(at, 2.2f).Any(t => t.At.DistanceTo(at) < 2.2f)
                     || nearLamps.Near(at, spacing * 0.4f).Any(l => l.DistanceTo(at) < spacing * 0.4f))
                 {
@@ -366,6 +374,7 @@ internal sealed class FurniturePlacer
                         || NearRoad(at, 0.2f, onPavement: true)
                         || NearBuilding(at, 0.6f)
                         || NearBridgeOrGate(at, 0.8f)
+                        || OnDriveway(at, 0.2f)
                         || nearTrees.Near(at, 0.9f).Any(t => t.At.DistanceTo(at) < 0.9f)
                         || nearLamps.Near(at, 1.2f).Any(l => l.DistanceTo(at) < 1.2f))
                     {
@@ -407,7 +416,7 @@ internal sealed class FurniturePlacer
                         && !NearBuilding(at, 1.5f)
                         && !NearBridgeOrGate(at, 2)
                         && !gardens.Near(at, 0).Any(g => g.Bounds.HasPoint(at) && Polygons.Contains(g.Outline, at))
-                        && !map.Areas.Any(a => a.Area.Kind == AreaKind.Square && a.Pieces.Any(p => Polygons.Contains(p, at))))
+                        && !map.Areas.Any(a => a.Area.Kind is AreaKind.Square or AreaKind.Yard or AreaKind.CarPark or AreaKind.Beach && a.Pieces.Any(p => Polygons.Contains(p, at))))
                     {
                         shrubs.Add((at, radius, Palette.Shade(green, random.Range(0.9, 1.25))));
                     }

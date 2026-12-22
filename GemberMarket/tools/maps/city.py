@@ -1,4 +1,4 @@
-"""Draws the 3D world's large size, the city of Gemberdam: game/world/maps/city.json.
+"""Draws the 3D world's large size, the city of Lindervoort: game/world/maps/city.json.
 
 A city isn't drawn with a compass, so neither is this one. It is put together the way Dutch cities grew:
 - a river that bends, with the oldest streets along it and along a stream that became the Oude Gracht;
@@ -123,13 +123,14 @@ def draw():
 
     neighbourhoods = cut_up(plan)
     c.add_streets(plan)
+    c.one_way_streets(("straat", "steeg"), 0.8)
 
     # The canals run into the river, the moat and each other.
     for canal, end, other in ((moat, False, river), (oude, False, river), (oude, True, moat), (nieuwe, True, river), (nieuwe, False, oude), (kromme, True, river), (kromme, False, oude), (dock, False, river)):
         canal.runs_into(other, end)
     waters = [moat, oude, nieuwe, kromme, dock, river]
     ground(neighbourhoods, waters, plan)
-    c.add_rows(neighbourhoods, ROWS, SHOPS, RIBBONS, SPECIAL, store="GemberMarket Gemberdam")
+    c.add_rows(neighbourhoods, ROWS, SHOPS, RIBBONS, SPECIAL, store="GemberMarket Lindervoort")
 
 
 def south_at(line, x):
@@ -219,7 +220,7 @@ def ground(neighbourhoods, waters, plan):
 
     # The old town ends at the Singel; between that and the moat lies the green where the walls stood.
     singel = [p for p in next(line[3] for line in plan.lines if line[0] == "singel") if p[1] > -140]
-    add("centrum", "oldTown", "Gemberdam", beside(singel, 7) + [(418, -30), (404, -250), (206, -236), (-50, -182), (-220, -152), (-412, -156)])
+    add("centrum", "oldTown", "Lindervoort", beside(singel, 7) + [(418, -30), (404, -250), (206, -236), (-50, -182), (-220, -152), (-412, -156)])
     for k, (name, block, style) in enumerate(neighbourhoods):
         if style in ("tall", "flats", "offices"):
             add(name, "suburb", name, block)

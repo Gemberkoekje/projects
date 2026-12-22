@@ -1,0 +1,16 @@
+{
+  "id": "outlet-delivery",
+  "placeholder": true,
+  "name": "Film: a delivery",
+  "size": "outlet",
+  "feed": "outlet-delivery",
+  "vehicle": "tom",
+  "takes": [
+    {"id": "car-park", "from": "passing", "segment": "outletweg-3", "at": 0.3, "seconds": 10, "camera": "behind",
+      "looks": [{"yaw": 30, "pitch": 24, "distance": 48, "ahead": 4}, {"yaw": 8, "pitch": 24, "distance": 62, "ahead": 10}]},
+    {"id": "backing", "from": "unloading", "after": -13, "seconds": 12.5, "camera": "along",
+      "looks": [{"yaw": -125, "pitch": 31, "distance": 58, "ahead": -4, "left": 9}, {"yaw": -110, "pitch": 20, "distance": 28, "ahead": -3}]},
+    {"id": "roll-cage", "from": "unloading", "after": 26, "seconds": 13, "camera": "along",
+      "looks": [{"yaw": -110, "pitch": 19, "distance": 20, "ahead": -3}, {"yaw": -122, "pitch": 17, "distance": 16, "ahead": -5}]}
+  ]
+}

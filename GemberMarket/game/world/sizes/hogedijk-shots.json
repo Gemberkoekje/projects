@@ -1,0 +1,10 @@
+{
+  "placeholder": true,
+  "shots": [
+    {"id": "dike", "segment": "dorpsdijk-3", "at": 0.5, "yaw": -25, "pitch": 30, "distance": 130},
+    {"id": "store", "site": "supermarkt", "yaw": -60, "pitch": 28, "distance": 62},
+    {"id": "yard", "area": "laadplaats", "yaw": 120, "pitch": 34, "distance": 70},
+    {"id": "overview", "area": "dorp", "yaw": -50, "pitch": 46, "distance": 620},
+    {"id": "to-scale", "area": "dorp", "yaw": 0, "pitch": 62, "distance": 2200}
+  ]
+}

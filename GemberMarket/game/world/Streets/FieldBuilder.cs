@@ -202,7 +202,8 @@ internal sealed class FieldBuilder
             var outline = Polygons.CounterClockwise(Polygons.From(area.Polygon));
             if (area.Kind is not (AreaKind.Suburb or AreaKind.Village or AreaKind.BusinessPark) || map.Lots.Any(l => Polygons.Contains(outline, Polygons.Centre(l.Polygon))))
             {
-                holes.Add(Polygons.Offset(outline, 3));
+                // The farmers stay well away from the sand.
+                holes.Add(Polygons.Offset(outline, area.Kind is AreaKind.Dunes or AreaKind.Beach ? 70 : 3));
             }
         }
 

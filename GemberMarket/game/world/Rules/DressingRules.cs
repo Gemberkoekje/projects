@@ -36,6 +36,9 @@ internal sealed record DressingRules
     /// <summary>Chance a market pitch has a stall.</summary>
     public required double StallChance { get; init; }
 
+    /// <summary>Chance a bay in a car park has a car in it.</summary>
+    public required double ParkedChance { get; init; }
+
     /// <summary>Awning and parasol colours of the market and the cafés.</summary>
     public required IReadOnlyList<string> Awnings { get; init; }
 

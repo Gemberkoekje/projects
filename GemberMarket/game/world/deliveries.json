@@ -5,9 +5,15 @@
     "gemberMarketVan": "van"
   },
   "docks": [
-    {"lot": "depot", "way": [[11.4, -18.8], [11.4, 12], [-16, 60], [-16, 86.5]]}
+    {"map": "region", "lot": "depot", "way": [[11.4, -18.8], [11.4, 12], [-16, 60], [-16, 86.5]]}
   ],
   "stores": [
-    {"lot": "centrum", "kind": "frontDoor"}
+    {"map": "region", "lot": "centrum", "kind": "frontDoor"},
+    {"map": "city", "lot": "supermarkt", "kind": "frontDoor"},
+    {"map": "noordijk", "lot": "supermarkt", "kind": "backDoor", "door": 15, "van": [15, 9.8]},
+    {"map": "zeeduin", "lot": "supermarkt", "kind": "backDoor", "door": -4.5, "van": [-15.3, 7.2], "facing": -67.8},
+    {"map": "gembermond", "lot": "supermarkt", "kind": "backDoor", "door": 16.5, "van": [16.5, 9.8]},
+    {"map": "hogedijk", "lot": "supermarkt", "kind": "backDoor", "door": 3.5, "van": [8.8, 9.8], "facing": 33.6},
+    {"map": "outlet", "lot": "supermarkt", "kind": "loadingArea", "door": -14, "van": [-14, 9.8], "facing": 15, "docks": [-42, -37, -32, -27]}
   ]
 }

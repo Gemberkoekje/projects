@@ -13,7 +13,10 @@ namespace GemberMarket.Presentation.World;
 /// <param name="Kit">The kit's rules.</param>
 /// <param name="Models">The models.</param>
 /// <param name="Materials">The materials.</param>
+/// <param name="Deliveries">Where stores take their goods in, and the liveries and docks.</param>
 /// <param name="Entrances">The stores' entrances, by lot.</param>
+/// <param name="BackDoors">The stores' roller doors at the back, by lot.</param>
+/// <param name="Backs">The backs of the stores that have one, by lot.</param>
 /// <param name="StandIns">The placed models that a playing feed replaces.</param>
 /// <param name="StandingModels">Where the placed models stand, for whoever has to go round them.</param>
 /// <param name="IsFree">Whether somebody has so many metres of room round a point: off the buildings, the water and what stands on the pavements.</param>
@@ -24,7 +27,10 @@ internal sealed record BuiltWorld(
     Kit Kit,
     ModelLibrary Models,
     WorldMaterials Materials,
+    DeliveryRules Deliveries,
     IReadOnlyDictionary<string, StoreEntrance> Entrances,
+    IReadOnlyDictionary<string, RollerDoor> BackDoors,
+    IReadOnlyDictionary<string, StoreBackPlan> Backs,
     IReadOnlyList<Node3D> StandIns,
     IReadOnlyList<StandingModel> StandingModels,
     Func<Vector2, float, bool> IsFree);

@@ -4,7 +4,7 @@ The region's Centrum is a medium town. To show what a small and a large place lo
 kit, this script draws two maps of their own, in the same map format:
 - the village, Gemberbroek: a green (brink) where three roads meet, a small church, houses with gardens along
   the roads, a narrow canal (vaart) to the south, fields all round;
-- the city, Gemberdam: a crooked old town between a river and a moat, neighbourhoods round it that each have streets
+- the city, Lindervoort: a crooked old town between a river and a moat, neighbourhoods round it that each have streets
   of their own direction, and suburbs and villages at its edges. It has a script of its own, city.py.
 They are only for looking at: no scenario uses them, and nothing is simulated on them.
 
@@ -139,4 +139,4 @@ if __name__ == "__main__":
     village()
     start()
     city.draw()
-    write("city", "Gemberdam")
+    write("city", "Lindervoort")

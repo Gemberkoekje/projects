@@ -17,21 +17,45 @@ internal static class BuildingKit
     private const float RoofEdge = 0.15f;
     private static readonly Color Wood = new(0.24f, 0.17f, 0.12f);
 
-    /// <summary>Adds a building's parts to the lot's meshes, and a store's ground floor to <paramref name="stores"/>.</summary>
+    /// <summary>Adds a building that takes in no goods at the back.</summary>
     public static void Build(BuildingPlot plot, LotRules rules, BuildingRules kit, MeshBuilder opaque, MeshBuilder glass, MeshBuilder leaves, List<StoreFrontPlan> stores)
+    {
+        ArgumentNullException.ThrowIfNull(plot);
+        Build(plot, rules, kit, opaque, glass, leaves, stores, new DeliveryPointRule { Map = "", Lot = plot.LotId, Kind = DeliveryPointKind.FrontDoor }, []);
+    }
+
+    /// <summary>
+    /// Adds a building's parts to the lot's meshes, and a store's ground floor to <paramref name="stores"/>. A store that
+    /// takes its goods in at the back gets its doors there, by <paramref name="delivery"/>, and is added to
+    /// <paramref name="backs"/>.
+    /// </summary>
+    public static void Build(BuildingPlot plot, LotRules rules, BuildingRules kit, MeshBuilder opaque, MeshBuilder glass, MeshBuilder leaves, List<StoreFrontPlan> stores, DeliveryPointRule delivery, List<StoreBackPlan> backs)
     {
         ArgumentNullException.ThrowIfNull(plot);
         ArgumentNullException.ThrowIfNull(rules);
         ArgumentNullException.ThrowIfNull(kit);
+        ArgumentNullException.ThrowIfNull(delivery);
+        ArgumentNullException.ThrowIfNull(backs);
         var style = plot.Style;
         var bevel = (float)kit.Bevel;
         var flat = style.Roof == RoofType.Flat;
         var details = StableRandom.For(plot.LotId, plot.Index, "details");
         using (opaque.On(BuildingDetails.WallKind(style.Wall)))
         {
-            // A store's lobby lies behind a hole in its front.
-            var hole = style.GroundFloor == GroundFloorType.Store ? StoreFront(plot).Hole : default;
-            opaque.Prism(plot.Footprint, -0.3f, style.Eaves, bevel, style.Wall, flat ? style.RoofColour : style.Wall, hole);
+            // A store's lobby lies behind a hole in its front, and the room behind its back door behind one in its back.
+            var holes = new List<WallHole>();
+            if (style.GroundFloor == GroundFloorType.Store)
+            {
+                holes.Add(StoreFront(plot).Hole);
+                if (delivery.Kind is DeliveryPointKind.BackDoor or DeliveryPointKind.LoadingArea)
+                {
+                    backs.Add(new StoreBackPlan(plot.LotId, BackFrame(plot), plot.BackRight.DistanceTo(plot.BackLeft), delivery));
+                    holes.Add(backs[^1].Hole);
+                    StoreBackBuilder.Build(opaque, glass, backs[^1], kit.Brand);
+                }
+            }
+
+            opaque.Prism(plot.Footprint, -0.3f, style.Eaves, bevel, style.Wall, flat ? style.RoofColour : style.Wall, holes);
         }
 
         switch (style.Roof)
@@ -65,6 +89,8 @@ internal static class BuildingKit
         new(plot.LotId, Front(plot), plot.Width, plot.Style.GroundFloorHeight, plot.Mirrored);
 
     private static FacadeFrame Front(BuildingPlot plot) => FacadeFrame.Along(Polygons.To3(plot.FrontLeft), Polygons.To3(plot.FrontRight));
+
+    private static FacadeFrame BackFrame(BuildingPlot plot) => FacadeFrame.Along(Polygons.To3(plot.BackRight), Polygons.To3(plot.BackLeft));
 
     private static float Depth(BuildingPlot plot) => (plot.FrontLeft.DistanceTo(plot.BackLeft) + plot.FrontRight.DistanceTo(plot.BackRight)) / 2;
 
@@ -385,11 +411,12 @@ internal static class BuildingKit
     private static void Back(BuildingPlot plot, LotRules rules, MeshBuilder opaque, MeshBuilder glass)
     {
         var style = plot.Style;
-        var frame = FacadeFrame.Along(Polygons.To3(plot.BackRight), Polygons.To3(plot.BackLeft));
+        var frame = BackFrame(plot);
         var width = plot.BackRight.DistanceTo(plot.BackLeft);
         var columns = Math.Max(1, (int)Math.Round(width / rules.BayWidth));
         var windowWidth = Math.Min(style.WindowWidth, width / columns * 0.55f);
-        for (var floor = 0; floor < style.Floors; floor++)
+        // Behind a store's back wall lie its stockrooms, not windows.
+        for (var floor = rules.Kind == LotKind.Store ? 1 : 0; floor < style.Floors; floor++)
         {
             var bottom = floor == 0 ? 0 : style.GroundFloorHeight + ((floor - 1) * style.FloorHeight);
             var storey = floor == 0 ? style.GroundFloorHeight : style.FloorHeight;

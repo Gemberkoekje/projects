@@ -101,7 +101,7 @@ internal sealed class VehicleActor
             body.Transform = new Transform3D(lean, about - (lean * about));
         }
 
-        Light(pose.Acceleration < -0.35 || (pose.Speed < 0.05 && Drive.PoseAt(time - 2.5).Speed > 0.05));
+        Light(pose.Acceleration * Math.Sign(pose.Speed) < -0.35 || (Math.Abs(pose.Speed) < 0.05 && Math.Abs(Drive.PoseAt(time - 2.5).Speed) > 0.05));
         foreach (var stop in unloading)
         {
             stop.Show(time, model);

@@ -247,12 +247,17 @@ internal sealed class NetworkBuilder
         return moved;
     }
 
-    // Whether both edges of a road are clear of the other roads at a distance from the junction.
+    // Whether a road is clear of the other roads at a distance from the junction: both its edges, and also its middle
+    // where another runs off to the same side, because a narrow one can lie between the edges there.
     private static bool IsClear(WayLine line, float at, float half, List<(WayLine Line, float Half)> others)
     {
         var middle = line.PointAt(at);
         var across = WayLine.Right(line.DirectionAt(at)) * half;
-        return others.All(o => o.Line.Project(middle + across).Away > o.Half + 0.7f && o.Line.Project(middle - across).Away > o.Half + 0.7f);
+        var direction = line.DirectionAt(0);
+        return others.All(o =>
+            o.Line.Project(middle + across).Away > o.Half + 0.7f
+            && o.Line.Project(middle - across).Away > o.Half + 0.7f
+            && (Vector2.Dot(direction, o.Line.DirectionAt(0)) <= 0 || o.Line.Project(middle).Away > o.Half + 0.7f));
     }
 
     private static int Rank(RoadType type) => type switch

@@ -18,13 +18,15 @@
     The world seed; the same seed and the same plan give the same days. Default: 1.
 
 .PARAMETER World
-    Opens the 3D world instead of the planning view. Its buttons switch between a village, a town and a city.
+    Opens the 3D world instead of the planning view. Its buttons switch between a village, a town, a city and the places on the tour.
 
 .PARAMETER Size
-    The size of place the 3D world opens with: village, town or city. Opens the world by itself. Default: town.
+    The place the 3D world opens with: village, town, city, noordijk, outlet, zeeduin, gembermond or hogedijk.
+    Opens the world by itself. Default: town.
 
 .PARAMETER Film
-    Plays a film in the 3D world, from game/world/films: centrum-delivery is a van's delivery in the town. Opens the world by itself.
+    Plays a film in the 3D world, from game/world/films: centrum-delivery is a van's delivery in the town, and
+    noordijk-delivery and so on are those in the other places. Opens the world by itself.
 
 .PARAMETER Godot
     The Godot executable (or the folder it is in), when it isn't found by itself.
@@ -49,7 +51,7 @@ param(
     [string]$Scenario = 'baseline',
     [uint64]$Seed = 1,
     [switch]$World,
-    [ValidateSet('', 'village', 'town', 'city')]
+    [ValidateSet('', 'village', 'town', 'city', 'noordijk', 'outlet', 'zeeduin', 'gembermond', 'hogedijk')]
     [string]$Size = '',
     [string]$Film = '',
     [string]$Godot = $env:GODOT
