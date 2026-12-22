@@ -610,14 +610,14 @@
           "DatumPrikker.core": "[1.0.0, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.16, )",
           "Qowaiv": "[8.2.0, )",
-          "Qowaiv.Validation.Abstractions": "[2.1.0, )"
+          "Qowaiv.Validation.Abstractions": "[11.2.1, )"
         }
       },
       "datumprikker.core": {
         "type": "Project",
         "dependencies": {
           "Qowaiv": "[8.2.0, )",
-          "Qowaiv.Validation.Abstractions": "[2.1.0, )"
+          "Qowaiv.Validation.Abstractions": "[11.2.1, )"
         }
       },
       "datumprikker.infrastructure": {
@@ -627,7 +627,7 @@
           "DatumPrikker.core": "[1.0.0, )",
           "Marten": "[9.64.2, )",
           "Qowaiv": "[8.2.0, )",
-          "Qowaiv.Validation.Abstractions": "[2.1.0, )"
+          "Qowaiv.Validation.Abstractions": "[11.2.1, )"
         }
       },
       "datumprikker.webapp": {
@@ -681,9 +681,9 @@
       },
       "Qowaiv.Validation.Abstractions": {
         "type": "CentralTransitive",
-        "requested": "[2.1.0, )",
-        "resolved": "2.1.0",
-        "contentHash": "YWX9tsoLOqRX+dg3XwcSkgUUA/PxPADgbkbLFEv1gr03bI7hNMbyYrl21gu3gYodmNdB90+a/MAm0S9oDlqkEQ=="
+        "requested": "[11.2.1, )",
+        "resolved": "11.2.1",
+        "contentHash": "FD4X5Gyif++/PPrBL62F4TF8VCNSUKqQKeiACYxFkSsjjcZqd4fKp5QvkaXfdYbC/cQLgyyopPyPLx5TVvIhBQ=="
       }
     },
     "net10.0/linux-x64": {
