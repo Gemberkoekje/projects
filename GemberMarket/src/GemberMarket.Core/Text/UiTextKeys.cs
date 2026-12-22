@@ -154,6 +154,33 @@ public static class UiTextKeys
     /// <summary>A van's label on the map.</summary>
     public const string MapVan = "map.van";
 
+    /// <summary>Button and title: the area in play.</summary>
+    public const string MapYourArea = "map.yourArea";
+
+    /// <summary>Button: the whole region.</summary>
+    public const string MapWholeRegion = "map.wholeRegion";
+
+    /// <summary>Legend: a hatched area is planned.</summary>
+    public const string LegendPlanned = "legend.planned";
+
+    /// <summary>Legend: a letter is a plot for a distribution centre.</summary>
+    public const string LegendPlot = "legend.plot";
+
+    /// <summary>Legend: a diamond is a narrow stretch of motorway.</summary>
+    public const string LegendNarrow = "legend.narrow";
+
+    /// <summary>Under the name of a planned city.</summary>
+    public const string PlannedCity = "planned.city";
+
+    /// <summary>Under the name of a planned town.</summary>
+    public const string PlannedTown = "planned.town";
+
+    /// <summary>Under the name of a planned village.</summary>
+    public const string PlannedVillage = "planned.village";
+
+    /// <summary>Under the name of anything else that is planned, such as the airport.</summary>
+    public const string PlannedSite = "planned.site";
+
     /// <summary>The tokens the screen's templates may use.</summary>
     public static readonly string[] Tokens =
     [

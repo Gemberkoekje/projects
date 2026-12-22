@@ -55,7 +55,7 @@ public partial class PlanningScreen : Control
         view = session.ViewPlan();
         eventLines = new EventLines(text, view);
         frames = session.CreateBuffer();
-        map = new PlanMap(session.Content.Map, text, frames, view) { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill };
+        map = new PlanMap(session.Content.Map, session.Content.RegionPlan, text, frames, view) { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill };
         timeline = new PlanTimeline(view) { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         panel = new PlanPanel(text, eventLines) { CustomMinimumSize = new Vector2(PanelWidth, 0), SizeFlagsVertical = SizeFlags.ExpandFill };
         speeds = [0, .. session.Content.Balance.Clock.Speeds];
@@ -71,6 +71,9 @@ public partial class PlanningScreen : Control
         action.Pressed += OnAction;
         Refresh();
     }
+
+    /// <summary>The flat map, for the screenshot mode to move.</summary>
+    public PlanMap Map => map;
 
     /// <summary>Selects the day's first trip, if there is one.</summary>
     public void SelectFirstTrip()

@@ -117,6 +117,27 @@ public static class PlanningTheme
         return button;
     }
 
+    /// <summary>One button of a choice, filled while it is the one that is on; the caller keeps that up to date.</summary>
+    /// <param name="text">The text.</param>
+    /// <param name="action">What it does.</param>
+    /// <returns>The button.</returns>
+    public static Button ChoiceButton(string text, Action action)
+    {
+        var button = ActionButton(text, action);
+        button.ToggleMode = true;
+        button.AddThemeStyleboxOverride("normal", Box(Palette.Panel, 6, Palette.Green));
+        button.AddThemeStyleboxOverride("hover", Box(Colors.White, 6, Palette.Orange));
+        button.AddThemeStyleboxOverride("pressed", Box(Palette.Green, 6));
+        button.AddThemeStyleboxOverride("hover_pressed", Box(Palette.Green, 6));
+        foreach (var state in new[] { "font_color", "font_hover_color", "font_focus_color" })
+        {
+            button.AddThemeColorOverride(state, Palette.Green);
+        }
+
+        button.AddThemeColorOverride("font_hover_pressed_color", Colors.White);
+        return button;
+    }
+
     private static StyleBoxFlat Box(Color fill, int radius) => Box(fill, radius, fill);
 
     private static StyleBoxFlat Box(Color fill, int radius, Color border)

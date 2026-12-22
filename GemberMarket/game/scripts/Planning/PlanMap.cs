@@ -11,6 +11,8 @@ namespace GemberMarket.Presentation.Planning;
 /// <summary>
 /// The flat map (S3): the road graph, the depot and the scenario's stores, the selected trip's stops in order, the
 /// road colours of the traffic while the day runs, and the vans as dots with a label. Wheel to zoom, drag to pan.
+/// It opens on the area in play; the region round it, which is only planned, lies faded behind it, with a small map and
+/// two buttons to go there and back.
 /// </summary>
 public partial class PlanMap : Control
 {
@@ -18,22 +20,30 @@ public partial class PlanMap : Control
     private const float SiteRadius = 9;
     private const int LocalSpeed = 30;
     private const float LocalMetres = 9;
+    private const float ClosestZoom = 12;
+    private const float Margin = 16;
     private readonly RoadMap map;
     private readonly UiText text;
     private readonly FrameBuffer frames;
     private readonly Vector2[][] centreLines;
     private readonly Rect2 bounds;
+    private readonly Rect2 region;
+    private readonly RegionBackdrop backdrop;
+    private readonly MiniMap miniMap;
+    private readonly Button areaButton;
+    private readonly Button regionButton;
     private PlanView view;
     private float zoom = 1;
     private Vector2 pan;
     private bool dragging;
 
     /// <summary>A map of the region.</summary>
-    /// <param name="roadMap">The region.</param>
+    /// <param name="roadMap">The map in play.</param>
+    /// <param name="plan">The region round it.</param>
     /// <param name="texts">The view's texts.</param>
     /// <param name="buffer">The frame buffer the vans are drawn from.</param>
     /// <param name="first">The day's first view.</param>
-    public PlanMap(RoadMap roadMap, UiText texts, FrameBuffer buffer, PlanView first)
+    public PlanMap(RoadMap roadMap, RegionPlanFile plan, UiText texts, FrameBuffer buffer, PlanView first)
     {
         ArgumentNullException.ThrowIfNull(roadMap);
         map = roadMap;
@@ -53,16 +63,55 @@ public partial class PlanMap : Control
             centreLines[s] = points;
         }
 
-        var all = map.File.Nodes.Select(n => new Vector2((float)n.X, (float)n.Y)).ToList();
-        var min = new Vector2(all.Min(p => p.X), all.Min(p => p.Y));
-        var max = new Vector2(all.Max(p => p.X), all.Max(p => p.Y));
-        bounds = new Rect2(min, max - min).Grow(150);
+        var art = new RegionArt(plan, map);
+        bounds = art.InPlay;
+        region = art.Region;
+        backdrop = new RegionBackdrop(art, text, false);
+        miniMap = new MiniMap(art, map, text) { Position = new Vector2(Margin, Margin) };
+        areaButton = PlanningTheme.ChoiceButton(text.T(UiTextKeys.MapYourArea), ShowArea);
+        regionButton = PlanningTheme.ChoiceButton(text.T(UiTextKeys.MapWholeRegion), ShowRegion);
+        var buttons = new HBoxContainer { GrowHorizontal = GrowDirection.Begin, GrowVertical = GrowDirection.Begin };
+        buttons.AddChild(areaButton);
+        buttons.AddChild(regionButton);
+        AddChild(backdrop);
+        AddChild(miniMap);
+        AddChild(buttons);
+        buttons.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomRight, LayoutPresetMode.Minsize, (int)Margin);
         ClipContents = true;
         MouseFilter = MouseFilterEnum.Stop;
+        miniMap.Picked += CentreOn;
+        Resized += OnResized;
     }
 
     /// <summary>The trip whose stops are drawn, or empty.</summary>
     public string SelectedTrip { get; set; } = "";
+
+    /// <summary>Shows the area in play, as large as it fits.</summary>
+    public void ShowArea()
+    {
+        zoom = 1;
+        pan = Vector2.Zero;
+        ViewChanged();
+    }
+
+    /// <summary>Shows the whole region.</summary>
+    public void ShowRegion()
+    {
+        zoom = RegionZoom;
+        CentreOn(region.GetCenter());
+    }
+
+    /// <summary>Puts a point in the middle, or as near to it as the region's edge allows.</summary>
+    /// <param name="metres">The point, in metres.</param>
+    public void CentreOn(Vector2 metres)
+    {
+        pan = (bounds.GetCenter() - metres) * PixelsPerMetre;
+        ViewChanged();
+    }
+
+    /// <summary>Zooms in or out round the middle of the view.</summary>
+    /// <param name="times">How many times larger.</param>
+    public void Magnify(float times) => Zoom(times, Size / 2);
 
     /// <summary>Takes the day's latest view and redraws.</summary>
     /// <param name="latest">The view.</param>
@@ -88,7 +137,7 @@ public partial class PlanMap : Control
                 break;
             case InputEventMouseMotion motion when dragging:
                 pan += motion.Relative;
-                QueueRedraw();
+                ViewChanged();
                 break;
         }
     }
@@ -96,7 +145,6 @@ public partial class PlanMap : Control
     /// <inheritdoc />
     public override void _Draw()
     {
-        DrawRect(new Rect2(Vector2.Zero, Size), Palette.Paper);
         DrawAreas();
         DrawRoads();
         DrawSelectedTrip();
@@ -107,12 +155,17 @@ public partial class PlanMap : Control
         }
     }
 
-    private float PixelsPerMetre => Math.Min(Size.X / bounds.Size.X, Size.Y / bounds.Size.Y) * zoom;
+    private float AreaScale => Math.Min(Size.X / bounds.Size.X, Size.Y / bounds.Size.Y);
 
-    private Vector2 ToScreen(double x, double y) =>
-        ((new Vector2((float)x, (float)y) - bounds.GetCenter()) * PixelsPerMetre) + (Size / 2) + pan;
+    private float RegionZoom => Math.Min(Size.X / region.Size.X, Size.Y / region.Size.Y) / AreaScale;
 
-    private Vector2 ToScreen(Vector2 p) => ToScreen(p.X, p.Y);
+    private float PixelsPerMetre => AreaScale * zoom;
+
+    private MapView View => new(PixelsPerMetre, (Size / 2) + pan - (bounds.GetCenter() * PixelsPerMetre));
+
+    private Vector2 ToScreen(double x, double y) => ToScreen(new Vector2((float)x, (float)y));
+
+    private Vector2 ToScreen(Vector2 p) => View.ToScreen(p);
 
     private Vector2 NodeAt(int node)
     {
@@ -123,11 +176,49 @@ public partial class PlanMap : Control
     private void Zoom(float factor, Vector2 at)
     {
         var before = zoom;
-        zoom = Math.Clamp(zoom * factor, 0.5f, 12f);
+        zoom = Math.Clamp(zoom * factor, RegionZoom, ClosestZoom);
         var applied = zoom / before;
         pan = ((pan + (Size / 2) - at) * applied) + at - (Size / 2);
+        ViewChanged();
+    }
+
+    private void OnResized()
+    {
+        if (backdrop.Whole)
+        {
+            ShowRegion();
+        }
+        else
+        {
+            ViewChanged();
+        }
+    }
+
+    // Keeps the view inside the region, and moves everything that depends on it.
+    private void ViewChanged()
+    {
+        if (Size.X < 1 || Size.Y < 1)
+        {
+            return;
+        }
+
+        var half = Size / PixelsPerMetre / 2;
+        var middle = bounds.GetCenter() - (pan / PixelsPerMetre);
+        middle = new Vector2(Inside(middle.X, region.Position.X, region.End.X, half.X), Inside(middle.Y, region.Position.Y, region.End.Y, half.Y));
+        pan = (bounds.GetCenter() - middle) * PixelsPerMetre;
+        var whole = zoom <= RegionZoom * 1.02f;
+        backdrop.Whole = whole;
+        backdrop.AreaScale = AreaScale;
+        backdrop.Show(View);
+        miniMap.Visible = !whole;
+        miniMap.Show(new Rect2(middle - half, half * 2));
+        areaButton.SetPressedNoSignal(Math.Abs(zoom - 1) < 0.01f && pan.Length() < 1);
+        regionButton.SetPressedNoSignal(whole);
         QueueRedraw();
     }
+
+    private static float Inside(float at, float from, float to, float half) =>
+        to - from <= half * 2 ? (from + to) / 2 : Math.Clamp(at, from + half, to - half);
 
     private void DrawAreas()
     {
@@ -144,16 +235,16 @@ public partial class PlanMap : Control
     private void DrawRoads()
     {
         var running = view.Phase is DayPhase.Running or DayPhase.Review;
+        var lines = centreLines.Select(View.ToScreen).ToArray();
         for (var pass = 0; pass < 2; pass++)
         {
             for (var s = 0; s < centreLines.Length; s++)
             {
                 var segment = map.Segment(s);
                 var width = RoadPixels(segment);
-                var points = centreLines[s].Select(ToScreen).ToArray();
                 if (pass == 0)
                 {
-                    DrawPolyline(points, Palette.RoadCasing, width + Math.Min(2, width * 0.7f), true);
+                    DrawPolyline(lines[s], Palette.RoadCasing, width + Math.Min(2, width * 0.7f), true);
                     continue;
                 }
 
@@ -168,7 +259,7 @@ public partial class PlanMap : Control
                     };
                 }
 
-                DrawPolyline(points, colour, width, true);
+                DrawPolyline(lines[s], colour, width, true);
             }
         }
     }
@@ -201,14 +292,22 @@ public partial class PlanMap : Control
     private void DrawSites()
     {
         var depot = NodeAt(view.DepotNode);
-        DrawRect(new Rect2(depot - new Vector2(SiteRadius, SiteRadius), new Vector2(SiteRadius * 2, SiteRadius * 2)), Palette.Ink);
-        Label(depot + new Vector2(0, 30), view.DepotName, Palette.Ink);
+        var radius = SiteRadius * View.MarkSize;
+        DrawRect(new Rect2(depot - new Vector2(radius, radius), new Vector2(radius * 2, radius * 2)), Palette.Ink);
+        if (View.Detailed)
+        {
+            Label(depot + new Vector2(0, 30), view.DepotName, Palette.Ink);
+        }
+
         foreach (var store in view.Stores)
         {
             var at = NodeAt(store.Node);
-            DrawCircle(at, SiteRadius + 2, Colors.White);
-            DrawCircle(at, SiteRadius, Palette.Orange);
-            Label(at + new Vector2(0, 30), store.Name, Palette.Green);
+            DrawCircle(at, radius + 2, Colors.White);
+            DrawCircle(at, radius, Palette.Orange);
+            if (View.Detailed)
+            {
+                Label(at + new Vector2(0, 30), store.Name, Palette.Green);
+            }
         }
     }
 
@@ -257,13 +356,12 @@ public partial class PlanMap : Control
         var font = PlanningTheme.Text;
         const int size = 15;
         var width = font.GetStringSize(label, HorizontalAlignment.Left, -1, size).X;
-        var left = at - new Vector2(width / 2, 0);
-        DrawStringOutline(font, left, label, HorizontalAlignment.Left, -1, size, 5, new Color(1, 1, 1, 0.9f));
-        DrawString(font, left, label, HorizontalAlignment.Left, -1, size, colour);
+        MapText.Draw(this, font, size, at - new Vector2(width / 2, 0), label, colour);
     }
 
-    // Roads keep their width at every zoom, so they stay easy to follow. The streets inside a neighbourhood or an old
-    // town don't: from far off they are as thin as they really are, or a town would be one white patch.
+    // Roads keep their width when the view zooms in, so they stay easy to follow, and get thinner on the whole region.
+    // The streets inside a neighbourhood or an old town don't: from far off they are as thin as they really are, or a
+    // town would be one white patch.
     private float RoadPixels(MapSegment segment)
     {
         var width = segment.RoadType switch
@@ -274,20 +372,21 @@ public partial class PlanMap : Control
             _ => 2,
         };
         var local = segment.RoadType == RoadType.OldTown || segment.SpeedLimit is > 0 and <= LocalSpeed;
-        return local ? Math.Min(width, LocalMetres * PixelsPerMetre) : width;
+        return local ? Math.Min(width, LocalMetres * PixelsPerMetre) : width * View.MarkSize;
     }
 
-    private static Color RoadColour(RoadType type) => type switch
+    internal static Color RoadColour(RoadType type) => type switch
     {
         RoadType.Motorway => Palette.Motorway,
         RoadType.MainRoad => Palette.MainRoad,
         _ => Palette.Street,
     };
 
-    private static Color AreaColour(AreaKind kind) => kind switch
+    internal static Color AreaColour(AreaKind kind) => kind switch
     {
         AreaKind.Water => Palette.Water,
         AreaKind.Park or AreaKind.Rural => Palette.Park,
+        AreaKind.BusinessPark => Palette.BusinessPark,
         _ => Palette.Town,
     };
 }
