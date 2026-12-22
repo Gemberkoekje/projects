@@ -55,9 +55,6 @@ Set-Content -Path "sts2\sts2.csproj" -Encoding UTF8 -Value @'
     <Compile Remove="sts2_Annotator\**" />
     <EmbeddedResource Remove="sts2_Annotator\**" />
     <None Remove="sts2_Annotator\**" />
-    <Compile Remove="sts2_Viewer\**" />
-    <EmbeddedResource Remove="sts2_Viewer\**" />
-    <None Remove="sts2_Viewer\**" />
   </ItemGroup>
   <ItemGroup>
     <None Include=".github\copilot-instructions.md" />

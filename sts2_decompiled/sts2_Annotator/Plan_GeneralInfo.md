@@ -65,7 +65,6 @@ Build a machine-readable PostgreSQL database capturing all game mechanics from t
 │           + natural-language reasoning                               │
 │                                                                      │
 │  Surfaces via:  CLI `advise-pick` command                            │
-│                 sts2_Viewer /PickAdvisor page                        │
 └──────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -572,6 +571,9 @@ Rank 3: Havoc            score=3.10  (edge=2.0, arch=3, anti=0, flex=6)
 ```
 
 ### Web UI: `/PickAdvisor` page
+
+> `sts2_Viewer`, the web app this section and other parts of this plan mention, was removed on
+> 2026-12-22. The CLI `advise-pick` command does the same scoring. The viewer's code is in the git history.
 
 The viewer exposes a full interactive pick advisor page:
 
