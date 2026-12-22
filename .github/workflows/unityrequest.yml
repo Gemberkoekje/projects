@@ -4,12 +4,12 @@ jobs:
   request:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: game-ci/unity-request-activation-file@v2
         id: request
         with:
           unity-version: 6000.5.9f1
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: activation-file
           path: ${{ steps.request.outputs.filePath }}

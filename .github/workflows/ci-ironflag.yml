@@ -22,7 +22,7 @@ jobs:
     name: Unity EditMode + PlayMode tests
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       # Installs the exact Editor version/build-target pinned in
       # ProjectSettings/ProjectVersion.txt (no docker container involved, so the
@@ -57,7 +57,7 @@ jobs:
 
       - name: Upload test results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ironflag-test-results
           path: ironflag-test-results
@@ -67,7 +67,7 @@ jobs:
     runs-on: windows-latest
     needs: test
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Setup Unity
         id: unity-setup
@@ -90,7 +90,7 @@ jobs:
           & "${{ steps.unity-setup.outputs.unity-editor-path }}" -batchmode -nographics -quit -projectPath "${{ env.UNITY_PROJECT_PATH }}" -buildWindows64Player "${{ github.workspace }}/build/StandaloneWindows64/IronFlag.exe" -logFile -
 
       - name: Upload build
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ironflag-build-StandaloneWindows64
           path: build/StandaloneWindows64
