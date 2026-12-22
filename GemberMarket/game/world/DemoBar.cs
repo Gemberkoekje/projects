@@ -5,13 +5,17 @@ using Godot;
 namespace GemberMarket.Presentation.World;
 
 /// <summary>
-/// The buttons over the 3D world's demo: one row to choose a place, from small to large and then those on the
-/// tour, and one to choose a view of it. The number keys choose a place too, and the left and right arrows step
+/// The buttons over the 3D world's demo: a row to choose a place, from small to large and then those on the tour, one
+/// for the stretches of country between them, and one to choose a view. The number keys choose a place too, and the left and right arrows step
 /// through the views.
 /// </summary>
 public partial class DemoBar : CanvasLayer
 {
-    private readonly HBoxContainer sizeRow = new();
+    // The keys 1 to 9.
+    private const int NumberKeys = 9;
+
+    private readonly HFlowContainer sizeRow = new();
+    private readonly HFlowContainer countryRow = new();
     private readonly HFlowContainer viewRow = new();
     private readonly Label message = new();
     private readonly List<Button> sizeButtons = [];
@@ -35,6 +39,7 @@ public partial class DemoBar : CanvasLayer
         var rows = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         margin.AddChild(rows);
         rows.AddChild(sizeRow);
+        rows.AddChild(countryRow);
         rows.AddChild(viewRow);
         AddChild(margin);
         message.AddThemeFontOverride("font", PlanningTheme.Heading);
@@ -52,7 +57,12 @@ public partial class DemoBar : CanvasLayer
     {
         ArgumentNullException.ThrowIfNull(sizes);
         chooseSize = choose;
-        Fill(sizeRow, sizeButtons, sizes.Select((s, i) => $"{i + 1}  {s.Name}"), i => chooseSize(i));
+        Fill(sizeRow, sizeButtons, sizes.Select((s, i) => i < NumberKeys ? $"{i + 1}  {s.Name}" : s.Name), i => chooseSize(i));
+        foreach (var (button, _) in sizeButtons.Zip(sizes).Where(b => b.Second.Country.Length > 0))
+        {
+            button.Reparent(countryRow, false);
+        }
+
         sizeRow.AddChild(message);
     }
 
@@ -90,7 +100,7 @@ public partial class DemoBar : CanvasLayer
         }
 
         var size = (int)(key.Keycode - Key.Key1);
-        if (size >= 0 && size < sizeButtons.Count)
+        if (size >= 0 && size < Math.Min(NumberKeys, sizeButtons.Count))
         {
             chooseSize(size);
         }
@@ -118,7 +128,7 @@ public partial class DemoBar : CanvasLayer
     {
         foreach (var button in buttons)
         {
-            row.RemoveChild(button);
+            button.GetParent().RemoveChild(button);
             button.QueueFree();
         }
 

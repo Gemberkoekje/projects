@@ -1,0 +1,14 @@
+{
+  "id": "big-river-drive",
+  "placeholder": true,
+  "name": "Film: the drive",
+  "size": "big-river",
+  "feed": "big-river-drive",
+  "vehicle": "tom",
+  "takes": [
+    {"id": "dike", "from": "passing", "segment": "hoge-dijkweg-1", "at": 0.4466, "seconds": 12, "camera": "behind",
+      "looks": [{"yaw": -20, "pitch": 18, "distance": 52, "ahead": 10}, {"yaw": 8, "pitch": 15, "distance": 46, "ahead": 16}]},
+    {"id": "bridge", "from": "passing", "segment": "hoge-dijkweg-1", "at": 0.4906, "seconds": 13, "camera": "along",
+      "looks": [{"yaw": -70, "pitch": 14, "distance": 70, "ahead": 10}, {"yaw": -100, "pitch": 18, "distance": 150, "ahead": 16}]}
+  ]
+}

@@ -54,7 +54,6 @@ public partial class WorldRoot : Node3D
             {
                 Play(film.Count > 0 ? film[0].Feed : Options.Feed, film);
             }
-
             else
             {
                 BringToLife();
@@ -106,8 +105,15 @@ public partial class WorldRoot : Node3D
         var started = Time.GetTicksMsec();
         life.Add(StreetLifeView.Live(World.Built, KitLoader.LoadLife(Source, World.Built.Kit.Models), KitLoader.LoadRoadTypes(Content)));
         lifeTime = StreetLifeView.Opening;
-        life[0].Show(lifeTime, World.Camera.GlobalPosition);
+        ShowLife();
         GD.Print($"GemberMarket world: brought to life in {Time.GetTicksMsec() - started} ms.");
+    }
+
+    // The street life, and what moves by itself, at the moment the town's own clock says.
+    private void ShowLife()
+    {
+        life[0].Show(lifeTime, World.Camera.GlobalPosition);
+        World.Built.Moving.Show(lifeTime - StreetLifeView.Opening);
     }
 
     // Plays a feed in the world just built, seen through a film or else by a camera that follows its first vehicle.
@@ -214,8 +220,9 @@ public partial class WorldRoot : Node3D
 
     private void ShowFilm(double at)
     {
-        var (_, film, streets) = playing[0];
+        var (feed, film, streets) = playing[0];
         film.Show(at);
+        World.Built.Moving.Show(film.Time - feed.Start);
         streets.Show(film.Time, World.Camera.GlobalPosition);
     }
 
@@ -232,7 +239,7 @@ public partial class WorldRoot : Node3D
             else if (life.Count > 0)
             {
                 lifeTime += Math.Min(delta, 0.1);
-                life[0].Show(lifeTime, World.Camera.GlobalPosition);
+                ShowLife();
             }
 
             return;
@@ -265,7 +272,7 @@ public partial class WorldRoot : Node3D
         if (++shot < World.Views.Count)
         {
             World.Show(World.Views[shot]);
-            life[0].Show(lifeTime, World.Camera.GlobalPosition);
+            ShowLife();
         }
         else
         {

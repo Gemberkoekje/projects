@@ -243,7 +243,14 @@ def write(feed, map_id, there, back, before, unloading, after):
         moves.append({"segment": last["segment"], "from": last["to"], "to": last["to"], "seconds": seconds, "motion": motion,
                       **({"doorsOpen": True} if doors else {})})
     moves += with_lanes(drive(back, 0.0, None), back)
+    save(feed, map_id, moves)
+    way = sum(leg.driven for leg in there)
+    going = sum(m["seconds"] for m in moves[:moves.index(last) + 1])
+    print(f"{feed}: {len(moves)} moves, {way:.0f} m to the store in {going:.0f} s, {sum(m['seconds'] for m in moves):.0f} s in all; stops on {last['segment']} at {last['to']}")
 
+
+def save(feed, map_id, moves):
+    """Writes a feed of one e-van."""
     vehicle = {"id": "tom", "name": "Tom de Vries", "livery": "gemberMarketEVan", "start": START}
     out = ["{", f'  "id": "{feed}",', f'  "map": "{map_id}",', '  "placeholder": true,', '  "vehicles": [', "    {"]
     out += [f'      "{k}": {json.dumps(v)},' for k, v in vehicle.items()]
@@ -252,9 +259,6 @@ def write(feed, map_id, there, back, before, unloading, after):
     out += ["      ]", "    }", "  ]", "}"]
     with open(os.path.join(WORLD, "feeds", feed + ".json"), "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(out) + "\n")
-    way = sum(leg.driven for leg in there)
-    going = sum(m["seconds"] for m in moves[:moves.index(last) + 1])
-    print(f"{feed}: {len(moves)} moves, {way:.0f} m to the store in {going:.0f} s, {sum(m['seconds'] for m in moves):.0f} s in all; stops on {last['segment']} at {last['to']}")
 
 
 def centrum():

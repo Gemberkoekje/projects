@@ -1,6 +1,6 @@
 using System.Threading.Tasks;
 using GemberMarket.Core.Map;
-using GemberMarket.Presentation.World.Buildings;
+using GemberMarket.Presentation.World.Countryside;
 using GemberMarket.Presentation.World.Geometry;
 using GemberMarket.Presentation.World.Rules;
 using Godot;
@@ -10,27 +10,44 @@ namespace GemberMarket.Presentation.World.Streets;
 /// <summary>
 /// The polder round the town: a turned grid of long fields between ditches, grass or crops, cut back from the
 /// town, the roads and every other area of the map. Some grass fields hold cows or a farm with a pyramid roof;
-/// some ditches have a row of trees.
+/// some ditches have a row of trees. A stretch of country has its own grid, its farms and trees where its file has
+/// them, and may have fields of flowering bulbs.
 /// </summary>
 internal sealed class FieldBuilder
 {
-    /// <summary>How far the grid is turned, in radians; surface.gdshader draws the crops' rows by the same angle.</summary>
-    public const float Turn = 0.42f;
+    // How far a town's grid is turned, in radians.
+    private const float TownTurn = 0.42f;
+
+    // How far a stretch of country has fields; beyond that it is meadow.
+    private const float CountryReach = 1700;
 
     // Smaller corners than this, in square metres, are left as meadow.
     private const float SmallestField = 200;
+
+    // A piece of a bulb field smaller than this, in square metres, has no flowers.
+    private const float SmallestBeds = 1500;
 
     // How far the fields run on past the last houses, in metres.
     private const float FieldsBeyond = 900;
     private readonly MapSelection map;
     private readonly StreetRules rules;
+    private readonly Landscape land;
 
     /// <summary>A builder for one selection.</summary>
-    public FieldBuilder(MapSelection map, StreetRules rules)
+    public FieldBuilder(MapSelection map, StreetRules rules, Landscape land)
     {
+        ArgumentNullException.ThrowIfNull(land);
         this.map = map;
         this.rules = rules;
+        this.land = land;
+        Turn = land.IsCountry ? Mathf.DegToRad((float)land.Rule.Fields.Turn) : TownTurn;
     }
+
+    /// <summary>How far the grid is turned, in radians; surface.gdshader draws the crops' rows by the same angle.</summary>
+    public float Turn { get; }
+
+    /// <summary>The beds of flowering bulbs, once built: an outline, and the colour of its flowers.</summary>
+    public List<(Vector2[] Outline, Color Colour)> Beds { get; } = [];
 
     /// <summary>Where cows stand, and which way they look.</summary>
     public List<(Vector2 At, float Turn)> Cows { get; } = [];
@@ -45,18 +62,22 @@ internal sealed class FieldBuilder
         ArgumentNullException.ThrowIfNull(structures);
         ArgumentNullException.ThrowIfNull(glass);
         var fields = rules.Fields;
+        var own = land.Rule.Fields;
         var along = new Vector2(-MathF.Sin(Turn), MathF.Cos(Turn));
         var across = new Vector2(MathF.Cos(Turn), MathF.Sin(Turn));
         var town = Polygons.Bounds(map.Core);
         var centre = town.GetCenter();
-        var reach = (MathF.Max(town.Size.X, town.Size.Y) / 2) + MathF.Max((float)fields.Reach, (float)map.Size.Margin + FieldsBeyond);
-        var width = (float)fields.Width;
-        var length = (float)fields.Length;
+        var reach = land.IsCountry ? CountryReach : (MathF.Max(town.Size.X, town.Size.Y) / 2) + MathF.Max((float)fields.Reach, (float)map.Size.Margin + FieldsBeyond);
+        var width = (float)(land.IsCountry ? own.Width : fields.Width);
+        var length = (float)(land.IsCountry ? own.Length : fields.Length);
+        var wild = land.IsCountry ? own.Wild : 0.4;
+        var chanceOfGrass = land.IsCountry ? 1 - own.Crops - own.Bulbs : fields.GrassChance;
         var holes = Holes((float)map.Size.FieldClearance).Select(h => (Outline: h, Bounds: Polygons.Bounds(h))).ToList();
+        var banks = Banks((float)own.Ditch).Select(h => (Outline: h, Bounds: Polygons.Bounds(h))).ToList();
         var ditch = Palette.Parse(fields.DitchColour);
         var columns = (int)Math.Ceiling(reach / width);
         var rows = (int)Math.Ceiling(reach / length);
-        var gap = (float)fields.Ditch / 2;
+        var gap = (float)(land.IsCountry ? own.Ditch : fields.Ditch) / 2;
 
         // Cutting the town, the roads and the houses out of every field takes the time, so that goes side by side.
         var plots = new Plot[((2 * rows) + 1) * ((2 * columns) + 1)];
@@ -65,7 +86,7 @@ internal sealed class FieldBuilder
             var (row, column) = ((i / ((2 * columns) + 1)) - rows, (i % ((2 * columns) + 1)) - columns);
 
             // Every column starts a little further along, so the ditches across don't line up.
-            var shift = StableRandom.For("field column", column).Range(-0.4, 0.4) * length;
+            var shift = StableRandom.For("field column", column).Range(-wild, wild) * length;
             var corner = centre + (across * column * width) + (along * ((row * length) + shift));
             var middle = corner + (across * width / 2) + (along * length / 2);
             if (middle.DistanceTo(centre) > reach)
@@ -76,8 +97,8 @@ internal sealed class FieldBuilder
             var outer = Rectangle(corner, across, along, 0, width, 0, length);
             var bounds = Polygons.Bounds(outer);
             var near = holes.Where(h => h.Bounds.Intersects(bounds)).Select(h => h.Outline).ToList();
-            var pieces = Polygons.Subtract(Rectangle(corner, across, along, gap, width - gap, gap, length - gap), near).Where(p => Math.Abs(Polygons.SignedArea(p)) > SmallestField).ToList();
-            var ditches = Polygons.Subtract(outer, near).Where(o => pieces.Any(p => Polygons.Contains(o, Polygons.Centre(p)) || Polygons.Contains(o, p[0]))).ToList();
+            var pieces = Polygons.Subtract(Rectangle(corner, across, along, gap, width - gap, gap, length - gap), [.. near, .. banks.Where(h => h.Bounds.Intersects(bounds)).Select(h => h.Outline)]).Where(p => Math.Abs(Polygons.SignedArea(p)) > SmallestField).ToList();
+            var ditches = gap <= 0 ? [] : Polygons.Subtract(outer, near).Where(o => pieces.Any(p => Polygons.Contains(o, Polygons.Centre(p)) || Polygons.Contains(o, p[0]))).ToList();
             plots[i] = new Plot(StableRandom.For("field", (row * 4096) + column, "crop"), corner, middle, pieces, ditches);
         });
 
@@ -86,24 +107,31 @@ internal sealed class FieldBuilder
             if (plot is not null)
             {
                 var (random, corner, middle, pieces, ditches) = plot;
-                var grass = random.Chance(fields.GrassChance);
-                var colour = Palette.Shade(Palette.Parse(random.Pick(grass ? fields.Grass : fields.Crops)), random.Range(0.92, 1.08));
+                var grass = random.Chance(chanceOfGrass);
+                var bulbs = !grass && land.IsCountry && random.Chance(own.Bulbs / Math.Max(own.Bulbs + own.Crops, 1e-6));
+                var colour = Palette.Shade(Palette.Parse(random.Pick(grass ? fields.Grass : land.IsCountry ? Arable : fields.Crops)), random.Range(0.92, 1.08));
                 foreach (var piece in ditches)
                 {
-                    StreetBuilder.Fill(ground, piece, Layers.Ditch, ditch, "ditch");
+                    StreetBuilder.Fill(ground, piece, land.Level + Layers.Ditch, ditch, "ditch");
+                }
+
+                if (bulbs)
+                {
+                    PlantBulbs(ground, random, corner, across, along, width, length, pieces);
+                    continue;
                 }
 
                 using (ground.On(grass ? SurfaceKind.Grass : SurfaceKind.Field))
                 {
                     foreach (var piece in pieces)
                     {
-                        StreetBuilder.Fill(ground, piece, Layers.Field, colour, "field");
+                        StreetBuilder.Fill(ground, piece, land.Level + Layers.Field, colour, "field");
                     }
                 }
 
                 var whole = pieces.Count == 1 && Math.Abs(Polygons.SignedArea(pieces[0])) > width * length * 0.8f;
                 Dress(structures, glass, random, grass, whole, middle, across, along);
-                if (random.Chance(fields.TreeRowChance))
+                if (!land.IsCountry && random.Chance(fields.TreeRowChance))
                 {
                     for (var s = 6f; s < length - 6; s += random.Range(9, 14))
                     {
@@ -126,9 +154,9 @@ internal sealed class FieldBuilder
         }
 
         var fields = rules.Fields;
-        if (random.Chance(fields.FarmChance))
+        if (!land.IsCountry && random.Chance(fields.FarmChance))
         {
-            Farm(structures, glass, random, middle, across, along);
+            Trees.AddRange(FarmBuilder.Pyramid(structures, glass, random, middle, across, along, 0));
         }
         else if (random.Chance(fields.CowChance))
         {
@@ -143,59 +171,19 @@ internal sealed class FieldBuilder
         }
     }
 
-    // A stolp farm: a low square of brick under one great pyramid roof, a barn beside it, trees for shelter.
-    private void Farm(MeshBuilder structures, MeshBuilder glass, StableRandom random, Vector2 middle, Vector2 across, Vector2 along)
-    {
-        const float half = 8;
-        var brick = Palette.Parse(random.Pick(FarmBricks));
-        var roof = Palette.Parse(random.Pick(FarmRoofs));
-        var trim = new Color(0.94f, 0.92f, 0.87f);
-        var x = new Vector3(across.X, 0, across.Y);
-        var z = new Vector3(along.X, 0, along.Y);
-        using (structures.On(SurfaceKind.Brick))
-        {
-            structures.Prism(Rectangle(middle, across, along, -half, half, -half, half), -0.2f, 2.9f, 0.1f, brick, brick);
-        }
-
-        using (structures.On(SurfaceKind.RoofTile))
-        {
-            Shapes.Pyramid(structures, Polygons.To3(middle, 2.75f), x, z, half + 0.7f, 9.2f, roof);
-        }
-
-        structures.Box(Polygons.To3(middle, 12.0f), x * 0.45f, Vector3.Up * 0.7f, z * 0.45f, brick, 0.05f);
-        foreach (var normal in new[] { x, -x, z, -z })
-        {
-            var frame = FacadeFrame.Facing(Polygons.To3(middle) + (normal * half), normal, 2 * half);
-            for (var i = 0; i < 4; i++)
-            {
-                Openings.Window(structures, glass, frame, 2.4f + (i * 3.7f), 0.9f, 1.1f, 1.3f, trim, true);
-            }
-        }
-
-        var barn = middle + (along * 24);
-        using (structures.On(SurfaceKind.Wood))
-        {
-            structures.Prism(Rectangle(barn, across, along, -5, 5, -9, 9), -0.2f, 3.2f, 0.05f, new Color(0.24f, 0.26f, 0.23f), brick);
-        }
-
-        using (structures.On(SurfaceKind.RoofTile))
-        {
-            Shapes.PitchedRoof(structures, Polygons.To3(barn), z, 9.3f, x, 5.5f, 3.1f, 6.6f, roof, new Color(0.24f, 0.26f, 0.23f));
-        }
-
-        foreach (var (u, v) in new[] { (-14f, -13f), (-15f, -4f), (-14f, 6f), (-13f, 16f), (13f, -14f), (3f, -15f), (-5f, -16f) })
-        {
-            Trees.Add(middle + (across * u) + (along * v));
-        }
-    }
-
-    private static readonly string[] FarmBricks = ["#8d4a36", "#a1604a", "#94765a"];
-    private static readonly string[] FarmRoofs = ["#a5533a", "#4d4a48", "#8f7a58"];
-
     // What the fields keep clear of: the town and its moat, every road and house, and the map's other areas.
     private List<Vector2[]> Holes(float clearance)
     {
-        var holes = new List<Vector2[]> { Polygons.Offset(map.Core, clearance) };
+        var holes = new List<Vector2[]>();
+        if (land.IsCountry)
+        {
+            holes.AddRange(CountryHoles());
+        }
+        else
+        {
+            holes.Add(Polygons.Offset(map.Core, clearance));
+        }
+
         foreach (var area in map.Map.File.Areas.Where(a => a.Kind is not (AreaKind.Rural or AreaKind.OldTown)))
         {
             // A neighbourhood without a house built in it is still polder.
@@ -212,12 +200,74 @@ internal sealed class FieldBuilder
         foreach (var segment in map.Segments.Concat(map.Outlying))
         {
             var profile = RoadProfile.Of(segment.Record, rules);
-            var outlines = Geometry2D.OffsetPolyline(segment.Line.Points.ToArray(), MathF.Max(profile.PavementHalf, profile.OuterHalf) + 4, Geometry2D.PolyJoinType.Miter, Geometry2D.PolyEndType.Square);
+            var outlines = Geometry2D.OffsetPolyline(segment.Line.Points.ToArray(), land.IsCountry ? land.RoadRoom(segment.Record, profile) : MathF.Max(profile.PavementHalf, profile.OuterHalf) + 4, Geometry2D.PolyJoinType.Miter, Geometry2D.PolyEndType.Square);
             holes.AddRange(outlines);
         }
 
         return holes;
     }
+
+    // In the country a ditch also runs along both sides of every road and railway: there the fields end that much earlier.
+    private IEnumerable<Vector2[]> Banks(float ditch) =>
+        !land.IsCountry || ditch <= 0
+            ? []
+            :
+            [
+                .. map.Segments.Concat(map.Outlying).SelectMany(s => Landscape.Outline(s.Line.Points, land.RoadRoom(s.Record, RoadProfile.Of(s.Record, rules)) + ditch)),
+                .. land.RailwayOutlines.Select(o => Polygons.Offset(o, ditch)),
+            ];
+
+    // What else a stretch of country has between its fields.
+    private IEnumerable<Vector2[]> CountryHoles() =>
+    [
+        .. land.Rule.Woods.Select(w => Polygons.Offset(Polygons.CounterClockwise(Landscape.ToPoints(w.Outline)), 5)),
+        .. land.Rule.Heaths.Select(h => Polygons.CounterClockwise(Landscape.ToPoints(h))),
+        .. land.Ponds.Select(p => Polygons.Offset(p.Outline, 4)),
+        .. land.Orchards.Select(o => Polygons.Offset(o, 3)),
+        .. land.Rule.Basins.Select(b => Polygons.Offset(Polygons.CounterClockwise(Landscape.ToPoints(b.Outline)), 16)),
+        .. land.Rule.Farms.Select(f => Landscape.Rectangle(Landscape.ToPoint(f.At), Mathf.DegToRad((float)f.Turn), 62, 84)),
+        .. land.Rule.Mills.Select(m => Landscape.Rectangle(Landscape.ToPoint(m.At), Mathf.DegToRad((float)m.Turn), 34, 34)),
+        .. land.Rule.Turbines.Select(t => Landscape.Rectangle(Landscape.ToPoint(t.At), Turn, 18, 18)),
+        .. land.Tracks.SelectMany(t => Landscape.Outline(t.Line.Points, Landscape.TrackHalf + 2)),
+        .. land.RailwayOutlines,
+    ];
+
+    // Beds of one colour each, side by side along the field, with its flowers in rows.
+    private void PlantBulbs(MeshBuilder ground, StableRandom random, Vector2 corner, Vector2 across, Vector2 along, float width, float length, List<Vector2[]> pieces)
+    {
+        // A corner too small for a grower is left as grass.
+        foreach (var corners in pieces.Where(p => Math.Abs(Polygons.SignedArea(p)) < SmallestBeds))
+        {
+            using var grass = ground.On(SurfaceKind.Grass);
+            StreetBuilder.Fill(ground, corners, land.Level + Layers.Field, Palette.Parse(random.Pick(rules.Fields.Grass)), "field");
+        }
+
+        var beds = random.Between(3, 6);
+        var last = -1;
+        for (var i = 0; i < beds; i++)
+        {
+            var pick = random.Between(0, Flowers.Length - 1);
+            pick = pick == last ? (pick + 1) % Flowers.Length : pick;
+            last = pick;
+            var colour = Palette.Shade(Palette.Parse(Flowers[pick]), random.Range(0.95, 1.05));
+            var bed = Polygons.CounterClockwise(Rectangle(corner, across, along, width * i / beds, width * (i + 1) / beds, 0, length));
+            foreach (var piece in pieces.Where(p => Math.Abs(Polygons.SignedArea(p)) >= SmallestBeds).SelectMany(p => Polygons.Intersect(p, bed)))
+            {
+                using (ground.On(SurfaceKind.Bulbs))
+                {
+                    StreetBuilder.Fill(ground, piece, land.Level + Layers.Field, colour, "bulbs");
+                }
+
+                Beds.Add((piece, colour));
+            }
+        }
+    }
+
+    // What grows in the country besides grass and bulbs: grain, potatoes, beet, maize, rape in flower and bare earth.
+    private static readonly string[] Arable = ["#c2b071", "#b9a766", "#76894a", "#7f8f4e", "#6f8446", "#889656", "#8a7455", "#c9b157", "#7b6a50"];
+
+    // Tulips, daffodils and hyacinths.
+    private static readonly string[] Flowers = ["#c8342b", "#e8b52c", "#d9688f", "#efe6d2", "#7b4b94", "#e2762e", "#b32a4a", "#f2d86a", "#4f5fa8"];
 
     // One field: its random stream, first corner and middle, what is left of it, and what is left of its ditches.
     private sealed record Plot(StableRandom Random, Vector2 Corner, Vector2 Middle, List<Vector2[]> Pieces, List<Vector2[]> Ditches);

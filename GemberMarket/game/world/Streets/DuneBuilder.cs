@@ -93,8 +93,8 @@ internal sealed class DuneBuilder
         Streets.Scatter.Add(parent, "Thorn bushes", TreeMeshes.Bush(), materials.Foliage, Places(true), Colours(true));
     }
 
-    // A tuft of long blades that lean out from its middle, seen from both sides.
-    private static MeshBuilder Marram()
+    /// <summary>A tuft of long blades that lean out from its middle, seen from both sides.</summary>
+    public static MeshBuilder Marram()
     {
         var mesh = new MeshBuilder();
         for (var i = 0; i < 13; i++)
@@ -175,6 +175,9 @@ internal sealed class DuneBuilder
         }
     }
 
+    /// <summary>How high the dunes are at a point; 0 beside them.</summary>
+    public float HeightAt(Vector2 at) => outlines.Where(o => Polygons.Contains(o, at)).Select(o => HeightAt(at, o)).DefaultIfEmpty(0).Max();
+
     private float HeightAt(Vector2 at, Vector2[] outline)
     {
         if (!Polygons.Contains(outline, at))
@@ -225,7 +228,7 @@ internal sealed class DuneBuilder
                 var random = StableRandom.For("dunes", ((int)y * 65536) + (int)x, "plant");
                 var at = new Vector2(x + random.Range(0, 1), y + random.Range(0, 1)) * spacing;
                 var thorn = ValueNoise.At(at, 34, 25) > 0.62f;
-                if (!random.Chance(thorn ? 0.55 : 0.5) || !map.NearHouses(at, 170) && !random.Chance(0.25))
+                if (!random.Chance(thorn ? 0.55 : 0.5) || !map.NearHouses(at, 170) && !random.Chance(map.IsCountry && Polygons.DistanceToOutline(map.Core, at) < 60 ? 0.8 : 0.25))
                 {
                     continue;
                 }

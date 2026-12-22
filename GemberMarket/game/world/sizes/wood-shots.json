@@ -1,0 +1,9 @@
+{
+  "placeholder": true,
+  "shots": [
+    {"id": "road", "segment": "boskantseweg-1", "at": 0.5062, "yaw": 0, "pitch": 15, "distance": 70},
+    {"id": "heath", "segment": "boskantseweg-1", "at": 0.5657, "yaw": -95, "pitch": 20, "distance": 260},
+    {"id": "car-park", "segment": "boskantseweg-1", "at": 0.4656, "yaw": 75, "pitch": 40, "distance": 130},
+    {"id": "overview", "segment": "boskantseweg-1", "at": 0.5150, "yaw": 25, "pitch": 40, "distance": 900}
+  ]
+}

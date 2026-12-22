@@ -56,4 +56,7 @@ internal enum SurfaceKind
 
     /// <summary>Dunes: grass, with sand showing through it.</summary>
     Dune = 16,
+
+    /// <summary>A bed of flowering bulbs, in rows with sand between them.</summary>
+    Bulbs = 17,
 }

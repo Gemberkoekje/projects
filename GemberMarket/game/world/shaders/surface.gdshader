@@ -6,6 +6,9 @@ shader_type spatial;
 
 #include "noise.gdshaderinc"
 
+// How far the fields are turned, in radians (FieldBuilder.Turn): their rows run along them.
+uniform float field_turn = 0.42;
+
 varying vec3 world_position;
 varying vec3 world_normal;
 varying flat int kind;
@@ -156,9 +159,9 @@ void fragment() {
 		float drift = fbm(uv * 0.06);
 		float tufts = fbm(uv * 1.3);
 		if (kind == 13) {
-			// Rows, along the fields (their direction is FieldBuilder.Turn).
-			float s = sin(0.42);
-			float c = cos(0.42);
+			// Rows, along the fields.
+			float s = sin(field_turn);
+			float c = cos(field_turn);
 			float row = dot(world_position.xz, vec2(c, s)) / 1.5;
 			float shown = detail(vec2(row, 0.0));
 			colour *= mix(1.0, 0.72 + 0.5 * smoothstep(0.15, 0.6, abs(fract(row) - 0.5) * 2.0), shown);
@@ -228,6 +231,22 @@ void fragment() {
 		} else {
 			colour = sand;
 		}
+		roughness = 1.0;
+		specular = 0.1;
+	} else if (kind == 17) {
+		// Flowering bulbs: beds of 1.3 m with a sandy path of 0.6 m between them, the green showing under the flowers.
+		vec2 p = world_position.xz;
+		vec2 turned = vec2(dot(p, vec2(cos(field_turn), sin(field_turn))), dot(p, vec2(-sin(field_turn), cos(field_turn))));
+		float bed = turned.x / 1.9;
+		float shown = detail(vec2(bed, 0.0));
+		float path = smoothstep(0.62, 0.72, abs(fract(bed) - 0.5) * 2.0);
+		float near = detail(turned / 0.14);
+		float flower = value_noise(turned * vec2(8.0, 7.0));
+		vec3 green = vec3(0.10, 0.16, 0.05);
+		vec3 flowers = mix(green, colour, mix(0.80, 0.92 * smoothstep(0.30, 0.52, flower), near));
+		vec3 sand = vec3(0.34, 0.27, 0.17);
+		colour = mix(mix(flowers, sand, 0.14), mix(flowers, sand, path), shown);
+		colour *= 0.86 + 0.26 * fbm(p * 0.11);
 		roughness = 1.0;
 		specular = 0.1;
 	} else {

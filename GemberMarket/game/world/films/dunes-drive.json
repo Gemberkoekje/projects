@@ -1,0 +1,14 @@
+{
+  "id": "dunes-drive",
+  "placeholder": true,
+  "name": "Film: the drive",
+  "size": "dunes",
+  "feed": "dunes-drive",
+  "vehicle": "tom",
+  "takes": [
+    {"id": "dunes", "from": "passing", "segment": "zeeduinseweg-1", "at": 0.3898, "seconds": 12, "camera": "along",
+      "looks": [{"yaw": 60, "pitch": 18, "distance": 42, "ahead": 6}, {"yaw": 92, "pitch": 13, "distance": 112, "ahead": 10}]},
+    {"id": "polder", "from": "passing", "segment": "zeeduinseweg-1", "at": 0.4636, "seconds": 10, "camera": "along",
+      "looks": [{"yaw": -55, "pitch": 16, "distance": 46, "ahead": 6}, {"yaw": -95, "pitch": 13, "distance": 56, "ahead": 8}]}
+  ]
+}

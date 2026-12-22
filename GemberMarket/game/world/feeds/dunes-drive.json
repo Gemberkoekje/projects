@@ -1,0 +1,16 @@
+{
+  "id": "dunes-drive",
+  "map": "dunes",
+  "placeholder": true,
+  "vehicles": [
+    {
+      "id": "tom",
+      "name": "Tom de Vries",
+      "livery": "gemberMarketEVan",
+      "start": "07:05",
+      "moves": [
+        {"segment": "zeeduinseweg-1", "from": 0.22563, "to": 0.73739, "seconds": 119.44, "motion": "driving"}
+      ]
+    }
+  ]
+}

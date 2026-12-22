@@ -1,5 +1,6 @@
 using GemberMarket.Core.Map;
 using GemberMarket.Presentation.World.Buildings;
+using GemberMarket.Presentation.World.Countryside;
 using GemberMarket.Presentation.World.Geometry;
 using GemberMarket.Presentation.World.Props;
 using GemberMarket.Presentation.World.Rules;
@@ -41,6 +42,12 @@ public partial class Neighbourhood : Node3D
         var kit = KitLoader.Load(source, size);
         var deliveries = KitLoader.LoadDeliveries(source, kit.Models);
         var selection = MapSelection.Create(map, size);
+        if (selection.IsCountry)
+        {
+            kit = kit with { Streets = CountryRoads.Adapt(kit.Streets, kit.Country) };
+        }
+
+        var land = new Landscape(selection, kit.Streets, kit.Country);
         var materials = WorldMaterials.Load();
         var models = new ModelLibrary(kit.Models);
 
@@ -56,14 +63,20 @@ public partial class Neighbourhood : Node3D
 
         var buildings = new BuildingBuilder(models);
         buildings.Build(generated, selection, kit.Buildings, kit.Streets, deliveries, materials);
-        var streets = new StreetBuilder(selection, kit.Streets, buildings.Backs.Values);
+        var streets = new StreetBuilder(selection, kit.Streets, land, buildings.Backs.Values);
+        (materials.Opaque as ShaderMaterial)?.SetShaderParameter("field_turn", streets.Fields.Turn);
         streets.Build(generated, materials, buildings.Yards);
+        if (land.IsCountry)
+        {
+            new CountryPlanter(selection, kit.Streets, land, streets).Build(generated, materials, streets.Country.FarmTrees);
+        }
+
         // Keep the store's delivery bay clear of trees, so vans can stop there and the front shows.
         var bays = selection.Lots.Where(l => l.Lot.Kind == LotKind.Store).Select(l => Polygons.Offset(l.Polygon, 12)).ToList();
         var furniture = new FurniturePlacer(selection, kit.Streets, buildings.Footprints, streets.Bridges, streets.Gates, bays, streets.Gardens.Outlines, streets.Driveways.Select(d => d.Outline));
         furniture.Build(generated, materials, [.. streets.Fields.Trees, .. streets.CarParks.Trees], [.. streets.Gardens.Bushes, .. streets.Parks.Flowers], streets.Parks.IsLawn);
         var dressing = new DressingPlacer(selection, kit.Streets, furniture, streets.Bridges);
-        dressing.Build(generated, materials, streets.Fields.Cows);
+        dressing.Build(generated, materials, streets.Fields.Cows, land.LevelAt);
         streets.Dunes.Scatter(generated, materials);
         streets.Shore.Scatter(generated, materials);
         var parked = ParkedCars.Build(generated, streets.CarParks.Bays, KitLoader.LoadLife(source, kit.Models).Cars, kit.Streets.Dressing.ParkedChance, models);
@@ -71,7 +84,8 @@ public partial class Neighbourhood : Node3D
         var props = new PropPlacer();
         props.Build(generated, map, kit.Placements, kit.Streets, models, materials);
 
-        Built = new BuiltWorld(generated, map, selection, kit, models, materials, deliveries, buildings.Entrances, buildings.BackDoors, buildings.Backs, props.StandIns, props.Standing, dressing.IsFree);
+        Built = new BuiltWorld(generated, map, selection, kit, models, materials, deliveries, buildings.Entrances, buildings.BackDoors, buildings.Backs, props.StandIns, props.Standing, dressing.IsFree, land.IsCountry ? streets.Country.Moving : new MovingScenery());
+        Camera.Sight = land.IsCountry ? 3200 : 800;
         views.Clear();
         views.AddRange(kit.Shots.Shots.Select(s => Resolve(s, selection, props.Positions)));
         GD.Print(
@@ -149,8 +163,8 @@ public partial class Neighbourhood : Node3D
         }
     }
 
-    // Quality the look depends on, set here because project.godot belongs to the whole game: smooth edges,
-    // soft shadow filtering and a round, high-quality depth-of-field blur.
+    // Quality the look depends on, set here because project.godot belongs to the whole game: smooth edges
+    // and soft shadows.
     private void ApplyRenderQuality()
     {
         var viewport = GetViewport();
@@ -159,8 +173,6 @@ public partial class Neighbourhood : Node3D
         RenderingServer.DirectionalSoftShadowFilterSetQuality(
             OS.HasFeature("movie") ? RenderingServer.ShadowQuality.SoftUltra : RenderingServer.ShadowQuality.SoftHigh);
         RenderingServer.DirectionalShadowAtlasSetSize(8192, true);
-        RenderingServer.CameraAttributesSetDofBlurQuality(RenderingServer.DofBlurQuality.High, true);
-        RenderingServer.CameraAttributesSetDofBlurBokehShape(RenderingServer.DofBokehShape.Circle);
     }
 
     private static ShotView Resolve(ShotRule shot, MapSelection selection, IReadOnlyDictionary<string, Vector3> placements)

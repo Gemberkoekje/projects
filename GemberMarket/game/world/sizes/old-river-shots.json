@@ -1,0 +1,9 @@
+{
+  "placeholder": true,
+  "shots": [
+    {"id": "bridge", "segment": "noordweg-2", "at": 0.2403, "yaw": -40, "pitch": 22, "distance": 110},
+    {"id": "mill", "segment": "noordweg-2", "at": 0.2280, "yaw": -75, "pitch": 14, "distance": 120},
+    {"id": "neighbourhood", "segment": "noordweg-2", "at": 0.0341, "yaw": 0, "pitch": 34, "distance": 260},
+    {"id": "overview", "segment": "noordweg-2", "at": 0.2275, "yaw": -30, "pitch": 38, "distance": 620}
+  ]
+}

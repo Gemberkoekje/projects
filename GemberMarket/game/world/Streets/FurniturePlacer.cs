@@ -26,7 +26,7 @@ internal sealed class FurniturePlacer
     private readonly SpatialGrid<(Vector2[] Outline, Rect2 Bounds)> gardens = new(0);
     private readonly List<(Polyline Line, RoadProfile Profile, Rect2 Bounds)> roads;
     private readonly SpatialGrid<(Polyline Line, RoadProfile Profile, Rect2 Bounds)> nearRoads = new(20);
-    private readonly List<Tree> trees = [];
+    private readonly TreeStand trees = new();
     private readonly List<Vector2> lamps = [];
     private readonly List<Vector2> bollards = [];
     private readonly SpatialGrid<Tree> nearTrees = new(16);
@@ -87,9 +87,17 @@ internal sealed class FurniturePlacer
         ArgumentNullException.ThrowIfNull(outlying);
         ArgumentNullException.ThrowIfNull(bushes);
         ArgumentNullException.ThrowIfNull(isLawn);
-        PlaceBankTrees();
+        if (!map.IsCountry)
+        {
+            PlaceBankTrees();
+        }
+
         PlaceSquareTrees();
-        PlaceGridTrees("garden", map.Core, (float)furniture.GardenTreeSpacing, furniture.GardenTreeChance, (float)furniture.GardenTreeScale, InGarden);
+        if (!map.IsCountry)
+        {
+            PlaceGridTrees("garden", map.Core, (float)furniture.GardenTreeSpacing, furniture.GardenTreeChance, (float)furniture.GardenTreeScale, InGarden);
+        }
+
         foreach (var park in map.Areas.Where(a => a.Area.Kind == AreaKind.Park))
         {
             foreach (var piece in park.Pieces)
@@ -107,35 +115,11 @@ internal sealed class FurniturePlacer
         {
             var random = StableRandom.For("outlying", 0, $"{at.X:F1},{at.Y:F1}");
             var crown = random.Range(furniture.CrownRadius.Min, furniture.CrownRadius.Max);
-            Add(new Tree(at, random.Range(furniture.TreeHeight.Min, furniture.TreeHeight.Max), crown, random.Range(0, Mathf.Tau), Green(random, 0), random.Between(0, TreeMeshes.Crowns - 1)));
+            Add(new Tree(at, 0, random.Range(furniture.TreeHeight.Min, furniture.TreeHeight.Max), crown, random.Range(0, Mathf.Tau), TreeStand.Green(furniture, random, 0), random.Between(0, TreeMeshes.Crowns - 1), false));
         }
 
-        var trunks = new List<Transform3D>();
-        var crowns = Enumerable.Range(0, TreeMeshes.Crowns + 1).Select(_ => (Places: new List<Transform3D>(), Greens: new List<Color>())).ToArray();
-        foreach (var tree in trees)
-        {
-            var trunkRadius = 0.13f + (0.012f * tree.Height);
-            var (places, greens) = crowns[tree.Shape];
-            var conifer = tree.Shape == TreeMeshes.Crowns;
-
-            // A broad crown is a little taller than wide and hangs low; an evergreen nearly reaches the ground.
-            var halfHeight = conifer ? (tree.Height - 1.1f) / 2 : tree.Crown * 1.12f;
-            var crownCentre = tree.Height - halfHeight;
-            var trunkTop = conifer ? 2.2f : crownCentre;
-            trunks.Add(new Transform3D(Basis.FromScale(new Vector3(trunkRadius * 2, trunkTop, trunkRadius * 2)), Polygons.To3(tree.At)));
-            var spread = conifer ? tree.Crown * 0.92f : tree.Crown * 1.08f;
-            var turn = new Basis(Vector3.Up, tree.Turn) * Basis.FromScale(new Vector3(spread, halfHeight, spread));
-            places.Add(new Transform3D(turn, Polygons.To3(tree.At, crownCentre)));
-            greens.Add(tree.Green);
-        }
-
+        trees.Build(parent, materials, Palette.Parse(furniture.Trunk));
         var ground = Vector3.Up * Layers.Pavement;
-        Scatter.Add(parent, "Tree trunks", TreeMeshes.Trunk(Palette.Parse(furniture.Trunk)), materials.Opaque, trunks, []);
-        for (var shape = 0; shape < crowns.Length; shape++)
-        {
-            Scatter.Add(parent, $"Tree crowns {shape}", TreeMeshes.Crown(shape), materials.Foliage, crowns[shape].Places, crowns[shape].Greens);
-        }
-
         Scatter.Add(
             parent,
             "Bushes",
@@ -145,7 +129,7 @@ internal sealed class FurniturePlacer
             shrubs.Concat(bushes).Select(b => b.Colour).ToList());
         Scatter.Add(parent, "Lamps", PropMeshes.Lamp(Palette.Parse(furniture.Lamp)), materials.Opaque, lamps.Select(p => new Transform3D(Basis.Identity, Polygons.To3(p) + ground)).ToList(), []);
         Scatter.Add(parent, "Bollards", PropMeshes.Bollard(Palette.Parse(furniture.Bollard)), materials.Opaque, bollards.Select(p => new Transform3D(Basis.Identity, Polygons.To3(p) + ground)).ToList(), []);
-        GD.Print($"GemberMarket world: {trees.Count} trees, {lamps.Count} lamps, {bollards.Count} bollards.");
+        GD.Print($"GemberMarket world: {trees.Trees.Count} trees, {lamps.Count} lamps, {bollards.Count} bollards.");
     }
 
     /// <summary>Whether a tree's trunk, a lamp or a bollard stands within <paramref name="clearance"/> of a point.</summary>
@@ -290,13 +274,9 @@ internal sealed class FurniturePlacer
 
         var height = random.Range(furniture.TreeHeight.Min, furniture.TreeHeight.Max) * scale;
         var conifer = random.Chance(coniferChance);
-        var green = conifer ? Palette.Shade(Palette.Parse(furniture.Conifer), random.Range(1.2, 1.5)) : Green(random, furniture.AccentChance);
-        Add(new Tree(at, height, crown, random.Range(0, Mathf.Tau), green, conifer ? TreeMeshes.Crowns : random.Between(0, TreeMeshes.Crowns - 1)));
+        var green = conifer ? TreeStand.Evergreen(furniture, random) : TreeStand.Green(furniture, random, furniture.AccentChance);
+        Add(new Tree(at, 0, height, crown, random.Range(0, Mathf.Tau), green, conifer ? TreeMeshes.Crowns : random.Between(0, TreeMeshes.Crowns - 1), false));
     }
-
-    // The baked shade darkens a crown, so its colour is lifted to come out as the kit's.
-    private Color Green(StableRandom random, double accentChance) =>
-        Palette.Shade(Palette.Parse(random.Pick(random.Chance(accentChance) ? furniture.TreeAccents : furniture.TreeGreens)), random.Range(1.12, 1.38));
 
     private bool OnDriveway(Vector2 at, float clearance) =>
         driveways.Any(d => Polygons.Contains(d, at) || Polygons.DistanceToOutline(d, at) < clearance);
@@ -306,14 +286,14 @@ internal sealed class FurniturePlacer
         && !NearRoad(at, 1.6f, onPavement: false);
 
     private bool InMeadow(Vector2 at) =>
-        !Polygons.Contains(map.Core, at)
+        (map.IsCountry || !Polygons.Contains(map.Core, at))
         && !map.Areas.Any(a => a.Area.Kind is not (AreaKind.Rural or AreaKind.OldTown or AreaKind.Suburb or AreaKind.Village) && a.Pieces.Any(p => Polygons.Contains(p, at)))
         && (InTown(at) || map.NearHouses(at, 0))
         && !NearRoad(at, 3f, onPavement: false);
 
     // Inside the moat or in the streets round it, before the fields begin.
     private bool InTown(Vector2 at) =>
-        Polygons.Contains(map.Core, at) || Polygons.DistanceToOutline(map.Core, at) < map.Size.FieldClearance - 3;
+        map.IsCountry ? map.NearHouses(at, 0) : Polygons.Contains(map.Core, at) || Polygons.DistanceToOutline(map.Core, at) < map.Size.FieldClearance - 3;
 
     private void PlaceLamps()
     {
@@ -331,6 +311,7 @@ internal sealed class FurniturePlacer
                 var side = (k + (int)(StableRandom.Hash(segment.Record.Id) % 2)) % 2 == 0 ? 1 : -1;
                 var at = Beside(line, along, side * (profile.OuterHalf + reach));
                 if (!Polygons.Contains(map.Region, at)
+                    || (map.IsCountry && !map.NearHouses(at, 20))
                     || map.InWater(at)
                     || map.DistanceToWater(at, 0.7f) < 0.7f
                     || NearRoad(at, 0.3f, onPavement: true)
@@ -470,6 +451,4 @@ internal sealed class FurniturePlacer
 
     private bool NearGate(Vector2 at, float clearance) =>
         gates.Any(g => Polygons.Contains(g, at) || Polygons.DistanceToOutline(g, at) < clearance);
-
-    private readonly record struct Tree(Vector2 At, float Height, float Crown, float Turn, Color Green, int Shape);
 }
