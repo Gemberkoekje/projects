@@ -207,14 +207,14 @@
         "type": "Project",
         "dependencies": {
           "DatumPrikker.core": "[1.0.0, )",
-          "Qowaiv": "[8.2.0, )",
+          "Qowaiv": "[11.2.1, )",
           "Qowaiv.Validation.Abstractions": "[2.1.0, )"
         }
       },
       "datumprikker.core": {
         "type": "Project",
         "dependencies": {
-          "Qowaiv": "[8.2.0, )",
+          "Qowaiv": "[11.2.1, )",
           "Qowaiv.Validation.Abstractions": "[2.1.0, )"
         }
       },
@@ -224,7 +224,7 @@
           "DatumPrikker.application": "[1.0.0, )",
           "DatumPrikker.core": "[1.0.0, )",
           "Marten": "[9.64.2, )",
-          "Qowaiv": "[8.2.0, )",
+          "Qowaiv": "[11.2.1, )",
           "Qowaiv.Validation.Abstractions": "[2.1.0, )"
         }
       },
@@ -243,9 +243,9 @@
       },
       "Qowaiv": {
         "type": "CentralTransitive",
-        "requested": "[8.2.0, )",
-        "resolved": "8.2.0",
-        "contentHash": "AZCOoAEMpAHJWhDocBpKmRFkpRk5GB3c1WYntivF0JKNrewqyBKm85X7LickaeHNHi9QeBDOq012x1wa2psOhg=="
+        "requested": "[11.2.1, )",
+        "resolved": "11.2.1",
+        "contentHash": "UqSDKhRCitnrRVDiNbVeXF5K+dyZdTkFQePvzkRl+38/mLv9xgmfYfUKjCR7nEbur0wrkw+DgwJBnitLtUwbtQ=="
       },
       "Qowaiv.Validation.Abstractions": {
         "type": "CentralTransitive",
