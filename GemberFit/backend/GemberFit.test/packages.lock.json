@@ -732,14 +732,14 @@
         "dependencies": {
           "GemberFit.core": "[1.0.0, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.16, )",
-          "Qowaiv": "[8.2.0, )",
+          "Qowaiv": "[11.2.1, )",
           "Qowaiv.Validation.Abstractions": "[2.1.0, )"
         }
       },
       "gemberfit.core": {
         "type": "Project",
         "dependencies": {
-          "Qowaiv": "[8.2.0, )",
+          "Qowaiv": "[11.2.1, )",
           "Qowaiv.Validation.Abstractions": "[2.1.0, )"
         }
       },
@@ -749,7 +749,7 @@
           "GemberFit.application": "[1.0.0, )",
           "GemberFit.core": "[1.0.0, )",
           "Marten": "[9.64.2, )",
-          "Qowaiv": "[8.2.0, )",
+          "Qowaiv": "[11.2.1, )",
           "Qowaiv.Validation.Abstractions": "[2.1.0, )"
         }
       },
@@ -778,9 +778,9 @@
       },
       "Qowaiv": {
         "type": "CentralTransitive",
-        "requested": "[8.2.0, )",
-        "resolved": "8.2.0",
-        "contentHash": "AZCOoAEMpAHJWhDocBpKmRFkpRk5GB3c1WYntivF0JKNrewqyBKm85X7LickaeHNHi9QeBDOq012x1wa2psOhg=="
+        "requested": "[11.2.1, )",
+        "resolved": "11.2.1",
+        "contentHash": "UqSDKhRCitnrRVDiNbVeXF5K+dyZdTkFQePvzkRl+38/mLv9xgmfYfUKjCR7nEbur0wrkw+DgwJBnitLtUwbtQ=="
       },
       "Qowaiv.Validation.Abstractions": {
         "type": "CentralTransitive",
