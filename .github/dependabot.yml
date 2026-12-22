@@ -62,6 +62,7 @@ updates:
       - { dependency-name: "Microsoft.AspNetCore.*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.EntityFrameworkCore*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.Extensions.*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.Bcl.*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.CodeAnalysis.NetAnalyzers", update-types: ["version-update:semver-major"] }
       - { dependency-name: "System.*", update-types: ["version-update:semver-major"] }
       # Npgsql's EF Core provider has EF Core's major version.
@@ -97,6 +98,7 @@ updates:
       - { dependency-name: "Microsoft.AspNetCore.*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.EntityFrameworkCore*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.Extensions.*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.Bcl.*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.CodeAnalysis.NetAnalyzers", update-types: ["version-update:semver-major"] }
       - { dependency-name: "System.*", update-types: ["version-update:semver-major"] }
       # Npgsql's EF Core provider has EF Core's major version.
@@ -132,6 +134,7 @@ updates:
       - { dependency-name: "Microsoft.AspNetCore.*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.EntityFrameworkCore*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.Extensions.*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.Bcl.*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.CodeAnalysis.NetAnalyzers", update-types: ["version-update:semver-major"] }
       - { dependency-name: "System.*", update-types: ["version-update:semver-major"] }
       # Npgsql's EF Core provider has EF Core's major version.
@@ -167,6 +170,7 @@ updates:
       - { dependency-name: "Microsoft.AspNetCore.*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.EntityFrameworkCore*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.Extensions.*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.Bcl.*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.CodeAnalysis.NetAnalyzers", update-types: ["version-update:semver-major"] }
       - { dependency-name: "System.*", update-types: ["version-update:semver-major"] }
       # Npgsql's EF Core provider has EF Core's major version.
@@ -202,6 +206,7 @@ updates:
       - { dependency-name: "Microsoft.AspNetCore.*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.EntityFrameworkCore*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.Extensions.*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.Bcl.*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.CodeAnalysis.NetAnalyzers", update-types: ["version-update:semver-major"] }
       - { dependency-name: "System.*", update-types: ["version-update:semver-major"] }
       # Npgsql's EF Core provider has EF Core's major version.
@@ -237,6 +242,7 @@ updates:
       - { dependency-name: "Microsoft.AspNetCore.*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.EntityFrameworkCore*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.Extensions.*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.Bcl.*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.CodeAnalysis.NetAnalyzers", update-types: ["version-update:semver-major"] }
       - { dependency-name: "System.*", update-types: ["version-update:semver-major"] }
       # Npgsql's EF Core provider has EF Core's major version.
@@ -272,6 +278,7 @@ updates:
       - { dependency-name: "Microsoft.AspNetCore.*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.EntityFrameworkCore*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.Extensions.*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.Bcl.*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.CodeAnalysis.NetAnalyzers", update-types: ["version-update:semver-major"] }
       - { dependency-name: "System.*", update-types: ["version-update:semver-major"] }
       # Npgsql's EF Core provider has EF Core's major version.
@@ -307,6 +314,7 @@ updates:
       - { dependency-name: "Microsoft.AspNetCore.*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.EntityFrameworkCore*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.Extensions.*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.Bcl.*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.CodeAnalysis.NetAnalyzers", update-types: ["version-update:semver-major"] }
       - { dependency-name: "System.*", update-types: ["version-update:semver-major"] }
       # Npgsql's EF Core provider has EF Core's major version.
@@ -342,6 +350,7 @@ updates:
       - { dependency-name: "Microsoft.AspNetCore.*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.EntityFrameworkCore*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.Extensions.*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.Bcl.*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.CodeAnalysis.NetAnalyzers", update-types: ["version-update:semver-major"] }
       - { dependency-name: "System.*", update-types: ["version-update:semver-major"] }
       # Npgsql's EF Core provider has EF Core's major version.
@@ -377,6 +386,7 @@ updates:
       - { dependency-name: "Microsoft.AspNetCore.*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.EntityFrameworkCore*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.Extensions.*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.Bcl.*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.CodeAnalysis.NetAnalyzers", update-types: ["version-update:semver-major"] }
       - { dependency-name: "System.*", update-types: ["version-update:semver-major"] }
       # Npgsql's EF Core provider has EF Core's major version.
@@ -412,6 +422,7 @@ updates:
       - { dependency-name: "Microsoft.AspNetCore.*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.EntityFrameworkCore*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.Extensions.*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.Bcl.*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.CodeAnalysis.NetAnalyzers", update-types: ["version-update:semver-major"] }
       - { dependency-name: "System.*", update-types: ["version-update:semver-major"] }
       # Npgsql's EF Core provider has EF Core's major version.
@@ -447,6 +458,7 @@ updates:
       - { dependency-name: "Microsoft.AspNetCore.*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.EntityFrameworkCore*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.Extensions.*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.Bcl.*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.CodeAnalysis.NetAnalyzers", update-types: ["version-update:semver-major"] }
       - { dependency-name: "System.*", update-types: ["version-update:semver-major"] }
       # Npgsql's EF Core provider has EF Core's major version.
@@ -482,6 +494,7 @@ updates:
       - { dependency-name: "Microsoft.AspNetCore.*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.EntityFrameworkCore*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.Extensions.*", update-types: ["version-update:semver-major"] }
+      - { dependency-name: "Microsoft.Bcl.*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.CodeAnalysis.NetAnalyzers", update-types: ["version-update:semver-major"] }
       - { dependency-name: "System.*", update-types: ["version-update:semver-major"] }
       # Npgsql's EF Core provider has EF Core's major version.
