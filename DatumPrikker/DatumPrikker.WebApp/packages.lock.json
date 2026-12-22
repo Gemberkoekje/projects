@@ -34,9 +34,9 @@
       },
       "Microsoft.CodeAnalysis.Analyzers": {
         "type": "Direct",
-        "requested": "[5.12.0, )",
-        "resolved": "5.12.0",
-        "contentHash": "9tqr42A8A0CdhIJylAW9/Ca6Bd+kZPXQbWVBxl5CaklvUIdjdN1jYKsmCNvW1GsvnJalug4kfvFPsW17wjhCGA=="
+        "requested": "[5.13.0, )",
+        "resolved": "5.13.0",
+        "contentHash": "FlGLBJKKn0KkzWjlsN2hRYk5E3i5LLMCmsPetUNbjgK1oQrN/3V1qOjF+lIgvon6qRV23uYEyw3mKYX7D8aF8A=="
       },
       "Microsoft.CodeAnalysis.NetAnalyzers": {
         "type": "Direct",
@@ -223,16 +223,16 @@
         "dependencies": {
           "DatumPrikker.application": "[1.0.0, )",
           "DatumPrikker.core": "[1.0.0, )",
-          "Marten": "[9.64.1, )",
+          "Marten": "[9.64.2, )",
           "Qowaiv": "[8.2.0, )",
           "Qowaiv.Validation.Abstractions": "[2.1.0, )"
         }
       },
       "Marten": {
         "type": "CentralTransitive",
-        "requested": "[9.64.1, )",
-        "resolved": "9.64.1",
-        "contentHash": "zY+JK6QYFLkKaVeAghY6l6MlXEfMbRxtiildEZtvAysFYMeBvfXhoFVkP9yfdQf002QM1cj4tsZa0C901uLLVA==",
+        "requested": "[9.64.2, )",
+        "resolved": "9.64.2",
+        "contentHash": "J3GyNj16KpkaS75okGpgX0Bt9ZJ0mu58qoQUTMLXEwWKr2jtTa7UjLboqk0t3B+rHGXjavGpx0tTiqiDdimQLQ==",
         "dependencies": {
           "JasperFx": "2.102.0",
           "JasperFx.Events": "2.102.0",
