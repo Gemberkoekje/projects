@@ -207,8 +207,8 @@
       },
       "FluentValidation": {
         "type": "Transitive",
-        "resolved": "12.1.1",
-        "contentHash": "EPpkIe1yh1a0OXyC100oOA8WMbZvqUu5plwhvYcb7oSELfyUZzfxV48BLhvs3kKo4NwG7MGLNgy1RJiYtT8Dpw=="
+        "resolved": "12.2.0",
+        "contentHash": "DR3lFbdnKucaaj1/8zMNOACMz/64igzox1yVZSFVsLxYB5mxAB+wFP1WZ8fjwrZnbU1KA1DoMzHKYKxUfuZ4wQ=="
       },
       "ImTools": {
         "type": "Transitive",
@@ -755,17 +755,17 @@
         "dependencies": {
           "Kluskat.core": "[1.0.0, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.16, )",
-          "Qowaiv": "[8.2.0, )",
+          "Qowaiv": "[11.2.1, )",
           "Qowaiv.DomainModel": "[3.0.0, )",
-          "Qowaiv.Validation.Abstractions": "[2.1.0, )"
+          "Qowaiv.Validation.Abstractions": "[11.2.1, )"
         }
       },
       "kluskat.core": {
         "type": "Project",
         "dependencies": {
-          "Qowaiv": "[8.2.0, )",
+          "Qowaiv": "[11.2.1, )",
           "Qowaiv.DomainModel": "[3.0.0, )",
-          "Qowaiv.Validation.Fluent": "[4.2.0, )"
+          "Qowaiv.Validation.Fluent": "[5.2.1, )"
         }
       },
       "kluskat.infrastructure": {
@@ -774,9 +774,9 @@
           "Kluskat.application": "[1.0.0, )",
           "Kluskat.core": "[1.0.0, )",
           "Marten": "[9.64.2, )",
-          "Qowaiv": "[8.2.0, )",
+          "Qowaiv": "[11.2.1, )",
           "Qowaiv.DomainModel": "[3.0.0, )",
-          "Qowaiv.Validation.Abstractions": "[2.1.0, )"
+          "Qowaiv.Validation.Abstractions": "[11.2.1, )"
         }
       },
       "kluskat.webapp": {
@@ -824,9 +824,9 @@
       },
       "Qowaiv": {
         "type": "CentralTransitive",
-        "requested": "[8.2.0, )",
-        "resolved": "8.2.0",
-        "contentHash": "AZCOoAEMpAHJWhDocBpKmRFkpRk5GB3c1WYntivF0JKNrewqyBKm85X7LickaeHNHi9QeBDOq012x1wa2psOhg=="
+        "requested": "[11.2.1, )",
+        "resolved": "11.2.1",
+        "contentHash": "UqSDKhRCitnrRVDiNbVeXF5K+dyZdTkFQePvzkRl+38/mLv9xgmfYfUKjCR7nEbur0wrkw+DgwJBnitLtUwbtQ=="
       },
       "Qowaiv.DomainModel": {
         "type": "CentralTransitive",
@@ -841,19 +841,19 @@
       },
       "Qowaiv.Validation.Abstractions": {
         "type": "CentralTransitive",
-        "requested": "[2.1.0, )",
-        "resolved": "2.1.0",
-        "contentHash": "YWX9tsoLOqRX+dg3XwcSkgUUA/PxPADgbkbLFEv1gr03bI7hNMbyYrl21gu3gYodmNdB90+a/MAm0S9oDlqkEQ=="
+        "requested": "[11.2.1, )",
+        "resolved": "11.2.1",
+        "contentHash": "FD4X5Gyif++/PPrBL62F4TF8VCNSUKqQKeiACYxFkSsjjcZqd4fKp5QvkaXfdYbC/cQLgyyopPyPLx5TVvIhBQ=="
       },
       "Qowaiv.Validation.Fluent": {
         "type": "CentralTransitive",
-        "requested": "[4.2.0, )",
-        "resolved": "4.2.0",
-        "contentHash": "jbA3QafigBSlYyJMs9AaFF9R6Rc8Nd75C74MTZK+gF09C+4bfRxX2DxiCLTYYMuTkSr6FY+WyqgZDpOlnUtkRQ==",
+        "requested": "[5.2.1, )",
+        "resolved": "5.2.1",
+        "contentHash": "gB/P9jpsA+sY320L9bMVmv8zkCR2L8qUONurQ1dPqbfdKGLqAdngmKK/iYblboMvY4rUN8L6zBMX6BEilWc12w==",
         "dependencies": {
-          "FluentValidation": "12.1.1",
-          "Qowaiv": "8.2.0",
-          "Qowaiv.Validation.Abstractions": "2.1.0"
+          "FluentValidation": "12.2.0",
+          "Qowaiv": "11.2.1",
+          "Qowaiv.Validation.Abstractions": "11.2.1"
         }
       }
     },
