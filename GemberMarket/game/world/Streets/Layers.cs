@@ -23,6 +23,24 @@ internal static class Layers
         _ => 0.002f,
     };
 
+    /// <summary>The ditches round the polder's fields.</summary>
+    public const float Ditch = 0.0052f;
+
+    /// <summary>
+    /// The polder's fields. Nothing else lies over them, so they can be centimetres above their ditches: from two
+    /// kilometres up, the few millimetres between the other layers are less than the depth buffer can tell apart.
+    /// </summary>
+    public const float Field = 0.06f;
+
+    /// <summary>A back garden's lawn, over the old town's ground.</summary>
+    public const float Garden = 0.018f;
+
+    /// <summary>A park's pond, over the grass; its stone rim hides the step.</summary>
+    public const float Pond = 0.026f;
+
+    /// <summary>A garden's terrace, or a park's path.</summary>
+    public const float GardenPath = 0.022f;
+
     /// <summary>The top of a bridge's brickwork, under its footway.</summary>
     public const float BridgeTop = 0.02f;
 

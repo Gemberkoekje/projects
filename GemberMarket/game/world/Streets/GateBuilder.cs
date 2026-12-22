@@ -6,12 +6,14 @@ using Godot;
 namespace GemberMarket.Presentation.World.Streets;
 
 /// <summary>
-/// Town gates, found from geometry like bridges: wherever a street crosses the built area's outline (for
-/// Centrum, the moat's outer edge), a gatehouse with two spired towers straddles it just outside, clear of
-/// the bridge's landing.
+/// Town gates, found from geometry like bridges: where a street leaves the built area for a bridge, a gatehouse with two
+/// spired towers straddles it just outside the area's outline. It needs room between the outline and the bridge: where
+/// the houses stand right on the quay, or there is no water to cross any more, the gate was taken down long ago.
 /// </summary>
 internal static class GateBuilder
 {
+    private const float Clearance = 0.6f;
+
     /// <summary>Builds every gate and returns their outlines.</summary>
     public static List<Vector2[]> Build(MeshBuilder opaque, MeshBuilder glass, MapSelection map, StreetRules rules, IReadOnlyList<BridgeSpan> bridges)
     {
@@ -20,27 +22,15 @@ internal static class GateBuilder
         ArgumentNullException.ThrowIfNull(bridges);
         var outlines = new List<Vector2[]>();
         var gate = rules.Gate;
-        foreach (var segment in map.Segments)
+        foreach (var segment in map.Segments.Where(s => bridges.Any(b => b.Segment == s)))
         {
             var line = segment.Line;
             foreach (var (crossing, outward) in Crossings(map.Core, line))
             {
                 var point = line.PointAt(crossing);
-                var clearance = 0.6f;
-                foreach (var bridge in bridges.Where(b => b.Segment == segment))
-                {
-                    foreach (var end in new[] { bridge.Start, bridge.End })
-                    {
-                        var distance = end.DistanceTo(point);
-                        if (distance < rules.Bridge.Landing + 3)
-                        {
-                            clearance = Math.Max(clearance, distance + 0.6f);
-                        }
-                    }
-                }
-
-                var at = crossing + (outward * (clearance + ((float)gate.Depth / 2)));
-                if (at < 0 || at > line.Length)
+                var room = bridges.Where(b => b.Segment == segment).Min(b => Math.Min(b.Start.DistanceTo(point), b.End.DistanceTo(point)));
+                var at = crossing + (outward * (Clearance + ((float)gate.Depth / 2)));
+                if (room < gate.Depth + rules.Bridge.Landing + (2 * Clearance) || at < 0 || at > line.Length)
                 {
                     continue;
                 }
@@ -101,9 +91,17 @@ internal static class GateBuilder
                 tower2 + ((lateral2 + direction2) * half),
                 tower2 + (((-lateral2) + direction2) * half),
             ];
-            opaque.Prism(square, -0.3f, towerHeight, 0.15f, brick, brick);
+            using (opaque.On(SurfaceKind.Brick))
+            {
+                opaque.Prism(square, -0.3f, towerHeight, 0.15f, brick, brick);
+            }
+
             opaque.Box(tower + (Vector3.Up * (towerHeight - 0.2f)), lateral * (half + 0.2f), Vector3.Up * 0.24f, outward * (half + 0.2f), stone, 0.05f);
-            Shapes.Pyramid(opaque, tower + (Vector3.Up * (towerHeight + 0.04f)), lateral, outward, half + 0.15f, (float)rules.Spire, roof);
+            using (opaque.On(SurfaceKind.Slate))
+            {
+                Shapes.Pyramid(opaque, tower + (Vector3.Up * (towerHeight + 0.04f)), lateral, outward, half + 0.15f, (float)rules.Spire, roof);
+            }
+
             foreach (var face in new[] { -1f, 1f })
             {
                 var frame = FacadeFrame.Facing(tower + (outward * face * half), outward * face, side);
@@ -115,9 +113,17 @@ internal static class GateBuilder
         }
 
         var blockHalf = depth * 0.45f;
-        opaque.Box(centre + (Vector3.Up * ((passageHeight + blockHeight) / 2)), lateral * (passage + 0.3f), Vector3.Up * ((blockHeight - passageHeight) / 2), outward * blockHalf, brick, 0.1f);
+        using (opaque.On(SurfaceKind.Brick))
+        {
+            opaque.Box(centre + (Vector3.Up * ((passageHeight + blockHeight) / 2)), lateral * (passage + 0.3f), Vector3.Up * ((blockHeight - passageHeight) / 2), outward * blockHalf, brick, 0.1f);
+        }
+
         var rise = (blockHalf + 0.35f) * (float)Math.Tan(Mathf.DegToRad(50));
-        Shapes.PitchedRoof(opaque, centre, lateral, passage + 0.3f, outward, blockHalf + 0.35f, blockHeight, blockHeight + rise, roof, brick);
+        using (opaque.On(SurfaceKind.Slate))
+        {
+            Shapes.PitchedRoof(opaque, centre, lateral, passage + 0.3f, outward, blockHalf + 0.35f, blockHeight, blockHeight + rise, roof, brick);
+        }
+
         foreach (var face in new[] { -1f, 1f })
         {
             var frame = FacadeFrame.Facing(centre + (outward * face * blockHalf), outward * face, 2 * passage);

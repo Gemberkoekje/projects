@@ -12,13 +12,72 @@ internal sealed class MeshBuilder
     private readonly List<Vector3> positions = new(4096);
     private readonly List<Vector3> normals = new(4096);
     private readonly List<Color> colours = new(4096);
+    private readonly List<Vector2> coordinates = new(4096);
     private readonly List<int> indices = new(8192);
+    private SurfaceKind surface = SurfaceKind.None;
 
     /// <summary>True until something is added.</summary>
     public bool IsEmpty => indices.Count == 0;
 
     /// <summary>How many vertices have been added.</summary>
     public int VertexCount => positions.Count;
+
+    /// <summary>
+    /// Makes everything added until the returned scope is disposed of one material, for the surface shader's
+    /// pattern. Scopes nest; outside any scope faces are <see cref="SurfaceKind.None"/>.
+    /// </summary>
+    public SurfaceScope On(SurfaceKind kind)
+    {
+        var scope = new SurfaceScope(this, surface);
+        surface = kind;
+        return scope;
+    }
+
+    /// <summary>
+    /// A small two-sided tuft of leaves: a rectangle with half axes <paramref name="a"/> and <paramref name="b"/>,
+    /// which the foliage shader cuts into leaves. It is lit as if it faced <paramref name="normal"/>, so a crown of
+    /// tufts shades as one soft shape.
+    /// </summary>
+    public void Leaf(Vector3 centre, Vector3 a, Vector3 b, Vector3 normal, Color colour)
+    {
+        var first = positions.Count;
+        Add(centre - a - b, normal, colour, new Vector2(0, 0));
+        Add(centre + a - b, normal, colour, new Vector2(1, 0));
+        Add(centre + a + b, normal, colour, new Vector2(1, 1));
+        Add(centre - a + b, normal, colour, new Vector2(0, 1));
+        indices.AddRange([first, first + 1, first + 2, first, first + 2, first + 3]);
+    }
+
+    /// <summary>
+    /// A pane of glass in a facade frame, with texture coordinates 0-1 across and up it for the glass shader and
+    /// its colour as the shader's parameters.
+    /// </summary>
+    public void Pane(FacadeFrame frame, float u0, float u1, float v0, float v1, float n, Color parameters)
+    {
+        var first = positions.Count;
+        Add(frame.At(u0, v0, n), frame.N, parameters, new Vector2(0, 0));
+        Add(frame.At(u1, v0, n), frame.N, parameters, new Vector2(1, 0));
+        Add(frame.At(u1, v1, n), frame.N, parameters, new Vector2(1, 1));
+        Add(frame.At(u0, v1, n), frame.N, parameters, new Vector2(0, 1));
+        indices.AddRange(
+            (frame.At(u1, v0, n) - frame.At(u0, v0, n)).Cross(Vector3.Up).Dot(frame.N) > 0
+                ? [first, first + 2, first + 1, first, first + 3, first + 2]
+                : [first, first + 1, first + 2, first, first + 2, first + 3]);
+    }
+
+    /// <summary>A square bar from one point to another: posts, rails, bicycle tubes.</summary>
+    public void Bar(Vector3 from, Vector3 to, float half, Color colour)
+    {
+        var axis = to - from;
+        if (axis.LengthSquared() < 1e-10f)
+        {
+            return;
+        }
+
+        var direction = axis.Normalized();
+        var side = direction.Cross(Math.Abs(direction.Y) > 0.9f ? Vector3.Right : Vector3.Up).Normalized();
+        Box((from + to) / 2, side * half, axis / 2, direction.Cross(side) * half, colour);
+    }
 
     /// <summary>A triangle facing roughly <paramref name="facing"/>.</summary>
     public void Triangle(Vector3 a, Vector3 b, Vector3 c, Color colour, Vector3 facing)
@@ -75,7 +134,7 @@ internal sealed class MeshBuilder
     }
 
     /// <summary>A flat, upward-facing polygon on the map (x east, y south) at height <paramref name="y"/>.</summary>
-    /// <returns>False when the polygon couldn't be triangulated.</returns>
+    /// <returns>False when the polygon couldn't be triangulated; nothing is added then.</returns>
     public bool Flat(Vector2[] polygon, float y, Color colour)
     {
         ArgumentNullException.ThrowIfNull(polygon);
@@ -84,7 +143,11 @@ internal sealed class MeshBuilder
             return true;
         }
 
-        var triangles = Geometry2D.TriangulatePolygon(polygon);
+        if (!TryTriangulate(polygon, out var triangles))
+        {
+            return false;
+        }
+
         for (var i = 0; i + 2 < triangles.Length; i += 3)
         {
             var a = polygon[triangles[i]];
@@ -93,7 +156,7 @@ internal sealed class MeshBuilder
             Triangle(new Vector3(a.X, y, a.Y), new Vector3(b.X, y, b.Y), new Vector3(c.X, y, c.Y), colour, Vector3.Up);
         }
 
-        return triangles.Length > 0;
+        return true;
     }
 
     /// <summary>
@@ -101,7 +164,7 @@ internal sealed class MeshBuilder
     /// at each corner. Triangles inside <paramref name="fine"/> are split until no edge is longer than
     /// <paramref name="maxEdge"/>, so the variation is smooth where the camera looks.
     /// </summary>
-    /// <returns>False when the polygon couldn't be triangulated.</returns>
+    /// <returns>False when the polygon couldn't be triangulated; nothing is added then.</returns>
     public bool Flat(Vector2[] polygon, float y, Func<Vector2, Color> colourAt, float maxEdge, Rect2 fine)
     {
         ArgumentNullException.ThrowIfNull(polygon);
@@ -111,13 +174,33 @@ internal sealed class MeshBuilder
             return true;
         }
 
-        var triangles = Geometry2D.TriangulatePolygon(polygon);
+        if (!TryTriangulate(polygon, out var triangles))
+        {
+            return false;
+        }
+
         for (var i = 0; i + 2 < triangles.Length; i += 3)
         {
             Split(polygon[triangles[i]], polygon[triangles[i + 1]], polygon[triangles[i + 2]], y, colourAt, maxEdge, fine, 0);
         }
 
-        return triangles.Length > 0;
+        return true;
+    }
+
+    // Godot's triangulation of an outline that touches itself can come back with triangles missing and no error, so
+    // they have to add up to the whole polygon.
+    private static bool TryTriangulate(Vector2[] polygon, out int[] triangles)
+    {
+        triangles = Geometry2D.TriangulatePolygon(polygon);
+        var covered = 0f;
+        for (var i = 0; i + 2 < triangles.Length; i += 3)
+        {
+            var (a, b, c) = (polygon[triangles[i]], polygon[triangles[i + 1]], polygon[triangles[i + 2]]);
+            covered += Math.Abs((b - a).Cross(c - a)) / 2;
+        }
+
+        var whole = Math.Abs(Polygons.SignedArea(polygon));
+        return triangles.Length > 0 && Math.Abs(covered - whole) <= 0.05f + (whole * 0.002f);
     }
 
     /// <summary>
@@ -271,6 +354,21 @@ internal sealed class MeshBuilder
         }
     }
 
+    /// <summary>Adds everything another builder collected, scaled about a point.</summary>
+    /// <param name="other">The builder to copy from.</param>
+    /// <param name="origin">The point that stays where it is.</param>
+    /// <param name="scale">The scale.</param>
+    public void Append(MeshBuilder other, Vector3 origin, float scale)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+        var first = positions.Count;
+        positions.AddRange(other.positions.Select(p => origin + ((p - origin) * scale)));
+        normals.AddRange(other.normals);
+        colours.AddRange(other.colours);
+        coordinates.AddRange(other.coordinates);
+        indices.AddRange(other.indices.Select(i => first + i));
+    }
+
     /// <summary>Adds what was collected to a mesh as one surface with the material; does nothing when empty.</summary>
     public void CommitTo(ArrayMesh mesh, Material material)
     {
@@ -285,9 +383,49 @@ internal sealed class MeshBuilder
         arrays[(int)Mesh.ArrayType.Vertex] = positions.ToArray();
         arrays[(int)Mesh.ArrayType.Normal] = normals.ToArray();
         arrays[(int)Mesh.ArrayType.Color] = colours.ToArray();
+        arrays[(int)Mesh.ArrayType.TexUV] = coordinates.ToArray();
         arrays[(int)Mesh.ArrayType.Index] = indices.ToArray();
         mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
         mesh.SurfaceSetMaterial(mesh.GetSurfaceCount() - 1, material);
+    }
+
+    /// <summary>
+    /// The same triangles in one builder per square of the map, by where each triangle's middle lies, so squares
+    /// out of the picture needn't be drawn.
+    /// </summary>
+    /// <param name="side">The side of a square, in metres.</param>
+    public Dictionary<(int X, int Z), MeshBuilder> InSquares(float side)
+    {
+        var squares = new Dictionary<(int X, int Z), MeshBuilder>();
+        var moved = new Dictionary<(MeshBuilder Into, int Index), int>();
+        for (var i = 0; i + 2 < indices.Count; i += 3)
+        {
+            var middle = (positions[indices[i]] + positions[indices[i + 1]] + positions[indices[i + 2]]) / 3;
+            var key = ((int)MathF.Floor(middle.X / side), (int)MathF.Floor(middle.Z / side));
+            if (!squares.TryGetValue(key, out var into))
+            {
+                into = new MeshBuilder();
+                squares.Add(key, into);
+            }
+
+            for (var corner = 0; corner < 3; corner++)
+            {
+                var index = indices[i + corner];
+                if (!moved.TryGetValue((into, index), out var at))
+                {
+                    at = into.positions.Count;
+                    moved.Add((into, index), at);
+                    into.positions.Add(positions[index]);
+                    into.normals.Add(normals[index]);
+                    into.colours.Add(colours[index]);
+                    into.coordinates.Add(coordinates[index]);
+                }
+
+                into.indices.Add(at);
+            }
+        }
+
+        return squares;
     }
 
     private static Vector2[] CutCorners(Vector2[] ring, float bevel)
@@ -375,10 +513,28 @@ internal sealed class MeshBuilder
         indices.Add(first + 1);
     }
 
-    private void Add(Vector3 position, Vector3 normal, Color colour)
+    private void Add(Vector3 position, Vector3 normal, Color colour, Vector2 coordinate = default)
     {
         positions.Add(position);
         normals.Add(normal);
-        colours.Add(colour);
+        colours.Add(new Color(colour, (int)surface / 255f));
+        coordinates.Add(coordinate);
+    }
+
+    /// <summary>Puts a builder's surface kind back when disposed; from <see cref="On"/>.</summary>
+    public readonly ref struct SurfaceScope
+    {
+        private readonly MeshBuilder builder;
+        private readonly SurfaceKind before;
+
+        /// <summary>A scope that restores <paramref name="before"/>.</summary>
+        public SurfaceScope(MeshBuilder builder, SurfaceKind before)
+        {
+            this.builder = builder;
+            this.before = before;
+        }
+
+        /// <summary>Restores the kind from before the scope.</summary>
+        public void Dispose() => builder.surface = before;
     }
 }

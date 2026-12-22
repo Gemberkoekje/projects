@@ -21,22 +21,38 @@ internal static class KitLoader
     /// <summary>The models' file, relative to the world folder.</summary>
     public const string ModelsFile = "kit/models.json";
 
-    /// <summary>The placed models' file, relative to the world folder.</summary>
-    public const string PlacementsFile = "placements.json";
-
-    /// <summary>The screenshot views' file, relative to the world folder.</summary>
-    public const string ShotsFile = "shots.json";
+    /// <summary>The sizes' file, relative to the world folder.</summary>
+    public const string SizesFile = "sizes.json";
 
     /// <summary>The largest angle the e-van's rear doors open to, in degrees.</summary>
     public const double MaxDoorAngle = 260;
 
-    /// <summary>Loads and checks all five files.</summary>
+    /// <summary>Loads and checks the sizes of place the world can show.</summary>
     /// <param name="source">The world folder, e.g. res://world/.</param>
-    /// <returns>The kit.</returns>
-    /// <exception cref="InvalidDataException">A file is missing, malformed or breaks a rule; lists every problem.</exception>
-    public static Kit Load(IContentSource source)
+    /// <returns>The sizes.</returns>
+    /// <exception cref="InvalidDataException">The file is missing, malformed or breaks a rule; lists every problem.</exception>
+    public static SizeList LoadSizes(IContentSource source)
     {
         ArgumentNullException.ThrowIfNull(source);
+        var problems = new List<string>();
+        if (TryRead<SizeList>(source, SizesFile, problems, out var sizes))
+        {
+            Check(sizes, problems);
+        }
+
+        Throw(problems);
+        return sizes!;
+    }
+
+    /// <summary>Loads and checks the kit, and one size's placed models and views.</summary>
+    /// <param name="source">The world folder, e.g. res://world/.</param>
+    /// <param name="size">The size to build.</param>
+    /// <returns>The kit.</returns>
+    /// <exception cref="InvalidDataException">A file is missing, malformed or breaks a rule; lists every problem.</exception>
+    public static Kit Load(IContentSource source, SizeRule size)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(size);
         var problems = new List<string>();
         if (TryRead<BuildingRules>(source, BuildingsFile, problems, out var buildings))
         {
@@ -55,24 +71,28 @@ internal static class KitLoader
 
         // Cross-file checks only against files that were read, so one broken file doesn't flood the report.
         var modelIds = models is null ? [] : models.Models.Select(m => m.Id).ToHashSet(StringComparer.Ordinal);
-        if (TryRead<PlacementList>(source, PlacementsFile, problems, out var placements))
+        if (TryRead<PlacementList>(source, size.Placements, problems, out var placements))
         {
-            Check(placements, modelIds, models is not null, problems);
+            Check(size.Placements, placements, modelIds, models is not null, problems);
         }
 
         var placementIds = placements is null ? [] : placements.Placements.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
-        if (TryRead<ShotList>(source, ShotsFile, problems, out var shots))
+        if (TryRead<ShotList>(source, size.Shots, problems, out var shots))
         {
-            Check(shots, placementIds, placements is not null, problems);
+            Check(size, shots, placementIds, placements is not null, problems);
         }
 
+        // No problems means every file was read.
+        Throw(problems);
+        return new Kit(buildings!, streets!, models!, placements!, shots!);
+    }
+
+    private static void Throw(List<string> problems)
+    {
         if (problems.Count > 0)
         {
             throw new InvalidDataException("The world's rules have problems:\n  " + string.Join("\n  ", problems));
         }
-
-        // No problems means every file was read.
-        return new Kit(buildings!, streets!, models!, placements!, shots!);
     }
 
     private static bool TryRead<T>(IContentSource source, string path, List<string> problems, [MaybeNullWhen(false)] out T value)
@@ -112,6 +132,11 @@ internal static class KitLoader
         Require(rules.Brand.Name.Length > 0, $"{file}: brand.name is empty", problems);
         Require(rules.Brand.Font.StartsWith("res://", StringComparison.Ordinal), $"{file}: brand.font must be a res:// path", problems);
         Require(rules.Lots.Count > 0, $"{file}: lots is empty", problems);
+        Require(rules.Lots.Any(l => l.Kind == LotKind.Terrace) && rules.Lots.Any(l => l.Kind == LotKind.CanalHouse), $"{file}: back houses and landmarks need the lot kinds terrace and canalHouse", problems);
+        var courts = rules.Courts;
+        Require(courts.YardDepth.IsValid(1, 40) && courts.AnnexDepth.IsValid(1, 40) && courts.BackHouseDepth.IsValid(3, 40), $"{file}: courts depths must be [min, max] within 1–40 m", problems);
+        Require(courts.AnnexChance is >= 0 and <= 1 && courts.BackHouseChance is >= 0 and <= 1, $"{file}: courts chances must be 0–1", problems);
+        Require(courts.Rows is >= 0 and <= 10, $"{file}: courts.rows must be 0–10", problems);
         foreach (var group in rules.Lots.GroupBy(l => l.Kind).Where(g => g.Count() > 1))
         {
             problems.Add($"{file}: lot kind '{group.Key}' has {group.Count()} entries");
@@ -143,7 +168,7 @@ internal static class KitLoader
             Colours(at + ": roofColours", lot.RoofColours, problems);
             Colours(at + ": doors", lot.Doors, problems);
             Colours(at + ": shops", lot.Shops, problems);
-            foreach (var (name, chance) in new[] { ("hoistBeam", lot.HoistBeam), ("dormers", lot.Dormers), ("awnings", lot.Awnings), ("shutters", lot.Shutters), ("sideWindows", lot.SideWindows) })
+            foreach (var (name, chance) in new[] { ("hoistBeam", lot.HoistBeam), ("dormers", lot.Dormers), ("awnings", lot.Awnings), ("shutters", lot.Shutters), ("windowBoxes", lot.WindowBoxes), ("sideWindows", lot.SideWindows) })
             {
                 Require(chance is >= 0 and <= 1, $"{at}: {name} is a chance, 0–1", problems);
             }
@@ -176,11 +201,39 @@ internal static class KitLoader
         Require(rules.Gate.PassageHeight < rules.Gate.BlockHeight && rules.Gate.BlockHeight < rules.Gate.TowerHeight, $"{file}: gate heights must rise: passage, block, tower", problems);
         var furniture = rules.Furniture;
         Require(furniture.QuayTreeSpacing > 1 && furniture.GardenTreeSpacing > 1 && furniture.ParkTreeSpacing > 1 && furniture.MeadowTreeSpacing > 1 && furniture.LampSpacing > 1 && furniture.BollardSpacing > 0.5, $"{file}: furniture spacings must be positive", problems);
-        Require(furniture.GardenTreeChance is >= 0 and <= 1 && furniture.ParkTreeChance is >= 0 and <= 1 && furniture.MeadowTreeChance is >= 0 and <= 1, $"{file}: furniture chances must be 0–1", problems);
+        Require(furniture.GardenTreeChance is >= 0 and <= 1 && furniture.ParkTreeChance is >= 0 and <= 1, $"{file}: furniture chances must be 0–1", problems);
         Colours(file, [rules.Pavement, rules.Meadow, rules.BikeLane.Colour, rules.Marking.Colour, rules.Kerb.Colour, rules.Water.Wall, rules.Water.Coping, rules.Bridge.Brick, rules.Bridge.Stone, rules.Gate.Brick, rules.Gate.Stone, rules.Gate.Roof, furniture.Trunk, furniture.Lamp, furniture.Bollard], problems);
         Colours(file + ": areas", rules.Areas.Values.ToList(), problems);
         Require(furniture.TreeHeight.IsValid(2, 30) && furniture.CrownRadius.IsValid(0.5, 10) && furniture.GardenTreeScale is > 0.2 and <= 1.5, $"{file}: tree sizes out of range", problems);
         Colours(file + ": furniture.treeGreens", furniture.TreeGreens, problems);
+        Colours(file + ": furniture.treeAccents", furniture.TreeAccents, problems);
+        Colours(file + ": furniture.conifer", [furniture.Conifer], problems);
+        Require(furniture.BushSpacing > 1 && furniture.BushChance is >= 0 and <= 1 && furniture.AccentChance is >= 0 and <= 1 && furniture.ConiferChance is >= 0 and <= 1, $"{file}: furniture chances must be 0–1", problems);
+        var dressing = rules.Dressing;
+        Require(dressing.BoatSpacing > 5 && dressing.BicycleSpacing > 1 && dressing.BenchSpacing > 3 && dressing.FigureSpacing > 1, $"{file}: dressing spacings must be positive", problems);
+        Colours(file + ": dressing", [dressing.Lawn, dressing.ParkPath], problems);
+        Require(dressing.GardenDepth is >= 0 and <= 60, $"{file}: dressing.gardenDepth must be 0–60 m", problems);
+        foreach (var (name, chance) in new[] { ("boatChance", dressing.BoatChance), ("houseBoatChance", dressing.HouseBoatChance), ("bicycleChance", dressing.BicycleChance), ("stallChance", dressing.StallChance), ("figureChance", dressing.FigureChance), ("shedChance", dressing.ShedChance), ("vegetableChance", dressing.VegetableChance) })
+        {
+            Require(chance is >= 0 and <= 1, $"{file}: dressing.{name} is a chance, 0–1", problems);
+        }
+
+        foreach (var (name, colours) in new[] { ("boats", dressing.Boats), ("houseBoats", dressing.HouseBoats), ("bicycles", dressing.Bicycles), ("awnings", dressing.Awnings), ("coats", dressing.Coats), ("hedges", dressing.Hedges), ("flowers", dressing.Flowers) })
+        {
+            Colours($"{file}: dressing.{name}", colours, problems);
+        }
+
+        var fields = rules.Fields;
+        Require(fields.Width > 5 && fields.Length > 5 && fields.Ditch > 0 && fields.Ditch < fields.Width / 2, $"{file}: fields need a width, a length and a ditch narrower than half the width", problems);
+        Require(fields.Reach is >= 0 and <= 2000, $"{file}: fields.reach must be 0–2000 m", problems);
+        foreach (var (name, chance) in new[] { ("grassChance", fields.GrassChance), ("cowChance", fields.CowChance), ("farmChance", fields.FarmChance), ("treeRowChance", fields.TreeRowChance) })
+        {
+            Require(chance is >= 0 and <= 1, $"{file}: fields.{name} is a chance, 0–1", problems);
+        }
+
+        Colours(file + ": fields.ditchColour", [fields.DitchColour], problems);
+        Colours(file + ": fields.grass", fields.Grass, problems);
+        Colours(file + ": fields.crops", fields.Crops, problems);
     }
 
     private static void Check(ModelList list, List<string> problems)
@@ -198,9 +251,36 @@ internal static class KitLoader
         Unique(file, "model id", list.Models.Select(m => m.Id), problems);
     }
 
-    private static void Check(PlacementList list, HashSet<string> models, bool checkModels, List<string> problems)
+    private static void Check(SizeList list, List<string> problems)
     {
-        var file = PlacementsFile;
+        var file = SizesFile;
+        Require(list.Sizes.Any(s => s.Id == list.Default), $"{file}: default '{list.Default}' is not one of the sizes", problems);
+        foreach (var size in list.Sizes)
+        {
+            var at = $"{file}: size '{size.Id}'";
+            Require(IsId(size.Id), $"{at}: id must be lowercase letters, digits and hyphens", problems);
+            Require(size.Name.Length > 0, $"{at}: name is empty", problems);
+            Require(size.From != SizeMap.None, $"{at}: from must be game or demo", problems);
+            Require(IsId(size.Map) && IsId(size.Area), $"{at}: map and area must be ids", problems);
+            Require(size.Margin is >= 0 and <= 1000 && size.FieldClearance is >= 0 and <= 1000, $"{at}: margin and fieldClearance must be 0–1000 m", problems);
+            Require(size.MeadowTreeChance is >= 0 and <= 1, $"{at}: meadowTreeChance must be 0–1", problems);
+            Require(!size.Floors.ContainsKey(LotKind.None) && size.Floors.Values.All(f => f.IsValid(1, 30)), $"{at}: floors must be [min, max] within 1–30 by lot kind", problems);
+            Require(size.Placements.Length > 0 && size.Shots.Length > 0, $"{at}: needs a placements and a shots file", problems);
+            foreach (var landmark in size.Landmarks)
+            {
+                Require(IsId(landmark.Id) && landmark.Kind != LandmarkKind.None && landmark.Lot.Length > 0, $"{at}: landmark '{landmark.Id}' needs an id, a kind and a lot", problems);
+                Require(landmark.At is >= 0 and <= 1 && landmark.Width is > 0 and <= 200, $"{at}: landmark '{landmark.Id}': at must be 0–1 and width 0–200 m", problems);
+                Require(landmark.Scale is >= 0.2 and <= 3 && (landmark.Scale == 1 || landmark.Kind == LandmarkKind.Church), $"{at}: landmark '{landmark.Id}': scale must be 0.2–3, and is for churches only", problems);
+            }
+
+            Unique(file, $"landmark id in size '{size.Id}'", size.Landmarks.Select(l => l.Id), problems);
+        }
+
+        Unique(file, "size id", list.Sizes.Select(s => s.Id), problems);
+    }
+
+    private static void Check(string file, PlacementList list, HashSet<string> models, bool checkModels, List<string> problems)
+    {
         foreach (var placement in list.Placements)
         {
             var at = $"{file}: placement '{placement.Id}'";
@@ -217,16 +297,16 @@ internal static class KitLoader
         Unique(file, "placement id", list.Placements.Select(p => p.Id), problems);
     }
 
-    private static void Check(ShotList list, HashSet<string> placements, bool checkPlacements, List<string> problems)
+    private static void Check(SizeRule size, ShotList list, HashSet<string> placements, bool checkPlacements, List<string> problems)
     {
-        var file = ShotsFile;
+        var file = size.Shots;
         Require(list.Shots.Count > 0, $"{file}: shots is empty", problems);
         foreach (var shot in list.Shots)
         {
             var targets = new[] { shot.Site, shot.Area, shot.Segment, shot.Placement }.Count(t => t.Length > 0);
             Require(IsId(shot.Id), $"{file}: shot id '{shot.Id}' must be lowercase letters, digits and hyphens", problems);
             Require(targets == 1, $"{file}: shot '{shot.Id}' needs exactly one of site, area, segment and placement", problems);
-            Require(shot.Placement.Length == 0 || !checkPlacements || placements.Contains(shot.Placement), $"{file}: shot '{shot.Id}' looks at placement '{shot.Placement}', which {PlacementsFile} lacks", problems);
+            Require(shot.Placement.Length == 0 || !checkPlacements || placements.Contains(shot.Placement), $"{file}: shot '{shot.Id}' looks at placement '{shot.Placement}', which {size.Placements} lacks", problems);
             Require(shot.Pitch is > 5 and <= 90, $"{file}: shot '{shot.Id}' pitch must be 5–90°", problems);
             Require(shot.Distance > 1, $"{file}: shot '{shot.Id}' distance must be positive", problems);
             Require(shot.At is >= 0 and <= 1, $"{file}: shot '{shot.Id}' at must be 0–1", problems);

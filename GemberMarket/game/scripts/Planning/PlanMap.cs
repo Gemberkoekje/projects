@@ -1,3 +1,4 @@
+using GemberMarket.Core.Content;
 using GemberMarket.Core.Game;
 using GemberMarket.Core.Map;
 using GemberMarket.Core.Projections;
@@ -15,6 +16,8 @@ public partial class PlanMap : Control
 {
     private const float VanRadius = 8;
     private const float SiteRadius = 9;
+    private const int LocalSpeed = 30;
+    private const float LocalMetres = 9;
     private readonly RoadMap map;
     private readonly UiText text;
     private readonly FrameBuffer frames;
@@ -146,11 +149,11 @@ public partial class PlanMap : Control
             for (var s = 0; s < centreLines.Length; s++)
             {
                 var segment = map.Segment(s);
-                var width = RoadPixels(segment.RoadType);
+                var width = RoadPixels(segment);
                 var points = centreLines[s].Select(ToScreen).ToArray();
                 if (pass == 0)
                 {
-                    DrawPolyline(points, Palette.RoadCasing, width + 2, true);
+                    DrawPolyline(points, Palette.RoadCasing, width + Math.Min(2, width * 0.7f), true);
                     continue;
                 }
 
@@ -259,13 +262,20 @@ public partial class PlanMap : Control
         DrawString(font, left, label, HorizontalAlignment.Left, -1, size, colour);
     }
 
-    private static float RoadPixels(RoadType type) => type switch
+    // Roads keep their width at every zoom, so they stay easy to follow. The streets inside a neighbourhood or an old
+    // town don't: from far off they are as thin as they really are, or a town would be one white patch.
+    private float RoadPixels(MapSegment segment)
     {
-        RoadType.Motorway => 6,
-        RoadType.MainRoad => 4.5f,
-        RoadType.CityStreet => 3,
-        _ => 2,
-    };
+        var width = segment.RoadType switch
+        {
+            RoadType.Motorway => 6,
+            RoadType.MainRoad => 4.5f,
+            RoadType.CityStreet => 3,
+            _ => 2,
+        };
+        var local = segment.RoadType == RoadType.OldTown || segment.SpeedLimit is > 0 and <= LocalSpeed;
+        return local ? Math.Min(width, LocalMetres * PixelsPerMetre) : width;
+    }
 
     private static Color RoadColour(RoadType type) => type switch
     {

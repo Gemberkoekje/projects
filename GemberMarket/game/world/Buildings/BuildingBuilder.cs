@@ -1,3 +1,5 @@
+using System.Threading.Tasks;
+using GemberMarket.Core.Map;
 using GemberMarket.Presentation.World.Geometry;
 using GemberMarket.Presentation.World.Props;
 using GemberMarket.Presentation.World.Rules;
@@ -23,43 +25,106 @@ internal sealed class BuildingBuilder
     /// <summary>The footprints of every building built; furniture keeps off them.</summary>
     public List<Vector2[]> Footprints { get; } = [];
 
-    /// <summary>Builds the lots under <paramref name="parent"/>.</summary>
-    public void Build(Node3D parent, MapSelection map, BuildingRules rules, WorldMaterials materials)
+    /// <summary>The yards and gardens behind the houses.</summary>
+    public List<Yard> Yards { get; } = [];
+
+    /// <summary>
+    /// Builds the lots under <paramref name="parent"/>: the street fronts, the landmarks in place of some of them, and
+    /// what fills the blocks behind.
+    /// </summary>
+    public void Build(Node3D parent, MapSelection map, BuildingRules rules, StreetRules streets, WorldMaterials materials)
     {
         ArgumentNullException.ThrowIfNull(parent);
         ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(rules);
+        ArgumentNullException.ThrowIfNull(streets);
         ArgumentNullException.ThrowIfNull(materials);
+        // Every lot is built by itself, so they can be built side by side; what they make is taken in map order, so the
+        // same map still gives the same town.
+        var rows = new LotRow[map.Lots.Count];
+        Parallel.For(0, rows.Length, i => rows[i] = BuildRow(map, map.Lots[i], rules));
+
+        var plan = new GroundPlan(map, streets);
+        var houses = new List<(BuildingPlot Plot, LotKind Kind, bool Dense)>();
         var stores = new List<StoreFrontPlan>();
-        foreach (var lot in map.Lots)
+        for (var i = 0; i < rows.Length; i++)
         {
-            var lotRules = rules.Lots.FirstOrDefault(r => r.Kind == lot.Lot.Kind);
-            if (lotRules is null)
+            var (lot, row) = (map.Lots[i].Lot, rows[i]);
+            foreach (var outline in row.Landmarks.Concat(row.Plots.Select(p => p.Footprint)))
             {
-                GD.PushWarning($"GemberMarket world: no building rules for lot kind '{lot.Lot.Kind}' (lot '{lot.Lot.Id}'); not built.");
-                continue;
+                Footprints.Add(outline);
+                plan.Take(outline);
             }
 
-            if (!map.Map.TryGetSegment(lot.Lot.Faces, out var faced))
-            {
-                continue;
-            }
+            houses.AddRange(row.Plots.Select(p => (p, lot.Kind, map.InOldTown(Polygons.Centre(p.Footprint)))));
+            stores.AddRange(row.Stores);
+            Neighbourhood.AddMesh(parent, $"Lot {lot.Id}", [(row.Opaque, materials.Opaque), (row.Glass, materials.Glass), (row.Leaves, materials.Foliage)], true);
+        }
 
-            var street = new Polyline(map.Map.CentreLine(faced).ToArray().Select(Polygons.From));
-            var opaque = new MeshBuilder();
-            var glass = new MeshBuilder();
-            foreach (var plot in LotSplitter.Split(lot, street, lotRules))
-            {
-                BuildingKit.Build(plot, lotRules, rules, opaque, glass, stores);
-                Footprints.Add(plot.Footprint);
-            }
-
-            Neighbourhood.AddMesh(parent, $"Lot {lot.Lot.Id}", [(opaque, materials.Opaque), (glass, materials.Glass)], true);
+        var courts = new CourtBuilder(plan, rules, (float)streets.Dressing.GardenDepth);
+        courts.Build(houses);
+        Yards.AddRange(courts.Yards);
+        Footprints.AddRange(courts.Footprints);
+        for (var i = 0; i < courts.Meshes.Count; i++)
+        {
+            var (walls, windows, climbers) = courts.Meshes[i];
+            Neighbourhood.AddMesh(parent, $"Courts {i + 1}", [(walls, materials.Opaque), (windows, materials.Glass), (climbers, materials.Foliage)], true);
         }
 
         foreach (var store in stores)
         {
             StoreFrontBuilder.Build(parent, store, models, rules.Brand);
         }
+    }
+
+    private static LotRow BuildRow(MapSelection map, SelectedLot lot, BuildingRules rules)
+    {
+        var row = new LotRow();
+        var lotRules = rules.Lots.FirstOrDefault(r => r.Kind == lot.Lot.Kind);
+        if (lotRules is null)
+        {
+            GD.PushWarning($"GemberMarket world: no building rules for lot kind '{lot.Lot.Kind}' (lot '{lot.Lot.Id}'); not built.");
+            return row;
+        }
+
+        if (map.InBuiltUpArea(Polygons.Centre(lot.Polygon)) && map.Size.Floors.TryGetValue(lot.Lot.Kind, out var floors))
+        {
+            lotRules = lotRules with { Floors = floors };
+        }
+
+        if (!map.Map.TryGetSegment(lot.Lot.Faces, out var faced))
+        {
+            return row;
+        }
+
+        var street = new Polyline(map.Map.CentreLine(faced).ToArray().Select(Polygons.From));
+        row.Plots.AddRange(LotSplitter.Split(lot, street, lotRules));
+        foreach (var landmark in map.Size.Landmarks.Where(l => l.Lot == lot.Lot.Id))
+        {
+            row.Landmarks.AddRange(LandmarkBuilder.Build(landmark, row.Plots, rules, row.Opaque, row.Glass, row.Leaves));
+        }
+
+        foreach (var plot in row.Plots)
+        {
+            BuildingKit.Build(plot, lotRules, rules, row.Opaque, row.Glass, row.Leaves, row.Stores);
+        }
+
+        return row;
+    }
+
+    // What one lot's row of buildings comes to.
+    private sealed class LotRow
+    {
+        public MeshBuilder Opaque { get; } = new();
+
+        public MeshBuilder Glass { get; } = new();
+
+        public MeshBuilder Leaves { get; } = new();
+
+        public List<BuildingPlot> Plots { get; } = [];
+
+        public List<Vector2[]> Landmarks { get; } = [];
+
+        public List<StoreFrontPlan> Stores { get; } = [];
     }
 }

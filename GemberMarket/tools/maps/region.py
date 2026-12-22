@@ -1,9 +1,9 @@
 """Draws the whole region: game/content/maps/region.json and game/world/feeds/centrum-morning.json.
 
-Centrum comes from centrum.py, unchanged; this script draws the rest around it (BUILD_BRIEF §7.2, S1):
-- the town: a road loop around the moat (Noordsingel, Westersingel, Parkweg and the ring road), Noordwijk
-  to the north, the Julianapark with its pond and two office blocks, and Oosterwijk to the east with
-  GemberMarket Oosterwijk on a corner;
+The town itself, with its neighbourhoods and the roads round it (Noordsingel, Westersingel, Parkweg), comes from
+centrum.py; this script draws the rest around it (BUILD_BRIEF §7.2, S1):
+- next to the town: Noordwijk to the north, Westwijk to the west, the Julianapark with its pond and two office
+  blocks, and Oosterwijk to the east with GemberMarket Oosterwijk on a corner;
 - the ring road (Ringweg) between the town and the south, which jams in the rush hours, with main roads
   crossing it;
 - the south: the Gemberhaven business park with the depot, the Megamall with GemberMarket Megamall,
@@ -22,17 +22,14 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import centrum as c  # noqa: E402  (draws Centrum on import)
+import centrum  # noqa: E402
+import draw as c  # noqa: E402
 
-# --- Nodes outside Centrum. Centrum's own stubs (molenstraat-west, kerkstraat-noord, parkweg-noord,
-# zuiderstraat-ring, park-ring) are where the rest joins it.
+centrum.draw()
+
+# --- Nodes outside the town. The rest of the region joins it at the nodes centrum.py names: westersingel-noord,
+# westersingel-ring, noordsingel-parkweg, parkweg-oosterstraat, park-ring and zuiderstraat-ring.
 NODES = {
-    # the loop around the moat
-    "westersingel-noord": (-40, -150),
-    "westersingel-molenstraat": (-40, 350.1),
-    "westersingel-ring": (-40, 703),
-    "noordsingel-kerkstraat": (387.7, -150),
-    "noordsingel-parkweg": (612, -150),
     # the ring road
     "westplein": (-1600, 760),
     "zuidweg-ring": (1300, 703),
@@ -140,12 +137,7 @@ PROVINCIAL = {"speed": 80}
 MOTORWAY = {"lanes": 2}
 BUSINESS = {"speed": 50}
 
-# --- The town around the moat.
-road("molenstraat", "Molenstraat", ["molenstraat-west", "westersingel-molenstraat"], "cityStreet", first=6)
-road("kerkstraat", "Kerkstraat", ["kerkstraat-noord", "noordsingel-kerkstraat"], "cityStreet", first=6)
-road("parkweg", "Parkweg", ["parkweg-noord", "noordsingel-parkweg"], "mainRoad", first=3, **MAIN)
-road("westersingel", "Westersingel", ["westersingel-noord", (-75, 100), "westersingel-molenstraat", (-62, 540), "westersingel-ring"], "mainRoad", **MAIN)
-road("noordsingel", "Noordsingel", ["westersingel-noord", (170, -172), "noordsingel-kerkstraat", (500, -158), "noordsingel-parkweg"], "mainRoad", **MAIN)
+# --- The ring road, past the south of the town.
 road("ringweg", "Ringweg", ["westplein", (-800, 745), "westersingel-ring", "zuiderstraat-ring", "park-ring", "zuidweg-ring",
                             "leemstraat-ring", "kleiweg-ring", "oostsingel-ring", (3050, 718), "oostplein"], "mainRoad", **RING)
 
@@ -259,9 +251,9 @@ def area(area_id, kind, name, polygon):
     c.areas.append({"id": area_id, "kind": kind, "name": name, "polygon": [[round(x, 1), round(y, 1)] for x, y in polygon]})
 
 
-area("noordwijk", "suburb", "Noordwijk", [(-250, -1450), (1250, -1450), (1250, -190), (-250, -190)])
-area("westwijk", "suburb", "Westwijk", [(-1500, -100), (-100, -100), (-100, 690), (-1500, 720)])
-area("julianapark", "park", "Julianapark", [(660, -120), (1260, -120), (1260, 680), (660, 680)])
+area("noordwijk", "suburb", "Noordwijk", [(-250, -1450), (1250, -1450), (1250, -520), (-250, -520)])
+area("westwijk", "suburb", "Westwijk", [(-1500, -100), (-420, -100), (-420, 690), (-1500, 720)])
+area("julianapark", "park", "Julianapark", [(700, -120), (1260, -120), (1260, 680), (690, 680), (640, 440), (700, 240)])
 area("vijver", "water", "Vijver", ellipse(960, 220, 150, 85, wobble=0.08))
 area("oosterwijk", "suburb", "Oosterwijk", [(1320, -120), (2680, -120), (2680, 680), (1320, 680)])
 area("gemberhaven", "businessPark", "Gemberhaven", [(80, 1050), (1260, 1050), (1260, 2400), (300, 2400), (80, 1500)])
@@ -289,4 +281,4 @@ GEMBER = [(5600, -2900), (5000, -2600), (4300, -2450), (3500, -2650), (2700, -25
           (0, -2250), (-700, -2600), (-1500, -2450), (-2300, -2150), (-3200, -2300), (-4100, -2700), (-5000, -2550), (-6000, -2250), (-7000, -2400)]
 river("gember", "Gember", smooth(GEMBER, 150), 22)
 
-c.write_files()
+centrum.write_files()

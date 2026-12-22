@@ -1,0 +1,130 @@
+using GemberMarket.Presentation.Planning;
+using GemberMarket.Presentation.World.Rules;
+using Godot;
+
+namespace GemberMarket.Presentation.World;
+
+/// <summary>
+/// The buttons over the 3D world's demo: one row to choose the size of place, one to choose a view of it. Keys 1, 2,
+/// 3 choose a size too, and the left and right arrows step through the views.
+/// </summary>
+public partial class DemoBar : CanvasLayer
+{
+    private readonly HBoxContainer sizeRow = new();
+    private readonly HFlowContainer viewRow = new();
+    private readonly Label message = new();
+    private readonly List<Button> sizeButtons = [];
+    private readonly List<Button> viewButtons = [];
+    private Action<int> chooseSize = _ => { };
+    private Action<int> chooseView = _ => { };
+    private int view;
+
+    /// <inheritdoc />
+    public override void _Ready()
+    {
+        var margin = new MarginContainer { Theme = PlanningTheme.Create(), MouseFilter = Control.MouseFilterEnum.Ignore };
+        margin.SetAnchorsPreset(Control.LayoutPreset.TopWide);
+        foreach (var side in new[] { "margin_left", "margin_top", "margin_right" })
+        {
+            margin.AddThemeConstantOverride(side, 16);
+        }
+
+        var rows = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+        margin.AddChild(rows);
+        rows.AddChild(sizeRow);
+        rows.AddChild(viewRow);
+        AddChild(margin);
+        message.AddThemeFontOverride("font", PlanningTheme.Heading);
+        message.AddThemeFontSizeOverride("font_size", PlanningTheme.HeadingSize);
+        message.AddThemeColorOverride("font_color", Colors.White);
+        message.AddThemeColorOverride("font_outline_color", Colors.Black);
+        message.AddThemeConstantOverride("outline_size", 6);
+        message.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+    }
+
+    /// <summary>Fills the row of sizes.</summary>
+    /// <param name="sizes">The sizes, in order.</param>
+    /// <param name="choose">Called with the index of the size chosen.</param>
+    internal void OfferSizes(IReadOnlyList<SizeRule> sizes, Action<int> choose)
+    {
+        ArgumentNullException.ThrowIfNull(sizes);
+        chooseSize = choose;
+        Fill(sizeRow, sizeButtons, sizes.Select((s, i) => $"{i + 1}  {s.Name}"), i => chooseSize(i));
+        sizeRow.AddChild(message);
+    }
+
+    /// <summary>Fills the row of views, for the size that was just built.</summary>
+    /// <param name="size">The index of the size shown.</param>
+    /// <param name="views">Its views, in order; the first is on screen.</param>
+    /// <param name="choose">Called with the index of the view chosen.</param>
+    internal void OfferViews(int size, IReadOnlyList<ShotView> views, Action<int> choose)
+    {
+        ArgumentNullException.ThrowIfNull(views);
+        chooseView = choose;
+        message.Text = "";
+        Fill(viewRow, viewButtons, views.Select(v => char.ToUpperInvariant(v.Id[0]) + v.Id[1..].Replace('-', ' ')), ShowView);
+        Mark(sizeButtons, size);
+        view = 0;
+        Mark(viewButtons, view);
+    }
+
+    /// <summary>Shows a line beside the sizes, such as that one is being built or why it can't be.</summary>
+    /// <param name="text">The text.</param>
+    internal void Say(string text) => message.Text = text;
+
+    /// <inheritdoc />
+    public override void _UnhandledKeyInput(InputEvent @event)
+    {
+        if (@event is not InputEventKey { Pressed: true, Echo: false } key)
+        {
+            return;
+        }
+
+        var size = (int)(key.Keycode - Key.Key1);
+        if (size >= 0 && size < sizeButtons.Count)
+        {
+            chooseSize(size);
+        }
+        else if (viewButtons.Count > 0 && key.Keycode is Key.Left or Key.Right)
+        {
+            ShowView((view + (key.Keycode == Key.Right ? 1 : viewButtons.Count - 1)) % viewButtons.Count);
+        }
+    }
+
+    private void ShowView(int index)
+    {
+        view = index;
+        Mark(viewButtons, view);
+        chooseView(index);
+    }
+
+    private static void Fill(Container row, List<Button> buttons, IEnumerable<string> names, Action<int> choose)
+    {
+        foreach (var button in buttons)
+        {
+            row.RemoveChild(button);
+            button.QueueFree();
+        }
+
+        buttons.Clear();
+        foreach (var name in names)
+        {
+            var index = buttons.Count;
+            var button = PlanningTheme.ActionButton(name, () => choose(index));
+            button.FocusMode = Control.FocusModeEnum.None;
+            button.ToggleMode = true;
+            buttons.Add(button);
+            row.AddChild(button);
+        }
+    }
+
+    // The chosen button stays pressed, in orange.
+    private static void Mark(List<Button> buttons, int chosen)
+    {
+        for (var i = 0; i < buttons.Count; i++)
+        {
+            buttons[i].SetPressedNoSignal(i == chosen);
+            buttons[i].SelfModulate = i == chosen ? new Color(1.9f, 1.25f, 0.65f) : Colors.White;
+        }
+    }
+}

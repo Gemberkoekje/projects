@@ -16,21 +16,23 @@ sky_material = SubResource("Sky_material")
 background_mode = 2
 sky = SubResource("Sky_main")
 ambient_light_source = 3
-ambient_light_sky_contribution = 1.0
-ambient_light_energy = 0.75
+ambient_light_color = Color(0.86, 0.84, 0.78, 1)
+ambient_light_sky_contribution = 0.45
+ambient_light_energy = 0.8
 reflected_light_source = 2
 tonemap_mode = 2
-tonemap_white = 6.0
+tonemap_exposure = 1.08
+tonemap_white = 5.0
 ssr_enabled = true
 ssao_enabled = true
-ssao_radius = 1.6
-ssao_intensity = 2.4
-ssao_power = 1.6
-ssao_light_affect = 0.2
+ssao_radius = 1.8
+ssao_intensity = 2.6
+ssao_power = 1.5
+ssao_light_affect = 0.25
 adjustment_enabled = true
 adjustment_brightness = 1.02
-adjustment_contrast = 1.06
-adjustment_saturation = 1.12
+adjustment_contrast = 1.05
+adjustment_saturation = 0.96
 
 [sub_resource type="CameraAttributesPractical" id="Attributes_street"]
 dof_blur_far_enabled = true
@@ -45,12 +47,12 @@ environment = SubResource("Environment_main")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-32, -60, 0)
-light_color = Color(1, 0.94, 0.84, 1)
-light_energy = 1.25
-light_angular_distance = 1.2
+light_color = Color(1, 0.93, 0.81, 1)
+light_energy = 1.55
+light_angular_distance = 0.7
 shadow_enabled = true
-shadow_bias = 0.03
-shadow_normal_bias = 1.0
+shadow_bias = 0.02
+shadow_normal_bias = 0.6
 directional_shadow_max_distance = 300.0
 
 [node name="StreetCamera" type="Camera3D" parent="."]

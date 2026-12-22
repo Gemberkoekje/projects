@@ -12,6 +12,9 @@ internal sealed record BuildingRules
     /// <summary>The chain's livery, for the store front.</summary>
     public required BrandRules Brand { get; init; }
 
+    /// <summary>What fills the blocks behind the old town's street fronts.</summary>
+    public required CourtRules Courts { get; init; }
+
     /// <summary>One entry per lot kind.</summary>
     public required IReadOnlyList<LotRules> Lots { get; init; }
 }

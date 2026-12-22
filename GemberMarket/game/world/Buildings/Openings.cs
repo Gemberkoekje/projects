@@ -11,11 +11,44 @@ namespace GemberMarket.Presentation.World.Buildings;
 /// </summary>
 internal static class Openings
 {
-    /// <summary>Window glass: the design canvas's dark blue-grey.</summary>
-    public static readonly Color Glass = new(0.17f, 0.22f, 0.26f);
-
     private const float Bar = 0.09f;
     private const float Proud = 0.07f;
+
+    /// <summary>What lies behind a pane, for the glass shader.</summary>
+    internal enum PaneKind
+    {
+        /// <summary>Not chosen; drawn as <see cref="Plain"/>.</summary>
+        None = 0,
+
+        /// <summary>A home: curtains, blinds, now and then a lamp.</summary>
+        Home,
+
+        /// <summary>A shop window with goods.</summary>
+        Shop,
+
+        /// <summary>Plain dark glass.</summary>
+        Plain,
+    }
+
+    /// <summary>The glass shader's parameters for a pane: two random shares, and the kind in blue.</summary>
+    public static Color PaneColour(PaneKind kind, StableRandom random)
+    {
+        ArgumentNullException.ThrowIfNull(random);
+        var blue = kind switch
+        {
+            PaneKind.Home => 0f,
+            PaneKind.Shop => 0.5f,
+            _ => 1f,
+        };
+        return new Color(random.Range(0, 1), random.Range(0, 1), blue);
+    }
+
+    /// <summary>A pane of glass, u0 to u1 and v0 to v1 at depth n.</summary>
+    public static void Pane(MeshBuilder glass, FacadeFrame frame, float u0, float u1, float v0, float v1, float n, PaneKind kind, StableRandom random)
+    {
+        ArgumentNullException.ThrowIfNull(glass);
+        glass.Pane(frame, u0, u1, v0, v1, n, PaneColour(kind, random));
+    }
 
     /// <summary>A window centred at u with its bottom at v; glazing bars when <paramref name="bars"/>.</summary>
     public static void Window(MeshBuilder opaque, MeshBuilder glass, FacadeFrame frame, float u, float v, float width, float height, Color trim, bool bars, bool sill = true)
@@ -24,7 +57,7 @@ internal static class Openings
         ArgumentNullException.ThrowIfNull(glass);
         var left = u - (width / 2);
         var right = u + (width / 2);
-        glass.Panel(frame, left, right, v, v + height, 0.025f, Glass);
+        Pane(glass, frame, left, right, v, v + height, 0.025f, PaneKind.Home, Seed(frame, u, v));
         opaque.Box(frame, left - Bar, left, v - 0.02f, v + height + Bar, 0, Proud, trim);
         opaque.Box(frame, right, right + Bar, v - 0.02f, v + height + Bar, 0, Proud, trim);
         opaque.Box(frame, left, right, v + height, v + height + Bar, 0, Proud, trim);
@@ -67,7 +100,7 @@ internal static class Openings
         opaque.Box(frame, left, right, v, v + height, 0, 0.04f, door);
         opaque.Box(frame, left + 0.12f, right - 0.12f, v + (height * 0.55f), v + height - 0.15f, 0.04f, 0.06f, Palette.Shade(door, 0.8f));
         var fanlight = Math.Min(0.5f, height * 0.2f);
-        glass.Panel(frame, left, right, v + height + Bar, v + height + Bar + fanlight, 0.025f, Glass);
+        Pane(glass, frame, left, right, v + height + Bar, v + height + Bar + fanlight, 0.025f, PaneKind.Plain, Seed(frame, u, v));
         opaque.Box(frame, left - Bar, left, v, v + height + fanlight + (2 * Bar), 0, Proud + 0.02f, trim);
         opaque.Box(frame, right, right + Bar, v, v + height + fanlight + (2 * Bar), 0, Proud + 0.02f, trim);
         opaque.Box(frame, left, right, v + height, v + height + Bar, 0, Proud, trim);
@@ -78,6 +111,7 @@ internal static class Openings
     public static void Stoop(MeshBuilder opaque, FacadeFrame frame, float u, float width, float height, Color stone)
     {
         ArgumentNullException.ThrowIfNull(opaque);
+        using var kind = opaque.On(SurfaceKind.Stone);
         for (var step = 0; step < 3; step++)
         {
             var top = height * (step + 1) / 3;
@@ -102,8 +136,8 @@ internal static class Openings
         var door1 = door0 + doorWidth;
         var window0 = doorLeft ? door1 + 0.12f : u0 + 0.1f;
         var window1 = doorLeft ? u1 - 0.1f : door0 - 0.12f;
-        glass.Panel(frame, door0, door1, 0, fasciaBottom - 0.1f, 0.03f, Glass);
-        glass.Panel(frame, window0, window1, 0.55f, fasciaBottom - 0.1f, 0.04f, Glass);
+        Pane(glass, frame, door0, door1, 0, fasciaBottom - 0.1f, 0.03f, PaneKind.Plain, Seed(frame, door0, 0));
+        Pane(glass, frame, window0, window1, 0.55f, fasciaBottom - 0.1f, 0.04f, PaneKind.Shop, Seed(frame, window0, 1));
         opaque.Box(frame, window0, window1, -0.05f, 0.55f, 0, 0.08f, dark);
         var posts = new List<float> { u0 - 0.02f, door0 - 0.06f, door1 + 0.06f, u1 + 0.02f };
         var panes = Math.Max(1, (int)Math.Round((window1 - window0) / 1.8f));
@@ -131,7 +165,11 @@ internal static class Openings
         ArgumentNullException.ThrowIfNull(glass);
         const float depth = 0.75f;
         var top = floor - 0.3f;
-        opaque.Box(frame, u0, u1, -0.15f, top, -0.1f, depth, wall, 0.05f);
+        using (opaque.On(BuildingDetails.WallKind(wall)))
+        {
+            opaque.Box(frame, u0, u1, -0.15f, top, -0.1f, depth, wall, 0.05f);
+        }
+
         opaque.Box(frame, u0 - 0.06f, u1 + 0.06f, top, top + 0.16f, -0.1f, depth + 0.08f, trim, 0.03f);
         var face = frame.Moved(0, 0, depth);
         Window(opaque, glass, face, (u0 + u1) / 2, 0.8f, (u1 - u0) * 0.72f, top - 1.15f, trim, true);
@@ -139,8 +177,15 @@ internal static class Openings
         {
             var edge = side < 0 ? u0 : u1;
             var sideFrame = FacadeFrame.Facing(frame.At(edge, 0, depth / 2), frame.U * side, depth);
-            glass.Panel(sideFrame, 0.15f, depth - 0.15f, 0.8f, top - 0.35f, 0.02f, Glass);
+            Pane(glass, sideFrame, 0.15f, depth - 0.15f, 0.8f, top - 0.35f, 0.02f, PaneKind.Plain, Seed(sideFrame, side, 0));
         }
+    }
+
+    // A pane's own stream: the same window always has the same curtains.
+    private static StableRandom Seed(FacadeFrame frame, float u, float v)
+    {
+        var at = frame.At(u, v);
+        return StableRandom.For("pane", (int)MathF.Round(at.Y * 10), $"{at.X:F1},{at.Z:F1}");
     }
 
     private static void Awning(MeshBuilder opaque, FacadeFrame frame, float u0, float u1, float top, Color shop)

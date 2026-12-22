@@ -18,7 +18,10 @@
     The world seed; the same seed and the same plan give the same days. Default: 1.
 
 .PARAMETER World
-    Opens the 3D Centrum neighbourhood instead of the planning view.
+    Opens the 3D world instead of the planning view. Its buttons switch between a village, a town and a city.
+
+.PARAMETER Size
+    The size of place the 3D world opens with: village, town or city. Opens the world by itself. Default: town.
 
 .PARAMETER Godot
     The Godot executable (or the folder it is in), when it isn't found by itself.
@@ -31,12 +34,17 @@
 
 .EXAMPLE
     .\play.ps1 -World
+
+.EXAMPLE
+    .\play.ps1 -Size city
 #>
 [CmdletBinding()]
 param(
     [string]$Scenario = 'baseline',
     [uint64]$Seed = 1,
     [switch]$World,
+    [ValidateSet('', 'village', 'town', 'city')]
+    [string]$Size = '',
     [string]$Godot = $env:GODOT
 )
 
@@ -137,8 +145,9 @@ if ($import.ExitCode -ne 0) {
 }
 
 $arguments = @('--path', $path, '--')
-if ($World) {
+if ($World -or $Size) {
     $arguments += '--world'
+    if ($Size) { $arguments += @('--size', $Size) }
     Write-Host 'Starting the 3D world...'
 } else {
     $arguments += @('--scenario', $Scenario, '--seed', $Seed)

@@ -11,34 +11,31 @@ namespace GemberMarket.Presentation.World;
 /// <summary>
 /// The 3D neighbourhood (W1): builds one area of the map and its surroundings from the kit's rules
 /// (game/world/kit/) — ground, water, streets, bridges, gates, buildings with the store fronts, and street
-/// furniture — places the models in game/world/placements.json (W2's hero assets and placeholders) under the
-/// scene's light and camera, and frames the camera for the named views in game/world/shots.json.
+/// furniture — places the size's models (W2's hero assets and placeholders) under the scene's light and camera, and
+/// frames the camera for its named views. What differs between a village, a town and a city is in game/world/sizes.json.
 /// </summary>
 public partial class Neighbourhood : Node3D
 {
+    // The side of the squares the ground and the streets are cut into, in metres.
+    private const float MeshSquare = 200;
+
     private readonly List<ShotView> views = [];
 
-    /// <summary>The id of the area to build: its outline, grown by <see cref="Margin"/>, chooses what is built.</summary>
-    [Export]
-    public string AreaId { get; set; } = "centrum";
-
-    /// <summary>How far around the area to build, in metres.</summary>
-    [Export]
-    public float Margin { get; set; } = 120;
-
-    /// <summary>The named views in shots.json, in file order; filled by <see cref="Build"/>.</summary>
+    /// <summary>The size's named views, in file order; filled by <see cref="Build"/>.</summary>
     internal IReadOnlyList<ShotView> Views => views;
 
     /// <summary>Builds the neighbourhood from the map and the kit, replacing anything built before.</summary>
-    /// <param name="map">The compiled map, loaded through Core.</param>
-    /// <exception cref="InvalidDataException">The kit or the shot list is invalid, or the map lacks the area.</exception>
-    internal void Build(RoadMap map)
+    /// <param name="map">The size's compiled map, loaded through Core.</param>
+    /// <param name="size">The size of place to build.</param>
+    /// <exception cref="InvalidDataException">The kit or the size's files are invalid, or the map lacks something they name.</exception>
+    internal void Build(RoadMap map, SizeRule size)
     {
         ArgumentNullException.ThrowIfNull(map);
+        ArgumentNullException.ThrowIfNull(size);
         ApplyRenderQuality();
         var started = Time.GetTicksMsec();
-        var kit = KitLoader.Load(new GodotContentSource("res://world/"));
-        var selection = MapSelection.Create(map, AreaId, Margin);
+        var kit = KitLoader.Load(new GodotContentSource("res://world/"), size);
+        var selection = MapSelection.Create(map, size);
         var materials = WorldMaterials.Load();
         var models = new ModelLibrary(kit.Models);
 
@@ -52,20 +49,22 @@ public partial class Neighbourhood : Node3D
         var generated = new Node3D { Name = "Generated" };
         AddChild(generated);
 
-        var streets = new StreetBuilder(selection, kit.Streets);
-        streets.Build(generated, materials);
         var buildings = new BuildingBuilder(models);
-        buildings.Build(generated, selection, kit.Buildings, materials);
+        buildings.Build(generated, selection, kit.Buildings, kit.Streets, materials);
+        var streets = new StreetBuilder(selection, kit.Streets);
+        streets.Build(generated, materials, buildings.Yards);
         // Keep the store's delivery bay clear of trees, so vans can stop there and the front shows.
         var bays = selection.Lots.Where(l => l.Lot.Kind == LotKind.Store).Select(l => Polygons.Offset(l.Polygon, 12)).ToList();
-        new FurniturePlacer(selection, kit.Streets, buildings.Footprints, streets.Bridges, streets.Gates, bays).Build(generated, materials);
+        var furniture = new FurniturePlacer(selection, kit.Streets, buildings.Footprints, streets.Bridges, streets.Gates, bays, streets.Gardens.Outlines);
+        furniture.Build(generated, materials, streets.Fields.Trees, [.. streets.Gardens.Bushes, .. streets.Parks.Flowers], streets.Parks.IsLawn);
+        new DressingPlacer(selection, kit.Streets, furniture, streets.Bridges).Build(generated, materials, streets.Fields.Cows);
         var props = new PropPlacer();
         props.Build(generated, map, kit.Placements, kit.Streets, models, materials);
 
         views.Clear();
         views.AddRange(kit.Shots.Shots.Select(s => Resolve(s, selection, props.Positions)));
         GD.Print(
-            $"GemberMarket world: built '{AreaId}' with {selection.Segments.Count} segments, {selection.Lots.Count} lots "
+            $"GemberMarket world: built the {size.Id} '{size.Area}' with {selection.Segments.Count} segments, {selection.Lots.Count} lots "
             + $"({buildings.Footprints.Count} buildings), {streets.Bridges.Count} bridges, {streets.Gates.Count} gates "
             + $"and {props.Positions.Count} placed models in {Time.GetTicksMsec() - started} ms.");
         if (views.Count > 0)
@@ -74,12 +73,22 @@ public partial class Neighbourhood : Node3D
         }
     }
 
+    /// <summary>Holds the water and the leaves still, so screenshots are the same on every run.</summary>
+    internal static void HoldStill()
+    {
+        var materials = WorldMaterials.Load();
+        foreach (var material in new[] { materials.Water, materials.Foliage }.OfType<ShaderMaterial>())
+        {
+            material.SetShaderParameter("motion", 0.0f);
+        }
+    }
+
     /// <summary>Frames the street camera for a view, and fits the sun's shadows to it.</summary>
     internal void Show(ShotView view)
     {
         ArgumentNullException.ThrowIfNull(view);
         GetNode<StreetCamera>("StreetCamera").Frame(view.Target, view.Yaw, view.Pitch, view.Distance);
-        GetNode<DirectionalLight3D>("Sun").DirectionalShadowMaxDistance = Math.Max(150, view.Distance * 2.6f);
+        GetNode<DirectionalLight3D>("Sun").DirectionalShadowMaxDistance = Math.Max(90, view.Distance * 2.6f);
     }
 
     /// <summary>
@@ -109,6 +118,19 @@ public partial class Neighbourhood : Node3D
         });
     }
 
+    /// <summary>Adds a mesh that covers the map as one mesh per square, so squares out of the picture cost nothing.</summary>
+    internal static void AddMeshInSquares(Node3D parent, string name, IEnumerable<(MeshBuilder Builder, Material Material)> surfaces, bool castShadows)
+    {
+        ArgumentNullException.ThrowIfNull(parent);
+        ArgumentNullException.ThrowIfNull(surfaces);
+        var all = new Node3D { Name = name };
+        parent.AddChild(all);
+        foreach (var square in surfaces.SelectMany(s => s.Builder.InSquares(MeshSquare).Select(q => (q.Key, Surface: (q.Value, s.Material)))).GroupBy(q => q.Key, q => q.Surface))
+        {
+            AddMesh(all, $"{square.Key.X},{square.Key.Z}", square, castShadows);
+        }
+    }
+
     // Quality the look depends on, set here because project.godot belongs to the whole game: smooth edges,
     // soft shadow filtering and a round, high-quality depth-of-field blur.
     private void ApplyRenderQuality()
@@ -116,7 +138,7 @@ public partial class Neighbourhood : Node3D
         var viewport = GetViewport();
         viewport.Msaa3D = Viewport.Msaa.Msaa4X;
         RenderingServer.DirectionalSoftShadowFilterSetQuality(RenderingServer.ShadowQuality.SoftHigh);
-        RenderingServer.DirectionalShadowAtlasSetSize(4096, true);
+        RenderingServer.DirectionalShadowAtlasSetSize(8192, true);
         RenderingServer.CameraAttributesSetDofBlurQuality(RenderingServer.DofBlurQuality.High, true);
         RenderingServer.CameraAttributesSetDofBlurBokehShape(RenderingServer.DofBokehShape.Circle);
     }

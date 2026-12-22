@@ -40,4 +40,10 @@ internal sealed record StreetRules
 
     /// <summary>Trees, lamps and bollards.</summary>
     public required FurnitureRules Furniture { get; init; }
+
+    /// <summary>Boats, bicycles, the market, gardens and figures.</summary>
+    public required DressingRules Dressing { get; init; }
+
+    /// <summary>The polder round the town.</summary>
+    public required FieldRules Fields { get; init; }
 }

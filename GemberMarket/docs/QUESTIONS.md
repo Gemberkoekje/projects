@@ -2,7 +2,7 @@
 
 Design questions the GDD leaves open for the MVP. Each open one has the default the build brief uses until the designer decides; `BUILD_BRIEF.md` marks the places with **[Qn]**. When one is answered, write the answer under it, update the brief, and mark it **Decided**.
 
-**Q1–Q19, Q21, Q35 and Q41 are decided (2026-12-15).** Q20 (from M0), Q22–Q25 (from S1), Q30–Q34 (from W1), Q36–Q40 (from S2), Q45–Q49 (from W2) and Q50–Q55 (from S3) are open. Q26–Q29 and Q42–Q44 were left unused while the two tracks ran side by side; Q50–Q59 are S3's and W3's start at Q60.
+**Q1–Q19, Q21, Q35 and Q41 are decided (2026-12-15).** Q20 (from M0), Q22–Q25 (from S1), Q31–Q33 (from W1; Q30 and Q34 were answered by W1.1), Q36–Q40 (from S2), Q45–Q49 (from W2) and Q50–Q55 (from S3) are open. Q26–Q29 and Q42–Q44 were left unused while the two tracks ran side by side; Q50–Q60 are S3's and Q61–Q67 W1.1's (Q61, Q63 and Q67 decided); W3's start at Q68.
 
 ## Scope review, 2026-12-15
 The designer moved three things from the MVP to the next phase: the whole region in 3D with the smooth street-to-map zoom, fatigue errors, and the hero assets other than the e-van, roll cage and store front. The council stays in the MVP. The brief's §12 lists everything that comes later. The designer welcomes challenges to MVP scope: propose moving something to a later phase here rather than building it.
@@ -131,10 +131,12 @@ Affects S2's causes and the review's numbers.
 ## Q30. Should the side streets get buildings?
 Raised in W1. The map has lots on both quays, round the Grote Markt and along the Singel. The side streets (Oosterstraat, Zuiderstraat, Molenstraat, Kerkstraat and the steegjes) have none, so the blocks between the Buitenkade and the Singel are open gardens and the overview looks thin for an old town.
 Default: W1 builds only the map's lots and fills the gardens with trees. Before W3, add lots along the side streets in `tools/maps/centrum.py` (most could be `terrace` or `shopWithHomes`); the kit builds them with no code change.
+**Done (2026-12-22, W1.1):** every side street and steegje has houses, and the blocks behind them have gardens, sheds and courtyards.
 
 ## Q31. A gate at every moat crossing?
 Raised in W1. The map has no gates, so the world puts one wherever a street crosses the old town's outline: four, at the Ooster-, Zuider-, Molen- and Kerkpoort, all alike. Delft has one gate left, Breda one.
 Default: all four, alike. If only some should stand, or one should be a landmark, the map needs a way to say so (a gate flag on a node, a track contract change).
+**Overtaken (2026-12-22, W1.1):** the redrawn town (Q67) has room for one gate, the Molenpoort. The world still finds it from the map: a gate stands where a street leaves the old town for a bridge with enough grass in between.
 
 ## Q32. Flat or humped bridges?
 Raised in W1. Bridges are found where a street crosses water and are drawn level with the street, on brick arches. Dutch canal bridges are often humped, but the map and the frame buffer have no heights, so a van would drive through the hump.
@@ -149,6 +151,7 @@ Default: the afternoon sun, fixed. W3 could move the sun with the clock, at the 
 ## Q34. A landmark on the Grote Markt?
 Raised in W1. The market is lined with shops with homes; Dutch market squares usually have a church or a town hall. The map's lot kinds have no landmark.
 Default: no landmark in the MVP. If wanted, a lot kind such as `church` or `townHall` (a contract change) and a Blender hero asset or a kit rule for it.
+**Done as a default (2026-12-22, W1.1):** a church and a town hall stand on the Grote Markt. They are scenery built by kit rules on an ordinary lot (`landmarks` in `game/world/sizes.json`), so the map format is unchanged. Say so if you'd rather not have them.
 
 ## Q35. Is Baseline worth planning by hand?
 Raised in S2. Baseline's two stores, GemberMarket Oosterwijk and the Megamall, are a few minutes from the depot: the naive bot's whole day is one trip of under an hour and about 6 km, it never comes near a slot's end, and the balance grows by about € 1,600 in three days. The rules work, but there is little to plan, and S3's play test (the gate) uses Baseline.
@@ -268,3 +271,33 @@ Raised by the designer on 2026-12-21, after S3's first play: "Instead of the ord
 - Gone: orders, early and extra stock and their rules (Q19, Q36), short deliveries, and the spoilage causes that blame an order (`OwnerOverOrder`, `EarlyDelivery`, `OverDelivery`). The GDD's technology "real sales data from the tills" loses its point; the designer's Claude Doc is the place to change that.
 S3.1, slice 2.
 
+## Q61. What is the 3D world a model of?
+Raised while improving the world's look (W1.1).
+**Decided (2026-12-22):** an outdoor model-train village, like a miniature park or a garden railway: a model, standing outside in real daylight, not a room-sized layout under lamps and not a real town. The designer's references are photographs of model railway layouts. So: slightly toned model colours, foam trees, crisp low sun, a shallow band of focus. For the GDD's Visual direction; the designer's document is the place to change that.
+
+## Q62. Are the village and the city part of the game?
+Raised in W1.1. The demo shows three sizes built with the same kit: a village (69 lots), the region's Centrum as the town (605 lots) and a city (about 1,130 lots). The village and the city are maps of their own under `game/world/maps/`, only for the demo; the game never loads them.
+Default: demo only. They could become the shape of later regions, with size as part of a region's difficulty.
+
+## Q63. How neat may a city be?
+Raised by the designer on 2026-12-22 about the first city, a half moon of concentric canals: "The half circle does look too neat, that is not how a normal city looks", and "no city stops exactly in a concentric circle like that. There are always suburbs, or places which stop early."
+**Decided (2026-12-22):** a crooked old core, districts that each have their own street direction, and an edge that frays: suburbs on some sides, fields that reach the ring road on others, villages and ribbons of houses along the roads out. `tools/maps/city.py` draws it. The designer then found the town, still two rings of canals round a market, "a bit... eh" from above, so it was redrawn too: Q67.
+
+## Q64. Generated maps or drawn ones?
+Raised by the designer on 2026-12-22: "Procedurally generated map (more replay value) or bespoke fixed map (more control over these kinds of oddities)?"
+Proposal: both, in layers. The MVP and the scenarios keep one drawn map, as the GDD says: balance needs a map that holds still. A later region is a drawn skeleton (water, main roads, where the stores and depot are) with the streets and houses generated from a seed, as the demo's city is, and accepted only if checks pass: every store reachable, more than one route to each, travel times inside a range. In a logistics game demand, traffic and events bring more replay than a new street plan does.
+Default: the drawn map; generation stays a tool for drawing.
+
+## Q65. Do the market stalls follow the calendar?
+Raised in W1.1. There are stalls on the squares, always. The game has market days that raise demand (Q60's example: "Market day in Noordijk on Saturday").
+Default: always there. From J1 the stalls could stand only on market days, so the street shows why sales go up; the same goes for a decorated street before Christmas.
+
+## Q66. A tour of the whole region in 3D?
+Raised by the designer on 2026-12-22: is it worth designing the whole MVP map now, for a longer demo of a van that starts at a hub and stops at a town, the mega mall, a city and a village or two before it returns?
+The region's map already has the roads, the depot, the Megamall, the Centrum, Oosterwijk, the XL and both villages; a city is the one stop it doesn't have. What is missing in 3D is what stands beside those roads: outside the Centrum there are about ten lots. The brief puts the whole region in 3D after the MVP (§12) and gates it on W3's verdict.
+Proposal: don't redraw the map, dress the route. First W3, so that one van drives, brakes and unloads convincingly in the town. Then the tour depot, Megamall, Centrum, Noordijk, Westerbroek and back, with houses generated from the map's own neighbourhoods and only the surroundings of the route built. A city stop would change the game's map and its balance, so decide that apart.
+Default: as in the brief, until the designer decides.
+
+## Q67. What makes the town a town and not a small city?
+Raised by the designer on 2026-12-22, about the first redraw of the town: "be careful that the town and city don't look too much alike", and "Perhaps make it a straight-edged canal instead of a moat or something?"
+**Decided (2026-12-22):** the town has a small, low old centre (about 370 × 440 m, two or three storeys), one stream through the middle, a canal with straight edges and quays on its west side, one gate, and houses with gardens. The city keeps the wide river, the bending canals, the star-shaped moat, the long terraces and the office towers. Stores, stops and streets in the Centrum have moved; the designer: "The balance isn't really set yet, so if the locations change it's not a huge problem, just a thing to work on later." What moved is in PROGRESS.md, W1.1.

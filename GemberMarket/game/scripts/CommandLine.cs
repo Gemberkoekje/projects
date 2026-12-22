@@ -5,7 +5,7 @@ namespace GemberMarket.Presentation;
 /// <summary>
 /// The user arguments after <c>--</c> on Godot's command line (BUILD_BRIEF §8.6). Without arguments the game opens the
 /// planning view on Baseline. <c>--scenario</c> and <c>--seed</c> choose the scenario; <c>--world</c> or
-/// <c>--feed &lt;id&gt;</c> open the 3D world instead; <c>--shots &lt;dir&gt;</c> writes screenshots of whichever opens
+/// <c>--feed &lt;id&gt;</c> open the 3D world instead, <c>--size</c> as a village, a town or a city; <c>--shots &lt;dir&gt;</c> writes screenshots of whichever opens
 /// (the world's when no scenario is given) and quits. Later milestones add <c>--clicktest</c> and <c>--autoplay</c>.
 /// </summary>
 public sealed class CommandLine
@@ -28,8 +28,11 @@ public sealed class CommandLine
     /// <summary>True when <c>--world</c> was given.</summary>
     public bool World { get; private set; }
 
+    /// <summary>The size of place the world shows, an id in world/sizes.json; empty for the default.</summary>
+    public string Size { get; private set; } = "";
+
     /// <summary>True when the 3D world opens rather than the planning view.</summary>
-    public bool OpensWorld => World || Feed.Length > 0 || (ShotsDir.Length > 0 && Scenario.Length == 0);
+    public bool OpensWorld => World || Feed.Length > 0 || Size.Length > 0 || (ShotsDir.Length > 0 && Scenario.Length == 0);
 
     /// <summary>Parses the arguments; unknown ones are ignored.</summary>
     /// <param name="args">The arguments after <c>--</c>.</param>
@@ -58,6 +61,10 @@ public sealed class CommandLine
                     break;
                 case "--feed" when hasValue:
                     line.Feed = next;
+                    i++;
+                    break;
+                case "--size" when hasValue:
+                    line.Size = next;
                     i++;
                     break;
                 case "--world":
