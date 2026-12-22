@@ -39,7 +39,7 @@ public sealed class SaveEventsHandler(IEventStore store, MakePlanHandler makePla
         var refused = Result.WithMessages(messages);
         if (!refused.IsValid)
         {
-            logger.LogWarning("Events refused with {Errors} errors, the first: {FirstError}", refused.Errors.Count(), refused.Errors.First().Message);
+            logger.LogWarning("Events refused with {Errors} errors, the first: {FirstError}", refused.Errors.Count, refused.Errors.First().Message);
             return Result.WithMessages<EventsReceipt>(messages);
         }
 

@@ -1,6 +1,6 @@
 using CharacterCreator.core.Plans;
 using CharacterCreator.core.Skills;
-using Qowaiv;
+using Qowaiv.Mathematics;
 
 namespace CharacterCreator.core.Rules;
 

@@ -51,7 +51,7 @@ public sealed class IngestBatchHandler(IHealthDataStore store, IModelTrigger tri
         {
             logger.LogWarning(
                 "Upload refused with {Errors} errors, the first: {FirstError}",
-                refused.Errors.Count(),
+                refused.Errors.Count,
                 refused.Errors.First().Message);
             return Result.WithMessages<IngestReceipt>(messages);
         }
