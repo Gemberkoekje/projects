@@ -142,6 +142,35 @@ internal sealed class Unloading
         VanRig.SetTailLift(model, Mathf.Lerp(a.LiftOut, b.LiftOut, t), Mathf.Lerp(a.LiftHeight, b.LiftHeight, t));
     }
 
+    /// <summary>Where the driver is while unloading.</summary>
+    /// <param name="time">In the feed's seconds.</param>
+    /// <param name="who">The driver's place on the map.</param>
+    /// <param name="cage">The place of the roll cage the driver holds, or the driver's own.</param>
+    /// <returns>False when the driver isn't outside then.</returns>
+    public bool TryDriver(double time, out Vector2 who, out Vector2 cage)
+    {
+        var i = (int)Math.Floor((time - from) / FrameStep);
+        if (i < 0 || i >= frames.Count || !frames[i].DriverSeen)
+        {
+            who = cage = default;
+            return false;
+        }
+
+        var frame = frames[i];
+        var driverAt = new Vector2(frame.Driver.X, frame.Driver.Z);
+        who = cage = driverAt;
+        for (var c = 0; c < cages.Count; c++)
+        {
+            var at = new Vector2(frame.Cage[c].X, frame.Cage[c].Z);
+            if (frame.Seen[c] && at.DistanceTo(driverAt) < Reach + 0.1f)
+            {
+                cage = at;
+            }
+        }
+
+        return true;
+    }
+
     // Nobody about and every door shut, so nobody sees what is in the hold either.
     private void Clear()
     {

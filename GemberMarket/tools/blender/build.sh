@@ -30,6 +30,10 @@ assets=(
     "e_van.py e-van.glb"
     "roll_cage.py roll-cage.glb"
     "store_front.py store-front.glb"
+    "cars.py car-city.glb"
+    "cars.py car-hatchback.glb"
+    "cars.py car-estate.glb"
+    "cars.py car-van.glb"
 )
 
 for asset in "${assets[@]}"; do

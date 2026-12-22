@@ -1,7 +1,5 @@
 {
   "placeholder": true,
   "placements": [
-    {"id": "truck-ringbaan", "model": "truck", "segment": "ringbaan-zuid-3", "at": 0.4, "offset": 1.6},
-    {"id": "van-ringbaan", "model": "van", "segment": "ringbaan-zuid-3", "at": 0.6, "offset": 1.6}
   ]
 }

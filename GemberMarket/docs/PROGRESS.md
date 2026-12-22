@@ -343,7 +343,7 @@ The designer asked for a map that shows where the game can grow (Q68), saw a dra
 The first of five steps towards a film of a van's tour of the region (Q66): the e-van drives from the depot into the town, brakes, parks and is unloaded, with cameras following it. The other traffic comes in step 2, so W3 and its gate stay open. To understand this, start by reading `game/world/Traffic/VehicleDrive.cs`, `game/world/Traffic/Unloading.cs` and `game/world/films/centrum-delivery.json`.
 
 ### Built
-- **The feed**, `game/world/feeds/centrum-delivery.json`, drawn by `tools/maps/delivery_feed.py`: 2.7 km from the depot to the Centrum by the quickest way, 125 s at the store, and back. The van keeps to the speed limits, slows down for bends and corners, and takes the left lane before it turns left.
+- **The feed**, `game/world/feeds/centrum-delivery.json`, drawn by `tools/maps/delivery_feed.py`: 2.7 km from the depot to the Centrum by the quickest way, 125 s at the store, and back. The van keeps to the maximum speeds, also those the road types give in `roadTypes.json` (Q73), slows down for bends and corners, and takes the left lane before it turns left.
 - **The drive** (`Traffic/VehicleDrive.cs`): from the frame buffer's "this far along that segment" to a van in the right-hand lane with rounded corners, a rear axle that follows the front one, a smooth speed and a wide swing before a sharp right turn. The body dives and leans, the wheels roll and steer, the brake lights light up. It leaves from its dock, through the yard.
 - **The unloading** (`Traffic/Unloading.cs`): the driver walks round the van, opens the doors, lets the tail lift out and wheels the roll cages one at a time over the kerb and through the store's sliding doors. As many go in as fit in the feed's time: two here; the other three stay in the hold.
 - **Models:** the e-van has a tail lift; the store front has sliding doors with an entrance hall behind them, in every store of all three sizes.
@@ -373,7 +373,7 @@ Unchanged: the map format, the frame buffer and the feed format are as they were
 - `Films` can't be a code folder beside the data folder `films`: Windows takes them for the same one.
 
 ### Verified
-- `dotnet test`: 281 passing, 2 of them new (both of the world's feeds fit the region's map). `dotnet build` without warnings.
+- `dotnet test`: 283 passing, 4 of them new (both of the world's feeds fit the region's map and keep to its maximum speeds). `dotnet build` without warnings.
 - Every take was looked at in pictures a second or less apart, and the recording was checked for jumps between its pictures: only the cuts.
 - The views of the village, the town and the city with the new store doors; `--feed centrum-morning` from start to end in three pictures; in the demo, starting the film, leaving it for a view and changing the size while it plays.
 
@@ -381,3 +381,51 @@ Unchanged: the map format, the frame buffer and the feed format are as they were
 - Nothing else moves yet: other cars, cyclists and people are step 2. The people in the street are still statues.
 - Round the depot there is only grass, so its take is short.
 - Q71: whether back doors and loading areas should matter in the game, or only in the picture.
+- Q72 (which streets are one-way) and Q73 (the maximum speeds, and whether the rules should treat them as one) wait for the designer.
+
+## W3.2 — Other cars, cyclists and people (2026-12-22)
+
+The second of the five steps towards the tour film (Q66): the streets of all three sizes are alive, in the demo and in the film. Cars follow each other, give way and brake for the van; cyclists ride and are overtaken; people walk the pavements and cross the road. To understand this, start by reading `src/GemberMarket.StreetLife/TownLife.cs`, `src/GemberMarket.StreetLife/NetworkBuilder.cs` and `game/world/Life/StreetLifeView.cs`.
+
+### Built
+- **The ways** (`StreetNetwork`, `NetworkBuilder`, `FootwayBuilder`), worked out from the map: a line for every lane, bicycle lane, turn, pavement, corner and crossing; which turns cross each other and who goes first; where to wait. One-way streets, lane counts and maximum speeds come from the map. Pavements lead round trees, lamps, stalls and parked bicycles.
+- **The life** (`TownLife`), in steps of 0.1 s: cars keep their distance, slow down for bends, signal, and never drive faster than the maximum (Q73). At a junction a main road goes before a side street, and otherwise traffic from the right goes first. Cyclists use the bicycle lane where there is one, and the right-hand edge of the road where there isn't; cars overtake them when the other lane is free. People keep right on the pavement, some in pairs, and look before they cross.
+- **The simulation's vans have the right of way** (`ScriptedMover`). The feed's vehicles and whoever unloads them move exactly as the feed says; everybody else brakes, waits or walks round them.
+- **On screen** (`game/world/Life/`): four car models (`tools/blender/cars.py`: city car, hatchback, estate, delivery van) in several colours, with wheels that roll and steer, brake lights and signals; walkers whose feet stay where they are put; cyclists who pedal, lean, hold out an arm before a turn and put a foot down when they stop.
+- **How much moves and how it looks** is in `game/world/kit/life.json` (placeholder). Where a feed gives a road's density, that decides the number of cars.
+- **The views** `crossroads` in the town and `ring-road` in the town and the city show the traffic from close by.
+- **Q72 and Q73** record the designer's remarks about one-way streets and maximum speeds. The film's van drove up to 47 km/h in streets that have no speed of their own in the map and where the road type's maximum is 30; it keeps to every maximum now, and a test checks both feeds.
+
+### Differs from the brief, and why
+- **A project more than §4 lists**, `src/GemberMarket.StreetLife`, with its tests. The street life isn't simulation, so it isn't in Core; in the Godot project it couldn't be tested without Godot.
+- **Both the Godot project and the street life are built with optimisation in Debug too**, because Godot runs the Debug build. The town builds in 4 s instead of 8. To step through the code in a debugger, set `Optimize` to false in the `.csproj` for the time being.
+
+### Removed
+- The stand-in vehicles on the ring roads of the town (3) and the city (2), and the people who stood in the street like statues. Those at the market stalls and on the benches are still there. The view `ringweg-placeholders` is now `ring-road`.
+
+### Track contract
+Unchanged: the map format, the frame buffer and the feed format are as they were.
+
+### Decisions
+- **A film's traffic is worked out before it starts**, with a separate life for each stretch the film shows. Whoever would still be in the way of a feed's vehicle is left out, and the stretch is worked out again; the log says how many are left (0 for this film). The demo says "Working out the traffic…" meanwhile, about 5 s.
+- **The same seed gives the same life**, so a recording can be repeated. What has been worked out can be shown in any order.
+- **No cyclists on a road without a bicycle lane where cars may drive over 50 km/h.** Cars got stuck behind them.
+- **No more cars come in than there were at the start.** Otherwise the town slowly fills up.
+
+### Gotchas
+- Two rules that are each right can lock a junction for good: everybody gives way to somebody who gives way in turn. Whoever has waited clearly longer goes first now, and nobody stops on a stretch of road shorter than 16 m between two junctions. It only showed after five to ten minutes, so `TrafficStillFlowsAfterTenMinutes` watches for that long.
+- Roads that meet at a sharp angle: a turn between two of them can pass right where a third one waits. That road's stop line is moved back.
+- Someone on foot who turns within one step looks like a spinning top. They look 0.7 m back and ahead now.
+- A MultiMesh whose buffer changes every frame needs its own `CustomAabb`; otherwise Godot works the bounds out again each time.
+
+### Verified
+- `dotnet test`: 326 passing, 43 of them new: nobody drives faster than the maximum, through somebody else or with a jump; traffic brakes and turns gently and still flows after ten minutes, in the village, the town and the city; people keep off the road; the same seed gives the same life. `dotnet build` without warnings.
+- The views of all three sizes and three pictures of every take of the film were looked at.
+- Frame rates at 1080p without vsync, RTX 3070: village about 190, town about 125, city about 90 frames a second. Drawing the street life takes 1, 5.5 and 8 ms of a frame.
+- The town comes to life in 2 s and the city in 5 s, after the 4 and 15 s it takes to build them.
+
+### Open
+- At the busiest junctions of the city a car can wait for more than a minute. There are no traffic lights.
+- Cars don't park, and nobody goes into a house or a shop. Everybody comes from the edge of the map or is there from the start.
+- Q72 (which streets are one-way) and the rules' side of Q73 (whether the maximum is a maximum in the simulation too, and what the player sees of it) wait for the designer.
+- W3's gate, the designer's verdict on the look, stays open.

@@ -5,10 +5,14 @@
     <TargetFramework>net10.0</TargetFramework>
     <EnableDynamicLoading>true</EnableDynamicLoading>
     <RootNamespace>GemberMarket.Presentation</RootNamespace>
+
+    <!-- Godot runs the Debug build; without this a town takes twice as long to build. -->
+    <Optimize>true</Optimize>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\src\GemberMarket.Core\GemberMarket.Core.csproj" />
+    <ProjectReference Include="..\src\GemberMarket.StreetLife\GemberMarket.StreetLife.csproj" />
   </ItemGroup>
 
 </Project>

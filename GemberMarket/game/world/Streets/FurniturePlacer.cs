@@ -163,6 +163,25 @@ internal sealed class FurniturePlacer
         && !NearBuilding(at, clearance)
         && !NearBridgeOrGate(at, clearance);
 
+    /// <summary>Whether somebody has <paramref name="clearance"/> to walk at a point, on a bridge too: off the buildings, gates, parapets and water.</summary>
+    public bool IsWalkable(Vector2 at, float clearance)
+    {
+        if (NearBuilding(at, clearance) || NearGate(at, clearance))
+        {
+            return false;
+        }
+
+        foreach (var bridge in bridges)
+        {
+            if (bridge.Covers(at, 0))
+            {
+                return Math.Abs((at - bridge.Start).Cross((bridge.End - bridge.Start).Normalized())) < bridge.HalfWidth - (float)rules.Bridge.ParapetWidth - clearance;
+            }
+        }
+
+        return !map.InWater(at) && map.DistanceToWater(at, clearance + 0.2f) >= clearance + 0.2f;
+    }
+
     /// <summary>Whether a point is clear and on a street's pavement, not on grass beyond it.</summary>
     public bool IsPavement(Vector2 at, float clearance) =>
         IsClear(at, clearance) && !clear.Any(c => Polygons.Contains(c, at)) && roads.Any(r => r.Profile.PavementHalf > r.Profile.OuterHalf && r.Line.DistanceTo(at) < r.Profile.PavementHalf);

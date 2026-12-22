@@ -3,6 +3,7 @@ using System.Text.Json;
 using GemberMarket.Core.Content;
 using GemberMarket.Core.Map;
 using GemberMarket.Presentation.World.Buildings;
+using GemberMarket.StreetLife;
 
 namespace GemberMarket.Presentation.World.Rules;
 
@@ -26,6 +27,12 @@ internal static class KitLoader
 
     /// <summary>What the feeds' deliveries need, relative to the world folder.</summary>
     public const string DeliveriesFile = "deliveries.json";
+
+    /// <summary>The street life's file, relative to the world folder.</summary>
+    public const string LifeFile = "kit/life.json";
+
+    /// <summary>The road types' file, relative to the content folder.</summary>
+    public const string RoadTypesFile = "roadTypes.json";
 
     /// <summary>The films' folder, relative to the world folder.</summary>
     public const string FilmsFolder = "films";
@@ -128,6 +135,45 @@ internal static class KitLoader
         return rules!;
     }
 
+    /// <summary>Loads and checks how much moves in the streets and how it looks.</summary>
+    /// <param name="source">The world folder, e.g. res://world/.</param>
+    /// <param name="models">The kit's models, for the cars.</param>
+    /// <returns>The rules.</returns>
+    /// <exception cref="InvalidDataException">The file is missing, malformed or breaks a rule; lists every problem.</exception>
+    public static LifeRules LoadLife(IContentSource source, ModelList models)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(models);
+        var problems = new List<string>();
+        if (TryRead<LifeRules>(source, LifeFile, problems, out var rules))
+        {
+            Check(rules, models, problems);
+        }
+
+        Throw(problems);
+        return rules!;
+    }
+
+    /// <summary>Loads the road types, for their maximum speeds.</summary>
+    /// <param name="source">The content folder, e.g. res://content/.</param>
+    /// <returns>The road types.</returns>
+    /// <exception cref="InvalidDataException">The file is missing or malformed, or lacks a type.</exception>
+    public static RoadTypesFile LoadRoadTypes(IContentSource source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        var problems = new List<string>();
+        if (TryRead<RoadTypesFile>(source, RoadTypesFile, problems, out var types))
+        {
+            foreach (var type in Enum.GetValues<RoadType>().Where(t => t != RoadType.None))
+            {
+                Require(types.RoadTypes.Count(t => t.Type == type && t.Speed > 0) == 1, $"{RoadTypesFile}: needs one entry with a speed for '{type}'", problems);
+            }
+        }
+
+        Throw(problems);
+        return types!;
+    }
+
     /// <summary>Loads and checks a film.</summary>
     /// <param name="source">The world folder, e.g. res://world/.</param>
     /// <param name="id">The film's id.</param>
@@ -154,6 +200,43 @@ internal static class KitLoader
 
         Throw(problems);
         return film!;
+    }
+
+    private static void Check(LifeRules rules, ModelList models, List<string> problems)
+    {
+        const string file = LifeFile;
+        foreach (var (name, amounts, most) in new[] { ("density", rules.Density, 1.0), ("bicyclesPerKm", rules.BicyclesPerKm, 500), ("walkersPerKm", rules.WalkersPerKm, 1000) })
+        {
+            foreach (var type in Enum.GetValues<RoadType>())
+            {
+                Require(amounts.ContainsKey(type) == (type != RoadType.None), $"{file}: {name} needs every road type and no 'none' ('{type}')", problems);
+            }
+
+            Require(amounts.Values.All(v => v >= 0 && v <= most), $"{file}: {name} must be 0–{most}", problems);
+        }
+
+        Require(rules.JamSpacing is >= 5 and <= 20, $"{file}: jamSpacing must be 5–20 m", problems);
+        foreach (var (name, range, least, most) in new[] { ("carPace", rules.CarPace, 0.3, 1.0), ("cyclingSpeed", rules.CyclingSpeed, 5, 30), ("walkingSpeed", rules.WalkingSpeed, 1, 8) })
+        {
+            Require(range.Count == 2 && range[0] <= range[1] && range[0] >= least && range[1] <= most, $"{file}: {name} must be [from, to] within {least}–{most}", problems);
+        }
+
+        Require(rules.CoupleChance is >= 0 and <= 1, $"{file}: coupleChance is a chance, 0–1", problems);
+        Require(rules.Cars.Count > 0, $"{file}: cars is empty", problems);
+        foreach (var car in rules.Cars)
+        {
+            var at = $"{file}: car '{car.Model}'";
+            Require(models.Models.Any(m => m.Id == car.Model), $"{at}: no such model in {ModelsFile}", problems);
+            Require(car.Weight > 0, $"{at}: weight must be positive", problems);
+            Require(car.Length is > 2 and < 7 && car.Width is > 1 and < 2.5 && car.WheelBase > 1 && car.WheelBase < car.Length, $"{at}: length must be 2–7 m, width 1–2.5 m and wheelBase shorter than the length", problems);
+            Colours(at + ": paints", car.Paints, problems);
+        }
+
+        Unique(file, "car model", rules.Cars.Select(c => c.Model), problems);
+        foreach (var (name, colours) in new[] { ("coats", rules.Coats), ("trousers", rules.Trousers), ("hair", rules.Hair), ("skin", rules.Skin), ("bicycles", rules.Bicycles) })
+        {
+            Colours($"{file}: {name}", colours, problems);
+        }
     }
 
     private static void Check(string at, TakeRule take, List<string> problems)
@@ -295,10 +378,10 @@ internal static class KitLoader
         Colours(file + ": furniture.conifer", [furniture.Conifer], problems);
         Require(furniture.BushSpacing > 1 && furniture.BushChance is >= 0 and <= 1 && furniture.AccentChance is >= 0 and <= 1 && furniture.ConiferChance is >= 0 and <= 1, $"{file}: furniture chances must be 0–1", problems);
         var dressing = rules.Dressing;
-        Require(dressing.BoatSpacing > 5 && dressing.BicycleSpacing > 1 && dressing.BenchSpacing > 3 && dressing.FigureSpacing > 1, $"{file}: dressing spacings must be positive", problems);
+        Require(dressing.BoatSpacing > 5 && dressing.BicycleSpacing > 1 && dressing.BenchSpacing > 3, $"{file}: dressing spacings must be positive", problems);
         Colours(file + ": dressing", [dressing.Lawn, dressing.ParkPath], problems);
         Require(dressing.GardenDepth is >= 0 and <= 60, $"{file}: dressing.gardenDepth must be 0–60 m", problems);
-        foreach (var (name, chance) in new[] { ("boatChance", dressing.BoatChance), ("houseBoatChance", dressing.HouseBoatChance), ("bicycleChance", dressing.BicycleChance), ("stallChance", dressing.StallChance), ("figureChance", dressing.FigureChance), ("shedChance", dressing.ShedChance), ("vegetableChance", dressing.VegetableChance) })
+        foreach (var (name, chance) in new[] { ("boatChance", dressing.BoatChance), ("houseBoatChance", dressing.HouseBoatChance), ("bicycleChance", dressing.BicycleChance), ("stallChance", dressing.StallChance), ("shedChance", dressing.ShedChance), ("vegetableChance", dressing.VegetableChance) })
         {
             Require(chance is >= 0 and <= 1, $"{file}: dressing.{name} is a chance, 0–1", problems);
         }

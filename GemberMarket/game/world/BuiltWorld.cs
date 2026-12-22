@@ -15,6 +15,8 @@ namespace GemberMarket.Presentation.World;
 /// <param name="Materials">The materials.</param>
 /// <param name="Entrances">The stores' entrances, by lot.</param>
 /// <param name="StandIns">The placed models that a playing feed replaces.</param>
+/// <param name="StandingModels">Where the placed models stand, for whoever has to go round them.</param>
+/// <param name="IsFree">Whether somebody has so many metres of room round a point: off the buildings, the water and what stands on the pavements.</param>
 internal sealed record BuiltWorld(
     Node3D Root,
     RoadMap Map,
@@ -23,4 +25,6 @@ internal sealed record BuiltWorld(
     ModelLibrary Models,
     WorldMaterials Materials,
     IReadOnlyDictionary<string, StoreEntrance> Entrances,
-    IReadOnlyList<Node3D> StandIns);
+    IReadOnlyList<Node3D> StandIns,
+    IReadOnlyList<StandingModel> StandingModels,
+    Func<Vector2, float, bool> IsFree);

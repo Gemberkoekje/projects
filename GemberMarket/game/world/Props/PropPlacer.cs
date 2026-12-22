@@ -17,9 +17,13 @@ internal sealed class PropPlacer
     private readonly Dictionary<string, Vector3> positions = new(StringComparer.Ordinal);
 
     private readonly List<Node3D> standIns = [];
+    private readonly List<StandingModel> standing = [];
 
     /// <summary>The models that stand in for what a scripted feed shows; they go out of sight while one plays.</summary>
     public IReadOnlyList<Node3D> StandIns => standIns;
+
+    /// <summary>What stands where, stand-ins included.</summary>
+    public IReadOnlyList<StandingModel> Standing => standing;
 
     /// <summary>Where each placement stands, by its id; filled by <see cref="Build"/>.</summary>
     public IReadOnlyDictionary<string, Vector3> Positions => positions;
@@ -52,6 +56,8 @@ internal sealed class PropPlacer
             props.AddChild(holder);
             Rig(placement, model);
             positions[placement.Id] = position;
+            var size = models.Size(placement.Model);
+            standing.Add(new StandingModel(new Vector2(position.X, position.Z), new Vector2(facing.X, facing.Z).Normalized(), size.Z, size.X, placement.StandIn));
             if (placement.StandIn)
             {
                 standIns.Add(holder);

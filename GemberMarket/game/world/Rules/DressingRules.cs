@@ -39,12 +39,6 @@ internal sealed record DressingRules
     /// <summary>Awning and parasol colours of the market and the cafés.</summary>
     public required IReadOnlyList<string> Awnings { get; init; }
 
-    /// <summary>Distance between places for figures along old-town pavements.</summary>
-    public required double FigureSpacing { get; init; }
-
-    /// <summary>Chance such a place has one.</summary>
-    public required double FigureChance { get; init; }
-
     /// <summary>The figures' coats.</summary>
     public required IReadOnlyList<string> Coats { get; init; }
 

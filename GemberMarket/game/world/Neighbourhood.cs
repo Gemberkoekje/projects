@@ -60,11 +60,12 @@ public partial class Neighbourhood : Node3D
         var bays = selection.Lots.Where(l => l.Lot.Kind == LotKind.Store).Select(l => Polygons.Offset(l.Polygon, 12)).ToList();
         var furniture = new FurniturePlacer(selection, kit.Streets, buildings.Footprints, streets.Bridges, streets.Gates, bays, streets.Gardens.Outlines);
         furniture.Build(generated, materials, streets.Fields.Trees, [.. streets.Gardens.Bushes, .. streets.Parks.Flowers], streets.Parks.IsLawn);
-        new DressingPlacer(selection, kit.Streets, furniture, streets.Bridges).Build(generated, materials, streets.Fields.Cows);
+        var dressing = new DressingPlacer(selection, kit.Streets, furniture, streets.Bridges);
+        dressing.Build(generated, materials, streets.Fields.Cows);
         var props = new PropPlacer();
         props.Build(generated, map, kit.Placements, kit.Streets, models, materials);
 
-        Built = new BuiltWorld(generated, map, selection, kit, models, materials, buildings.Entrances, props.StandIns);
+        Built = new BuiltWorld(generated, map, selection, kit, models, materials, buildings.Entrances, props.StandIns, props.Standing, dressing.IsFree);
         views.Clear();
         views.AddRange(kit.Shots.Shots.Select(s => Resolve(s, selection, props.Positions)));
         GD.Print(

@@ -3,6 +3,7 @@
   "shots": [
     {"id": "dam", "area": "dam", "yaw": -20, "pitch": 40, "distance": 190},
     {"id": "canals", "segment": "nieuwe-gracht-links-4", "at": 0.5, "yaw": 60, "pitch": 32, "distance": 170},
+    {"id": "ring-road", "segment": "overtoom-4", "at": 0.05, "yaw": 25, "pitch": 28, "distance": 75},
     {"id": "store", "site": "supermarkt", "yaw": 155, "pitch": 40, "distance": 105},
     {"id": "belt", "segment": "ruysdaelstraat-4", "at": 0.5, "yaw": 25, "pitch": 36, "distance": 260},
     {"id": "suburb", "area": "tuindorp-west", "yaw": 40, "pitch": 34, "distance": 330},

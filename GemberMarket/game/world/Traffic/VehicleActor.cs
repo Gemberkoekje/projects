@@ -34,12 +34,14 @@ internal sealed class VehicleActor
     private bool lit;
 
     /// <summary>A vehicle with a model of its own, added under <paramref name="parent"/>.</summary>
-    public VehicleActor(Node3D parent, string id, Node3D model, VehicleDrive drive)
+    public VehicleActor(Node3D parent, string id, Node3D model, Vector3 size, VehicleDrive drive)
     {
         ArgumentNullException.ThrowIfNull(parent);
         ArgumentNullException.ThrowIfNull(model);
         ArgumentNullException.ThrowIfNull(drive);
         Id = id;
+        Length = size.Z;
+        Width = size.X;
         Drive = drive;
         this.model = model;
         holder = new Node3D { Name = $"Vehicle {id}" };
@@ -60,6 +62,15 @@ internal sealed class VehicleActor
 
     /// <summary>The vehicle's id in the feed.</summary>
     public string Id { get; }
+
+    /// <summary>Its length in metres.</summary>
+    public float Length { get; }
+
+    /// <summary>Its width in metres, the mirrors included.</summary>
+    public float Width { get; }
+
+    /// <summary>Where it is unloaded.</summary>
+    public IReadOnlyList<Unloading> Stops => unloading;
 
     /// <summary>How it drives.</summary>
     public VehicleDrive Drive { get; }

@@ -14,6 +14,7 @@ import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 MAP_PATH = os.path.join(ROOT, "game", "content", "maps", "region.json")
+ROAD_TYPES_PATH = os.path.join(ROOT, "game", "content", "roadTypes.json")
 FEED = "centrum-delivery"
 FEED_PATH = os.path.join(ROOT, "game", "world", "feeds", FEED + ".json")
 
@@ -22,14 +23,22 @@ GATE = ("havenweg-1", 1000.0)     # the van turns out of the depot's yard here, 
 START = "07:05"
 UNLOADING = 125                   # seconds; the world fits as many roll cages as go into it
 
-LIMIT = {"oldTown": 25, "cityStreet": 50, "mainRoad": 50, "motorway": 100}    # km/h, where the map gives no limit
-UNDER = 0.94                      # how close to the limit the van drives
+UNDER = 0.94                      # how close to the maximum speed the van drives
 ROUNDING = {"oldTown": 6.0, "cityStreet": 9.0, "mainRoad": 10.0, "motorway": 30.0}  # metres before and after a corner
 SIDEWAYS = 2.0                    # m/s², the most in a bend
 SPEED_UP, SLOW_DOWN = 1.3, 1.7    # m/s²
 CHANGE_LANE = 0.4                 # how far along a road with two lanes the van moves over for a left turn
 STEP = 1.0                        # metres between the points at which the speed is worked out
 PIECE = 1.5                       # seconds, the longest move while the speed changes
+
+
+def road_type_speeds():
+    """The game's maximum speed per road type in km/h, for the roads to which the map gives none of their own."""
+    with open(ROAD_TYPES_PATH, encoding="utf-8") as f:
+        return {entry["type"]: entry["speed"] for entry in json.load(f)["roadTypes"]}
+
+
+LIMIT = road_type_speeds()
 
 
 def top_speed(segment):

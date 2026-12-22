@@ -16,6 +16,7 @@ internal sealed class FeedPlayer
     private readonly BuiltWorld world;
     private readonly DeliveryRules rules;
     private readonly List<VehicleActor> vehicles = [];
+    private readonly double[] densities;
 
     /// <summary>Works out the feed's drives and adds its vehicles to the world.</summary>
     /// <param name="world">The built world.</param>
@@ -40,7 +41,7 @@ internal sealed class FeedPlayer
             }
 
             var drive = VehicleDrive.Create(feed, feed.Start, feed.End, i, world.Map, world.Kit.Streets, YardTo);
-            var actor = new VehicleActor(Root, info.Id, world.Models.Instance(modelId), drive);
+            var actor = new VehicleActor(Root, info.Id, world.Models.Instance(modelId), world.Models.Size(modelId), drive);
             foreach (var (from, to) in drive.Unloading)
             {
                 actor.Add(Unload(info, drive.PoseAt(from), from, to));
@@ -52,6 +53,18 @@ internal sealed class FeedPlayer
         foreach (var model in world.StandIns)
         {
             model.Visible = false;
+        }
+
+        // As busy as each road gets while the feed plays.
+        var frame = feed.CreateBuffer();
+        densities = new double[frame.Segments.Length];
+        for (var time = feed.Start; time <= feed.End; time += 10)
+        {
+            feed.Fill(frame, time);
+            for (var s = 0; s < densities.Length; s++)
+            {
+                densities[s] = Math.Max(densities[s], frame.Segments[s].Density);
+            }
         }
     }
 
@@ -66,6 +79,11 @@ internal sealed class FeedPlayer
 
     /// <summary>When the last one is done.</summary>
     public double End => vehicles.Max(v => v.Drive.End);
+
+    /// <summary>How full a segment is, 0 to 1; negative where the feed doesn't say.</summary>
+    /// <param name="segment">The segment's index.</param>
+    /// <returns>The density.</returns>
+    public double DensityOf(int segment) => densities[segment] > 0 ? densities[segment] : -1;
 
     /// <summary>Shows a moment.</summary>
     /// <param name="time">In the feed's seconds.</param>

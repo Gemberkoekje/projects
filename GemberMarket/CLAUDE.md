@@ -18,7 +18,7 @@ Run from this folder (`GemberMarket/`).
 .\play.ps1                                                     # Windows: finds Godot 4.6.3 (.NET), builds, imports and starts the planning view on Baseline
                                                                # (-Seed <n>, -Scenario <id>, -World, -Film <id>); double-click play.cmd for the same
 dotnet build                                                   # Core, tests, CLI and the Godot project (into game/.godot/mono/temp/bin)
-dotnet test                                                    # 281 tests at W3.1
+dotnet test                                                    # 326 tests at W3.2, about 20 s: 283 of Core and 43 of the street life
 dotnet run --project src/GemberMarket.Cli -- map-svg region    # writes out/region.svg; open it in a browser to check the map
 dotnet run --project src/GemberMarket.Cli -- map-svg region --area centrum   # out/region-centrum.svg, a close-up of one area
 dotnet run --project src/GemberMarket.Cli -- route --from depot --to noordijk --depart 08:08 --driver tom,kevin --accident noordweg-4@08:07
@@ -59,6 +59,8 @@ Planned in later milestones (BUILD_BRIEF §8.6): CLI `bots`; Godot `--clicktest`
 - Relative output folders given to Godot (`--shots out/shots`) are taken from this folder, not from `game/`.
 - C# follows the workspace rules in `../instructions.md` (no implicit usings, warnings are errors, suppressions only in `.globalconfig` with a reason).
 - **Cloud sessions** start without .NET or Godot: install them as `../the-curator/CLAUDE.md` says, and check Godot's zip against `GODOT_EDITOR_SHA512` in `../.github/workflows/ci-the-curator.yml`. Xvfb is installed; the software Vulkan driver is `/opt/lavapipe/lvp_icd.json` (or install `mesa-vulkan-drivers`). Blender (apt has only 4.0): download `blender-4.5.17-linux-x64.tar.xz` and `blender-4.5.17.sha256` from `https://download.blender.org/release/Blender4.5/`, check the checksum, extract it to `/opt` and link `/usr/local/bin/blender` to `/opt/blender-4.5.17-linux-x64/blender`.
+
+- **Street life** (cars, cyclists and people in the 3D world) is a library of its own, `src/GemberMarket.StreetLife` (entry point `TownLife.cs`, tests beside it): it may read Core and doesn't know Godot. `game/world/Life/` draws it; `game/world/kit/life.json` says how much moves and how it looks. It is decoration (golden rule 2): nothing in Core reads it.
 
 ## Where the track contract lives
 - Map format: `src/GemberMarket.Core/Content/Map*.cs` (records), `MapLoader` and `MapValidator`; compiled into `Map/RoadMap`. The map: `game/content/maps/region.json`, drawn by `tools/maps/region.py` (the town comes from its module `centrum.py`, the drawing tools from `draw.py`, which the demo's maps use too), x east and y south in metres; Godot places (x, y) at (x, 0, y).

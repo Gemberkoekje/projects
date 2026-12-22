@@ -85,6 +85,12 @@ internal sealed class FilmPlayer
     /// <summary>Each take's id with when it starts in the film and how long it is.</summary>
     public IEnumerable<(string Id, double Start, double Seconds)> Takes => takes.Select(t => (t.Rule.Id, t.Start, t.Rule.Seconds));
 
+    /// <summary>The stretches of the feed that the film shows, in the feed's seconds.</summary>
+    public IEnumerable<(double From, double To)> Shown => takes.Select(t => (t.Time, t.Time + t.Rule.Seconds));
+
+    /// <summary>The moment last shown, in the feed's seconds.</summary>
+    public double Time { get; private set; }
+
     /// <summary>Shows a moment of the film.</summary>
     /// <param name="at">Seconds from its start.</param>
     public void Show(double at)
@@ -93,6 +99,7 @@ internal sealed class FilmPlayer
         var into = Math.Clamp(at - take.Start, 0, take.Rule.Seconds);
         var time = take.Time + into;
         feed.Show(time);
+        Time = time;
 
         var look = Look(take.Rule, into / take.Rule.Seconds);
         var pose = vehicle.Drive.PoseAt(time);

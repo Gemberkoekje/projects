@@ -296,7 +296,7 @@ Default: always there. From J1 the stalls could stand only on market days, so th
 Raised by the designer on 2026-12-22: is it worth designing the whole MVP map now, for a longer demo of a van that starts at a hub and stops at a town, the mega mall, a city and a village or two before it returns?
 The region's map already has the roads, the depot, the Megamall, the Centrum, Oosterwijk, the XL and both villages; a city is the one stop it doesn't have. What is missing in 3D is what stands beside those roads: outside the Centrum there are about ten lots. The brief puts the whole region in 3D after the MVP (§12) and gates it on W3's verdict.
 Proposal: don't redraw the map, dress the route. First W3, so that one van drives, brakes and unloads convincingly in the town. Then the tour depot, Megamall, Centrum, Noordijk, Westerbroek and back, with houses generated from the map's own neighbourhoods and only the surroundings of the route built. A city stop would change the game's map and its balance, so decide that apart.
-**Decided (2026-12-22):** the designer would "love to have a video of the van touring the entire area, stopping at different supermarkets". It is made by building only what the camera sees, in five steps, each its own pull request with a clip to judge: (1) the van drives from the depot into the town and delivers; (2) other cars, cyclists and people; (3) streets and houses for the planned places on the way, with the stores' back doors and loading areas (Q71); (4) the country in between; (5) the tour itself. Step 1 is built (PROGRESS.md, W3.1).
+**Decided (2026-12-22):** the designer would "love to have a video of the van touring the entire area, stopping at different supermarkets". It is made by building only what the camera sees, in five steps, each its own pull request with a clip to judge: (1) the van drives from the depot into the town and delivers; (2) other cars, cyclists and people; (3) streets and houses for the planned places on the way, with the stores' back doors and loading areas (Q71); (4) the country in between; (5) the tour itself. Steps 1 and 2 are built (PROGRESS.md, W3.1 and W3.2).
 
 ## Q67. What makes the town a town and not a small city?
 Raised by the designer on 2026-12-22, about the first redraw of the town: "be careful that the town and city don't look too much alike", and "Perhaps make it a straight-edged canal instead of a moat or something?"
@@ -339,3 +339,21 @@ Proposal: every store gets a delivery point of one of three kinds, that says whe
 - **Loading area:** the big stores at the edge of town, with docks for trucks, as the GDD already says ("big supermarkets with car parks and loading docks").
 It could matter for the game too, not only for the look: unloading at a dock is quicker per roll cage, a yard holds only so many vehicles at a time or only small ones, and a van at the front door is in the way of the street. That would be a contract change (a kind and a place per store on the map), so it's best done together with the first store that needs it.
 Default: the world's unloading works towards a delivery point rather than towards the front door (`game/world/deliveries.json`); only the front-door kind is built so far. The back door and the loading area come with the stores that need them, in step 3 of the tour (Q66). The rules stay as they are until the designer decides whether the kinds should differ in the game.
+
+## Q72. Which streets are one-way?
+Raised by the designer on 2026-12-22: "Some streets, especially smaller city streets, will be one way."
+The map and the rules have one-way streets since M0: routes keep to them, and the map check refuses a map in which a one-way street leaves a place that can't be reached or left. But only the two quays in the Centrum use it, 13 of the region's 354 pieces of road. The demo's city has none, and the planning view doesn't show the direction of a street.
+Proposal:
+- **Where:** in cities many of the narrow streets, mostly in pairs that run opposite ways; in towns some streets of the old centre; in villages none. Through roads stay two-way.
+- **On screen:** arrows on the planning map once you are zoomed in, and signs at the ends of the street in 3D.
+- **In the game:** a store in a one-way street is reached from one side only, so the order of stops matters more there. A van that delivers in a narrow one-way street holds up what is behind it (with Q71's front door).
+Default: the streets that step 3 of the tour adds (Q66) get their directions by this rule from the start. In today's town nothing changes until the balance is set, because it moves the routes to the Centrum.
+
+## Q73. A maximum speed on every road
+Raised by the designer on 2026-12-22: "Every road should have a maximum speed."
+Every road has a speed already: its own (`speedLimit` in the map) or else its road type's (`roadTypes.json`: motorway 100, main road 50, city street 30, old town 20 km/h). In the rules that is the speed on an empty road and not a maximum: in a quiet quarter of an hour the trip variation makes a drive up to 3% faster on a motorway and up to 19% faster in the old town. The player can't see the speeds anywhere.
+Proposal:
+- The number becomes a real maximum: rush hour, incidents and the trip variation only make a drive slower. To keep today's travel times, the usual speed then lies a little under the maximum.
+- The planning map shows the maximum of a road when you point at it, and the 3D world has the signs.
+- Two choices for later: a lower maximum for trucks, and whether a daredevil may drive faster at the risk of a fine.
+Default: whatever drives in the 3D world keeps to the maximum. The rules stay as they are until the designer decides, because every travel time depends on them.

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The street life of the 3D world (Track W): cars, cyclists and people. It is decoration that only looks at the
+    simulation, so it isn't in Core; it is apart from the Godot project so that it can be tested without Godot.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>GemberMarket.StreetLife</RootNamespace>
+
+    <!-- Godot runs the Debug build, and a whole film's traffic is worked out before it starts. -->
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="GemberMarket.StreetLife.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\GemberMarket.Core\GemberMarket.Core.csproj" />
+  </ItemGroup>
+
+</Project>
