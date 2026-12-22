@@ -58,7 +58,7 @@ updates:
         update-types: ["minor", "patch"]
     ignore:
       # Their major version follows .NET (10.x for net10.0), and a new one needs the new
-      # TargetFramework. TheCuratool and the sts2 viewer are still on net9.0.
+      # TargetFramework.
       - { dependency-name: "Microsoft.AspNetCore.*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.EntityFrameworkCore*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.Extensions.*", update-types: ["version-update:semver-major"] }
@@ -94,7 +94,7 @@ updates:
         update-types: ["minor", "patch"]
     ignore:
       # Their major version follows .NET (10.x for net10.0), and a new one needs the new
-      # TargetFramework. TheCuratool and the sts2 viewer are still on net9.0.
+      # TargetFramework.
       - { dependency-name: "Microsoft.AspNetCore.*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.EntityFrameworkCore*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.Extensions.*", update-types: ["version-update:semver-major"] }
@@ -130,7 +130,7 @@ updates:
         update-types: ["minor", "patch"]
     ignore:
       # Their major version follows .NET (10.x for net10.0), and a new one needs the new
-      # TargetFramework. TheCuratool and the sts2 viewer are still on net9.0.
+      # TargetFramework.
       - { dependency-name: "Microsoft.AspNetCore.*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.EntityFrameworkCore*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.Extensions.*", update-types: ["version-update:semver-major"] }
@@ -166,7 +166,7 @@ updates:
         update-types: ["minor", "patch"]
     ignore:
       # Their major version follows .NET (10.x for net10.0), and a new one needs the new
-      # TargetFramework. TheCuratool and the sts2 viewer are still on net9.0.
+      # TargetFramework.
       - { dependency-name: "Microsoft.AspNetCore.*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.EntityFrameworkCore*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.Extensions.*", update-types: ["version-update:semver-major"] }
@@ -202,7 +202,7 @@ updates:
         update-types: ["minor", "patch"]
     ignore:
       # Their major version follows .NET (10.x for net10.0), and a new one needs the new
-      # TargetFramework. TheCuratool and the sts2 viewer are still on net9.0.
+      # TargetFramework.
       - { dependency-name: "Microsoft.AspNetCore.*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.EntityFrameworkCore*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.Extensions.*", update-types: ["version-update:semver-major"] }
@@ -238,7 +238,7 @@ updates:
         update-types: ["minor", "patch"]
     ignore:
       # Their major version follows .NET (10.x for net10.0), and a new one needs the new
-      # TargetFramework. TheCuratool and the sts2 viewer are still on net9.0.
+      # TargetFramework.
       - { dependency-name: "Microsoft.AspNetCore.*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.EntityFrameworkCore*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.Extensions.*", update-types: ["version-update:semver-major"] }
@@ -274,7 +274,7 @@ updates:
         update-types: ["minor", "patch"]
     ignore:
       # Their major version follows .NET (10.x for net10.0), and a new one needs the new
-      # TargetFramework. TheCuratool and the sts2 viewer are still on net9.0.
+      # TargetFramework.
       - { dependency-name: "Microsoft.AspNetCore.*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.EntityFrameworkCore*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.Extensions.*", update-types: ["version-update:semver-major"] }
@@ -310,7 +310,7 @@ updates:
         update-types: ["minor", "patch"]
     ignore:
       # Their major version follows .NET (10.x for net10.0), and a new one needs the new
-      # TargetFramework. TheCuratool and the sts2 viewer are still on net9.0.
+      # TargetFramework.
       - { dependency-name: "Microsoft.AspNetCore.*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.EntityFrameworkCore*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.Extensions.*", update-types: ["version-update:semver-major"] }
@@ -346,7 +346,7 @@ updates:
         update-types: ["minor", "patch"]
     ignore:
       # Their major version follows .NET (10.x for net10.0), and a new one needs the new
-      # TargetFramework. TheCuratool and the sts2 viewer are still on net9.0.
+      # TargetFramework.
       - { dependency-name: "Microsoft.AspNetCore.*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.EntityFrameworkCore*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.Extensions.*", update-types: ["version-update:semver-major"] }
@@ -382,79 +382,7 @@ updates:
         update-types: ["minor", "patch"]
     ignore:
       # Their major version follows .NET (10.x for net10.0), and a new one needs the new
-      # TargetFramework. TheCuratool and the sts2 viewer are still on net9.0.
-      - { dependency-name: "Microsoft.AspNetCore.*", update-types: ["version-update:semver-major"] }
-      - { dependency-name: "Microsoft.EntityFrameworkCore*", update-types: ["version-update:semver-major"] }
-      - { dependency-name: "Microsoft.Extensions.*", update-types: ["version-update:semver-major"] }
-      - { dependency-name: "Microsoft.Bcl.*", update-types: ["version-update:semver-major"] }
-      - { dependency-name: "Microsoft.CodeAnalysis.NetAnalyzers", update-types: ["version-update:semver-major"] }
-      - { dependency-name: "System.*", update-types: ["version-update:semver-major"] }
-      # Npgsql's EF Core provider has EF Core's major version.
-      - { dependency-name: "Npgsql.EntityFrameworkCore.PostgreSQL", update-types: ["version-update:semver-major"] }
-      # The Godot SDK must match the Godot editor the game is built with: bump both by hand.
-      - { dependency-name: "Godot*" }
-      # CharacterCreator stays on PDFsharp-MigraDoc 6.2.4, the last MIT release: from 6.5.0 it is
-      # AGPL-3.0-only. Never bump it without a licence check.
-      - { dependency-name: "PDFsharp-MigraDoc" }
-
-  - package-ecosystem: nuget
-    directory: /TheCuratool
-    schedule:
-      interval: weekly
-      day: monday
-      time: "06:00"
-      timezone: Europe/Amsterdam
-    commit-message:
-      prefix: "deps"
-    groups:
-      # The first group a package matches wins, so tooling comes before the catch-all.
-      tooling:
-        patterns: ["*Analyzers*", "AsyncFixer", "SonarAnalyzer.CSharp", "Microsoft.NET.Test.Sdk",
-          "coverlet.*", "NUnit*", "xunit*", "MSTest*", "AwesomeAssertions*", "NSubstitute*",
-          "Testcontainers*", "BenchmarkDotNet*"]
-        update-types: ["minor", "patch"]
-      packages:
-        patterns: ["*"]
-        update-types: ["minor", "patch"]
-    ignore:
-      # Their major version follows .NET (10.x for net10.0), and a new one needs the new
-      # TargetFramework. TheCuratool and the sts2 viewer are still on net9.0.
-      - { dependency-name: "Microsoft.AspNetCore.*", update-types: ["version-update:semver-major"] }
-      - { dependency-name: "Microsoft.EntityFrameworkCore*", update-types: ["version-update:semver-major"] }
-      - { dependency-name: "Microsoft.Extensions.*", update-types: ["version-update:semver-major"] }
-      - { dependency-name: "Microsoft.Bcl.*", update-types: ["version-update:semver-major"] }
-      - { dependency-name: "Microsoft.CodeAnalysis.NetAnalyzers", update-types: ["version-update:semver-major"] }
-      - { dependency-name: "System.*", update-types: ["version-update:semver-major"] }
-      # Npgsql's EF Core provider has EF Core's major version.
-      - { dependency-name: "Npgsql.EntityFrameworkCore.PostgreSQL", update-types: ["version-update:semver-major"] }
-      # The Godot SDK must match the Godot editor the game is built with: bump both by hand.
-      - { dependency-name: "Godot*" }
-      # CharacterCreator stays on PDFsharp-MigraDoc 6.2.4, the last MIT release: from 6.5.0 it is
-      # AGPL-3.0-only. Never bump it without a licence check.
-      - { dependency-name: "PDFsharp-MigraDoc" }
-
-  - package-ecosystem: nuget
-    directory: /sts2_decompiled/sts2_Viewer
-    schedule:
-      interval: weekly
-      day: monday
-      time: "06:00"
-      timezone: Europe/Amsterdam
-    commit-message:
-      prefix: "deps"
-    groups:
-      # The first group a package matches wins, so tooling comes before the catch-all.
-      tooling:
-        patterns: ["*Analyzers*", "AsyncFixer", "SonarAnalyzer.CSharp", "Microsoft.NET.Test.Sdk",
-          "coverlet.*", "NUnit*", "xunit*", "MSTest*", "AwesomeAssertions*", "NSubstitute*",
-          "Testcontainers*", "BenchmarkDotNet*"]
-        update-types: ["minor", "patch"]
-      packages:
-        patterns: ["*"]
-        update-types: ["minor", "patch"]
-    ignore:
-      # Their major version follows .NET (10.x for net10.0), and a new one needs the new
-      # TargetFramework. TheCuratool and the sts2 viewer are still on net9.0.
+      # TargetFramework.
       - { dependency-name: "Microsoft.AspNetCore.*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.EntityFrameworkCore*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.Extensions.*", update-types: ["version-update:semver-major"] }
@@ -490,7 +418,7 @@ updates:
         update-types: ["minor", "patch"]
     ignore:
       # Their major version follows .NET (10.x for net10.0), and a new one needs the new
-      # TargetFramework. TheCuratool and the sts2 viewer are still on net9.0.
+      # TargetFramework.
       - { dependency-name: "Microsoft.AspNetCore.*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.EntityFrameworkCore*", update-types: ["version-update:semver-major"] }
       - { dependency-name: "Microsoft.Extensions.*", update-types: ["version-update:semver-major"] }
@@ -519,8 +447,6 @@ updates:
       - /HackerMinigames
       - /Klaverjas
       - /Kluskat
-      - /TheCuratool/src/TheCuratool.Web
-      - /sts2_decompiled/sts2_Viewer
     schedule:
       interval: weekly
       day: monday

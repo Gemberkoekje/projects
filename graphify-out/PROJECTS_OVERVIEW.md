@@ -21,7 +21,6 @@ docs folded in or its communities named.
 |---|--:|--:|--:|---|---|
 | **RayTracer** ♻️ | 3,828 | — | 255 | `RayTracer` (150 edges) | [report](../RayTracer/graphify-out/GRAPH_REPORT.md) · [html](../RayTracer/graphify-out/graph.html) · [vault](../RayTracer/graphify-out/obsidian) |
 | **SpaceTraders** | 7,514 | 13,529 | 614 | `Application.Interfaces.Repositories` (133) | [report](../SpaceTraders/graphify-out/GRAPH_REPORT.md) · [html*](../SpaceTraders/graphify-out/graph.html) · [vault](../SpaceTraders/graphify-out/obsidian) |
-| **TheCuratool** | 939 | 2,514 | 53 | `DraftEngine` / `DraftSessionState` | [report](../TheCuratool/graphify-out/GRAPH_REPORT.md) · [html](../TheCuratool/graphify-out/graph.html) · [vault](../TheCuratool/graphify-out/obsidian) |
 | **AdventureEngine** | 354 | 468 | 27 | `GameSessionService` (22) | [report](../AdventureEngine/graphify-out/GRAPH_REPORT.md) · [html](../AdventureEngine/graphify-out/graph.html) · [vault](../AdventureEngine/graphify-out/obsidian) |
 
 ♻️ **RayTracer** was already graphed today (its own vault included docs) — reused untouched.
@@ -30,7 +29,6 @@ docs folded in or its communities named.
 
 ### What each full graph is about
 - **SpaceTraders** — largest project. Clean/hexagonal architecture (`Application.Interfaces.Repositories`, `Application.Ports`, `ShipModel` are the hubs) with a C# backend + TSX frontend. 614 communities — a big, layered system.
-- **TheCuratool** — a drafting/game-setup tool; `DraftEngine`, `DraftSessionState`, `GameSession` dominate, with heavy test coverage (`DraftEngineTests` is the #1 node).
 - **AdventureEngine** — a Blazor "narrator agent" adventure engine; `GameSessionService` + `NarratorAgent` (`Application.Agents`) are the core.
 
 ---
@@ -38,7 +36,7 @@ docs folded in or its communities named.
 ## Brief summaries (not graphed)
 
 ### sts2_decompiled — *decompiled Slay the Spire 2 + annotator tooling*
-A **decompiled** copy of MegaCrit's *Slay the Spire 2* (Godot/C#, `MegaCrit.Sts2.Core.*`) — **~3,448 C# files** of machine-generated source (`--y__InlineArray*`, `-PrivateImplementationDetails-`, etc.). Alongside it are two first-party tools: **`sts2_Annotator`** (a CLI that syncs extracted game data into PostgreSQL and annotates it — see its README for the `sync-postgres` workflow) and **`sts2_Viewer`**. Not graphed: the decompiled bulk has obfuscated/auto-generated names that make a graph low-value and enormous; the first-party value is just the Annotator/Viewer, which are small.
+A **decompiled** copy of MegaCrit's *Slay the Spire 2* (Godot/C#, `MegaCrit.Sts2.Core.*`) — **~3,448 C# files** of machine-generated source (`--y__InlineArray*`, `-PrivateImplementationDetails-`, etc.). Alongside it is a first-party tool, **`sts2_Annotator`** (a CLI that syncs extracted game data into PostgreSQL and annotates it — see its README for the `sync-postgres` workflow). Not graphed: the decompiled bulk has obfuscated/auto-generated names that make a graph low-value and enormous; the first-party value is just the Annotator/Viewer, which are small.
 
 ### DatumPrikker — *Doodle-style availability poll app*
 A "datumprikker" (Dutch: date-picker) poll app built on **.NET Aspire** (AppHost + ApiService + ServiceDefaults + Web BFF + Tests). PostgreSQL + EF Core, Blazor Web UI with cookie auth + Google/Microsoft login, and create/respond/results poll flows with share tokens, response dedupe (unique index on `PollOptionId, RespondentKey`), and anonymous rate limiting (30 req / 5 min). ~28 source files — a small but complete vertical slice. Not graphed: small, mostly Blazor pages + EF migrations.
