@@ -55,9 +55,9 @@
       },
       "Qowaiv.Validation.Abstractions": {
         "type": "Direct",
-        "requested": "[2.1.0, )",
-        "resolved": "2.1.0",
-        "contentHash": "YWX9tsoLOqRX+dg3XwcSkgUUA/PxPADgbkbLFEv1gr03bI7hNMbyYrl21gu3gYodmNdB90+a/MAm0S9oDlqkEQ=="
+        "requested": "[11.2.1, )",
+        "resolved": "11.2.1",
+        "contentHash": "FD4X5Gyif++/PPrBL62F4TF8VCNSUKqQKeiACYxFkSsjjcZqd4fKp5QvkaXfdYbC/cQLgyyopPyPLx5TVvIhBQ=="
       },
       "SonarAnalyzer.CSharp": {
         "type": "Direct",
@@ -80,7 +80,7 @@
         "type": "Project",
         "dependencies": {
           "Qowaiv": "[8.2.0, )",
-          "Qowaiv.Validation.Abstractions": "[2.1.0, )"
+          "Qowaiv.Validation.Abstractions": "[11.2.1, )"
         }
       }
     },
