@@ -35,7 +35,8 @@
         {"id": "stadhuis", "kind": "townHall", "lot": "stadhuis", "at": 0.5, "width": 60}
       ],
       "placements": "placements.json",
-      "shots": "shots.json"
+      "shots": "shots.json",
+      "film": "centrum-delivery"
     },
     {
       "id": "city",

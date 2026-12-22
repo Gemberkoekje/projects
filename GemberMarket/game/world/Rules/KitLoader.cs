@@ -24,6 +24,12 @@ internal static class KitLoader
     /// <summary>The sizes' file, relative to the world folder.</summary>
     public const string SizesFile = "sizes.json";
 
+    /// <summary>What the feeds' deliveries need, relative to the world folder.</summary>
+    public const string DeliveriesFile = "deliveries.json";
+
+    /// <summary>The films' folder, relative to the world folder.</summary>
+    public const string FilmsFolder = "films";
+
     /// <summary>The largest angle the e-van's rear doors open to, in degrees.</summary>
     public const double MaxDoorAngle = 260;
 
@@ -85,6 +91,85 @@ internal static class KitLoader
         // No problems means every file was read.
         Throw(problems);
         return new Kit(buildings!, streets!, models!, placements!, shots!);
+    }
+
+    /// <summary>Loads and checks what the world needs to show a feed's deliveries.</summary>
+    /// <param name="source">The world folder, e.g. res://world/.</param>
+    /// <param name="models">The kit's models, for the liveries.</param>
+    /// <returns>The rules.</returns>
+    /// <exception cref="InvalidDataException">The file is missing, malformed or breaks a rule; lists every problem.</exception>
+    public static DeliveryRules LoadDeliveries(IContentSource source, ModelList models)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(models);
+        var problems = new List<string>();
+        if (TryRead<DeliveryRules>(source, DeliveriesFile, problems, out var rules))
+        {
+            foreach (var (livery, model) in rules.Liveries)
+            {
+                Require(models.Models.Any(m => m.Id == model), $"{DeliveriesFile}: livery '{livery}': no model '{model}' in {ModelsFile}", problems);
+            }
+
+            foreach (var dock in rules.Docks)
+            {
+                Require(dock.Way.Count >= 2 && dock.Way.All(p => p.Count == 2), $"{DeliveriesFile}: dock at '{dock.Lot}': way needs at least two points of two numbers", problems);
+            }
+
+            foreach (var store in rules.Stores)
+            {
+                Require(store.Kind == DeliveryPointKind.FrontDoor, $"{DeliveriesFile}: store '{store.Lot}': only frontDoor is built so far (docs/QUESTIONS.md, Q71)", problems);
+            }
+
+            Unique(DeliveriesFile, "dock at lot", rules.Docks.Select(d => d.Lot), problems);
+            Unique(DeliveriesFile, "store on lot", rules.Stores.Select(s => s.Lot), problems);
+        }
+
+        Throw(problems);
+        return rules!;
+    }
+
+    /// <summary>Loads and checks a film.</summary>
+    /// <param name="source">The world folder, e.g. res://world/.</param>
+    /// <param name="id">The film's id.</param>
+    /// <returns>The film.</returns>
+    /// <exception cref="InvalidDataException">The file is missing, malformed or breaks a rule; lists every problem.</exception>
+    public static FilmRule LoadFilm(IContentSource source, string id)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentException.ThrowIfNullOrWhiteSpace(id);
+        var problems = new List<string>();
+        var file = $"{FilmsFolder}/{id}.json";
+        if (TryRead<FilmRule>(source, file, problems, out var film))
+        {
+            Require(film.Id == id, $"{file}: id '{film.Id}' doesn't match the file name", problems);
+            Require(film.Name.Length > 0, $"{file}: name is empty", problems);
+            Require(film.Takes.Count > 0, $"{file}: takes is empty", problems);
+            foreach (var take in film.Takes)
+            {
+                Check($"{file}: take '{take.Id}'", take, problems);
+            }
+
+            Unique(file, "take id", film.Takes.Select(t => t.Id), problems);
+        }
+
+        Throw(problems);
+        return film!;
+    }
+
+    private static void Check(string at, TakeRule take, List<string> problems)
+    {
+        var placed = take.Camera is TakeCamera.Standing or TakeCamera.Place;
+        Require(IsId(take.Id), $"{at}: id must be lowercase letters, digits and hyphens", problems);
+        Require(take.From != TakeMoment.None && take.Camera != TakeCamera.None, $"{at}: needs from and camera", problems);
+        Require(take.From == TakeMoment.Passing == take.Segment.Length > 0, $"{at}: a segment goes with from passing, and only with that", problems);
+        Require(placed == take.PlaceSegment.Length > 0, $"{at}: a placeSegment goes with a camera that is standing or at a place, and only with those", problems);
+        Require(take.At is >= 0 and <= 1 && take.PlaceAt is >= 0 and <= 1, $"{at}: at and placeAt must be 0–1", problems);
+        Require(take.Seconds is > 0 and <= 600, $"{at}: seconds must be 0–600", problems);
+        Require(take.Looks.Count > 0, $"{at}: looks is empty", problems);
+        if (take.Camera != TakeCamera.Standing)
+        {
+            Require(take.Looks.All(l => l.Pitch is > 2 and <= 90 && l.Distance > 1), $"{at}: every look needs a pitch of 2–90° and a distance", problems);
+        }
     }
 
     private static void Throw(List<string> problems)
@@ -265,6 +350,7 @@ internal static class KitLoader
             Require(size.Margin is >= 0 and <= 1000 && size.FieldClearance is >= 0 and <= 1000, $"{at}: margin and fieldClearance must be 0–1000 m", problems);
             Require(size.MeadowTreeChance is >= 0 and <= 1, $"{at}: meadowTreeChance must be 0–1", problems);
             Require(!size.Floors.ContainsKey(LotKind.None) && size.Floors.Values.All(f => f.IsValid(1, 30)), $"{at}: floors must be [min, max] within 1–30 by lot kind", problems);
+            Require(size.Film.Length == 0 || IsId(size.Film), $"{at}: film must be an id", problems);
             Require(size.Placements.Length > 0 && size.Shots.Length > 0, $"{at}: needs a placements and a shots file", problems);
             foreach (var landmark in size.Landmarks)
             {

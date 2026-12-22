@@ -1,0 +1,13 @@
+{
+  "placeholder": true,
+  "liveries": {
+    "gemberMarketEVan": "e-van",
+    "gemberMarketVan": "van"
+  },
+  "docks": [
+    {"lot": "depot", "way": [[11.4, -18.8], [11.4, 12], [-16, 60], [-16, 86.5]]}
+  ],
+  "stores": [
+    {"lot": "centrum", "kind": "frontDoor"}
+  ]
+}

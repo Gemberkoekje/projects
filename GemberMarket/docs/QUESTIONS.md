@@ -296,7 +296,7 @@ Default: always there. From J1 the stalls could stand only on market days, so th
 Raised by the designer on 2026-12-22: is it worth designing the whole MVP map now, for a longer demo of a van that starts at a hub and stops at a town, the mega mall, a city and a village or two before it returns?
 The region's map already has the roads, the depot, the Megamall, the Centrum, Oosterwijk, the XL and both villages; a city is the one stop it doesn't have. What is missing in 3D is what stands beside those roads: outside the Centrum there are about ten lots. The brief puts the whole region in 3D after the MVP (§12) and gates it on W3's verdict.
 Proposal: don't redraw the map, dress the route. First W3, so that one van drives, brakes and unloads convincingly in the town. Then the tour depot, Megamall, Centrum, Noordijk, Westerbroek and back, with houses generated from the map's own neighbourhoods and only the surroundings of the route built. A city stop would change the game's map and its balance, so decide that apart.
-Default: as in the brief, until the designer decides.
+**Decided (2026-12-22):** the designer would "love to have a video of the van touring the entire area, stopping at different supermarkets". It is made by building only what the camera sees, in five steps, each its own pull request with a clip to judge: (1) the van drives from the depot into the town and delivers; (2) other cars, cyclists and people; (3) streets and houses for the planned places on the way, with the stores' back doors and loading areas (Q71); (4) the country in between; (5) the tour itself. Step 1 is built (PROGRESS.md, W3.1).
 
 ## Q67. What makes the town a town and not a small city?
 Raised by the designer on 2026-12-22, about the first redraw of the town: "be careful that the town and city don't look too much alike", and "Perhaps make it a straight-edged canal instead of a moat or something?"
@@ -329,3 +329,13 @@ Measured with the same tool, as the cost per day compared with the best place:
 - Building anywhere at all is only about 5% better than choosing from 24 plots, so a short list of plots loses little and is easier to compare.
 Proposal: yes, from about six plots with rents that differ by €50 to €200 a day, so that the best place isn't obvious. Plots A to F on the map are those that came out well. The first move, or a second centre, comes at 15 to 20 stores.
 Default until the designer decides: the plots are only marked on the map; the depot stays where it is.
+
+## Q71. Where do the goods go in?
+Raised by the designer on 2026-12-22: "Most supermarkets have back doors or even entire unloading areas and only rarely the produce gets rolled in through the front. That might be something we should plan for."
+Today a stop is only a node on the street, for the rules as well as for the picture, and the 3D store has one door, at the front.
+Proposal: every store gets a delivery point of one of three kinds, that says where vans stop and where the goods go in:
+- **Front door:** old-town stores with houses on both sides, such as the Centrum on its quay. The van stands in the street and the roll cages cross the pavement.
+- **Back door:** stores in a neighbourhood or a village. The van drives round to a yard or an alley behind, which the map needs as a road of its own.
+- **Loading area:** the big stores at the edge of town, with docks for trucks, as the GDD already says ("big supermarkets with car parks and loading docks").
+It could matter for the game too, not only for the look: unloading at a dock is quicker per roll cage, a yard holds only so many vehicles at a time or only small ones, and a van at the front door is in the way of the street. That would be a contract change (a kind and a place per store on the map), so it's best done together with the first store that needs it.
+Default: the world's unloading works towards a delivery point rather than towards the front door (`game/world/deliveries.json`); only the front-door kind is built so far. The back door and the loading area come with the stores that need them, in step 3 of the tour (Q66). The rules stay as they are until the designer decides whether the kinds should differ in the game.

@@ -12,6 +12,10 @@ Nodes, for W3 to animate (the Godot node names are the same):
 - DoorRearLeft, DoorRearRight: origins on their hinges at the rear corners. Turning a door about its local
   up axis opens it outwards: the left door by a negative angle, the right door by a positive one, up to
   about 260 degrees, where it lies along the side.
+- TailLift: the platform that carries roll cages between the hold's floor and the street; a child of the Body.
+  Its origin is on its top face, in the middle of its edge at the van; it reaches 1.35 m backwards from
+  there. Built in place at the height of the hold's floor. Stowed, it lies under the body between the rear
+  wheels.
 - WheelFrontLeft, WheelFrontRight, WheelRearLeft, WheelRearRight: origins at the wheel centres. Turning a
   wheel about its local X axis by a positive angle rolls the van forwards (radius 0.34 m).
 Left and right are the driver's; the left side is +X.
@@ -47,6 +51,11 @@ HOLD_FLOOR = 0.55
 HOLD_ROOF = 2.30
 BULKHEAD = -0.40
 
+# Tail lift: narrow enough to slide in between the rear wheels.
+LIFT_HALF = 0.78
+LIFT_LENGTH = 1.35
+LIFT_EDGE = 2.58     # its edge at the van, just behind the bumper
+
 
 def palette():
     livery = gm.brand()
@@ -66,6 +75,8 @@ def palette():
     p.define("plate", "#F2C21B", roughness=0.6)
     p.define("lining", "#D6CCB6", roughness=0.9)
     p.define("floor", "#4B4F52", roughness=0.95)
+    p.define("lift", "#A9AFB3", roughness=0.5, metallic=0.4)
+    p.define("lift-rib", "#7D8488", roughness=0.6, metallic=0.4)
     return p
 
 
@@ -237,6 +248,22 @@ def door(side, palette, body):
     return part.build(name, palette, parent=body, location=(side * HINGE, REAR + 0.02, 0.0))
 
 
+def tail_lift(palette, body):
+    """The tail lift's platform, its origin on its top face at the edge nearest the van."""
+    part = gm.Part()
+    half, length, thick = LIFT_HALF, LIFT_LENGTH, 0.05
+    part.box((-half, 0.0, -thick), (half, length, 0.0), "lift", 0.008)
+    # Ribs across, so that it doesn't look like a sheet; a yellow edge at the back.
+    for i in range(1, 6):
+        y = length * i / 6
+        part.box((-half + 0.06, y - 0.015, 0.0), (half - 0.06, y + 0.015, 0.006), "lift-rib")
+    part.box((-half, length, -thick), (half, length + 0.03, 0.004), "plate")
+    # The arms that carry it, under the platform.
+    for x in (-half + 0.12, half - 0.12):
+        part.box((x - 0.035, -0.30, -thick - 0.05), (x + 0.035, length * 0.6, -thick), "trim")
+    return part.build("TailLift", palette, parent=body, location=(0.0, LIFT_EDGE, HOLD_FLOOR))
+
+
 def wheel(name, side, axle, palette):
     """A wheel, its origin at the centre: tyre, rim and hub on the outer face."""
     part = gm.Part()
@@ -262,6 +289,7 @@ def main():
     body = part.build("Body", colours)
     for side in (1, -1):
         door(side, colours, body)
+    tail_lift(colours, body)
     wheel("WheelFrontLeft", 1, FRONT_AXLE, colours)
     wheel("WheelFrontRight", -1, FRONT_AXLE, colours)
     wheel("WheelRearLeft", 1, REAR_AXLE, colours)

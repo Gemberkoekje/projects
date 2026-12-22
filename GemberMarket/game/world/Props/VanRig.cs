@@ -15,6 +15,30 @@ internal static class VanRig
     /// <summary>The right rear door; opens with a positive turn about its up axis.</summary>
     public const string RightDoor = "DoorRearRight";
 
+    /// <summary>The tail lift's platform; it lies in place at the height of the hold's floor in the model.</summary>
+    public const string TailLift = "TailLift";
+
+    /// <summary>The van's body: the wheels are beside it, so it can lean while they stay on the road.</summary>
+    public const string Body = "Body";
+
+    /// <summary>The material of the rear lamps, in the body's mesh.</summary>
+    public const string TailLamp = "tail";
+
+    /// <summary>The height of the hold's floor, in metres.</summary>
+    public const float HoldFloor = 0.55f;
+
+    /// <summary>How far behind the van's middle the tail lift starts, and how long it is.</summary>
+    public const float LiftEdge = 2.58f;
+
+    /// <summary>The tail lift's length.</summary>
+    public const float LiftLength = 1.35f;
+
+    // Stowed, the lift lies this far forward, under the body.
+    private const float LiftStowed = 1.46f;
+
+    /// <summary>The height of the lift's platform when it is stowed or slides in and out.</summary>
+    public const float LiftStowedHeight = 0.27f;
+
     /// <summary>The wheel radius, in metres, for turning distance into wheel spin.</summary>
     public const float WheelRadius = 0.34f;
 
@@ -38,14 +62,30 @@ internal static class VanRig
         right.Rotation = new Vector3(0, angle, 0);
     }
 
-    /// <summary>Turns every wheel to an angle about its axle, e.g. the distance driven divided by <see cref="WheelRadius"/>.</summary>
-    public static void SetWheelTurn(Node3D van, float radians)
+    /// <summary>Puts the tail lift somewhere: slid out from under the van (0 stowed, 1 out) and at a height.</summary>
+    public static void SetTailLift(Node3D van, float share, float height)
     {
-        foreach (var name in Wheels)
+        if (TryPart(van, TailLift, out var lift))
         {
-            if (TryPart(van, name, out var wheel))
+            lift.Visible = share > 0.001f;
+            lift.Position = new Vector3(0, height, -LiftEdge + (LiftStowed * (1 - share)));
+        }
+    }
+
+    /// <summary>Puts the tail lift away under the van. The model comes with it out, so every van needs this once.</summary>
+    public static void StowTailLift(Node3D van) => SetTailLift(van, 0, LiftStowedHeight);
+
+    /// <summary>Turns the front wheels into a bend, to the left for a positive angle, and rolls all four.</summary>
+    /// <param name="van">The van.</param>
+    /// <param name="radians">How far the wheels have rolled.</param>
+    /// <param name="steering">The front wheels' angle, in radians.</param>
+    public static void SetWheels(Node3D van, float radians, float steering)
+    {
+        for (var i = 0; i < Wheels.Count; i++)
+        {
+            if (TryPart(van, Wheels[i], out var wheel))
             {
-                wheel.Rotation = new Vector3(radians, 0, 0);
+                wheel.Rotation = new Vector3(radians, i < 2 ? steering : 0, 0);
             }
         }
     }

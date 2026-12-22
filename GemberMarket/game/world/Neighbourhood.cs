@@ -24,6 +24,9 @@ public partial class Neighbourhood : Node3D
     /// <summary>The size's named views, in file order; filled by <see cref="Build"/>.</summary>
     internal IReadOnlyList<ShotView> Views => views;
 
+    /// <summary>What the last build left for the traffic (Traffic/); set by <see cref="Build"/>.</summary>
+    internal BuiltWorld Built { get; private set; } = null!;
+
     /// <summary>Builds the neighbourhood from the map and the kit, replacing anything built before.</summary>
     /// <param name="map">The size's compiled map, loaded through Core.</param>
     /// <param name="size">The size of place to build.</param>
@@ -61,6 +64,7 @@ public partial class Neighbourhood : Node3D
         var props = new PropPlacer();
         props.Build(generated, map, kit.Placements, kit.Streets, models, materials);
 
+        Built = new BuiltWorld(generated, map, selection, kit, models, materials, buildings.Entrances, props.StandIns);
         views.Clear();
         views.AddRange(kit.Shots.Shots.Select(s => Resolve(s, selection, props.Positions)));
         GD.Print(
@@ -87,9 +91,16 @@ public partial class Neighbourhood : Node3D
     internal void Show(ShotView view)
     {
         ArgumentNullException.ThrowIfNull(view);
-        GetNode<StreetCamera>("StreetCamera").Frame(view.Target, view.Yaw, view.Pitch, view.Distance);
-        GetNode<DirectionalLight3D>("Sun").DirectionalShadowMaxDistance = Math.Max(90, view.Distance * 2.6f);
+        Camera.Frame(view.Target, view.Yaw, view.Pitch, view.Distance);
+        FitShadows(view.Distance);
     }
+
+    /// <summary>The camera, for a film to move.</summary>
+    internal StreetCamera Camera => GetNode<StreetCamera>("StreetCamera");
+
+    /// <summary>Fits the sun's shadows to how far away the camera looks: the nearer, the sharper.</summary>
+    internal void FitShadows(float distance) =>
+        GetNode<DirectionalLight3D>("Sun").DirectionalShadowMaxDistance = Math.Max(90, distance * 2.6f);
 
     /// <summary>
     /// Adds one generated mesh: a surface per (builder, material) pair, skipping empty builders. One node per
@@ -137,7 +148,9 @@ public partial class Neighbourhood : Node3D
     {
         var viewport = GetViewport();
         viewport.Msaa3D = Viewport.Msaa.Msaa4X;
-        RenderingServer.DirectionalSoftShadowFilterSetQuality(RenderingServer.ShadowQuality.SoftHigh);
+        // The finest filter only while recording: with the other one, soft shadows on a moving van are grainy.
+        RenderingServer.DirectionalSoftShadowFilterSetQuality(
+            OS.HasFeature("movie") ? RenderingServer.ShadowQuality.SoftUltra : RenderingServer.ShadowQuality.SoftHigh);
         RenderingServer.DirectionalShadowAtlasSetSize(8192, true);
         RenderingServer.CameraAttributesSetDofBlurQuality(RenderingServer.DofBlurQuality.High, true);
         RenderingServer.CameraAttributesSetDofBlurBokehShape(RenderingServer.DofBokehShape.Circle);

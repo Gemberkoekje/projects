@@ -23,6 +23,9 @@
 .PARAMETER Size
     The size of place the 3D world opens with: village, town or city. Opens the world by itself. Default: town.
 
+.PARAMETER Film
+    Plays a film in the 3D world, from game/world/films: centrum-delivery is a van's delivery in the town. Opens the world by itself.
+
 .PARAMETER Godot
     The Godot executable (or the folder it is in), when it isn't found by itself.
 
@@ -37,6 +40,9 @@
 
 .EXAMPLE
     .\play.ps1 -Size city
+
+.EXAMPLE
+    .\play.ps1 -Film centrum-delivery
 #>
 [CmdletBinding()]
 param(
@@ -45,6 +51,7 @@ param(
     [switch]$World,
     [ValidateSet('', 'village', 'town', 'city')]
     [string]$Size = '',
+    [string]$Film = '',
     [string]$Godot = $env:GODOT
 )
 
@@ -145,9 +152,10 @@ if ($import.ExitCode -ne 0) {
 }
 
 $arguments = @('--path', $path, '--')
-if ($World -or $Size) {
+if ($World -or $Size -or $Film) {
     $arguments += '--world'
     if ($Size) { $arguments += @('--size', $Size) }
+    if ($Film) { $arguments += @('--film', $Film) }
     Write-Host 'Starting the 3D world...'
 } else {
     $arguments += @('--scenario', $Scenario, '--seed', $Seed)

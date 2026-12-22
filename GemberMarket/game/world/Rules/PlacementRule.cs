@@ -40,6 +40,9 @@ internal sealed record PlacementRule
     /// <summary>For a roll cage: what it carries; required for roll cages, not allowed otherwise.</summary>
     public CargoLoad Load { get; init; }
 
+    /// <summary>Stands in for something a scripted feed drives or carries: out of sight while a feed plays.</summary>
+    public bool StandIn { get; init; }
+
     /// <summary>On a lot: pave the whole lot in this colour, like a yard (empty: leave it).</summary>
     public string Pave { get; init; } = "";
 }

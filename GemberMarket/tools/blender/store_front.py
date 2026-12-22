@@ -12,7 +12,8 @@ along the front to the right as seen from the street, -Y out towards the street 
 model front), Z up. The kit uses the meshes only, so the objects' positions here just keep them apart.
 Height: 4.6 m, the store rule's ground floor (game/world/kit/buildings.json); the kit scales to fit.
 
-    Pilaster   0.5 m wide     Bay, BayB   2.6 m wide     DoorBay   3.4 m wide
+    Pilaster   0.5 m wide     Bay, BayB   2.6 m wide     DoorBay   3.4 m wide, with the lobby behind it
+    DoorLeaf   1.2 m wide, one sliding door; the kit places two behind the door bay's opening and slides them
     Logo       0.72 m mark, origin at its centre on the fascia's face
     BladeSign  a double-sided hanging sign, origin where its bracket meets the wall, sticking out along -Y
 
@@ -34,6 +35,11 @@ PILASTER = 0.5
 BAY = 2.6
 DOOR = 3.4
 POST = 0.12
+LOBBY_HALF = 2.45     # half the lobby's width, behind the door bay and a piece of its neighbours
+LOBBY_DEPTH = 2.60
+LOBBY_HEIGHT = 2.75
+LEAF = 1.20           # a sliding door's width; two overlap a little and fill the opening
+LEAF_IN = 0.05        # how far behind the wall's face the doors slide
 PRODUCTS = ["#C8453A", "#E9B949", "#3F6FA8", "#4F8F4A", "#F2F0EA", "#B98B55", "#8F3B52", "#E8772E", "#2F6F8F"]
 
 
@@ -48,6 +54,7 @@ def palette():
     p.define("shelf", "#5A5F62", roughness=0.7)
     p.define("film", "#E4EAEC", roughness=0.6)
     p.define("glass", "#7F979B", roughness=0.2)    # light, so the entrance reads as glass, not a hole
+    p.define("lobby-floor", "#B9B2A4", roughness=0.8)
     p.define("mat", "#3A3F42", roughness=0.95)
     p.define("bracket", "#26332D", roughness=0.6, metallic=0.3)
     for i, colour in enumerate(PRODUCTS):
@@ -97,13 +104,10 @@ def door_bay(palette_, x):
     part.box((0.45, -0.14, 0), (0.52, 0, 2.62), "brand-green")
     part.box((DOOR - 0.52, -0.14, 0), (DOOR - 0.45, 0, 2.62), "brand-green")
     part.box((0.45, -0.14, 2.52), (DOOR - 0.45, 0, 2.64), "brand-green")
-    # Sliding doors, the glass above them and the transom.
-    part.box((0.52, -0.03, 0), (DOOR - 0.52, 0, 2.52), "interior")
-    middle = DOOR / 2
-    for x0, x1 in ((0.52, middle + 0.02), (middle - 0.02, DOOR - 0.52)):
-        part.box((x0, -0.09, 0.02), (x1, -0.06, 2.50), "glass")
-        part.box((x0, -0.10, 0.02), (x1, -0.06, 0.10), "brand-green")
+    # The glass above the sliding doors. The doors are a module of their own (door_leaf), so they can open; behind
+    # them is the lobby, for which the kit leaves a hole in the building's wall.
     part.box((0.45, -0.06, 2.64), (DOOR - 0.45, 0, TRANSOM), "glass")
+    lobby(part)
     part.box((0, -0.16, TRANSOM), (DOOR, 0, FASCIA), "brand-green")
     # Entrance canopy, green with an orange edge, and a mat on the pavement.
     part.box((0.25, -1.30, 2.92), (DOOR - 0.25, 0, 3.04), "brand-green", 0.02)
@@ -111,6 +115,41 @@ def door_bay(palette_, x):
     part.box((0.60, -1.05, 0.0), (DOOR - 0.60, -0.06, 0.05), "mat", 0.01)
     band(part, DOOR)
     return part.build("DoorBay", palette_, location=(x, 0, 0))
+
+
+def lobby(part):
+    """The entrance hall behind the sliding doors: wider than the opening, so the open doors slide out of sight."""
+    x0, x1 = DOOR / 2 - LOBBY_HALF, DOOR / 2 + LOBBY_HALF
+    wall = 0.04
+    part.box((x0, 0.0, -0.02), (x1, LOBBY_DEPTH, 0.03), "lobby-floor")
+    part.box((x0, 0.0, LOBBY_HEIGHT), (x1, LOBBY_DEPTH, LOBBY_HEIGHT + wall), "white")
+    for a in (x0, x1 - wall):
+        part.box((a, 0.0, 0.0), (a + wall, LOBBY_DEPTH, LOBBY_HEIGHT), "interior")
+    part.box((x0, LOBBY_DEPTH - wall, 0.0), (x1, LOBBY_DEPTH, LOBBY_HEIGHT), "interior")
+    # The way on into the shop, and a rack of goods on either side of it.
+    part.box((DOOR / 2 - 0.75, LOBBY_DEPTH - wall - 0.02, 0.0), (DOOR / 2 + 0.75, LOBBY_DEPTH - wall, 2.2), "shelf")
+    state = 5
+    for a, b in ((DOOR / 2 - 1.95, DOOR / 2 - 0.85), (DOOR / 2 + 0.85, DOOR / 2 + 1.95)):
+        for shelf in (0.35, 0.90, 1.45):
+            part.box((a, LOBBY_DEPTH - 0.45, shelf - 0.04), (b, LOBBY_DEPTH - wall, shelf), "shelf")
+            u = a + 0.03
+            while u < b - 0.16:
+                state = (state * 1103515245 + 12345) % 2147483648
+                width = 0.14 + (state % 5) * 0.03
+                height = 0.18 + ((state >> 4) % 5) * 0.04
+                part.box((u, LOBBY_DEPTH - 0.42, shelf), (min(u + width, b - 0.02), LOBBY_DEPTH - 0.10, shelf + height), f"product-{(state >> 8) % len(PRODUCTS)}")
+                u += width + 0.02
+
+
+def door_leaf(palette_, x):
+    """One of the two sliding doors, its origin at its bottom-left corner; the kit places it twice and slides it."""
+    part = gm.Part()
+    part.box((0, LEAF_IN, 0.02), (LEAF, LEAF_IN + 0.03, 2.50), "glass")
+    for x0, x1 in ((0, 0.05), (LEAF - 0.05, LEAF)):
+        part.box((x0, LEAF_IN - 0.01, 0.02), (x1, LEAF_IN + 0.04, 2.50), "brand-green")
+    for z0, z1 in ((0.02, 0.12), (2.42, 2.50)):
+        part.box((0, LEAF_IN - 0.01, z0), (LEAF, LEAF_IN + 0.04, z1), "brand-green")
+    return part.build("DoorLeaf", palette_, location=(x, 0, 0))
 
 
 def pilaster(palette_, x):
@@ -149,6 +188,7 @@ def main():
     door_bay(colours, 7.0)
     mark(colours, 11.5)
     blade_sign(colours, 13.0)
+    door_leaf(colours, 15.0)
     print(f"store front: {gm.triangles()} triangles")
     gm.export(out)
 

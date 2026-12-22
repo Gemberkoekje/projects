@@ -18,6 +18,8 @@ public partial class DemoBar : CanvasLayer
     private Action<int> chooseSize = _ => { };
     private Action<int> chooseView = _ => { };
     private int view;
+    private int filmButton = -1;
+    private Action playFilm = () => { };
 
     /// <inheritdoc />
     public override void _Ready()
@@ -56,13 +58,19 @@ public partial class DemoBar : CanvasLayer
     /// <summary>Fills the row of views, for the size that was just built.</summary>
     /// <param name="size">The index of the size shown.</param>
     /// <param name="views">Its views, in order; the first is on screen.</param>
+    /// <param name="film">The name of the film that can be played here; empty for none.</param>
     /// <param name="choose">Called with the index of the view chosen.</param>
-    internal void OfferViews(int size, IReadOnlyList<ShotView> views, Action<int> choose)
+    /// <param name="play">Called when the film is chosen; choosing a view ends it.</param>
+    internal void OfferViews(int size, IReadOnlyList<ShotView> views, string film, Action<int> choose, Action play)
     {
         ArgumentNullException.ThrowIfNull(views);
+        ArgumentNullException.ThrowIfNull(film);
         chooseView = choose;
+        playFilm = play;
         message.Text = "";
-        Fill(viewRow, viewButtons, views.Select(v => char.ToUpperInvariant(v.Id[0]) + v.Id[1..].Replace('-', ' ')), ShowView);
+        filmButton = film.Length > 0 ? views.Count : -1;
+        var names = views.Select(v => char.ToUpperInvariant(v.Id[0]) + v.Id[1..].Replace('-', ' '));
+        Fill(viewRow, viewButtons, film.Length > 0 ? names.Append(film) : names, ShowView);
         Mark(sizeButtons, size);
         view = 0;
         Mark(viewButtons, view);
@@ -95,7 +103,14 @@ public partial class DemoBar : CanvasLayer
     {
         view = index;
         Mark(viewButtons, view);
-        chooseView(index);
+        if (index == filmButton)
+        {
+            playFilm();
+        }
+        else
+        {
+            chooseView(index);
+        }
     }
 
     private static void Fill(Container row, List<Button> buttons, IEnumerable<string> names, Action<int> choose)
