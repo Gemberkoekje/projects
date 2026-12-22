@@ -1,5 +1,6 @@
 using GemberMarket.Core.Map;
 using GemberMarket.Presentation.World.Buildings;
+using GemberMarket.Presentation.World.Countryside;
 using GemberMarket.Presentation.World.Geometry;
 using GemberMarket.Presentation.World.Rules;
 using Godot;
@@ -15,23 +16,27 @@ internal sealed class StreetBuilder
 {
     private readonly MapSelection map;
     private readonly StreetRules rules;
+    private readonly Landscape land;
     private readonly Color pavement;
     private readonly Rect2 fine;
 
     /// <summary>A builder for one selection.</summary>
     /// <param name="map">The selection.</param>
     /// <param name="rules">The street rules.</param>
+    /// <param name="land">How high the land lies round the roads.</param>
     /// <param name="backs">The stores that take their goods in at the back: vans have to be able to get there.</param>
-    public StreetBuilder(MapSelection map, StreetRules rules, IEnumerable<StoreBackPlan> backs)
+    public StreetBuilder(MapSelection map, StreetRules rules, Landscape land, IEnumerable<StoreBackPlan> backs)
     {
         ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(rules);
+        ArgumentNullException.ThrowIfNull(land);
         ArgumentNullException.ThrowIfNull(backs);
         this.map = map;
         this.rules = rules;
+        this.land = land;
         pavement = Palette.Parse(rules.Pavement);
         fine = Polygons.Bounds(map.Core).Grow(MathF.Min((float)map.Size.Margin, 420) + 80);
-        Fields = new FieldBuilder(map, rules);
+        Fields = new FieldBuilder(map, rules, land);
         Gardens = new GardenBuilder(rules);
         Parks = new ParkBuilder(map, rules);
         Dunes = new DuneBuilder(map, rules);
@@ -64,6 +69,9 @@ internal sealed class StreetBuilder
     /// <summary>The car parks: their bays and trees, once built.</summary>
     public CarParkBuilder CarParks { get; }
 
+    /// <summary>What a stretch of country has besides, once built; null round a town.</summary>
+    public CountryBuilder Country { get; private set; } = null!;
+
     /// <summary>The bridges found while building; furniture keeps off them.</summary>
     public List<BridgeSpan> Bridges { get; private set; } = [];
 
@@ -75,7 +83,8 @@ internal sealed class StreetBuilder
     {
         ArgumentNullException.ThrowIfNull(parent);
         ArgumentNullException.ThrowIfNull(materials);
-        Bridges = BridgeFinder.Find(map, rules);
+        var big = land.Rule.Bridges.Select(b => (Line: new Polyline(Landscape.ToPoints(b.Line)), Half: (float)b.Half)).ToList();
+        Bridges = BridgeFinder.Find(map, rules).Where(b => !big.Any(o => o.Line.DistanceTo((b.Start + b.End) / 2) < o.Half)).ToList();
 
         var ground = new MeshBuilder();
         var structures = new MeshBuilder();
@@ -98,6 +107,12 @@ internal sealed class StreetBuilder
             Fill(water, polygon, (float)rules.Water.Level, Shore.IsSea(polygon) ? Colors.Black : Colors.White, "water");
         }
 
+        if (land.IsCountry)
+        {
+            Country = new CountryBuilder(map, rules, land, this);
+            Country.Build(parent, materials, ground, water, structures, glass);
+        }
+
         BuildQuayWalls(structures);
         BuildKerbs(structures);
         foreach (var bridge in Bridges)
@@ -114,6 +129,10 @@ internal sealed class StreetBuilder
         Neighbourhood.AddMesh(parent, "Water", [(water, materials.Water)], false);
         Neighbourhood.AddMeshInSquares(parent, "Structures", [(structures, materials.Opaque), (glass, materials.Glass)], true);
     }
+
+    /// <summary>How many metres the bank of a river in the country goes out for every metre down.</summary>
+    /// <param name="drop">From the land down to the water.</param>
+    public static float CountryBank(float drop) => Math.Max(1.55f, 1.8f / drop);
 
     // From where the van stands the way it looks, to the first street.
     private void AddDriveway(StoreBackPlan back)
@@ -159,14 +178,24 @@ internal sealed class StreetBuilder
     private void BuildGround(MeshBuilder mesh)
     {
         var far = Polygons.Corners(Polygons.Bounds(map.Region).Grow(2000));
-        foreach (var piece in Polygons.Subtract(far, map.Water))
+        var pools = land.Ponds.Select(p => p.Outline).ToList();
+        foreach (var piece in Polygons.Subtract(far, [.. map.Water, .. land.Basins.Select(b => b.Outline), .. pools]))
         {
-            Grass(mesh, piece, Layers.Meadow, Palette.Parse(rules.Meadow), "meadow");
+            Grass(mesh, piece, land.Level + Layers.Meadow, Palette.Parse(rules.Meadow), "meadow");
+        }
+
+        foreach (var (outline, level) in land.Basins)
+        {
+            foreach (var piece in Polygons.Subtract(outline, [.. map.Water, .. pools]))
+            {
+                Grass(mesh, piece, level, Palette.Shade(Palette.Parse(rules.Meadow), 0.94f), "basin");
+            }
         }
 
         foreach (var area in map.Areas.OrderBy(a => Layers.Area(a.Area.Kind)))
         {
-            if (!rules.Areas.TryGetValue(area.Area.Kind, out var colour))
+            // The strip that a stretch of country is built round looks like the land it lies in.
+            if (!rules.Areas.TryGetValue(area.Area.Kind, out var colour) || (land.IsCountry && area.Area.Kind == AreaKind.Rural))
             {
                 continue;
             }
@@ -287,7 +316,7 @@ internal sealed class StreetBuilder
         Fill(polygon, what, 0, p => mesh.Flat(p, y, colour));
 
     // Grass: the colour drifts a little over the map, drier here and lusher there, like a model's flock.
-    private void Grass(MeshBuilder mesh, Vector2[] polygon, float y, Color colour, string what)
+    internal void Grass(MeshBuilder mesh, Vector2[] polygon, float y, Color colour, string what)
     {
         var dry = new Color(0.68f, 0.66f, 0.42f);
         Color At(Vector2 p) => Palette.Shade(colour.Lerp(dry, 0.45f * ValueNoise.At(p, 70, 11)), 0.9f + (0.18f * ValueNoise.At(p, 16, 12)));
@@ -299,7 +328,8 @@ internal sealed class StreetBuilder
 
     private static void Fill(Vector2[] polygon, string what, int depth, Func<Vector2[], bool> flat)
     {
-        if (flat(polygon))
+        // Slivers that nobody would miss may not triangulate either.
+        if (flat(polygon) || Math.Abs(Polygons.SignedArea(polygon)) < 0.3f)
         {
             return;
         }
@@ -452,6 +482,11 @@ internal sealed class StreetBuilder
         foreach (var segment in map.Segments)
         {
             var profile = RoadProfile.Of(segment.Record, rules);
+            if (land.IsCountry && profile.PavementHalf <= profile.OuterHalf)
+            {
+                continue;
+            }
+
             foreach (var (side, start, end) in new[] { -1f, 1f }.SelectMany(side => KerbPieces(segment, side, KerbFrom(segment, segment.From, side), segment.Line.Length - KerbFrom(segment, segment.To, side)).Select(p => (side, p.From, p.To))))
             {
                 var line = segment.Line.Slice(start, end);
@@ -539,8 +574,11 @@ internal sealed class StreetBuilder
             if (!map.HasQuay((p + q) / 2))
             {
                 // A grassy bank, sloping under the water.
-                var foot = (inward * 2.1f) + (Vector3.Up * (level - 0.35f));
+                var top = land.IsCountry ? land.LevelAt(((p + q) / 2) - (inward2 * 1.5f)) : 0;
+                var steep = land.IsCountry ? CountryBank(top - level) : 2.1f / -level;
+                var foot = (inward * steep * (top - level)) + (Vector3.Up * (level - top - 0.35f));
                 var stretch = new Vector3(along.X, 0, along.Y) * 0.35f;
+                (a, b) = (a + (Vector3.Up * top), b + (Vector3.Up * top));
                 using (mesh.On(SurfaceKind.Grass))
                 {
                     mesh.Quad(a, b, b + foot + stretch, a + foot - stretch, Palette.Shade(Palette.Parse(rules.Meadow), 0.86f), Vector3.Up);

@@ -11,7 +11,7 @@ namespace GemberMarket.Presentation.World.Rules;
 /// Reads the world's rules from game/world/ as strictly as Core reads content (camelCase, unknown properties
 /// and nulls are errors) and checks them, so a typo fails loudly instead of building a strange town.
 /// </summary>
-internal static class KitLoader
+internal static partial class KitLoader
 {
     /// <summary>The building kit's file, relative to the world folder.</summary>
     public const string BuildingsFile = "kit/buildings.json";
@@ -95,9 +95,11 @@ internal static class KitLoader
             Check(size, shots, placementIds, placements is not null, problems);
         }
 
+        var country = LoadCountry(source, size, problems);
+
         // No problems means every file was read.
         Throw(problems);
-        return new Kit(buildings!, streets!, models!, placements!, shots!);
+        return new Kit(buildings!, streets!, models!, placements!, shots!, country);
     }
 
     /// <summary>Loads and checks what the world needs to show a feed's deliveries.</summary>

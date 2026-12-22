@@ -51,11 +51,50 @@ internal static class TreeMeshes
     /// <summary>One of the crowns, finest version first: the broad shapes, then the evergreen.</summary>
     public static List<Scatter.Detail> Crown(int shape) => Looks.Select(l => new Scatter.Detail(shape == Crowns ? Conifer(l) : Crown(shape, l), l.UpTo)).ToList();
 
+    /// <summary>
+    /// The same crowns for a tree deep in a wood, where only the tops show and thousands stand together: never the
+    /// finest version, and from a distance a single lump.
+    /// </summary>
+    public static List<Scatter.Detail> WoodCrown(int shape) =>
+    [
+        new(shape == Crowns ? Conifer(Looks[1]) : Crown(shape, Looks[1]), 150),
+        new(shape == Crowns ? Conifer(Looks[2]) : Crown(shape, Looks[2]), 330),
+        new(shape == Crowns ? Cone() : Lump(shape), 0),
+    ];
+
     /// <summary>A low bush about 1 m in radius, sitting on the ground, finest version first.</summary>
     public static List<Scatter.Detail> Bush() => Looks.Select(l => new Scatter.Detail(Bush(l), l.UpTo)).ToList();
 
     /// <summary>The unit vector over the ground at a share of a full turn.</summary>
     public static Vector3 Spoke(float turn) => new(MathF.Cos(turn * Mathf.Tau), 0, MathF.Sin(turn * Mathf.Tau));
+
+    // A broad crown from far away.
+    private static MeshBuilder Lump(int shape)
+    {
+        var mesh = new MeshBuilder();
+        var random = StableRandom.For("crown", shape, "lump");
+        var look = new Look(0, 0, 1, 1, 0.92f, 6, [-0.75f, -0.1f, 0.5f, 0.98f]);
+        Core(mesh, new Vector3(random.Range(-0.08, 0.08), 0, random.Range(-0.08, 0.08)), 0.94f, look, -1, 1);
+        return mesh;
+    }
+
+    // An evergreen from far away: two skirts, the upper one over the lower.
+    private static MeshBuilder Cone()
+    {
+        var mesh = new MeshBuilder();
+        using var solid = mesh.On(SurfaceKind.Wood);
+        foreach (var (low, high, radius, top) in new[] { (-0.95f, 0.25f, 0.42f, 0.16f), (-0.1f, 1f, 0.29f, 0.02f) })
+        {
+            for (var i = 0; i < 6; i++)
+            {
+                var (a, b) = (Spoke(i / 6f), Spoke((i + 1) / 6f));
+                var shade = Shade((low + high) / 2, 0.35f, -1, 1) * 0.92f;
+                mesh.Quad((a * radius) + (Vector3.Up * low), (b * radius) + (Vector3.Up * low), (b * top) + (Vector3.Up * high), (a * top) + (Vector3.Up * high), new Color(shade, shade, shade), a + b + (Vector3.Up * 0.5f));
+            }
+        }
+
+        return mesh;
+    }
 
     // One of the broad crowns: a ring of clumps round a middle, with a few on top.
     private static MeshBuilder Crown(int shape, Look look)

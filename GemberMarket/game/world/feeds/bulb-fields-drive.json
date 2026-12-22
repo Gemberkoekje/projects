@@ -1,0 +1,18 @@
+{
+  "id": "bulb-fields-drive",
+  "map": "bulb-fields",
+  "placeholder": true,
+  "vehicles": [
+    {
+      "id": "tom",
+      "name": "Tom de Vries",
+      "livery": "gemberMarketEVan",
+      "start": "07:05",
+      "moves": [
+        {"segment": "lindermeerweg-3", "from": 0.65008, "to": 1.0, "seconds": 43.34, "motion": "driving"},
+        {"segment": "lindermeerweg-2", "from": 0.0, "to": 1.0, "seconds": 7.42, "motion": "driving"},
+        {"segment": "lindermeerweg-1", "from": 0.0, "to": 0.50302, "seconds": 63.89, "motion": "driving"}
+      ]
+    }
+  ]
+}

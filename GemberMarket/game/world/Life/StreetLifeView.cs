@@ -69,7 +69,7 @@ internal sealed class StreetLifeView
         var selection = world.Selection;
         var roads = Roads(world, line => line.Points.Any(p => Polygons.DistanceToOutline(selection.Region, p) < Beyond));
         var network = Network(world, roads, speeds, world.StandingModels);
-        var life = new TownLife(network, rules, _ => -1, [], Seed(world), 0, new HashSet<ulong>());
+        var life = new TownLife(network, rules, _ => -1, Barriers(world, Opening), Seed(world), 0, new HashSet<ulong>());
         life.AdvanceTo(SettlingIn);
         return new StreetLifeView(world, rules, [new Stretch(0, double.PositiveInfinity, life)], true);
     }
@@ -94,10 +94,11 @@ internal sealed class StreetLifeView
         var roads = Roads(world, line => route.Exists(p => line.DistanceTo(p) < Beyond));
         var network = Network(world, roads, speeds, world.StandingModels.Where(m => !m.StandIn));
         var stretches = new Stretch[windows.Count];
+        List<ScriptedMover> Scripted() => [.. Movers(feed), .. Barriers(world, feed.Start)];
         Parallel.For(0, windows.Count, new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, System.Environment.ProcessorCount / 2) }, i =>
         {
             var (from, to) = windows[i];
-            stretches[i] = new Stretch(from, to, TownLife.Around(network, rules, feed.DensityOf, Movers(feed), Seed(world) + (ulong)i, from - SettlingIn, to + 1));
+            stretches[i] = new Stretch(from, to, TownLife.Around(network, rules, feed.DensityOf, Scripted(), Seed(world) + (ulong)i, from - SettlingIn, to + 1));
         });
         var unsolved = stretches.Sum(s => s.Life.InTheWay.Count);
         GD.Print($"GemberMarket world: worked out {stretches.Length} stretches of street life round the feed in {Time.GetTicksMsec() - started} ms; {unsolved} still get in a vehicle's way.");
@@ -254,6 +255,14 @@ internal sealed class StreetLifeView
 
         return StreetNetwork.Create(world.Map, lines.Keys, Shape, IsFree);
     }
+
+    // The barriers of the level crossings while they are closed: something still across the lanes, for the cars to stop at.
+    private static List<ScriptedMover> Barriers(BuiltWorld world, double start) => world.Moving.Barriers.Select(b =>
+    {
+        var rear = new Numerics.Vector2(b.At.X, b.At.Y);
+        var front = rear + (new Numerics.Vector2(b.Forward.X, b.Forward.Y) * 0.4f);
+        return new ScriptedMover(time => b.IsClosed(time - start) ? new ScriptedPose(true, rear, front, b.Half, 0, 0) : default, false);
+    }).ToList();
 
     // The feed's vehicles, and whoever unloads them.
     private static List<ScriptedMover> Movers(FeedPlayer feed)

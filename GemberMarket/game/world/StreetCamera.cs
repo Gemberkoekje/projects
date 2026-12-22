@@ -3,33 +3,21 @@ using Godot;
 namespace GemberMarket.Presentation.World;
 
 /// <summary>
-/// The street camera: pitched down at the town like the design canvas, with a depth-of-field band around the
-/// point it looks at, so the near and far parts of the picture blur like a tilt-shift photograph of a model.
-/// The band is measured in multiples of the distance to that point, so it holds from street to overview.
+/// The street camera: pitched down at the town like the design canvas, with the lens of a tilt-shift photograph of a
+/// model. The plane that is sharp leans towards the camera, so only a strip of the ground is sharp and everything above
+/// and below it in the picture blurs. The strip lies round the point in focus and is measured in shares of the distance
+/// to it, so it holds from street to overview.
 /// </summary>
 public partial class StreetCamera : Camera3D
 {
-    /// <summary>Things nearer than this share of the focus distance start to blur.</summary>
-    [Export]
-    public float NearBlurStart { get; set; } = 0.9f;
-
-    /// <summary>Over this share of the focus distance the near blur grows to full.</summary>
-    [Export]
-    public float NearBlurRamp { get; set; } = 0.14f;
-
-    /// <summary>Things further than this share of the focus distance start to blur.</summary>
-    [Export]
-    public float FarBlurStart { get; set; } = 1.08f;
-
-    /// <summary>Over this share of the focus distance the far blur grows to full.</summary>
-    [Export]
-    public float FarBlurRamp { get; set; } = 0.3f;
+    /// <summary>How far one can see beyond four times the focus distance, in metres; further in the open country.</summary>
+    public float Sight { get; set; } = 800;
 
     /// <summary>The distance from the camera to the point it looks at, in metres.</summary>
     public float FocusDistance { get; private set; }
 
-    /// <summary>Looks at <paramref name="target"/> from <paramref name="distance"/> metres away.</summary>
-    /// <param name="target">The point in the middle of the picture, in focus.</param>
+    /// <summary>Looks at <paramref name="target"/> from <paramref name="distance"/> metres away, and focuses on it.</summary>
+    /// <param name="target">The point in the middle of the picture.</param>
     /// <param name="yaw">The camera's turn in degrees; 0 looks north, −90 east.</param>
     /// <param name="pitch">How far the camera looks down, in degrees.</param>
     /// <param name="distance">How far the camera is from the target, in metres.</param>
@@ -39,13 +27,20 @@ public partial class StreetCamera : Camera3D
         Position = target + (Basis.Z * distance);
         FocusDistance = distance;
         Near = Math.Clamp(distance * 0.01f, 0.1f, 2f);
-        Far = (distance * 4) + 800;
-        if (Attributes is CameraAttributesPractical practical)
+        Far = (distance * 4) + Sight;
+        FocusOn(target);
+    }
+
+    /// <summary>Focuses on something else than the middle of the picture, such as the vehicle a film follows.</summary>
+    /// <param name="point">The point to focus on, in front of the camera.</param>
+    public void FocusOn(Vector3 point)
+    {
+        var there = Transform.AffineInverse() * point;
+        var depth = Math.Max(0.1f, -there.Z);
+        if (GetNode<MeshInstance3D>("Lens").MaterialOverride is ShaderMaterial lens)
         {
-            practical.DofBlurNearDistance = distance * NearBlurStart;
-            practical.DofBlurNearTransition = distance * NearBlurRamp;
-            practical.DofBlurFarDistance = distance * FarBlurStart;
-            practical.DofBlurFarTransition = distance * FarBlurRamp;
+            lens.SetShaderParameter("focus", depth);
+            lens.SetShaderParameter("focus_slope", there.Y / depth);
         }
     }
 }

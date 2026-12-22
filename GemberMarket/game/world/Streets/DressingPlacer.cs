@@ -43,15 +43,25 @@ internal sealed class DressingPlacer
     }
 
     /// <summary>Places everything under <paramref name="parent"/>.</summary>
-    public void Build(Node3D parent, WorldMaterials materials, IReadOnlyList<(Vector2 At, float Turn)> cows)
+    /// <param name="parent">The node to add to.</param>
+    /// <param name="materials">The shared materials.</param>
+    /// <param name="cows">Where cows stand, and which way they look.</param>
+    /// <param name="levelAt">The height of the land at a point.</param>
+    public void Build(Node3D parent, WorldMaterials materials, IReadOnlyList<(Vector2 At, float Turn)> cows, Func<Vector2, float> levelAt)
     {
         ArgumentNullException.ThrowIfNull(parent);
         ArgumentNullException.ThrowIfNull(materials);
         ArgumentNullException.ThrowIfNull(cows);
+        ArgumentNullException.ThrowIfNull(levelAt);
         var opaque = new MeshBuilder();
         var glass = new MeshBuilder();
-        MoorBoats(opaque, glass);
-        SailTourBoats(opaque, glass);
+        if (!map.IsCountry)
+        {
+            MoorBoats(opaque, glass);
+            SailTourBoats(opaque, glass);
+            PlaceBenches();
+        }
+
         foreach (var square in map.Areas.Where(a => a.Area.Kind == AreaKind.Square))
         {
             foreach (var piece in square.Pieces)
@@ -60,7 +70,6 @@ internal sealed class DressingPlacer
             }
         }
 
-        PlaceBenches();
         ParkBicycles();
 
         Neighbourhood.AddMesh(parent, "Boats and market", [(opaque, materials.Opaque), (glass, materials.Glass)], true);
@@ -71,7 +80,7 @@ internal sealed class DressingPlacer
         Scatter.Add(parent, "Figures", DressingMeshes.FigureBody(false), materials.Opaque, figures, []);
         Scatter.Add(parent, "Coats", DressingMeshes.FigureCoat(false), materials.Opaque, figures, coats);
 
-        Scatter.Add(parent, "Cows", DressingMeshes.Cow(), materials.Opaque, cows.Select(c => Place(c.At, c.Turn, Layers.Field)).ToList(), []);
+        Scatter.Add(parent, "Cows", DressingMeshes.Cow(), materials.Opaque, cows.Select(c => Place(c.At, c.Turn, levelAt(c.At) + Layers.Field)).ToList(), []);
         GD.Print($"GemberMarket world: {boats} boats, {stalls} stalls, {tables.Count} cafe tables, {bicycles.Count} bicycles, {benches.Count} benches, {figures.Count} figures, {cows.Count} cows.");
     }
 
@@ -368,7 +377,7 @@ internal sealed class DressingPlacer
 
     // Bicycles belong between the houses, not on the roads out through the fields.
     private bool InTown(Vector2 at) =>
-        map.NearHouses(at, 8) || Polygons.DistanceToOutline(map.Core, at) < Math.Min(150, map.Size.FieldClearance);
+        map.NearHouses(at, 8) || (!map.IsCountry && Polygons.DistanceToOutline(map.Core, at) < Math.Min(150, map.Size.FieldClearance));
 
     private void AddFigure(Vector2 at, float turn, StableRandom random)
     {

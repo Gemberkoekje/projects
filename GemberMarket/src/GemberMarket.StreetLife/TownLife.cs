@@ -219,7 +219,8 @@ public sealed partial class TownLife
     {
         foreach (var way in network.Ways)
         {
-            if ((way.Next.Count == 0 && way.Previous.Count == 0) || (way.Kind is WayKind.Lane or WayKind.BikeLane && way.Length < ShortLane))
+            // A piece that joins nothing is left empty, unless it is a road through the country, from one end of the map to the other.
+            if ((way.Next.Count == 0 && way.Previous.Count == 0 && way.Length <= ShortDeadEnd) || (way.Kind is WayKind.Lane or WayKind.BikeLane && way.Length < ShortLane))
             {
                 continue;
             }

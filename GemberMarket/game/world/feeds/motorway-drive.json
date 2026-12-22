@@ -1,0 +1,16 @@
+{
+  "id": "motorway-drive",
+  "map": "motorway",
+  "placeholder": true,
+  "vehicles": [
+    {
+      "id": "tom",
+      "name": "Tom de Vries",
+      "livery": "gemberMarketEVan",
+      "start": "07:05",
+      "moves": [
+        {"segment": "linderweg-noord-1", "from": 0.17234, "to": 0.67703, "seconds": 114.73, "motion": "driving"}
+      ]
+    }
+  ]
+}

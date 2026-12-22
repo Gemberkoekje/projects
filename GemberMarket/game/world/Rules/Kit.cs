@@ -6,4 +6,5 @@ namespace GemberMarket.Presentation.World.Rules;
 /// <param name="Models">kit/models.json.</param>
 /// <param name="Placements">The size's placed models.</param>
 /// <param name="Shots">The size's views.</param>
-internal sealed record Kit(BuildingRules Buildings, StreetRules Streets, ModelList Models, PlacementList Placements, ShotList Shots);
+/// <param name="Country">What a stretch of country has besides its map; <see cref="CountryRule.None"/> for a town.</param>
+internal sealed record Kit(BuildingRules Buildings, StreetRules Streets, ModelList Models, PlacementList Placements, ShotList Shots, CountryRule Country);

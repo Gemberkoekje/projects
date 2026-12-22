@@ -49,4 +49,10 @@ internal sealed record SizeRule
 
     /// <summary>The film the demo offers here, an id in world/films/; empty for none.</summary>
     public string Film { get; init; } = "";
+
+    /// <summary>
+    /// For a stretch of country and not a place: the file with what it has besides its map, relative to the world folder.
+    /// The area is then only the strip that is built round, not a town.
+    /// </summary>
+    public string Country { get; init; } = "";
 }

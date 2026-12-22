@@ -11,6 +11,27 @@ public sealed class TownLifeTests
         Assert.Superset(new HashSet<WayKind> { WayKind.Lane, WayKind.Turn, WayKind.BikeLane, WayKind.BikeTurn, WayKind.Pavement, WayKind.Corner, WayKind.Crossing }, kinds);
     }
 
+    /// <summary>The country between the places has a road or two that lead off the map, and they carry traffic all the same.</summary>
+    [Theory]
+    [InlineData("old-river")]
+    [InlineData("wood")]
+    [InlineData("motorway")]
+    [InlineData("bulb-fields")]
+    [InlineData("dunes")]
+    [InlineData("level-crossing")]
+    [InlineData("big-river")]
+    public void ARoadThroughTheCountryHasTraffic(string map)
+    {
+        var life = Towns.Life(map, 1);
+        life.AdvanceTo(60.2);
+        foreach (var time in new[] { 5.0, 60.0 })
+        {
+            var speeds = life.Travellers.Where(t => t.Kind == TravellerKind.Car).Select(t => t.TryPose(time, out var pose) ? pose.Speed : -1).Where(s => s >= 0).ToList();
+            Assert.True(speeds.Count >= 5, $"{speeds.Count} cars at {time} s");
+            Assert.True(speeds.Average() > 8, $"cars drive {speeds.Average():0.0} m/s at {time} s");
+        }
+    }
+
     /// <summary>A town is watched for longer than a film, so nothing may lock up or silt up after a while.</summary>
     [Theory]
     [InlineData("region", 1)]

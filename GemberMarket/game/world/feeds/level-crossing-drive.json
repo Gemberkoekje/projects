@@ -1,0 +1,37 @@
+{
+  "id": "level-crossing-drive",
+  "map": "level-crossing",
+  "placeholder": true,
+  "vehicles": [
+    {
+      "id": "tom",
+      "name": "Tom de Vries",
+      "livery": "gemberMarketEVan",
+      "start": "07:05",
+      "moves": [
+        {"segment": "nieuwe-polderweg-1", "from": 0.34719, "to": 0.48483, "seconds": 36.48, "motion": "driving"},
+        {"segment": "nieuwe-polderweg-1", "from": 0.48483, "to": 0.49016, "seconds": 1.51, "motion": "slowing"},
+        {"segment": "nieuwe-polderweg-1", "from": 0.49016, "to": 0.49485, "seconds": 1.53, "motion": "slowing"},
+        {"segment": "nieuwe-polderweg-1", "from": 0.49485, "to": 0.49883, "seconds": 1.53, "motion": "slowing"},
+        {"segment": "nieuwe-polderweg-1", "from": 0.49883, "to": 0.50208, "seconds": 1.52, "motion": "slowing"},
+        {"segment": "nieuwe-polderweg-1", "from": 0.50208, "to": 0.50461, "seconds": 1.52, "motion": "slowing"},
+        {"segment": "nieuwe-polderweg-1", "from": 0.50461, "to": 0.50641, "seconds": 1.5, "motion": "slowing"},
+        {"segment": "nieuwe-polderweg-1", "from": 0.50641, "to": 0.50759, "seconds": 1.63, "motion": "slowing"},
+        {"segment": "nieuwe-polderweg-1", "from": 0.50759, "to": 0.50799, "seconds": 3.07, "motion": "slowing"},
+        {"segment": "nieuwe-polderweg-1", "from": 0.50799, "to": 0.50799, "seconds": 13.648387096774194, "motion": "stopped"},
+        {"segment": "nieuwe-polderweg-1", "from": 0.50799, "to": 0.50817, "seconds": 1.84, "motion": "driving"},
+        {"segment": "nieuwe-polderweg-1", "from": 0.50817, "to": 0.50889, "seconds": 1.54, "motion": "driving"},
+        {"segment": "nieuwe-polderweg-1", "from": 0.50889, "to": 0.51016, "seconds": 1.52, "motion": "driving"},
+        {"segment": "nieuwe-polderweg-1", "from": 0.51016, "to": 0.51196, "seconds": 1.52, "motion": "driving"},
+        {"segment": "nieuwe-polderweg-1", "from": 0.51196, "to": 0.51431, "seconds": 1.52, "motion": "driving"},
+        {"segment": "nieuwe-polderweg-1", "from": 0.51431, "to": 0.5172, "seconds": 1.52, "motion": "driving"},
+        {"segment": "nieuwe-polderweg-1", "from": 0.5172, "to": 0.52063, "seconds": 1.52, "motion": "driving"},
+        {"segment": "nieuwe-polderweg-1", "from": 0.52063, "to": 0.52461, "seconds": 1.52, "motion": "driving"},
+        {"segment": "nieuwe-polderweg-1", "from": 0.52461, "to": 0.52912, "seconds": 1.52, "motion": "driving"},
+        {"segment": "nieuwe-polderweg-1", "from": 0.52912, "to": 0.53418, "seconds": 1.52, "motion": "driving"},
+        {"segment": "nieuwe-polderweg-1", "from": 0.53418, "to": 0.53969, "seconds": 1.5, "motion": "driving"},
+        {"segment": "nieuwe-polderweg-1", "from": 0.53969, "to": 0.72561, "seconds": 49.27, "motion": "driving"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": "old-river-drive",
+  "map": "old-river",
+  "placeholder": true,
+  "vehicles": [
+    {
+      "id": "tom",
+      "name": "Tom de Vries",
+      "livery": "gemberMarketEVan",
+      "start": "07:05",
+      "moves": [
+        {"segment": "noordweg-3", "from": 0.34078, "to": 1.0, "seconds": 5.9, "motion": "driving"},
+        {"segment": "noordweg-2", "from": 0.0, "to": 0.67605, "seconds": 134.21, "motion": "driving"}
+      ]
+    }
+  ]
+}

@@ -9,11 +9,12 @@ namespace GemberMarket.Presentation.World.Streets;
 /// </summary>
 internal static class Scatter
 {
-    private const float Square = 160;
+    /// <summary>The side of the squares when nothing else is asked for, in metres.</summary>
+    public const float Square = 160;
 
     /// <summary>A mesh without simpler versions, drawn up to a distance.</summary>
-    public static void Add(Node3D parent, string name, MeshBuilder mesh, Material material, List<Transform3D> places, List<Color> colours, float upTo = 0) =>
-        Add(parent, name, [new Detail(mesh, upTo)], material, places, colours);
+    public static void Add(Node3D parent, string name, MeshBuilder mesh, Material material, List<Transform3D> places, List<Color> colours, float upTo = 0, float side = Square) =>
+        Add(parent, name, [new Detail(mesh, upTo)], material, places, colours, side);
 
     /// <summary>
     /// A mesh with simpler versions for further away, finest first. Each casts the shadow of the next simpler one:
@@ -25,7 +26,9 @@ internal static class Scatter
     /// <param name="material">The material of every version.</param>
     /// <param name="places">Where each copy stands.</param>
     /// <param name="colours">Each copy's colour, or empty when the mesh has its own.</param>
-    public static void Add(Node3D parent, string name, IReadOnlyList<Detail> details, Material material, List<Transform3D> places, List<Color> colours)
+    /// <param name="side">The side of the squares they are grouped in, in metres; small for what is drawn only from close by.</param>
+    /// <param name="shadows">Whether they cast shadows; not worth it for blades and flowers that stand close together.</param>
+    public static void Add(Node3D parent, string name, IReadOnlyList<Detail> details, Material material, List<Transform3D> places, List<Color> colours, float side = Square, bool shadows = true)
     {
         ArgumentNullException.ThrowIfNull(parent);
         ArgumentNullException.ThrowIfNull(details);
@@ -45,14 +48,18 @@ internal static class Scatter
 
         var all = new Node3D { Name = name };
         parent.AddChild(all);
-        foreach (var square in Enumerable.Range(0, places.Count).GroupBy(i => SquareOf(places[i])))
+        foreach (var square in Enumerable.Range(0, places.Count).GroupBy(i => SquareOf(places[i], side)))
         {
             var from = 0f;
             for (var i = 0; i < meshes.Length; i++)
             {
                 var copies = Copies(meshes[i], [.. square], places, colours);
                 var simpler = Math.Min(i + 1, meshes.Length - 1);
-                if (simpler == i)
+                if (!shadows)
+                {
+                    AddSquare(all, copies, from, details[i].UpTo, GeometryInstance3D.ShadowCastingSetting.Off);
+                }
+                else if (simpler == i)
                 {
                     AddSquare(all, copies, from, details[i].UpTo, GeometryInstance3D.ShadowCastingSetting.On);
                 }
@@ -85,13 +92,13 @@ internal static class Scatter
 
         var all = new Node3D { Name = name };
         parent.AddChild(all);
-        foreach (var square in Enumerable.Range(0, places.Count).GroupBy(i => SquareOf(places[i])))
+        foreach (var square in Enumerable.Range(0, places.Count).GroupBy(i => SquareOf(places[i], Square)))
         {
             AddSquare(all, Copies(mesh, [.. square], places, colours), 0, 0, GeometryInstance3D.ShadowCastingSetting.On);
         }
     }
 
-    private static (int X, int Z) SquareOf(Transform3D place) => ((int)MathF.Floor(place.Origin.X / Square), (int)MathF.Floor(place.Origin.Z / Square));
+    private static (int X, int Z) SquareOf(Transform3D place, float side) => ((int)MathF.Floor(place.Origin.X / side), (int)MathF.Floor(place.Origin.Z / side));
 
     private static MultiMesh Copies(ArrayMesh mesh, int[] which, List<Transform3D> places, List<Color> colours)
     {

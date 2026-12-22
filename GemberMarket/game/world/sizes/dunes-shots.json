@@ -1,0 +1,9 @@
+{
+  "placeholder": true,
+  "shots": [
+    {"id": "lighthouse", "segment": "zeeduinseweg-1", "at": 0.4575, "yaw": 78, "pitch": 9, "distance": 130},
+    {"id": "pines", "segment": "zeeduinseweg-1", "at": 0.3796, "yaw": 20, "pitch": 20, "distance": 130},
+    {"id": "polder", "segment": "zeeduinseweg-1", "at": 0.4636, "yaw": -80, "pitch": 13, "distance": 90},
+    {"id": "overview", "segment": "zeeduinseweg-1", "at": 0.4513, "yaw": 35, "pitch": 38, "distance": 800}
+  ]
+}

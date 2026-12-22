@@ -1,7 +1,8 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://world/Neighbourhood.cs" id="1_neighbourhood"]
 [ext_resource type="Script" path="res://world/StreetCamera.cs" id="2_camera"]
+[ext_resource type="Material" path="res://world/materials/tilt_shift.tres" id="3_lens"]
 
 [sub_resource type="ProceduralSkyMaterial" id="Sky_material"]
 sky_top_color = Color(0.42, 0.57, 0.74, 1)
@@ -34,10 +35,8 @@ adjustment_brightness = 1.02
 adjustment_contrast = 1.05
 adjustment_saturation = 0.96
 
-[sub_resource type="CameraAttributesPractical" id="Attributes_street"]
-dof_blur_far_enabled = true
-dof_blur_near_enabled = true
-dof_blur_amount = 0.12
+[sub_resource type="QuadMesh" id="Mesh_lens"]
+size = Vector2(2, 2)
 
 [node name="Centrum" type="Node3D"]
 script = ExtResource("1_neighbourhood")
@@ -57,7 +56,12 @@ directional_shadow_max_distance = 300.0
 directional_shadow_pancake_size = 120.0
 
 [node name="StreetCamera" type="Camera3D" parent="."]
-attributes = SubResource("Attributes_street")
 fov = 32.0
 current = true
 script = ExtResource("2_camera")
+
+[node name="Lens" type="MeshInstance3D" parent="StreetCamera"]
+material_override = ExtResource("3_lens")
+cast_shadow = 0
+extra_cull_margin = 16384.0
+mesh = SubResource("Mesh_lens")

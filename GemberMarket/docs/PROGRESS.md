@@ -478,3 +478,50 @@ The third of the five steps towards the tour film (Q66): five places that were o
 - At the busiest junctions of the cities a driver can still wait for more than a minute.
 - Whether the three kinds of delivery point differ in the rules (Q71) waits for the designer.
 - W3's gate, the designer's verdict on the look, stays open.
+
+## W3.4 — The country between the places, and a tilted lens (2026-12-22)
+
+The fourth of the five steps towards the tour film (Q66): seven stretches of road, one between every two stops, each two by two kilometres. To understand this, start by reading `tools/maps/country.py`, `game/world/Countryside/CountryBuilder.cs`, `game/world/Countryside/Landscape.cs` and `game/world/shaders/tilt_shift.gdshader`.
+
+### Built
+- **Seven stretches**, drawn by `tools/maps/country.py`: `old-river` (Centrum to Noordijk, a brick bridge over the small Gember), `wood` (to the outlet centre: trees up to the road, a heath with a pool), `motorway` (to Lindervoort: two lanes each way, under the railway, over the Linder), `bulb-fields` (to Zeeduin: flowers and a windmill), `dunes` (to Gembermond: dunes with a lighthouse, and a polder), `level-crossing` (to Hoge Dijk: the van waits for a train) and `big-river` (to the depot: a dike, and a steel arch bridge over the wide Gember). They are sizes of the demo, on a second row of buttons.
+- **Three files each**: `maps/<id>.json` in the game's own map format, `country/<id>.json` for what that format has no words for (woods, railways, dikes, basins, farms, mills, ships), and `feeds/<id>-drive.json`, the van that drives there. `films/<id>-drive.json` has the takes. They are generated: change the script and run it again.
+- **Heights.** Roads stay level, and the land lies lower where there is a dike, a river or a polder. `Landscape` works out the height of every spot, `EarthWorks` builds the banks and the bridge heads.
+- **What moves by itself** (`MovingScenery`): trains, ships, the sails of mills, wind turbines and the barriers of the level crossing. Each is a function of the time, so a picture of any moment is right.
+- **Planting** (`CountryPlanter`): woods of several kinds, rows of one kind of tree, orchards, heather, ferns, marram, rough verges and flower beds. `Scatter` divides what is planted into squares, each with coarser versions for further away.
+- **A lens like that of a tilt-shift photograph.** The designer: "Are we using a true tilt shift effect, or are we just sort of pretending? I feel like the effect isn't quite coming through just yet." It was pretending: a thing blurred by its distance, and the van itself often lay just outside the sharp part. Now the plane that is sharp leans towards the camera, as it does behind a tilted lens. It cuts the ground in a narrow strip, and what stands above or below that strip in the picture blurs, however far away it is. A film focuses on its vehicle. It works everywhere: in every place, view and film.
+
+### Differs from the brief, and why
+- §8.3 names `CameraAttributesPractical` for the blur, "with a custom post-process shader as the fallback if that doesn't read as miniature". It didn't, so the shader is in: a square before the camera (`Lens` in `Centrum.tscn`) that gathers colours on a spiral round every pixel. The settings are in `materials/tilt_shift.tres`: `lean`, `sharp`, `ramp` and `widest`.
+
+### Track contract
+- Nothing changed. No scenario uses these maps, and they need no new kinds of area.
+
+### Decisions
+- **From the region plan:** where the main roads, rivers, railways and the airport lie. **Added:** fields, woods, farms, mills and lanes.
+- **The heath and its pool lie beside the road**, not deeper in the wood as on the approved drawing: from the road nobody saw them.
+- **No pink or red crops** outside the bulb fields, so that those stand out.
+- **Traffic drives on a road that joins nothing** when it is long. `TownLife` left such pieces empty, because in a town they are scraps.
+
+### Gotchas
+- **`Country/` and `country/` are one folder on Windows.** The code is in `Countryside/`.
+- **The lens and see-through materials.** The lens reads the finished picture and its depth, and is drawn last (`render_priority` 127). Something see-through leaves no depth, so it would blur as if it were what is behind it. There is nothing see-through in the world now.
+- **A dark line along the right edge of the picture.** The ambient shade (SSAO) is too dark in the outermost three pixels. It was always there, and the lens smeared it out to ten. The lens now looks no further than four pixels from the edge.
+- **The crossing's barriers opened into the ground** until the designer saw it: a positive turn about X points an arm that lies along +Z down. The pictures of the film showed the barriers closed or too small to see it.
+- **A long wait looks like a film that has stopped.** The van stood at the crossing for 23 s and set off just before the film ended. The train now comes 4.5 s after the van stops, the van leaves 1 s after the barriers are up (13.6 s in all), and the last take follows it over the tracks.
+- **Rough grass grew on the car park in the wood**: the verges' plants knew about roads, tracks and water, not about paved areas and driveways.
+- **Heather and fine trees cost most.** The wood went from 30 to 61 frames per second when the heather got simple bushes without shadows and trees more than 24 m from the road the coarser crowns. Coarser crowns closer to the camera (90 and 260 m instead of 150 and 330) showed as blocks, and smaller squares made it slower.
+- **Ditches are a choice.** Both sides of every road got one, also in the wood; a stretch says how wide they are, and 0 is none.
+- **Kinks of a hair's breadth** in the outline of a field gave slivers that couldn't be filled; pieces under 0.3 m² are left out.
+
+### Verified
+- `dotnet test`: 384 passing. The seven drives fit their maps and keep to the maximum speeds, and every stretch has moving traffic; that test fails on four of the seven with the old rule.
+- `dotnet build` without warnings, in Debug and in Release.
+- Three pictures of every take of the seven films, the views of all seven stretches, and the town and its delivery with the new lens. In no film is anybody in the van's way.
+- Frame rates at 1080p without vsync, RTX 3070, before the new lens: old-river 260, motorway 268, bulb-fields 157, dunes 289, level-crossing 254, big-river 256, wood 61. The lens costs 1.7 ms a frame; with it the town runs at 112, Lindervoort at 75, level-crossing at 169 and the wood at 54.
+
+### Open
+- The tour itself, step 5 (Q66).
+- **The edge between the roadside grass and the forest floor is a hard straight line.** The designer, on the clip: "No need to fix it now, but I do not like the stark change between 'roadside grass' and 'forest floor'." The two should blend into each other, for instance with a ragged edge, a strip of mixed colour and undergrowth over the line.
+- The dunes' railway lies 480 m from the road, where the region plan has it, so its train is only a yellow line near the horizon.
+- W3's gate, the designer's verdict on the look, stays open.

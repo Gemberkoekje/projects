@@ -24,7 +24,7 @@ public sealed class ScriptedFeedTests
         Assert.False(buffer.Vehicles[0].OnMap);
     }
 
-    /// <summary>The feeds the 3D world plays: on the game's own map, and on those of the places on the tour (Q66).</summary>
+    /// <summary>The feeds the 3D world plays: on the game's own map, and on those of the places and the country on the tour (Q66).</summary>
     public static TheoryData<string, string> WorldFeeds => new()
     {
         { "centrum-morning", "region" },
@@ -35,6 +35,13 @@ public sealed class ScriptedFeedTests
         { "gembermond-delivery", "gembermond" },
         { "hogedijk-delivery", "hogedijk" },
         { "city-delivery", "city" },
+        { "old-river-drive", "old-river" },
+        { "wood-drive", "wood" },
+        { "motorway-drive", "motorway" },
+        { "bulb-fields-drive", "bulb-fields" },
+        { "dunes-drive", "dunes" },
+        { "level-crossing-drive", "level-crossing" },
+        { "big-river-drive", "big-river" },
     };
 
     /// <summary>Every feed fits its map, so a change to the map can't quietly strand it.</summary>

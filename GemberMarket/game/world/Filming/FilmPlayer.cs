@@ -16,6 +16,9 @@ internal sealed class FilmPlayer
     private const double TurnFloat = 1.3;
     private const int FloatSteps = 8;
 
+    // Half as high as a van, in metres.
+    private const float HalfVehicle = 1.3f;
+
     private readonly Neighbourhood world;
     private readonly FeedPlayer feed;
     private readonly VehicleActor vehicle;
@@ -126,6 +129,12 @@ internal sealed class FilmPlayer
         else
         {
             world.Camera.Frame(target, yaw, (float)look.Pitch, (float)look.Distance);
+        }
+
+        // The vehicle is what the film is about; only a take of a place keeps that place sharp.
+        if (take.Rule.Camera != TakeCamera.Place)
+        {
+            world.Camera.FocusOn(Polygons.To3(pose.At, HalfVehicle));
         }
 
         // One setting per take: shadows that change their detail while the camera moves would crawl.

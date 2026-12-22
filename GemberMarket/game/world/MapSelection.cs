@@ -106,6 +106,9 @@ internal sealed class MapSelection
     /// <summary>The size of place this is.</summary>
     public SizeRule Size { get; }
 
+    /// <summary>Whether this is a stretch of country: the chosen area is then a strip to build round, with no houses in it.</summary>
+    public bool IsCountry => Size.Country.Length > 0;
+
     /// <summary>The chosen area's outline: for Centrum, just outside the Singel and the Walstraat.</summary>
     public Vector2[] Core { get; }
 
@@ -165,11 +168,11 @@ internal sealed class MapSelection
     /// Whether a point is in the built-up area itself: the chosen area and its suburbs, where the size of place sets
     /// how tall the houses are. The villages round it and the houses along the roads out of town keep the kit's own.
     /// </summary>
-    public bool InBuiltUpArea(Vector2 at) => Polygons.Contains(Core, at) || InNeighbourhood(at, 0, AreaKind.Suburb);
+    public bool InBuiltUpArea(Vector2 at) => (!IsCountry && Polygons.Contains(Core, at)) || InNeighbourhood(at, 0, AreaKind.Suburb);
 
     /// <summary>Whether a point is between houses: in the chosen area, a suburb or a village, or within a distance of one.</summary>
     public bool NearHouses(Vector2 at, float distance) =>
-        Polygons.Contains(Core, at) || InNeighbourhood(at, distance, AreaKind.Suburb) || InNeighbourhood(at, distance, AreaKind.Village);
+        (!IsCountry && Polygons.Contains(Core, at)) || InNeighbourhood(at, distance, AreaKind.Suburb) || InNeighbourhood(at, distance, AreaKind.Village);
 
     /// <summary>Whether a point is in one of the parks, the part beyond the region included.</summary>
     public bool InPark(Vector2 at) => Areas.Any(a => a.Area.Kind == AreaKind.Park && a.Pieces.Any(p => Polygons.Contains(p, at)));
