@@ -29,7 +29,9 @@ internal static class BuildingKit
         var details = StableRandom.For(plot.LotId, plot.Index, "details");
         using (opaque.On(BuildingDetails.WallKind(style.Wall)))
         {
-            opaque.Prism(plot.Footprint, -0.3f, style.Eaves, bevel, style.Wall, flat ? style.RoofColour : style.Wall);
+            // A store's lobby lies behind a hole in its front.
+            var hole = style.GroundFloor == GroundFloorType.Store ? StoreFront(plot).Hole : default;
+            opaque.Prism(plot.Footprint, -0.3f, style.Eaves, bevel, style.Wall, flat ? style.RoofColour : style.Wall, hole);
         }
 
         switch (style.Roof)
@@ -58,6 +60,9 @@ internal static class BuildingKit
     // Chimneys are brick on painted houses too.
     private static Color ChimneyBrick(Color wall) =>
         BuildingDetails.WallKind(wall) == SurfaceKind.Brick ? Palette.Shade(wall, 0.92f) : new Color(0.56f, 0.33f, 0.25f);
+
+    private static StoreFrontPlan StoreFront(BuildingPlot plot) =>
+        new(plot.LotId, Front(plot), plot.Width, plot.Style.GroundFloorHeight, plot.Mirrored);
 
     private static FacadeFrame Front(BuildingPlot plot) => FacadeFrame.Along(Polygons.To3(plot.FrontLeft), Polygons.To3(plot.FrontRight));
 
@@ -352,7 +357,7 @@ internal static class BuildingKit
                 Openings.BayWindow(opaque, glass, frame, left ? 1.85f : 0.45f, left ? width - 0.45f : width - 1.85f, ground, style.Wall, style.Trim);
                 break;
             case GroundFloorType.Store:
-                stores.Add(new StoreFrontPlan(plot.LotId, frame, width, ground, plot.Mirrored));
+                stores.Add(StoreFront(plot));
                 break;
             default:
                 break;

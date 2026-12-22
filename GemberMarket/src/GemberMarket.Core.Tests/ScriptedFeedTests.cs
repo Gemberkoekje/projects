@@ -23,6 +23,21 @@ public sealed class ScriptedFeedTests
         Assert.False(buffer.Vehicles[0].OnMap);
     }
 
+    /// <summary>The feeds the 3D world plays drive on the game's own map, so a change to the map can't quietly strand them.</summary>
+    /// <param name="id">The feed.</param>
+    [Theory]
+    [InlineData("centrum-morning")]
+    [InlineData("centrum-delivery")]
+    public void TheWorldsOwnFeedsFitTheRegion(string id)
+    {
+        var map = MapLoader.Load(new DirectoryContentSource(RepoPaths.GameContent), "region");
+
+        var feed = FeedLoader.Load(new DirectoryContentSource(RepoPaths.GameWorld), id, map);
+
+        Assert.NotEmpty(feed.Vehicles);
+        Assert.True(feed.End > feed.Start);
+    }
+
     [Fact]
     public void AVehicleMovesAtASteadyPaceWithinAMove()
     {

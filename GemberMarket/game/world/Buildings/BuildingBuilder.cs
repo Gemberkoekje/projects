@@ -25,6 +25,9 @@ internal sealed class BuildingBuilder
     /// <summary>The footprints of every building built; furniture keeps off them.</summary>
     public List<Vector2[]> Footprints { get; } = [];
 
+    /// <summary>The stores' entrances, by lot.</summary>
+    public Dictionary<string, StoreEntrance> Entrances { get; } = new(StringComparer.Ordinal);
+
     /// <summary>The yards and gardens behind the houses.</summary>
     public List<Yard> Yards { get; } = [];
 
@@ -73,7 +76,7 @@ internal sealed class BuildingBuilder
 
         foreach (var store in stores)
         {
-            StoreFrontBuilder.Build(parent, store, models, rules.Brand);
+            Entrances[store.LotId] = StoreFrontBuilder.Build(parent, store, models, rules.Brand);
         }
     }
 

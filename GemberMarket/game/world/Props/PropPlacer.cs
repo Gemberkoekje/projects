@@ -9,12 +9,17 @@ namespace GemberMarket.Presentation.World.Props;
 /// <summary>
 /// Puts the models in world/placements.json where they stand still: on a segment, beside its centre line, or on
 /// a lot, from its middle; opens the e-van's rear doors and loads the roll cages as asked; paves a lot as a
-/// yard. For screenshots, until W3 drives vans and roll cages from the scripted feed. Placements may lie outside
-/// the built area (the depot): they stand on the meadow there.
+/// yard. For screenshots; the ones that stand in for a van or its roll cages are hidden while a feed plays
+/// (Traffic/). Placements may lie outside the built area (the depot): they stand on the meadow there.
 /// </summary>
 internal sealed class PropPlacer
 {
     private readonly Dictionary<string, Vector3> positions = new(StringComparer.Ordinal);
+
+    private readonly List<Node3D> standIns = [];
+
+    /// <summary>The models that stand in for what a scripted feed shows; they go out of sight while one plays.</summary>
+    public IReadOnlyList<Node3D> StandIns => standIns;
 
     /// <summary>Where each placement stands, by its id; filled by <see cref="Build"/>.</summary>
     public IReadOnlyDictionary<string, Vector3> Positions => positions;
@@ -47,6 +52,10 @@ internal sealed class PropPlacer
             props.AddChild(holder);
             Rig(placement, model);
             positions[placement.Id] = position;
+            if (placement.StandIn)
+            {
+                standIns.Add(holder);
+            }
         }
 
         Neighbourhood.AddMesh(props, "Yards", [(yards, materials.Opaque)], false);
@@ -74,27 +83,19 @@ internal sealed class PropPlacer
     {
         var lot = map.File.Lots.FirstOrDefault(l => l.Id == placement.Lot)
             ?? throw new InvalidDataException($"Placement '{placement.Id}': the map has no lot '{placement.Lot}'.");
-        if (!map.TryGetSegment(lot.Faces, out var faced))
-        {
-            throw new InvalidDataException($"Placement '{placement.Id}': lot '{lot.Id}' faces segment '{lot.Faces}', which the map lacks.");
-        }
 
         // Out of the lot: from its middle towards the nearest point of its street.
-        var polygon = Polygons.From(lot.Polygon);
-        var middle = Polygons.Centre(polygon);
-        var street = new Polyline(map.CentreLine(faced).ToArray().Select(Polygons.From));
-        var outward = (street.PointAt(street.Project(middle)) - middle).Normalized();
-        var along = new Vector2(outward.Y, -outward.X);
-        var at = middle + (outward * (float)placement.Offset) + (along * (float)placement.Along);
+        var frame = LotFrame.Of(map, lot);
+        var at = frame.At((float)placement.Along, (float)placement.Offset);
         if (placement.Pave.Length > 0)
         {
             using (yards.On(SurfaceKind.Asphalt))
             {
-                yards.Flat(polygon, Layers.Yard, Palette.Parse(placement.Pave));
+                yards.Flat(Polygons.From(lot.Polygon), Layers.Yard, Palette.Parse(placement.Pave));
             }
         }
 
-        return (Polygons.To3(at, Layers.Yard), Turned(outward, placement.Turn));
+        return (Polygons.To3(at, Layers.Yard), Turned(frame.Outward, placement.Turn));
     }
 
     // A direction on the map turned clockwise as seen from above (x east, y south), as a direction in the world.
@@ -108,6 +109,7 @@ internal sealed class PropPlacer
 
     private static void Rig(PlacementRule placement, Node3D model)
     {
+        VanRig.StowTailLift(model);
         if (placement.Doors > 0)
         {
             if (!VanRig.HasRearDoors(model))

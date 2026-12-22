@@ -309,8 +309,7 @@ internal sealed class StreetBuilder
                 foreach (var segment in meeting)
                 {
                     var profile = RoadProfile.Of(segment.Record, rules);
-                    var away = segment.From == node ? segment.Line.DirectionAt(0) : -segment.Line.DirectionAt(segment.Line.Length);
-                    var turn = away.Angle();
+                    var turn = Away(segment, node).Angle();
                     var half = Enumerable.Range(0, 13).Select(i => centre + (Vector2.FromAngle(turn - (Mathf.Pi / 2) + (i * Mathf.Pi / 12)) * profile.CarriageHalf)).ToArray();
                     using (mesh.On(Paved(segment)))
                     {
@@ -336,16 +335,27 @@ internal sealed class StreetBuilder
     private static SurfaceKind Paved(SelectedSegment segment) =>
         segment.Record.RoadType == RoadType.OldTown ? SurfaceKind.Clinker : SurfaceKind.Asphalt;
 
-    // How far from a node a segment's kerbs and markings stop: clear of the other roads meeting there.
+    // How far from a node a segment's kerbs and markings stop: clear of the other roads meeting there. Where the same
+    // road just runs on through a node, such as a stop, they run on too.
     private float Trim(SelectedSegment segment, int node)
     {
-        return map.Segments
-            .Concat(map.Outlying)
-            .Where(s => s != segment && (s.From == node || s.To == node))
+        var others = map.Segments.Concat(map.Outlying).Where(s => s != segment && (s.From == node || s.To == node)).ToList();
+        if (others.Count == 1
+            && RoadProfile.Of(others[0].Record, rules) == RoadProfile.Of(segment.Record, rules)
+            && Away(segment, node).Dot(Away(others[0], node)) < -0.95f)
+        {
+            return 0;
+        }
+
+        return others
             .Select(s => RoadProfile.Of(s.Record, rules).OuterHalf + 0.9f)
             .DefaultIfEmpty(0)
             .Max();
     }
+
+    // The direction in which a segment leaves a node.
+    private static Vector2 Away(SelectedSegment segment, int node) =>
+        segment.From == node ? segment.Line.DirectionAt(0) : -segment.Line.DirectionAt(segment.Line.Length);
 
     private void BuildKerbs(MeshBuilder mesh)
     {

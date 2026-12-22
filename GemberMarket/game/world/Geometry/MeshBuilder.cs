@@ -270,7 +270,11 @@ internal sealed class MeshBuilder
     /// A vertical prism over a convex footprint on the map, from <paramref name="bottom"/> to <paramref name="top"/>,
     /// with its vertical edges and its top edge bevelled.
     /// </summary>
-    public void Prism(IReadOnlyList<Vector2> footprint, float bottom, float top, float bevel, Color side, Color cap)
+    public void Prism(IReadOnlyList<Vector2> footprint, float bottom, float top, float bevel, Color side, Color cap) =>
+        Prism(footprint, bottom, top, bevel, side, cap, default);
+
+    /// <summary>The same with a doorway cut into one wall, from the bottom up.</summary>
+    public void Prism(IReadOnlyList<Vector2> footprint, float bottom, float top, float bevel, Color side, Color cap, WallHole hole)
     {
         ArgumentNullException.ThrowIfNull(footprint);
         var ring = Polygons.CounterClockwise(footprint);
@@ -284,7 +288,10 @@ internal sealed class MeshBuilder
             var q = cut[(i + 1) % cut.Length];
             var outward = Polygons.OutwardNormal(p, q);
             var facing = new Vector3(outward.X, 0, outward.Y);
-            Quad(new Vector3(p.X, bottom, p.Y), new Vector3(q.X, bottom, q.Y), new Vector3(q.X, wallTop, q.Y), new Vector3(p.X, wallTop, p.Y), side, facing);
+            foreach (var (from, to, low) in hole.WallPieces(p, q, facing, bottom))
+            {
+                Quad(new Vector3(from.X, low, from.Y), new Vector3(to.X, low, to.Y), new Vector3(to.X, wallTop, to.Y), new Vector3(from.X, wallTop, from.Y), side, facing);
+            }
         }
 
         var lid = cut;

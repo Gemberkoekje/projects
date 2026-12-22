@@ -16,11 +16,8 @@ internal static class StoreFrontBuilder
     public const string ModelId = "store-front";
 
     // The modules' sizes, as store_front.py builds them.
-    private const float ModuleHeight = 4.6f;
-    private const float PilasterWidth = 0.5f;
+    internal const float ModuleHeight = 4.6f;
     private const float PilasterOut = 0.2f;
-    private const float BayWidth = 2.6f;
-    private const float DoorWidth = 3.4f;
     private const float FasciaOut = 0.3f;
     private const float FasciaBottom = 3.5f;
     private const float FasciaTop = 4.4f;
@@ -34,9 +31,14 @@ internal static class StoreFrontBuilder
     // The hanging sign's bracket starts this high on the wall, so the sign clears 2.5 m.
     private const float BladeHeight = 2.55f;
 
-    /// <summary>Adds a store's front under <paramref name="parent"/>.</summary>
+    // The sliding doors' places in the door bay (store_front.py: the opening runs from 0.52 to 2.88 m).
+    private const float LeftLeaf = 0.51f;
+    private const float RightLeaf = 1.69f;
+
+    /// <summary>Adds a store's front under <paramref name="parent"/>, with its sliding doors shut.</summary>
+    /// <returns>The entrance, to open its doors.</returns>
     /// <exception cref="InvalidDataException">The store-front model lacks a module, or the brand's font is missing.</exception>
-    public static void Build(Node3D parent, StoreFrontPlan plan, ModelLibrary models, BrandRules brand)
+    public static StoreEntrance Build(Node3D parent, StoreFrontPlan plan, ModelLibrary models, BrandRules brand)
     {
         ArgumentNullException.ThrowIfNull(parent);
         ArgumentNullException.ThrowIfNull(plan);
@@ -70,33 +72,16 @@ internal static class StoreFrontBuilder
             }
         }
 
-        // Pilasters at the ends; between them the door bay with as many display bays either side as fit,
-        // stretched to fill the front. A front too narrow for a single bay gets a wider door bay.
-        var inner = plan.Width - (2 * PilasterWidth);
-        var bays = Math.Max(0, (int)Math.Round((inner - DoorWidth) / BayWidth));
-        var doorWidth = bays == 0 ? inner : DoorWidth;
-        var bayWidth = bays == 0 ? 0 : (inner - DoorWidth) / bays;
-        var leftBays = plan.Mirrored ? bays - (bays / 2) : bays / 2;
+        // Pilasters at the ends; between them the door bay with display bays either side (StoreFrontPlan).
         Add("Pilaster", 0, 0, 0, 1, rise);
-        var u = PilasterWidth;
-        var door = 0f;
-        for (var i = 0; i <= bays; i++)
+        for (var i = 0; i < plan.Bays; i++)
         {
-            if (i == leftBays)
-            {
-                Add("DoorBay", u, 0, 0, doorWidth / DoorWidth, rise);
-                door = u + (doorWidth / 2);
-                u += doorWidth;
-            }
-
-            if (i < bays)
-            {
-                Add(i % 2 == 0 ? "Bay" : "BayB", u, 0, 0, bayWidth / BayWidth, rise);
-                u += bayWidth;
-            }
+            Add(i % 2 == 0 ? "Bay" : "BayB", plan.BayAt(i), 0, 0, plan.BayWidth / StoreFrontPlan.UsualBay, rise);
         }
 
-        Add("Pilaster", plan.Width - PilasterWidth, 0, 0, 1, rise);
+        var stretch = plan.DoorWidth / StoreFrontPlan.UsualDoor;
+        Add("DoorBay", plan.DoorLeft, 0, 0, stretch, rise);
+        Add("Pilaster", plan.Width - StoreFrontPlan.Pilaster, 0, 0, 1, rise);
 
         // The mark and the name, centred together over the door.
         if (!ResourceLoader.Exists(brand.Font))
@@ -108,10 +93,10 @@ internal static class StoreFrontBuilder
         var fontSize = (int)Math.Round(LetterEm / LetterPixel);
         var textWidth = font.GetStringSize(brand.Name, HorizontalAlignment.Left, -1, fontSize).X * LetterPixel;
         var groupWidth = LogoSize + LetterGap + textWidth;
-        var start = Math.Clamp(door - (groupWidth / 2), PilasterWidth, Math.Max(PilasterWidth, plan.Width - PilasterWidth - groupWidth));
+        var start = Math.Clamp(plan.DoorMiddle - (groupWidth / 2), StoreFrontPlan.Pilaster, Math.Max(StoreFrontPlan.Pilaster, plan.Width - StoreFrontPlan.Pilaster - groupWidth));
         var fascia = (FasciaBottom + FasciaTop) / 2 * rise;
         Add("Logo", start + (LogoSize / 2), fascia, FasciaOut, 1, 1);
-        var blade = plan.Mirrored ? plan.Width - (PilasterWidth / 2) : PilasterWidth / 2;
+        var blade = plan.Mirrored ? plan.Width - (StoreFrontPlan.Pilaster / 2) : StoreFrontPlan.Pilaster / 2;
         Add("BladeSign", blade, BladeHeight, PilasterOut, 1, 1);
 
         var merged = new ArrayMesh();
@@ -136,5 +121,23 @@ internal static class StoreFrontBuilder
             AlphaCut = Label3D.AlphaCutMode.OpaquePrepass,
             Transform = new Transform3D(Basis.LookingAt(-frame.N, Vector3.Up), centre),
         });
+
+        if (!meshes.TryGetValue("DoorLeaf", out var leaf))
+        {
+            throw new InvalidDataException($"Model '{ModelId}' has no module 'DoorLeaf' (run tools/blender/build.sh, then import).");
+        }
+
+        var leaves = new[] { LeftLeaf, RightLeaf }.Select((at, i) => new MeshInstance3D
+        {
+            Name = $"Store door {i + 1} {plan.LotId}",
+            Mesh = leaf,
+            Transform = new Transform3D(new Basis(frame.U * stretch, Vector3.Up * rise, frame.N), frame.At(plan.DoorLeft + (at * stretch), 0, 0)),
+        }).ToArray();
+        foreach (var node in leaves)
+        {
+            parent.AddChild(node);
+        }
+
+        return new StoreEntrance(frame.At(plan.DoorMiddle, 0, 0), frame.U, frame.N, leaves[0], leaves[1]);
     }
 }

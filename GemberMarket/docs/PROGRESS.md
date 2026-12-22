@@ -337,3 +337,47 @@ The designer asked for a map that shows where the game can grow (Q68), saw a dra
 ### Open
 - Drawing today's roads takes about 20 ms a frame in the debug build, also while nothing on them changes.
 - Q68 (the town's name, the order in which places open), Q69 (traffic per direction, from where people live and work) and Q70 (choosing a plot, and the rents) wait for the designer.
+
+## W3.1 — One delivery, on film (2026-12-22)
+
+The first of five steps towards a film of a van's tour of the region (Q66): the e-van drives from the depot into the town, brakes, parks and is unloaded, with cameras following it. The other traffic comes in step 2, so W3 and its gate stay open. To understand this, start by reading `game/world/Traffic/VehicleDrive.cs`, `game/world/Traffic/Unloading.cs` and `game/world/films/centrum-delivery.json`.
+
+### Built
+- **The feed**, `game/world/feeds/centrum-delivery.json`, drawn by `tools/maps/delivery_feed.py`: 2.7 km from the depot to the Centrum by the quickest way, 125 s at the store, and back. The van keeps to the speed limits, slows down for bends and corners, and takes the left lane before it turns left.
+- **The drive** (`Traffic/VehicleDrive.cs`): from the frame buffer's "this far along that segment" to a van in the right-hand lane with rounded corners, a rear axle that follows the front one, a smooth speed and a wide swing before a sharp right turn. The body dives and leans, the wheels roll and steer, the brake lights light up. It leaves from its dock, through the yard.
+- **The unloading** (`Traffic/Unloading.cs`): the driver walks round the van, opens the doors, lets the tail lift out and wheels the roll cages one at a time over the kerb and through the store's sliding doors. As many go in as fit in the feed's time: two here; the other three stay in the hold.
+- **Models:** the e-van has a tail lift; the store front has sliding doors with an entrance hall behind them, in every store of all three sizes.
+- **Films** (`Filming/FilmPlayer.cs`, `game/world/films/`): a list of takes, each with a moment to start at and a camera that moves along, follows behind, stands still or looks at a place. `--film <id>` plays one, Godot's `--write-movie` records it, and the town's demo has a button for it. `--feed <id>` plays any feed with the camera behind its first vehicle.
+- **Kerbs** run on past a stop. They had a gap at every node, also where nothing joins the road.
+
+### Where things are
+- `game/world/Traffic/`: `FeedPlayer` (all vehicles of a feed), `VehicleActor` (one on screen), `VehicleDrive` and `DrivePath`, `Unloading`, `DeliveryPoint`, `RoadHeight` (street, kerb and pavement).
+- `game/world/Filming/FilmPlayer.cs`; its rules `Rules/FilmRule`, `TakeRule`, `CameraLook`.
+- `game/world/deliveries.json` (`Rules/DeliveryRules`): the model per livery, the way out of a depot's yard, each store's delivery point. Only `frontDoor` is built; the loader refuses the other kinds (Q71).
+- `BuiltWorld.cs` is what a built neighbourhood hands to the traffic. Placed models marked `standIn` in `placements.json` (the parked e-van and its cages) are out of sight while a feed plays.
+
+### Track contract
+Unchanged: the map format, the frame buffer and the feed format are as they were.
+
+### Decisions
+- **Everything is a function of the time.** The drive and the unloading are worked out beforehand, so any moment can be shown in any order. That makes cuts, single pictures and recordings at any frame rate possible.
+- **The picture stays close to the feed:** the speed is averaged over a second, so at a node the van is less than a second off. How many cages go in is decoration, until the simulation says so.
+- **One vehicle per street.** Nothing looks out for other vehicles yet; that is step 2.
+
+### Gotchas
+- A feed's move has one steady speed. Braking needs a move for every second or two, and a change of lane needs a move that starts where the change does.
+- A line in the middle of the lane cuts the kerb with the rear wheels in every sharp right turn of the old town. A check of the four wheels against the road's edges showed 1.1 m at first; now it is 0.13 m at most, on two corners of the quay.
+- Godot records at the window size in `project.godot`, whatever `--resolution` says; hence the settings with `.movie` there.
+- Rendering at double size and scaling down (`scaling_3d/scale`) halves the depth-of-field blur, and with it the model-village look. The grain in soft shadows on the moving van goes with Godot's finest shadow filter instead, which is on only while recording.
+- An open van door hides the driver from any camera that looks from the side. Looking along the pavement from behind the van shows the whole way in.
+- `Films` can't be a code folder beside the data folder `films`: Windows takes them for the same one.
+
+### Verified
+- `dotnet test`: 281 passing, 2 of them new (both of the world's feeds fit the region's map). `dotnet build` without warnings.
+- Every take was looked at in pictures a second or less apart, and the recording was checked for jumps between its pictures: only the cuts.
+- The views of the village, the town and the city with the new store doors; `--feed centrum-morning` from start to end in three pictures; in the demo, starting the film, leaving it for a view and changing the size while it plays.
+
+### Open
+- Nothing else moves yet: other cars, cyclists and people are step 2. The people in the street are still statues.
+- Round the depot there is only grass, so its take is short.
+- Q71: whether back doors and loading areas should matter in the game, or only in the picture.

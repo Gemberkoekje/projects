@@ -46,4 +46,7 @@ internal sealed record SizeRule
 
     /// <summary>The file with its views, relative to the world folder.</summary>
     public required string Shots { get; init; }
+
+    /// <summary>The film the demo offers here, an id in world/films/; empty for none.</summary>
+    public string Film { get; init; } = "";
 }
