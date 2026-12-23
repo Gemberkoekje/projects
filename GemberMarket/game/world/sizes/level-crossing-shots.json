@@ -1,9 +1,0 @@
-{
-  "placeholder": true,
-  "shots": [
-    {"id": "crossing", "segment": "nieuwe-polderweg-1", "at": 0.5098, "yaw": -100, "pitch": 20, "distance": 62},
-    {"id": "barriers", "segment": "nieuwe-polderweg-1", "at": 0.5098, "yaw": -30, "pitch": 14, "distance": 34},
-    {"id": "turbines", "segment": "nieuwe-polderweg-1", "at": 0.5252, "yaw": 150, "pitch": 12, "distance": 160},
-    {"id": "overview", "segment": "nieuwe-polderweg-1", "at": 0.5098, "yaw": 150, "pitch": 36, "distance": 800}
-  ]
-}
