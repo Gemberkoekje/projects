@@ -136,10 +136,8 @@ body { margin: 0; background: #c9cfcb; color: #111; font-family: Verdana, Geneva
 .tsheet table.totalen td.pit { position: relative; vertical-align: top; text-align: center; }
 .tsheet table.totalen td.pit span { display: block; font-size: .56rem; color: #2a4fb0; padding-top: .05rem; }
 .tsheet table.totalen td.pit i { position: absolute; right: .25rem; bottom: .05rem; font-style: normal; font-weight: 700; font-size: .95rem; color: #2a4fb0; line-height: 1; }
-.tsheet table.totalen td.wijs svg, .tsheet table.totalen td.pit svg { vertical-align: -.06rem; margin-right: .06rem; }
-/* How to read the arrows, in the place of the heart on Dad's printed sheet (the user, 2026-12-23). */
-.tsheet table.totalen td.uitleg { line-height: 0; }
-.tsheet table.totalen td.uitleg svg { width: 4rem; height: 3.2rem; display: block; margin: 0 auto; }
+.tsheet table.totalen svg { vertical-align: -.06rem; margin-right: .06rem; }
+.tsheet table.totalen td.hart { text-align: center; color: #d0202a; font-size: 2.6rem; line-height: 1; }
 /* "Roem Totaal" and "Eindtotaal": one box from the control list's left edge up to the Wij column (the user, 2026-12-21;
    it started 1.74rem further right). The cell is the Spel column, so the box reaches back over the list and the gap. */
 .tsheet table.totalen td.lbl { position: relative; overflow: visible; border: none; }

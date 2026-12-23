@@ -1063,3 +1063,21 @@ sit where the numbers say (2 in 4's place and the other way round). On his own f
 | `Klaverjas.WebApp/wwwroot/css/afdruk.css` | `td.wie`, `svg.plek`, `td.uitleg` |
 | `Klaverjas.test/Tafels/Geefbeurt_specs.cs` | the specs |
 | `mock/gever-speler.html` | the mock: as it was, A, B and C |
+
+## The heart back on the table sheet (2026-12-23)
+
+_To understand this, start by reading the section above, then `NaarPlek` in
+`Klaverjas.WebApp/Pages/Beheer/Afdrukken/Tafels.cshtml` and variant A in `mock/gever-speler.html`._
+
+The user, once the arrows were live: the drawing in the bottom right corner can stay a heart. So the sheet is variant A
+now: the arrows as above, and the heart where it was.
+
+- **Gone:** the small table that explained the arrows (`uitleg`, `Uitlegpijl`, `td.uitleg`). `td.hart` and the rule for
+  the small arrows beside "Roem" and "Pitten" are as they were before the arrows.
+- **Nothing on the sheet explains the arrows** any more: the players have to know that they are seen from the writer,
+  with the sheet straight in front.
+
+**Checked**
+- 326 specs pass (layout only, no new specs).
+- Locally, "Tafelbriefjes printen" through Chrome DevTools for 16 and 28 players: 6 and 11 A4 as before. At 200 dpi the
+  first sheet matches the mock's A from the pairs down, with no visible difference.
