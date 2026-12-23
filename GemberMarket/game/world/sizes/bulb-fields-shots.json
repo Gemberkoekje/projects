@@ -1,9 +1,0 @@
-{
-  "placeholder": true,
-  "shots": [
-    {"id": "flowers", "segment": "lindermeerweg-1", "at": 0.0714, "yaw": 100, "pitch": 14, "distance": 45},
-    {"id": "mill", "segment": "lindermeerweg-1", "at": 0.1091, "yaw": 40, "pitch": 16, "distance": 110},
-    {"id": "lane", "segment": "lindermeerweg-1", "at": 0.0149, "yaw": 20, "pitch": 26, "distance": 190},
-    {"id": "overview", "segment": "lindermeerweg-1", "at": 0.0149, "yaw": 30, "pitch": 42, "distance": 800}
-  ]
-}

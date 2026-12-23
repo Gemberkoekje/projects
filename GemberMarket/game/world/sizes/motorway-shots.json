@@ -1,9 +1,0 @@
-{
-  "placeholder": true,
-  "shots": [
-    {"id": "canal", "segment": "linderweg-noord-1", "at": 0.4870, "yaw": -20, "pitch": 20, "distance": 150},
-    {"id": "railway", "segment": "linderweg-zuid-1", "at": 0.6116, "yaw": 50, "pitch": 16, "distance": 150},
-    {"id": "lanes", "segment": "linderweg-noord-1", "at": 0.4251, "yaw": 24, "pitch": 14, "distance": 60},
-    {"id": "overview", "segment": "linderweg-noord-1", "at": 0.4251, "yaw": -30, "pitch": 40, "distance": 900}
-  ]
-}

@@ -1,9 +1,0 @@
-[gd_scene load_steps=3 format=3]
-
-[ext_resource type="Script" path="res://world/WorldRoot.cs" id="1_root"]
-[ext_resource type="PackedScene" path="res://world/Centrum.tscn" id="2_centrum"]
-
-[node name="World" type="Node3D"]
-script = ExtResource("1_root")
-
-[node name="Centrum" parent="." instance=ExtResource("2_centrum")]

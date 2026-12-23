@@ -1,9 +1,0 @@
-{
-  "placeholder": true,
-  "shots": [
-    {"id": "bridge", "segment": "hoge-dijkweg-1", "at": 0.5188, "yaw": -60, "pitch": 16, "distance": 230},
-    {"id": "on-the-bridge", "segment": "hoge-dijkweg-1", "at": 0.5188, "yaw": 162, "pitch": 14, "distance": 60},
-    {"id": "dike", "segment": "hoge-dijkweg-1", "at": 0.5471, "yaw": 60, "pitch": 22, "distance": 150},
-    {"id": "overview", "segment": "hoge-dijkweg-1", "at": 0.5188, "yaw": -40, "pitch": 38, "distance": 850}
-  ]
-}

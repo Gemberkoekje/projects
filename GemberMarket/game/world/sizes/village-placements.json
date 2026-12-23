@@ -1,7 +1,0 @@
-{
-  "placeholder": true,
-  "placements": [
-    {"id": "van-supermarkt", "model": "e-van", "segment": "dorpsstraat-oost", "at": 0.031, "offset": -4.4, "doors": 100},
-    {"id": "cage-supermarkt", "model": "roll-cage", "segment": "dorpsstraat-oost", "at": 0.0245, "offset": -4.6, "load": "ambient"}
-  ]
-}
