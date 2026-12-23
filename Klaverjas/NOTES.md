@@ -1014,3 +1014,52 @@ down to the 2592 row. After 10, 20 and 30 there is a thin blank row (Excel rows 
 - At 600 dpi: the list's left line and the label box's left line are in the same pixel column (x 47 in the crop)
   above and below the 2592 line; the list's bottom line, the box's top line and the 2592 line are one line.
 - Not tried in Firefox or on a real printer.
+
+## Gever and Speler as arrows (2026-12-23)
+
+_To understand this, start by reading `Klaverjas.core/Tafels/Geefbeurt.cs`, `NaarPlek` and `uitleg` at the top of
+`Klaverjas.WebApp/Pages/Beheer/Afdrukken/Tafels.cshtml`, and the approved mock `mock/gever-speler.html` (B)._
+
+Dad: the numbers under Gever and Speler on the table sheet are not always right, because the two opponents don't always
+sit where the numbers say (2 in 4's place and the other way round). On his own form he used arrows.
+
+**Decisions**
+- **A place, not a number.** The first Wij writes and the partner sits across, so those two places are fixed; only the
+  opponents can swap. "The one to the writer's left deals hand 1" is right either way.
+- **Dad's own directions and colours**, read from the arrow shapes in his workbook (sheet `16p4ta`): Gever blue
+  ← ↑ → ↓, Speler green ↑ → ↓ ←, again every four hands. It is the same turn as the numbers were.
+- **Variant B** (the user's pick from three): the arrows, and a small table from above in the bottom right corner that
+  says how to read them, with the writer at the bottom. It takes the heart's place. The others: arrows only (A), and
+  smaller arrows with a word under each (C). A small table per hand was tried and dropped: too small to read.
+
+**Changes**
+- `Plek` (enum: Links, Overkant, Rechts, Schrijver) and `Geefbeurt` (`Gever(spel)`, `Speler(spel)`) in core. They no
+  longer depend on the table, so `Tafel.Gever`, `Tafel.Speler` and `Tafel.Klokrond` are gone.
+- The sheet's two columns draw an arrow (SVG, one shape turned) with its place as the label for a screen reader.
+- The pairs at the top keep their seat numbers: they say who sits at this table.
+
+**Gotchas**
+- The arrows are right only while the sheet lies straight in front of the writer.
+- The arrow (1.12rem) must stay lower than the row (1.4rem), or the hands grow and push the totals off the A5.
+- `.tsheet table.totalen svg` was a rule for the two small arrows beside "Roem" and "Pitten"; it names those cells now,
+  so it leaves the small table alone.
+
+**Checked**
+- 326 specs pass; new: the four directions against Dad's form, the repeat every four hands, and that the player of a
+  hand deals the next one.
+- Locally, "Tafelbriefjes printen" through Chrome DevTools: 16 players give 6 A4 (12 sheets) and 28 give 11 A4 (21
+  sheets), all with the 2592 line in the same place as before. At 200 dpi the first sheet matches the mock's B from
+  the pairs down, with no visible difference.
+- Not tried on a real printer.
+
+**Files**
+
+| Where | What |
+|---|---|
+| `Klaverjas.core/Enums/Plek.cs` | a place at the table, seen from the writer |
+| `Klaverjas.core/Tafels/Geefbeurt.cs` | who deals and who must play, per hand |
+| `Klaverjas.core/Tafels/Tafelschema.cs` | the dealer and player by number removed |
+| `Klaverjas.WebApp/Pages/Beheer/Afdrukken/Tafels.cshtml` | the arrows, and the small table in the heart's place |
+| `Klaverjas.WebApp/wwwroot/css/afdruk.css` | `td.wie`, `svg.plek`, `td.uitleg` |
+| `Klaverjas.test/Tafels/Geefbeurt_specs.cs` | the specs |
+| `mock/gever-speler.html` | the mock: as it was, A, B and C |

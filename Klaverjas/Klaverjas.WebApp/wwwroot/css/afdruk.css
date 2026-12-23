@@ -113,7 +113,12 @@ body { margin: 0; background: #c9cfcb; color: #111; font-family: Verdana, Geneva
 .tsheet .c { text-align: center; }
 .tsheet th.spel { font-size: .58rem; padding: 0; }
 .tsheet tr.chk td { background: #fff7cc; border-top: 2px solid #333; border-bottom: 2px solid #333; }
-.tsheet td.nr { font-size: .8rem; padding: 0; }
+/* Gever and Speler: an arrow to their place, seen from the writer; blue and green as on Dad's own form (2026-12-23). The
+   arrow is lower than the row (1.4rem), so it never sets the row's height. */
+.tsheet td.wie { padding: 0; line-height: 0; }
+.tsheet td.wie svg.plek { width: 1.12rem; height: 1.12rem; display: block; margin: 0 auto; }
+.tsheet svg.plek.gever { fill: #2a4fb0; }
+.tsheet svg.plek.speler { fill: #0b7a35; }
 .tsheet th.gs { font-size: .52rem; padding: 0; }
 .tsheet tr.chk td.ctrl { text-align: center; font-weight: 700; font-size: .8rem; color: #444; }
 
@@ -131,8 +136,10 @@ body { margin: 0; background: #c9cfcb; color: #111; font-family: Verdana, Geneva
 .tsheet table.totalen td.pit { position: relative; vertical-align: top; text-align: center; }
 .tsheet table.totalen td.pit span { display: block; font-size: .56rem; color: #2a4fb0; padding-top: .05rem; }
 .tsheet table.totalen td.pit i { position: absolute; right: .25rem; bottom: .05rem; font-style: normal; font-weight: 700; font-size: .95rem; color: #2a4fb0; line-height: 1; }
-.tsheet table.totalen svg { vertical-align: -.06rem; margin-right: .06rem; }
-.tsheet table.totalen td.hart { text-align: center; color: #d0202a; font-size: 2.6rem; line-height: 1; }
+.tsheet table.totalen td.wijs svg, .tsheet table.totalen td.pit svg { vertical-align: -.06rem; margin-right: .06rem; }
+/* How to read the arrows, in the place of the heart on Dad's printed sheet (the user, 2026-12-23). */
+.tsheet table.totalen td.uitleg { line-height: 0; }
+.tsheet table.totalen td.uitleg svg { width: 4rem; height: 3.2rem; display: block; margin: 0 auto; }
 /* "Roem Totaal" and "Eindtotaal": one box from the control list's left edge up to the Wij column (the user, 2026-12-21;
    it started 1.74rem further right). The cell is the Spel column, so the box reaches back over the list and the gap. */
 .tsheet table.totalen td.lbl { position: relative; overflow: visible; border: none; }

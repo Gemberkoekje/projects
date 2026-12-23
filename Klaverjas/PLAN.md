@@ -228,11 +228,15 @@ everything else is formulas.
   control list ("0 - 162 | 41 - 121"), without a heading (Dad, 2026-12-02). It looks like the one on Dad's old form
   (16p4ta): bold, one line per split with a bar between the halves, every other line light yellow, black lines, a
   thicker line above 11, 21 and 31, and the full height of the hands (the user, 2026-12-21). The grid has hands 1–16 with points and roem for both pairs, the **Gever** (dealer) and
-  **Speler** (who must play) per hand, filled in by seat number. No suit symbols, and the Spel column
+  **Speler** (who must play) per hand, each an **arrow to the place at the table, seen from the writer**. No suit symbols, and the Spel column
   is narrow: Punten wider, Roem narrower (Dad's pen notes, 2026-11-23). Dealing goes clockwise with partners opposite each other (first Wij, first Zij, second
   Wij, second Zij): the sheet's pairs read row by row. **The first writes, the second deals hand 1, the
   third plays it** (Dad, 2026-11-25; hand 1 used to start with the first Wij), then clockwise. The Speler is
-  the one to the dealer's left (Dad, Q15). The dealer and player numbers are plain, not bold (Dad). After every 4 hands there's a subtotal row to fill in (a running total), with the
+  the one to the dealer's left (Dad, Q15). It used to be seat numbers, but the two opponents don't always sit where the
+  numbers say; the writer and the partner across are fixed, so an arrow is right either way (Dad, 2026-12-23). The
+  directions and colours are those of Dad's own form: Gever blue ← ↑ → ↓, Speler green ↑ → ↓ ←, again every four hands. A
+  small table seen from above, the writer at the bottom, explains them in the bottom right corner, where the heart was
+  (the user's pick, B in `mock/gever-speler.html`). After every 4 hands there's a subtotal row to fill in (a running total), with the
   **control number** across the Gever and Speler columns: what both pairs' points (without roem) must
   add up to so far, 648, 1296, 1944 and 2592, as on Dad's sheets and placemat. The last of those (2592)
   is each pair's points total. Under it the totals are laid out exactly as on Dad's own printed sheet,

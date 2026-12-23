@@ -85,14 +85,6 @@ public sealed class Tafelschemas_specs
         Tekst(Tafelschemas.Voor(19), 2).Should().Be("1 18 11 14, 2 5 12 15, 3 6 19 16, 4 17 10 13");
     }
 
-    [Test]
-    public void the_first_on_the_sheet_writes_the_second_deals_and_the_third_plays()
-    {
-        var tafel = new Tafel { Wij1 = 5, Zij1 = 2, Wij2 = 9, Zij2 = 14 };
-
-        Enumerable.Range(1, 5).Select(s => (tafel.Gever(s), tafel.Speler(s))).Should().Equal((2, 9), (9, 14), (14, 5), (5, 2), (2, 9));
-    }
-
     private static string Tekst(Tafelschema schema, int ronde)
         => string.Join(", ", schema.Rondes[ronde].Tafels.Select(t => $"{t.Wij1} {t.Zij1} {t.Wij2} {t.Zij2}"));
 
