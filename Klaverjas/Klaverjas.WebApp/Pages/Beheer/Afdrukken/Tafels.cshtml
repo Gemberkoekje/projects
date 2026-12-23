@@ -23,6 +23,26 @@
     const string NaarRoem = "<svg width=\"10\" height=\"7\" viewBox=\"0 0 20 12\" aria-hidden=\"true\"><polygon points=\"0,6 7,0 7,3.5 20,3.5 20,8.5 7,8.5 7,12\" fill=\"#d0202a\"/></svg>";
     const string NaarPitten = "<svg width=\"8\" height=\"11\" viewBox=\"0 0 12 18\" aria-hidden=\"true\"><polygon points=\"6,18 0,11 3.5,11 3.5,0 8.5,0 8.5,11 12,11\" fill=\"#2a4fb0\"/></svg>";
     const string Pijl = "<svg class=\"arr\" viewBox=\"0 0 14 40\" aria-hidden=\"true\"><path d=\"M7 4 L7 36\" stroke=\"currentColor\" stroke-width=\"2.8\"/><path d=\"M1.5 10.5 L7 3 L12.5 10.5 M1.5 29.5 L7 37 L12.5 29.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></svg>";
+
+    // Who deals and who must play, as an arrow to their place seen from the writer, as on Dad's own form (2026-12-23):
+    // a number points at the wrong opponent when 2 and 4 sit the other way round.
+    const string PijlVorm = "1,12 11,2.5 11,8 23,8 23,16 11,16 11,21.5";
+
+    static string NaarPlek(Plek plek, string wie)
+        => $"<svg class=\"plek {wie}\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"{Woord(plek)}\"><polygon transform=\"rotate({Hoek(plek)} 12 12)\" points=\"{PijlVorm}\"/></svg>";
+
+    static string Uitlegpijl(Plek plek, int x, int y)
+        => $"<polygon transform=\"translate({x} {y}) rotate({Hoek(plek)}) scale(1.15) translate(-12 -12)\" points=\"{PijlVorm}\" fill=\"#333\"/>";
+
+    static int Hoek(Plek plek) => plek switch { Plek.Overkant => 90, Plek.Rechts => 180, Plek.Schrijver => 270, _ => 0 };
+
+    static string Woord(Plek plek) => plek switch { Plek.Overkant => "maat", Plek.Rechts => "rechts", Plek.Schrijver => "schrijver", _ => "links" };
+
+    // How to read the arrows: the table from above, the writer at the bottom. It took the heart's place (mock/gever-speler.html, B).
+    var uitleg = "<svg viewBox=\"0 0 200 160\" role=\"img\" aria-label=\"De pijltjes gezien vanaf de schrijver\"><rect x=\"42\" y=\"32\" width=\"116\" height=\"90\" rx=\"6\" fill=\"#fff\" stroke=\"#333\" stroke-width=\"2.5\"/>"
+        + Uitlegpijl(Plek.Links, 60, 77) + Uitlegpijl(Plek.Overkant, 100, 50) + Uitlegpijl(Plek.Rechts, 140, 77) + Uitlegpijl(Plek.Schrijver, 100, 104)
+        + "<text x=\"100\" y=\"23\" text-anchor=\"middle\" font-size=\"23\">maat</text><text x=\"100\" y=\"147\" text-anchor=\"middle\" font-size=\"23\" font-weight=\"700\">schrijver</text>"
+        + "<circle cx=\"22\" cy=\"77\" r=\"10\" fill=\"#fff\" stroke=\"#333\" stroke-width=\"2.5\"/><circle cx=\"178\" cy=\"77\" r=\"10\" fill=\"#fff\" stroke=\"#333\" stroke-width=\"2.5\"/></svg>";
 }
 
 @* The overview is only for "Alle aantallen printen": Dad doesn't use it above the sheets (2026-12-02). *@
@@ -86,7 +106,7 @@
                             <tr><th>Punten</th><th>Roem</th><th>Punten</th><th>Roem</th></tr>
                             @for (var spel = 1; spel <= 16; spel++)
                             {
-                                <tr><td class="c">@spel</td><td></td><td></td><td></td><td></td><td class="c nr">@tafel.Gever(spel)</td><td class="c nr">@tafel.Speler(spel)</td></tr>
+                                <tr><td class="c">@spel</td><td></td><td></td><td></td><td></td><td class="wie">@Html.Raw(NaarPlek(Geefbeurt.Gever(spel), "gever"))</td><td class="wie">@Html.Raw(NaarPlek(Geefbeurt.Speler(spel), "speler"))</td></tr>
                                 if (spel % 4 == 0)
                                 {
                                     <tr class="chk" title="Subtotaal na @spel spellen: wij + zij samen @(162 * spel) punten (zonder roem)"><td></td><td></td><td></td><td></td><td></td><td colspan="2" class="ctrl">@(162 * spel)</td></tr>
@@ -96,7 +116,7 @@
                         @* The totals as on Dad's own sheet: the 2592 row is the points; under it the roem total, then points + roem, and the pits. *@
                         <table class="totalen">
                             <colgroup><col style="width:8%"><col style="width:23.5%"><col style="width:12%"><col style="width:23.5%"><col style="width:12%"><col style="width:10.5%"><col style="width:10.5%"></colgroup>
-                            <tr class="t1"><td rowspan="2" class="lbl"><div class="roem">Roem Totaal</div></td><td rowspan="2" class="open"></td><td class="wijs">@Html.Raw(NaarRoem)Roem</td><td rowspan="2" class="open"></td><td class="wijs">@Html.Raw(NaarRoem)Roem</td><td rowspan="3" colspan="2" class="hart">&hearts;</td></tr>
+                            <tr class="t1"><td rowspan="2" class="lbl"><div class="roem">Roem Totaal</div></td><td rowspan="2" class="open"></td><td class="wijs">@Html.Raw(NaarRoem)Roem</td><td rowspan="2" class="open"></td><td class="wijs">@Html.Raw(NaarRoem)Roem</td><td rowspan="3" colspan="2" class="uitleg">@Html.Raw(uitleg)</td></tr>
                             <tr class="t2"><td rowspan="2" class="pit"><span>@Html.Raw(NaarPitten)Pitten</span><i>X</i></td><td rowspan="2" class="pit"><span>@Html.Raw(NaarPitten)Pitten</span><i>X</i></td></tr>
                             <tr class="t3"><td class="lbl"><div class="eind">Eindtotaal</div></td><td></td><td></td></tr>
                         </table>
