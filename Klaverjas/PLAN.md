@@ -234,9 +234,9 @@ everything else is formulas.
   third plays it** (Dad, 2026-11-25; hand 1 used to start with the first Wij), then clockwise. The Speler is
   the one to the dealer's left (Dad, Q15). It used to be seat numbers, but the two opponents don't always sit where the
   numbers say; the writer and the partner across are fixed, so an arrow is right either way (Dad, 2026-12-23). The
-  directions and colours are those of Dad's own form: Gever blue ← ↑ → ↓, Speler green ↑ → ↓ ←, again every four hands. A
-  small table seen from above, the writer at the bottom, explains them in the bottom right corner, where the heart was
-  (the user's pick, B in `mock/gever-speler.html`). After every 4 hands there's a subtotal row to fill in (a running total), with the
+  directions and colours are those of Dad's own form: Gever blue ← ↑ → ↓, Speler green ↑ → ↓ ←, again every four hands. The heart stays in
+  the bottom right corner: a small table there that explained the arrows went again (the user, 2026-12-23; so variant A in
+  `mock/gever-speler.html`). After every 4 hands there's a subtotal row to fill in (a running total), with the
   **control number** across the Gever and Speler columns: what both pairs' points (without roem) must
   add up to so far, 648, 1296, 1944 and 2592, as on Dad's sheets and placemat. The last of those (2592)
   is each pair's points total. Under it the totals are laid out exactly as on Dad's own printed sheet,
