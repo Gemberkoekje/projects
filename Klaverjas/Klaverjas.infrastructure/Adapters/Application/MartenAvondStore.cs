@@ -21,7 +21,10 @@ public sealed record AvondVersie
     public IReadOnlyList<Uitslag> Uitslagen { get; init; } = [];
 }
 
-/// <summary>Keeps the evenings as <see cref="Avond"/> documents, and every replaced one as an <see cref="AvondVersie"/>.</summary>
+/// <summary>
+/// Keeps the evenings as <see cref="Avond"/> documents, every replaced one as an <see cref="AvondVersie"/>
+/// and every removed one as a <see cref="WeggehaaldeAvond"/>.
+/// </summary>
 public sealed class MartenAvondStore(IDocumentStore store) : IAvondStore
 {
     private readonly IDocumentStore store = store ?? throw new ArgumentNullException(nameof(store));
@@ -49,6 +52,53 @@ public sealed class MartenAvondStore(IDocumentStore store) : IAvondStore
         ArgumentNullException.ThrowIfNull(avond);
 
         return StoreAsync(avond, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<WeggehaaldeAvond>> WeggehaaldAsync(CancellationToken cancellationToken = default)
+    {
+        using var session = store.QuerySession();
+        return await session.Query<WeggehaaldeAvond>().ToListAsync(cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task WeghalenAsync(WeggehaaldeAvond avond, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(avond);
+
+        return VerplaatsenAsync(avond, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task TerugzettenAsync(Avond avond, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(avond);
+
+        return HerstellenAsync(avond, cancellationToken);
+    }
+
+    private async Task VerplaatsenAsync(WeggehaaldeAvond avond, CancellationToken cancellationToken)
+    {
+        using var session = store.LightweightSession();
+
+        // The same date removed before (and entered again since): that older one becomes a version.
+        var eerder = await session.LoadAsync<WeggehaaldeAvond>(avond.Id, cancellationToken);
+        if (eerder is not null)
+        {
+            session.Store(new AvondVersie { Id = Guid.NewGuid(), Datum = eerder.Datum, VervangenOp = Clock.UtcNow(), Uitslagen = eerder.Uitslagen });
+        }
+
+        session.Store(avond);
+        session.Delete<Avond>(avond.Id);
+        await session.SaveChangesAsync(cancellationToken);
+    }
+
+    private async Task HerstellenAsync(Avond avond, CancellationToken cancellationToken)
+    {
+        using var session = store.LightweightSession();
+        session.Store(avond);
+        session.Delete<WeggehaaldeAvond>(avond.Id);
+        await session.SaveChangesAsync(cancellationToken);
     }
 
     private async Task StoreAsync(Avond avond, CancellationToken cancellationToken)

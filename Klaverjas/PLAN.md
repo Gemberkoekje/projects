@@ -290,6 +290,18 @@ everything else is formulas.
   - Mock: `mock/kerstkaarten.html` (invented names), approved 2026-12-15.
   - Reached from a "Kerstkaarten" card at the bottom of Beheer → Stand.
 
+- **D21** **Dad takes an evening out himself, and can put it back** (your call, 2026-12-24). He had saved
+  the first evening of 2027 with zeros, the program moved on to week 3, and nothing let him undo it.
+  - **"Deze avond weghalen"** on "Uitslag wijzigen", next to the date. The program asks first and says
+    what changes: the next evening, and which standings come back.
+  - **Nothing is deleted** (as in D16): the evening waits under "Weggehaalde avonden" on Avonden, with
+    "Terugzetten", until that date is entered again.
+  - **The players keep the standings online** until Dad replaces them (D2); Avonden says so for as long
+    as those still hold a removed evening.
+  - **No results before the day itself.** Until then there is no "Uitslag invullen", and saving is
+    refused. The card says a new season starts at 0 by itself, which is probably why he typed zeros.
+  - Mock: `mock/avond-weghalen.html` (invented names), approved 2026-12-24.
+
 ## Lessons from samenspelers.nl (your answer, 2026-11-23)
 
 You built samenspelers.nl in 2017 with season files, a players' page and an admin area. It fell out of
@@ -375,7 +387,8 @@ Follow-ups, relayed by you the same day:
 ## Screens (see the mock)
 
 - **Avonden:** the next evening with "Kaartjes en tafels printen" before and "Uitslag invullen" after,
-  then every evening with its mail status, including evenings without play.
+  then every evening with its mail status, including evenings without play, and the evenings Dad took
+  out, with "Terugzetten" (D21).
 - **Kaartjes en tafelindeling:** who gets a card (all active members ticked), blank cards for
   substitutes, "Wie slaapt er?" (expected number of players, a name per slaper number, "Eerlijk voorstel"),
   "Kaartjes printen", then the plan by seat number for a chosen number of players with

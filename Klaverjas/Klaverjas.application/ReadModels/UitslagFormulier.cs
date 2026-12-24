@@ -9,6 +9,9 @@ public sealed record UitslagFormulier
     /// <summary>Whether the evening has not been entered before.</summary>
     public bool IsNieuw { get; init; }
 
+    /// <summary>Whether the evening is still to come: its results cannot be saved yet (D21).</summary>
+    public bool NogNietGeweest { get; init; }
+
     /// <summary>The members' rows, by name.</summary>
     public IReadOnlyList<UitslagRegel> Leden { get; init; } = [];
 

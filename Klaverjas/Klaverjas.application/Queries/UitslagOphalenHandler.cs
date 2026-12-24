@@ -53,6 +53,7 @@ public sealed class UitslagOphalenHandler(IAvondStore avonden, ISpelerStore spel
         {
             Datum = datum,
             IsNieuw = !geladen.IsValid,
+            NogNietGeweest = datum > Kalender.Vandaag(),
             Leden = Gesorteerd(regels.Where(r => r.Speler.IsLid)),
             Invallers = Gesorteerd(regels.Where(r => !r.Speler.IsLid)),
             AndereInvallers = [

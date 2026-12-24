@@ -18,8 +18,8 @@ configuration through the colon-path indexer, Razor Pages + vanilla JS, the anal
   `[Justification: …]`.
 - **The standings are a pure function** (`StandBerekening.Bereken`) of the players, the evenings and
   the settings. Change a rule there and every week re-scores itself; never store a total or a place.
-- **Documents, not events**: `Speler`, `Avond` (one per date; saving again keeps an `AvondVersie`),
-  `Instellingen` (one document).
+- **Documents, not events**: `Speler`, `Avond` (one per date; saving again keeps an `AvondVersie`, taking
+  it out keeps a `WeggehaaldeAvond`), `Instellingen` (one document).
 - **The repository is public. Real club data never goes into git** (D9): specs, the mock and any
   example use invented names. Dad's workbooks hold addresses, phones and birthdays.
 - **Dad's workbooks stay off git and off screenshots.** Specs build an invented workbook in code
