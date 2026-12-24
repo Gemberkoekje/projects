@@ -1,0 +1,40 @@
+@page
+@model AvondWeghalenModel
+@{
+    ViewData["Title"] = "Avond weghalen";
+    ViewData["Tab"] = "avonden";
+    var v = Model.Vraag;
+    var spelers = v.Gespeeld == 1 ? "1 speler" : $"{v.Gespeeld} spelers";
+}
+
+<h1>Avond weghalen</h1>
+<div class="bevestig">
+    <p style="font-size:1.45rem"><b>@Weergave.Lang(v.Datum) (week @Kalender.Week(v.Datum)) weghalen?</b></p>
+    <p>Op deze avond @(v.Gespeeld == 1 ? "staat" : "staan") @spelers@(v.ZonderPunten ? ", allemaal met 0 punten" : " met punten").</p>
+    <p>Als u de avond weghaalt:</p>
+    <ul style="margin:0 0 1rem; padding-left:1.4rem">
+        <li>telt de avond niet meer mee;</li>
+        @if (v.VolgendeVerandert)
+        {
+            <li>is de volgende speelavond weer <b>@Weergave.InZin(v.VolgendeAvond) (week @Kalender.Week(v.VolgendeAvond))</b>;</li>
+        }
+        @if (v.LaatsteAvond == DateOnly.MinValue)
+        {
+            <li>is er geen stand meer, want er is dan geen avond ingevuld.</li>
+        }
+        else if (v.LaatsteVerandert)
+        {
+            <li>is de stand weer die van <b>@Weergave.InZin(v.LaatsteAvond) (week @Kalender.Week(v.LaatsteAvond))</b>.</li>
+        }
+        else
+        {
+            <li>wordt de stand opnieuw uitgerekend, zonder deze avond.</li>
+        }
+    </ul>
+    <p>Toch niet goed? U kunt de avond daarna altijd terugzetten.</p>
+    <form method="post" asp-page="/Beheer/AvondWeghalen" class="actions">
+        <input type="hidden" name="Datum" value="@Weergave.Iso(v.Datum)">
+        <button type="submit" class="btn danger">Ja, deze avond weghalen</button>
+        <a class="btn secondary" asp-page="/Beheer/Uitslag" asp-route-datum="@Weergave.Iso(v.Datum)">Nee, laten staan</a>
+    </form>
+</div>

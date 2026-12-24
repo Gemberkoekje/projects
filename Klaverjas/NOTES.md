@@ -1081,3 +1081,50 @@ now: the arrows as above, and the heart where it was.
 - 326 specs pass (layout only, no new specs).
 - Locally, "Tafelbriefjes printen" through Chrome DevTools for 16 and 28 players: 6 and 11 A4 as before. At 200 dpi the
   first sheet matches the mock's A from the pairs down, with no visible difference.
+
+## Taking an evening out, and not too early (2026-12-24)
+
+_To understand this, start by reading D21 in [PLAN.md](PLAN.md), then `AvondWeghalenHandler` and
+`AvondTerugzettenHandler` in `Klaverjas.application/Commands`, and `AvondenOphalenHandler` for what Avonden shows._
+
+Dad: "we now start in the 3rd week of 2027 and I can't turn it back". On 22 December he had saved the first evening of
+2027 with 0 points for everybody. A saved evening counts as played, so the next one became 18 January, the season on
+every screen became 2027, and the players saw a table of zeros. There was no way to take an evening out.
+
+**Decisions**
+- **He does it himself** (the user's call, instead of a one-off fix in the database).
+- **Moved, not deleted.** `WeggehaaldeAvond` holds the results as they were, one per date. Taking the same date out a
+  second time keeps the older one as an `AvondVersie`.
+- **Putting back never overwrites**: refused when the date has been entered again (it is off the list then) or is
+  marked as an evening without play. A substitute removed in the meantime stays out.
+- **An evening can be saved from the day itself**, on Amsterdam's clock. The handler refuses, so an old open screen
+  can't get round it. An evening already saved ahead still opens, because that is where the button is.
+- **The yellow notice on Avonden** compares the standings online with the evenings in the program, so it lasts until
+  "Zet de stand online" and also covers an evening from the middle of the season.
+
+**Gotchas**
+- `AvondenOverzicht.IsOnline` compared dates only: with a 2027 stand online, every evening of 2026 said "Online". It
+  looks at the season too now.
+- Marten makes the new table (`mt_doc_weggehaaldeavond`) by itself on first use.
+- The import writes evenings through the store, so it is not held to "from the day itself".
+
+**Checked**
+- 344 specs pass; 18 are new.
+- Locally, on an empty database with invented names: Dad's exact case (zeros on 11 January, that stand online), then
+  the question, taking it out, putting it back (the same document again), taking it out once more, the stand online,
+  and the players' page back on 14 December. By script and by clicking through it.
+
+**Files**
+
+| Where | What |
+|---|---|
+| `Klaverjas.core/Models/WeggehaaldeAvond.cs` | an evening taken out, with its results |
+| `Klaverjas.application/Commands/AvondWeghalen*.cs`, `AvondTerugzetten*.cs` | taking out and putting back |
+| `Klaverjas.application/Queries/AvondWeghalenOphalen*.cs` | what would change, for the question |
+| `Klaverjas.application/Queries/AvondenOphalenHandler.cs` | the removed evenings, the notice, whether the next evening has been |
+| `Klaverjas.application/Commands/UitslagOpslaanHandler.cs` | no results before the day itself |
+| `Klaverjas.infrastructure/Adapters/Application/MartenAvondStore.cs` | both moves, each in one transaction |
+| `Klaverjas.WebApp/Pages/Beheer/AvondWeghalen.cshtml` | the question |
+| `Klaverjas.WebApp/Pages/Beheer/Index.cshtml`, `Uitslag.cshtml` | the notice, the list and the button |
+| `Klaverjas.test/Commands/AvondWeghalen_specs.cs`, `NietTeVroeg_specs.cs` | the specs |
+| `mock/avond-weghalen.html` | the mock |

@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Klaverjassen – ontwerp avond weghalen</title>
+<!--
+  Mock for D21 (see ../PLAN.md): Dad removes an evening himself, and can put it back.
+  Invented names. Static: nothing works, it only shows the layout. The styles are the app's own site.css.
+-->
+<style>
+/* Taken from the approved mock (../mock/index.html): Verdana, big type, plain controls, one obvious next button. */
+:root {
+  --page: #eef2ef;
+  --card: #ffffff;
+  --ink: #141a16;
+  --ink-soft: #46524a;
+  --line: #c7d1ca;
+  --accent: #1d5a39;
+  --accent-dark: #123f27;
+  --accent-soft: #e2efe6;
+  --warn-ink: #6e4400;
+  --warn-bg: #fff3d1;
+  --warn-line: #c98a00;
+  --bad-ink: #9b1c1c;
+  --bad-bg: #fde8e8;
+  --ok-ink: #17602d;
+  --ok-bg: #e0f3e5;
+  --focus: #f0b323;
+  /* Dad's Invulblad colours: green plays, yellow sits out a round, light red is absent */
+  --st-speelt: #a9d08e;
+  --st-slaper: #ffff66;
+  --st-afwezig: #f4b6b6;
+  /* The sheet's own colours; the layout overrides the first four from Instellingen */
+  --c-first: #ffff00;
+  --c-second: #e9a3e4;
+  --c-third: #5bb8ec;
+  --c-absent: #92d88b;
+  --c-rest: #e3f1da;
+  --c-head: #d3ebf7;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 100%; }
+body {
+  margin: 0; background: var(--page); color: var(--ink);
+  font-family: Verdana, Geneva, "DejaVu Sans", sans-serif; font-size: 1.25rem; line-height: 1.5;
+}
+.wrap { max-width: 78rem; margin: 0 auto; padding: 0 1.25rem; }
+h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 .4rem; }
+h2 { font-size: 1.4rem; line-height: 1.25; margin: 0 0 .75rem; }
+h3 { font-size: 1.15rem; margin: 0 0 .5rem; }
+p { margin: 0 0 1rem; }
+:focus-visible { outline: 4px solid var(--focus); outline-offset: 2px; }
+.muted { color: var(--ink-soft); }
+.lead { font-size: 1.15rem; color: var(--ink-soft); margin-bottom: 1.25rem; }
+[hidden] { display: none !important; }
+
+/* ---------- Header + tabs ---------- */
+.top { background: var(--accent); color: #fff; }
+.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-top: .8rem; padding-bottom: .8rem; }
+.brand { font-size: 1.6rem; font-weight: 700; display: flex; align-items: baseline; gap: .6rem; flex-wrap: wrap; }
+.brand small { font-size: 1rem; font-weight: 400; opacity: .9; }
+.suit { font-size: 1.9rem; line-height: 1; }
+.logout { font: inherit; font-size: 1rem; color: #fff; background: transparent; border: 2px solid rgba(255,255,255,.75); border-radius: 6px; padding: .3rem .8rem; cursor: pointer; }
+nav.tabs { background: #fff; border-bottom: 2px solid var(--line); }
+nav.tabs .wrap { display: flex; gap: .25rem; flex-wrap: wrap; }
+nav.tabs a { font-weight: 700; color: var(--accent); text-decoration: none; border-bottom: 5px solid transparent; padding: .85rem 1.1rem .6rem; }
+nav.tabs a:hover { background: var(--accent-soft); }
+nav.tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
+
+main { padding: 1.5rem 0 3rem; }
+main.has-savebar { padding-bottom: 9rem; }
+
+/* ---------- Building blocks ---------- */
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1.4rem 1.5rem; margin-bottom: 1.25rem; }
+.btn { font: inherit; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3.1rem; padding: .55rem 1.3rem; border-radius: 8px; border: 2px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; text-decoration: none; }
+.btn:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+.btn.secondary { background: #fff; color: var(--accent); }
+.btn.secondary:hover { background: var(--accent-soft); }
+.btn.big { font-size: 1.4rem; min-height: 3.8rem; padding: .7rem 1.8rem; }
+.btn.small { font-size: 1rem; min-height: 2.5rem; padding: .3rem .9rem; }
+.btn.danger { background: #fff; color: var(--bad-ink); border-color: var(--bad-ink); }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+
+.banner { border-radius: 8px; padding: 1rem 1.2rem; margin-bottom: 1.25rem; border: 2px solid; }
+.banner p:last-child, .banner ul:last-child { margin-bottom: 0; }
+.banner.ok { background: var(--ok-bg); border-color: var(--ok-ink); color: var(--ok-ink); }
+.banner.warn { background: var(--warn-bg); border-color: var(--warn-line); color: var(--warn-ink); }
+.banner ul { margin: .25rem 0 0; padding-left: 1.4rem; }
+
+.field { margin-bottom: 1.4rem; }
+.field > label, .field > .label { display: block; font-weight: 700; margin-bottom: .2rem; }
+.help { font-size: 1rem; color: var(--ink-soft); margin: 0 0 .45rem; }
+input.text, select { font: inherit; padding: .45rem .6rem; border: 2px solid #8a978e; border-radius: 6px; width: 100%; max-width: 32rem; background: #fff; color: var(--ink); }
+input.text.short { max-width: 9rem; }
+select.round { width: auto; font-size: 1rem; padding: .25rem .4rem; }
+.inline { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+input[type="color"] { width: 3.2rem; height: 2.4rem; padding: .1rem; border: 2px solid #8a978e; border-radius: 6px; background: #fff; }
+
+/* Speelt / Slaper / Afwezig: radio buttons drawn as one segmented control, so it works without script too */
+.seg { display: inline-flex; border: 2px solid #8a978e; border-radius: 8px; overflow: hidden; vertical-align: middle; }
+.seg label { position: relative; display: block; }
+.seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.seg span { display: block; font-size: 1rem; padding: .35rem .75rem; border-left: 2px solid #8a978e; background: #fff; cursor: pointer; }
+.seg label:first-child span { border-left: none; }
+.seg input:checked + span { font-weight: 700; }
+.seg input[value="Speelt"]:checked + span { background: var(--st-speelt); }
+.seg input[value="Slaper"]:checked + span { background: var(--st-slaper); }
+.seg input[value="Afwezig"]:checked + span { background: var(--st-afwezig); }
+.seg input:focus-visible + span { outline: 4px solid var(--focus); outline-offset: -4px; }
+
+/* ---------- Avonden ---------- */
+.next { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; border-left: 8px solid var(--accent); }
+.next .when { font-size: 1.5rem; font-weight: 700; margin: 0; }
+table.list { width: 100%; border-collapse: collapse; }
+table.list th { text-align: left; font-size: 1rem; color: var(--ink-soft); padding: .45rem .6rem; border-bottom: 2px solid var(--line); }
+table.list td { padding: .55rem .6rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
+table.list tr:last-child td { border-bottom: none; }
+table.list tr.off td { color: var(--ink-soft); font-style: italic; }
+table.list td.knop { text-align: right; white-space: nowrap; }
+table.list td.tel { white-space: nowrap; }
+
+/* ---------- Uitslag invullen ---------- */
+.dateline { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; align-items: center; margin-bottom: 1rem; }
+.dateline .date { font-size: 1.45rem; font-weight: 700; }
+.scroll { overflow-x: auto; }
+table.entry { width: 100%; border-collapse: collapse; }
+table.entry th { text-align: left; font-size: 1rem; color: var(--ink-soft); padding: .4rem .5rem; border-bottom: 2px solid var(--line); white-space: nowrap; }
+table.entry td { padding: .3rem .5rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
+table.entry tbody tr:nth-child(even) td { background: #f6f9f7; }
+table.entry .name { font-weight: 700; }
+table.entry td.st { white-space: nowrap; }
+table.entry tr.is-afwezig .name { color: var(--ink-soft); font-weight: 400; }
+input.num { font: inherit; font-size: 1.3rem; width: 6.2em; padding: .3rem .5rem; border: 2px solid #8a978e; border-radius: 6px; text-align: right; font-variant-numeric: tabular-nums; background: #fff; color: var(--ink); }
+input.num.pits { width: 3.4em; }
+input.num:disabled { background: #eceeec; color: #5b625d; border-color: #cfd5d1; }
+input.num.flag { border-color: var(--warn-line); background: var(--warn-bg); }
+input.num.bad { border-color: var(--bad-ink); background: var(--bad-bg); }
+td.hint { font-size: 1rem; min-width: 13rem; }
+.hint.warn { color: var(--warn-ink); font-weight: 700; }
+.hint.bad { color: var(--bad-ink); font-weight: 700; }
+.hint.info { color: var(--ink-soft); }
+
+.savebar { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 3px solid var(--accent); box-shadow: 0 -4px 14px rgba(0,0,0,.08); z-index: 5; }
+.savebar .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1.5rem; padding-top: .7rem; padding-bottom: .7rem; }
+.facts { display: flex; flex-wrap: wrap; gap: .2rem 1.4rem; font-size: 1.05rem; }
+.facts b { font-size: 1.15rem; }
+.facts .todo { color: var(--warn-ink); font-weight: 700; }
+
+/* ---------- Stand ---------- */
+.stand-wrap { display: flex; flex-direction: column; gap: 1.75rem; align-items: flex-start; }
+.stand-wrap > div { max-width: 100%; }
+table.stand { border-collapse: collapse; font-size: 1rem; background: #fff; }
+table.stand caption { text-align: left; font-size: 1.35rem; font-weight: 700; padding-bottom: .35rem; }
+table.stand th, table.stand td { border: 1px solid #6f7a73; padding: .2rem .45rem; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
+table.stand thead th { background: var(--c-head); font-size: .82rem; line-height: 1.25; }
+table.stand td.nm { text-align: left; }
+table.stand td.tot { font-weight: 700; }
+table.stand td.gap { background: #e8f2f8; font-weight: 700; }
+table.stand td.vrij { color: var(--ink-soft); font-style: italic; font-size: .85rem; }
+table.stand tr.sub td { font-style: italic; }
+table.stand tfoot td { font-weight: 700; background: #f3f6f4; }
+.c1 { background: var(--c-first) !important; }
+.c2 { background: var(--c-second) !important; }
+.c3 { background: var(--c-third) !important; }
+.ca { background: var(--c-absent) !important; }
+.cr { background: var(--c-rest) !important; }
+.legend { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .6rem; font-size: .9rem; }
+.legend span { padding: .1rem .7rem; border: 1px solid #6f7a73; }
+.winners { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+.winners li { display: flex; align-items: center; gap: .5rem; }
+.medal { display: inline-grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 50%; border: 1px solid #6f7a73; font-weight: 700; font-size: .95rem; }
+
+/* ---------- Kaartjes en tafelindeling (from the mock) ---------- */
+.checklist { columns: 3 15rem; column-gap: 2rem; }
+.checklist label { display: flex; gap: .55rem; align-items: center; padding: .2rem 0; break-inside: avoid; cursor: pointer; }
+.checklist input { width: 1.4rem; height: 1.4rem; accent-color: var(--accent); }
+.sleepers { display: grid; gap: .6rem; margin: 1rem 0 .4rem; }
+.sleepers .srow { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding: .55rem .8rem; border: 2px solid var(--line); border-radius: 10px; background: #fbfcfb; }
+.sleepers .srow .tag { background: var(--st-slaper); border: 1.5px solid #b9b94a; padding: .1rem .5rem; font-weight: 700; min-width: 6.5rem; text-align: center; font-size: 1rem; border-radius: 0; color: var(--ink); }
+.sleepers select { width: 25rem; max-width: 100%; }
+.print-row { margin-top: 1.25rem; padding-top: 1.1rem; border-top: 2px solid var(--line); }
+.rounds { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 1rem; }
+.round { border: 2px solid var(--line); border-radius: 10px; padding: .8rem 1rem; background: #fbfcfb; }
+.round h3 { margin-bottom: .4rem; }
+.round table { width: 100%; border-collapse: collapse; font-size: 1rem; }
+.round td { padding: .25rem .3rem; border-top: 1px solid var(--line); vertical-align: top; }
+.round td.t { font-weight: 700; white-space: nowrap; width: 5.2rem; }
+.round td.nrs { font-size: 1.15rem; }
+.round .vs { color: var(--ink-soft); font-size: .9rem; }
+.round .stil { background: var(--st-slaper); }
+
+/* ---------- Excel inlezen ---------- */
+.feiten { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .75rem; margin: 0; padding: 0; list-style: none; }
+.feiten li { background: #f4f7f5; border: 1px solid var(--line); border-radius: 8px; padding: .7rem .9rem; font-size: 1.05rem; }
+.feiten b { display: block; font-size: 1.6rem; }
+table.list.smal { max-width: 36rem; }
+table.list .n { text-align: right; font-variant-numeric: tabular-nums; }
+table.list tr.let td { background: var(--warn-bg); }
+.tag { display: inline-block; font-size: .9rem; font-weight: 700; padding: .05rem .5rem; border-radius: 4px; }
+.tag.ok { background: var(--ok-bg); color: var(--ok-ink); }
+.tag.let { background: #ffe7a8; color: var(--warn-ink); }
+details summary { cursor: pointer; color: var(--accent); font-weight: 700; font-size: 1.05rem; margin-top: .6rem; }
+.goed { color: var(--ok-ink); font-weight: 700; }
+input.file { font: inherit; font-size: 1.05rem; padding: .45rem .6rem; border: 2px solid #8a978e; border-radius: 6px; background: #fff; max-width: 100%; }
+hr.sep { border: 0; border-top: 2px solid var(--line); margin: 1.4rem 0; }
+
+/* ---------- Spelers ---------- */
+.bewerk { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; }
+.bewerk input.text, .bewerk select { width: auto; }
+
+/* ---------- Inloggen ---------- */
+.login { max-width: 30rem; margin: 3rem auto; }
+.login .brand { color: var(--accent); margin-bottom: 1rem; }
+.login .fout { color: var(--bad-ink); font-weight: 700; }
+
+/* ---------- Spelerspagina (D5; from the mock's phone view) ---------- */
+body.spelers { font-size: 1.1rem; }
+.p-head { background: var(--accent); color: #fff; font-weight: 700; font-size: 1.25rem; }
+.p-head .wrap { padding-top: .8rem; padding-bottom: .8rem; }
+.p-body { padding-top: 1.1rem; padding-bottom: 1.5rem; }
+.p-body h1 { font-size: 1.5rem; margin-bottom: .1rem; }
+.p-body h2 { font-size: 1.2rem; margin: 1.25rem 0 .4rem; }
+.p-body .datum { margin: 0; }
+.p-body .printen { margin: .6rem 0 0; }
+.p-card { border: 1px solid var(--line); border-radius: 10px; padding: .8rem 1rem; margin: 1rem 0; background: #fbfcfb; }
+.p-card h2 { margin-top: 0; }
+.p-card.bericht { white-space: pre-line; background: var(--accent-soft); border-color: var(--accent); }
+.p-winnaars { list-style: none; margin: 0; padding: 0; }
+.p-winnaars li { display: flex; align-items: center; gap: .6rem; padding: .25rem 0; }
+.p-winnaars li b { margin-left: auto; font-variant-numeric: tabular-nums; }
+table.ptab { width: 100%; border-collapse: collapse; font-size: 1rem; margin-bottom: 1.25rem; background: #fff; }
+table.ptab th { white-space: nowrap; text-align: left; font-size: .85rem; color: var(--ink-soft); border-bottom: 2px solid var(--line); padding: .3rem .35rem; }
+table.ptab td { border-bottom: 1px solid var(--line); padding: .35rem .35rem; font-variant-numeric: tabular-nums; }
+table.ptab td.r, table.ptab th.r { text-align: right; }
+table.ptab td.pl, table.ptab th.pl { width: 2rem; text-align: center; font-weight: 700; }
+.klein { font-size: .9rem; }
+.bijgewerkt { margin-top: 1.25rem; }
+.beheer-link { text-align: right; font-size: .85rem; margin: 1.5rem 0 0; }
+.beheer-link a { color: var(--ink-soft); }
+.alleen-computer { display: none; }
+@media (min-width: 60rem) {
+  .alleen-telefoon { display: none; }
+  .alleen-computer { display: block; margin-top: 1.25rem; }
+  .p-body .p-card { max-width: 40rem; }
+}
+
+/* ---------- Alle uitslagen: every evening of the season (Dad, 2026-12-08) ---------- */
+.p-body .printen { display: flex; flex-wrap: wrap; gap: .5rem; }
+.terug { margin: 0 0 .6rem; font-size: 1rem; }
+.terug a { color: var(--accent); }
+.uitleg { max-width: 46rem; }
+.kies label { display: block; font-weight: 700; margin: .8rem 0 .3rem; }
+.kies select { font-size: 1.1rem; }
+table.ptab td.dt { white-space: nowrap; }
+table.ptab tr.vrijrij td { color: var(--ink-soft); font-style: italic; font-size: .9rem; }
+table.ptab tfoot td { border-top: 2px solid var(--line); border-bottom: none; }
+.knoppen { display: flex; gap: .5rem; margin: .4rem 0 .8rem; }
+.knoppen[hidden] { display: none; }
+.knoppen button { font: inherit; font-weight: 700; padding: .35rem 1rem; border: 2px solid var(--accent); border-radius: 8px; background: #fff; color: var(--accent); cursor: pointer; }
+.knoppen button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.blad-titel { margin: .2rem 0 .4rem; font-size: 1.35rem; }
+[data-blad] + [data-blad] { margin-top: 1.5rem; }
+/* Only the evenings scroll: the sheet's title sits above the box, name and total are sticky inside it. */
+.alles-scroll { overflow-x: auto; width: fit-content; max-width: 100%; border: 1px solid var(--line); background: #fff; }
+table.stand.alles { font-size: .9rem; }
+table.stand.alles th.nm, table.stand.alles td.nm { position: sticky; left: 0; z-index: 1; text-align: left; box-sizing: border-box; width: 11.5rem; min-width: 11.5rem; max-width: 11.5rem; overflow: hidden; text-overflow: ellipsis; background: #fff; }
+table.stand.alles th.tot, table.stand.alles td.tot { position: sticky; left: calc(11.5rem - 1px); z-index: 1; box-sizing: border-box; min-width: 4.6rem; background: var(--c-rest); box-shadow: 2px 0 0 #6f7a73; }
+table.stand.alles tr.sub td.nm { background: #f7f7f7; }
+table.stand.alles thead th.nm, table.stand.alles thead th.tot { background: var(--c-head); }
+table.stand.alles th.maand { text-align: left; }
+table.stand.alles td.vrij { font-size: .75rem; }
+.schuif { margin: .4rem 0 0; }
+
+.p-login { max-width: 26rem; }
+.p-login label { display: block; font-weight: 700; margin-bottom: .3rem; }
+.p-login input.text { margin-bottom: 1rem; }
+.p-login .btn { width: 100%; }
+.p-login .fout { color: var(--bad-ink); font-weight: 700; }
+
+/* ---------- Stand online ---------- */
+.status-ok { color: var(--ok-ink); font-weight: 700; }
+.status-warn { color: var(--warn-ink); font-weight: 700; }
+.status-open { color: var(--ink-soft); }
+.banner.big { font-size: 1.35rem; font-weight: 700; }
+textarea.text { font: inherit; width: 100%; max-width: 40rem; min-height: 6rem; padding: .5rem .7rem; border: 2px solid #8a978e; border-radius: 6px; background: #fff; color: var(--ink); }
+.btn:disabled { background: var(--ok-bg); border-color: var(--ok-ink); color: var(--ok-ink); cursor: default; }
+
+/* ---------- E-mail (from the mock) ---------- */
+.bevestig { border: 3px solid var(--accent); border-radius: 10px; padding: 1rem 1.2rem; background: var(--accent-soft); }
+.actions form { display: inline-flex; margin: 0; }
+.mail { background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.mail-head { background: #f3f5f4; padding: 1rem 1.25rem; font-size: 1rem; border-bottom: 1px solid var(--line); }
+.mail-head div { margin: .1rem 0; }
+.mail-head .subject { font-size: 1.3rem; font-weight: 700; margin-bottom: .4rem; }
+.mail iframe { display: block; width: 100%; border: 0; min-height: 30rem; }
+.attach { display: inline-flex; gap: .5rem; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: .45rem .8rem; background: #fafafa; font-size: 1rem; margin-top: .5rem; color: var(--ink); text-decoration: none; }
+.attach .pdf { background: #b3261e; color: #fff; font-weight: 700; font-size: .75rem; padding: .1rem .35rem; border-radius: 3px; }
+
+/* ---------- Only for this mock ---------- */
+body { background: #d9dedb; }
+.stap { background: #111; color: #fff; padding: 1rem 0 .9rem; margin-top: 2.5rem; }
+.stap:first-child { margin-top: 0; }
+.stap h2 { margin: 0 0 .3rem; }
+.stap p { margin: 0; font-size: 1.05rem; }
+.venster { background: var(--page); }
+.venster .savebar { position: static; }
+</style>
+</head>
+<body>
+
+<section class="stap"><div class="wrap"><h2>1. De knop</h2><p>Op ‘Uitslag wijzigen’ staat rechtsboven, naast de datum, een nieuwe knop.</p></div></section>
+<div class="venster">
+<header class="top"><div class="wrap"><div class="brand"><span class="suit" aria-hidden="true">♣</span> <span>De Samenspelers</span> <small>Beheer</small></div><span class="logout">Uitloggen</span></div></header>
+<nav class="tabs"><div class="wrap"><a aria-current="page">Avonden</a><a aria-current="false">Stand</a><a aria-current="false">Spelers</a><a aria-current="false">Instellingen</a></div></nav>
+<main class="wrap">
+
+<h1>Uitslag wijzigen</h1>
+<div class="dateline" style="justify-content:space-between">
+  <span class="date">Maandag 11 januari 2027 (week 2)</span>
+  <a class="btn danger small">Deze avond weghalen</a>
+</div>
+<div class="card">
+  <p>Typ per speler het <b>totaal</b> en de <b>pitten</b> van het puntenkaartje. Met <b>Enter</b> of <b>Tab</b> gaat u naar het volgende vakje.</p>
+  <div class="scroll"><table class="entry"><thead><tr><th>Naam</th><th>Status</th><th>Punten</th><th>Pitten</th><th>Let op</th></tr></thead>
+  <tbody><tr class="is-speelt"><td class="name">Kees Bakker</td><td class="st"><span class="seg"><label><input type="radio" value="Speelt" checked><span>Speelt</span></label><label><input type="radio" value="Slaper" ><span>Slaper</span></label><label><input type="radio" value="Afwezig" ><span>Afwezig</span></label></span></td>
+<td><input class="num pts" value="0"></td><td><input class="num pits" value="0"></td><td class="hint"></td></tr><tr class="is-speelt"><td class="name">Piet van der Berg</td><td class="st"><span class="seg"><label><input type="radio" value="Speelt" checked><span>Speelt</span></label><label><input type="radio" value="Slaper" ><span>Slaper</span></label><label><input type="radio" value="Afwezig" ><span>Afwezig</span></label></span></td>
+<td><input class="num pts" value="0"></td><td><input class="num pits" value="0"></td><td class="hint"></td></tr><tr class="is-speelt"><td class="name">Truus Bosman</td><td class="st"><span class="seg"><label><input type="radio" value="Speelt" checked><span>Speelt</span></label><label><input type="radio" value="Slaper" ><span>Slaper</span></label><label><input type="radio" value="Afwezig" ><span>Afwezig</span></label></span></td>
+<td><input class="num pts" value="0"></td><td><input class="num pits" value="0"></td><td class="hint"></td></tr><tr class="is-speelt"><td class="name">Gerrit Dekker</td><td class="st"><span class="seg"><label><input type="radio" value="Speelt" checked><span>Speelt</span></label><label><input type="radio" value="Slaper" ><span>Slaper</span></label><label><input type="radio" value="Afwezig" ><span>Afwezig</span></label></span></td>
+<td><input class="num pts" value="0"></td><td><input class="num pits" value="0"></td><td class="hint"></td></tr><tr class="is-speelt"><td class="name">Wim van Dijk</td><td class="st"><span class="seg"><label><input type="radio" value="Speelt" checked><span>Speelt</span></label><label><input type="radio" value="Slaper" ><span>Slaper</span></label><label><input type="radio" value="Afwezig" ><span>Afwezig</span></label></span></td>
+<td><input class="num pts" value="0"></td><td><input class="num pits" value="0"></td><td class="hint"></td></tr><tr class="is-speelt"><td class="name">Annie de Graaf</td><td class="st"><span class="seg"><label><input type="radio" value="Speelt" checked><span>Speelt</span></label><label><input type="radio" value="Slaper" ><span>Slaper</span></label><label><input type="radio" value="Afwezig" ><span>Afwezig</span></label></span></td>
+<td><input class="num pts" value="0"></td><td><input class="num pits" value="0"></td><td class="hint"></td></tr></tbody></table></div>
+  <p class="muted" style="margin:.8rem 0 0">… en de andere 14 spelers, zoals nu.</p>
+</div>
+</main><div class="savebar"><div class="wrap"><div class="facts"><span><b>20</b> gespeeld</span><span><b>0</b> slapers</span><span><b>0</b> afwezig</span></div>
+<div class="actions"><a class="btn secondary">Annuleren</a><a class="btn big">Opslaan en stand bekijken</a></div></div></div>
+</div>
+
+<section class="stap"><div class="wrap"><h2>2. De vraag</h2><p>Eerst vraagt het programma of het klopt, en zegt het wat er dan verandert.</p></div></section>
+<div class="venster">
+<header class="top"><div class="wrap"><div class="brand"><span class="suit" aria-hidden="true">♣</span> <span>De Samenspelers</span> <small>Beheer</small></div><span class="logout">Uitloggen</span></div></header>
+<nav class="tabs"><div class="wrap"><a aria-current="page">Avonden</a><a aria-current="false">Stand</a><a aria-current="false">Spelers</a><a aria-current="false">Instellingen</a></div></nav>
+<main class="wrap">
+
+<h1>Avond weghalen</h1>
+<div class="bevestig">
+  <p style="font-size:1.45rem"><b>Maandag 11 januari 2027 (week 2) weghalen?</b></p>
+  <p>Op deze avond staan 20 spelers, allemaal met 0 punten.</p>
+  <p>Als u de avond weghaalt:</p>
+  <ul style="margin:0 0 1rem; padding-left:1.4rem">
+    <li>telt de avond niet meer mee;</li>
+    <li>is de volgende speelavond weer <b>maandag 11 januari 2027 (week 2)</b>;</li>
+    <li>is de stand weer die van <b>maandag 14 december 2026 (week 51)</b>.</li>
+  </ul>
+  <p>Toch niet goed? U kunt de avond daarna altijd terugzetten.</p>
+  <div class="actions"><a class="btn danger">Ja, deze avond weghalen</a><a class="btn secondary">Nee, laten staan</a></div>
+</div>
+</main>
+</div>
+
+<section class="stap"><div class="wrap"><h2>3. Daarna</h2><p>Terug op Avonden. Onderaan staat wat er is weggehaald, met Terugzetten.</p></div></section>
+<div class="venster">
+<header class="top"><div class="wrap"><div class="brand"><span class="suit" aria-hidden="true">♣</span> <span>De Samenspelers</span> <small>Beheer</small></div><span class="logout">Uitloggen</span></div></header>
+<nav class="tabs"><div class="wrap"><a aria-current="page">Avonden</a><a aria-current="false">Stand</a><a aria-current="false">Spelers</a><a aria-current="false">Instellingen</a></div></nav>
+<main class="wrap">
+
+<div class="banner ok"><p><b>De avond van maandag 11 januari 2027 is weggehaald.</b></p></div>
+<div class="banner warn"><p><b>De spelers zien nog de oude stand, met maandag 11 januari 2027 erin.</b><br>Kijk of de stand klopt en zet hem dan opnieuw online.</p>
+  <p style="margin-top:.8rem"><a class="btn small">Naar de stand</a></p></div>
+<h1>Avonden</h1>
+<p class="lead">Vóór de avond: <b>kaartjes en tafels printen</b> (de nummers worden op de avond zelf getrokken). Na de avond: <b>Uitslag invullen</b>.</p>
+<div class="card next">
+  <div><p class="muted" style="margin:0">Volgende speelavond</p>
+    <p class="when">Maandag 11 januari 2027 <span class="muted" style="font-weight:400">(week 2)</span></p>
+    <p class="muted" style="margin:0; font-size:1rem">Vóór de avond: kaartjes en tafels printen.</p></div>
+  <div class="actions"><a class="btn big">Kaartjes en tafels printen</a><a class="btn secondary">Uitslag invullen</a></div>
+</div>
+<div class="card">
+  <h2>Alle avonden van dit seizoen</h2>
+  <table class="list"><thead><tr><th>Datum</th><th>Week</th><th>Spelers</th><th>Slapers</th><th>Online</th><th></th></tr></thead><tbody><tr><td><b>Ma 14 dec</b></td><td>51</td><td>16</td><td>0</td><td><span class="status-open">Nog niet online</span></td><td class="knop"><a class="btn secondary small">Wijzigen</a></td></tr><tr><td><b>Ma 7 dec</b></td><td>50</td><td>18</td><td>2</td><td><span class="status-open">Nog niet online</span></td><td class="knop"><a class="btn secondary small">Wijzigen</a></td></tr><tr><td><b>Ma 30 nov</b></td><td>49</td><td>16</td><td>0</td><td><span class="status-open">Nog niet online</span></td><td class="knop"><a class="btn secondary small">Wijzigen</a></td></tr></tbody></table>
+  <p class="muted" style="margin:.8rem 0 0">… en de andere avonden van 2026, zoals nu.</p>
+</div>
+<div class="card">
+  <h2>Weggehaalde avonden</h2>
+  <table class="list"><tbody><tr><td><b>Maandag 11 januari 2027</b></td><td>20 spelers</td><td class="muted">weggehaald op do 24 dec</td><td class="knop"><a class="btn secondary small">Terugzetten</a></td></tr></tbody></table>
+</div>
+</main>
+</div>
+
+<section class="stap"><div class="wrap"><h2>4. Extra: niet te vroeg invullen</h2><p>Zolang de avond nog moet komen, is er geen knop ‘Uitslag invullen’. Dan kan dit niet meer per ongeluk gebeuren.</p></div></section>
+<div class="venster">
+<header class="top"><div class="wrap"><div class="brand"><span class="suit" aria-hidden="true">♣</span> <span>De Samenspelers</span> <small>Beheer</small></div><span class="logout">Uitloggen</span></div></header>
+<nav class="tabs"><div class="wrap"><a aria-current="page">Avonden</a><a aria-current="false">Stand</a><a aria-current="false">Spelers</a><a aria-current="false">Instellingen</a></div></nav>
+<main class="wrap">
+
+<div class="card next">
+  <div><p class="muted" style="margin:0">Volgende speelavond</p>
+    <p class="when">Maandag 11 januari 2027 <span class="muted" style="font-weight:400">(week 2)</span></p>
+    <p class="muted" style="margin:0; font-size:1rem">Vóór de avond: kaartjes en tafels printen.<br>De uitslag invullen kan vanaf maandag 11 januari. De stand van 2027 begint dan vanzelf bij 0.</p></div>
+  <div class="actions"><a class="btn big">Kaartjes en tafels printen</a></div>
+</div>
+</main>
+</div>
+</body>
+</html>

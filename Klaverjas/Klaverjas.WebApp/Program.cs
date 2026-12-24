@@ -57,7 +57,7 @@ var smtp = new SmtpInstellingen
     Van = builder.Configuration["Mail:From"] is { Length: > 0 } van ? van : builder.Configuration["Mail:User"] ?? string.Empty,
 };
 
-// Marten as a document store: players, evenings (plus every replaced version), each evening's
+// Marten as a document store: players, evenings (plus every replaced or removed one), each evening's
 // preparation, the settings, a planned workbook import, the standings Dad put online, every mailing
 // and the data-protection keys. The standings are computed; only the copy online is stored (D2, D8).
 builder.Services.AddMarten(options =>
@@ -72,6 +72,7 @@ builder.Services.AddMarten(options =>
     options.Schema.For<Speler>().Identity(x => x.Id);
     options.Schema.For<Avond>().Identity(x => x.Id);
     options.Schema.For<AvondVersie>().Identity(x => x.Id);
+    options.Schema.For<WeggehaaldeAvond>().Identity(x => x.Id);
     options.Schema.For<Instellingen>().Identity(x => x.Id);
     options.Schema.For<ImportVoorstel>().Identity(x => x.Id);
     options.Schema.For<Voorbereiding>().Identity(x => x.Id);
@@ -156,6 +157,8 @@ builder.Services.AddSingleton<IMailVerzender>(sp => sp.GetRequiredService<MailKi
 
 // Command handlers.
 builder.Services.AddScoped<UitslagOpslaanHandler>();
+builder.Services.AddScoped<AvondWeghalenHandler>();
+builder.Services.AddScoped<AvondTerugzettenHandler>();
 builder.Services.AddScoped<SpelerToevoegenHandler>();
 builder.Services.AddScoped<SpelerAanpassenHandler>();
 builder.Services.AddScoped<SpelerWeghalenHandler>();
@@ -173,6 +176,7 @@ builder.Services.AddScoped<StandMailenHandler>();
 // Query handlers.
 builder.Services.AddScoped<AvondenOphalenHandler>();
 builder.Services.AddScoped<UitslagOphalenHandler>();
+builder.Services.AddScoped<AvondWeghalenOphalenHandler>();
 builder.Services.AddScoped<StandOphalenHandler>();
 builder.Services.AddScoped<SpelersOphalenHandler>();
 builder.Services.AddScoped<InstellingenOphalenHandler>();

@@ -40,7 +40,22 @@
 }
 
 <h1>@(f.IsNieuw ? "Uitslag invullen" : "Uitslag wijzigen")</h1>
-<div class="dateline"><span class="date">@Weergave.Lang(f.Datum) (week @Kalender.Week(f.Datum))</span></div>
+<div class="dateline" style="justify-content:space-between">
+    <span class="date">@Weergave.Lang(f.Datum) (week @Kalender.Week(f.Datum))</span>
+    @if (!f.IsNieuw)
+    {
+        <a class="btn danger small" asp-page="/Beheer/AvondWeghalen" asp-route-datum="@Weergave.Iso(f.Datum)">Deze avond weghalen</a>
+    }
+</div>
+
+@if (f.NogNietGeweest && f.IsNieuw)
+{
+    <div class="banner warn">
+        <p><b>Deze avond is nog niet geweest.</b><br>De uitslag invullen kan vanaf @Weergave.ZonderJaar(f.Datum).</p>
+        <p style="margin-top:.8rem"><a class="btn small" asp-page="/Beheer/Index">Terug naar Avonden</a></p>
+    </div>
+    return;
+}
 
 @if (Model.Meldingen.Count > 0)
 {

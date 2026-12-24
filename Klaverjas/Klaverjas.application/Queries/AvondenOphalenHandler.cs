@@ -51,18 +51,45 @@ public sealed class AvondenOphalenHandler(
             .Where(g => g.Datum.Year == jaar && g.Datum < volgende)
             .Select(g => new AvondRegel { Datum = g.Datum, GeenSpeelavond = g.Reden });
 
+        // An evening entered again after it was removed is simply an evening: putting the old one back
+        // would overwrite it. The others stay listed, whatever their season: Dad can always put them back.
+        var ingevuld = alle.Select(a => a.Datum).ToHashSet();
+        var weggehaald = (await avonden.WeggehaaldAsync(cancellationToken))
+            .Where(w => !ingevuld.Contains(w.Datum))
+            .OrderByDescending(w => w.Datum)
+            .Select(w => new WeggehaaldeRegel
+            {
+                Datum = w.Datum,
+                Gespeeld = w.Uitslagen.Count(u => u.Status is Status.Speelt or Status.Slaper),
+                WeggehaaldOp = w.WeggehaaldOp,
+            });
+
         var nuOnline = await online.LadenAsync(cancellationToken);
         var gewijzigd = !nuOnline.IsLeeg && HuidigeStand.IsGewijzigd(nuOnline, HuidigeStand.Bereken(await spelers.AllesAsync(cancellationToken), alle, instelling));
 
         return Result.For(new AvondenOverzicht
         {
             VolgendeAvond = volgende,
+            VolgendeKanIngevuld = volgende <= Kalender.Vandaag(),
+            VolgendeBegintSeizoen = alle.Count > 0 && volgende.Year > jaar,
             VolgendeVoorbereid = (await voorbereidingen.LadenAsync(volgende, cancellationToken)).IsValid,
             Regels = [.. gespeeld.Concat(vrij).OrderByDescending(r => r.Datum)],
+            Weggehaald = [.. weggehaald],
+            NogOnline = ingevuld.Count == 0 ? DateOnly.MinValue : NogOnline(nuOnline, ingevuld),
             OnlineTot = nuOnline.Stand.LaatsteAvond,
             OnlineSinds = nuOnline.OnlineSinds,
             OnlineGewijzigd = gewijzigd,
             Gemaild = [.. (await verzendingen.AllesAsync(cancellationToken)).Where(v => !v.IsProef && v.Gelukt > 0).Select(v => v.Datum).Distinct()],
         });
     }
+
+    /// <summary>The latest evening in the standings online that is not in the program any more.</summary>
+    private static DateOnly NogOnline(OnlineStand online, HashSet<DateOnly> ingevuld)
+        => online.Seizoen.Kolommen
+            .Where(k => k.IsGespeeld)
+            .Select(k => k.Datum)
+            .Append(online.Stand.LaatsteAvond)
+            .Where(d => !ingevuld.Contains(d))
+            .DefaultIfEmpty(DateOnly.MinValue)
+            .Max();
 }

@@ -38,6 +38,7 @@ internal sealed class InMemorySpelerStore : ISpelerStore
 internal sealed class InMemoryAvondStore : IAvondStore
 {
     private readonly Dictionary<DateOnly, Avond> avonden = [];
+    private readonly Dictionary<DateOnly, WeggehaaldeAvond> weggehaald = [];
 
     public InMemoryAvondStore(params Avond[] begin)
     {
@@ -60,6 +61,23 @@ internal sealed class InMemoryAvondStore : IAvondStore
     public Task OpslaanAsync(Avond avond, CancellationToken cancellationToken = default)
     {
         avonden[avond.Datum] = avond;
+        return Task.CompletedTask;
+    }
+
+    public Task<IReadOnlyList<WeggehaaldeAvond>> WeggehaaldAsync(CancellationToken cancellationToken = default)
+        => Task.FromResult<IReadOnlyList<WeggehaaldeAvond>>([.. weggehaald.Values]);
+
+    public Task WeghalenAsync(WeggehaaldeAvond avond, CancellationToken cancellationToken = default)
+    {
+        weggehaald[avond.Datum] = avond;
+        avonden.Remove(avond.Datum);
+        return Task.CompletedTask;
+    }
+
+    public Task TerugzettenAsync(Avond avond, CancellationToken cancellationToken = default)
+    {
+        avonden[avond.Datum] = avond;
+        weggehaald.Remove(avond.Datum);
         return Task.CompletedTask;
     }
 }

@@ -18,6 +18,11 @@ public static class Weergave
     /// <returns>The long form, lower case.</returns>
     public static string InZin(DateOnly datum) => datum.ToString("dddd d MMMM yyyy", Nl);
 
+    /// <summary>"maandag 16 november", for the middle of a sentence where the year is clear.</summary>
+    /// <param name="datum">The date.</param>
+    /// <returns>The long form without the year, lower case.</returns>
+    public static string ZonderJaar(DateOnly datum) => datum.ToString("dddd d MMMM", Nl);
+
     /// <summary>"Ma 16 nov".</summary>
     /// <param name="datum">The date.</param>
     /// <returns>The short form, capitalised.</returns>

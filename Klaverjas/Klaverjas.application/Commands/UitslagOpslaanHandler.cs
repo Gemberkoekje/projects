@@ -36,6 +36,13 @@ public sealed class UitslagOpslaanHandler(
             return Result.WithMessages(ValidationMessage.Error("Op die avond wordt niet geklaverjast (zie Instellingen)."));
         }
 
+        // An evening entered ahead counts as played: the program then moves on to the week after it, and
+        // the new season's standings start (Dad, December 2026, with zeros for the first evening of 2027).
+        if (command.Datum > Kalender.Vandaag())
+        {
+            return Result.WithMessages(ValidationMessage.Error("Deze avond is nog niet geweest, dus er is nog geen uitslag. Staat de avond er per ongeluk in? Kies dan bovenaan 'Deze avond weghalen'."));
+        }
+
         var perId = (await spelers.AllesAsync(cancellationToken)).ToDictionary(s => s.Id);
         var gecontroleerd = Controleer(command, perId);
 
