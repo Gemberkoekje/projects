@@ -16,6 +16,7 @@ internal sealed class MainModel : INotifyPropertyChanged
     private readonly ReminderControl reminder;
     private readonly LineControl line;
     private readonly TimeProvider clock;
+    private readonly HashSet<string> unfolded = [];
     private string readingProblem = string.Empty;
     private IReadOnlyList<HolderRow> holders = [];
     private IReadOnlyList<WaitingRow> waiting = [];
@@ -28,10 +29,15 @@ internal sealed class MainModel : INotifyPropertyChanged
         this.clock = clock;
         TurnOn = new Command(_ => reminder.TurnOn());
         NotMe = new Command(_ => reminder.AnswerNotMe());
-        Let = new Command(job => line.Let((JobId)job));
+        Let = new Command(row => line.Let(row is WaitingRow session ? session.ToLet : [((WaitingJob)row).Id]));
+        Fold = new Command(session => Turn((string)session));
         control.Changed += (_, _) => PropertyChanged(this, Everything);
         reminder.Changed += (_, _) => PropertyChanged(this, Everything);
-        line.Changed += (_, _) => PropertyChanged(this, Everything);
+        line.Changed += (_, _) =>
+        {
+            unfolded.IntersectWith(line.Waiting.CountBy(j => j.Who).Where(s => s.Value > 1).Select(s => s.Key));
+            PropertyChanged(this, Everything);
+        };
     }
 
     /// <inheritdoc />
@@ -59,8 +65,12 @@ internal sealed class MainModel : INotifyPropertyChanged
                 return $"On since {Moment(control.Current.Since.ToLocalTime())}. Claude asks first.";
             }
 
-            var who = line.Running.Count == 1 ? $"{line.Running[0].Who} is" : "the sessions are";
-            return $"On. Yours when {who} done, ~{Words.Clock(line.Running.Max(j => j.StartedAt + j.Estimate))}.";
+            // The ones that run, and the ones that start by themselves because the user let them.
+            var ends = line.Running.Select(j => (j.Who, End: j.StartedAt + j.Estimate))
+                .Concat(line.Waiting.Zip(line.ExpectedStarts, (j, start) => (Job: j, End: start + j.Estimate)).Where(w => !line.WaitsForUser(w.Job)).Select(w => (w.Job.Who, w.End)))
+                .ToArray();
+            var who = ends.DistinctBy(e => e.Who).Count() == 1 ? $"{ends[0].Who} is" : "the sessions are";
+            return $"On. Yours when {who} done, ~{Words.Clock(ends.Max(e => e.End))}.";
         }
     }
 
@@ -68,23 +78,20 @@ internal sealed class MainModel : INotifyPropertyChanged
     public IReadOnlyList<HolderRow> Holders => holders = Keep(holders, line.Running.Count > 0 ? [.. line.Running.Select(Session)] : [Nobody()]);
 
     /// <summary>The title above the line.</summary>
-    public string WaitingTitle => line.IsBlocked ? "Waiting for you" : "Next in line";
+    public string WaitingTitle => line.Waiting.Any(line.WaitsForUser) ? "Waiting for you" : "Next in line";
 
     /// <summary>Whether somebody waits.</summary>
     public bool HasWaiting => line.Waiting.Count > 0;
 
-    /// <summary>The jobs in line.</summary>
+    /// <summary>The sessions in line, each at the place of its first job.</summary>
     public IReadOnlyList<WaitingRow> Waiting
-    {
-        get
-        {
-            var starts = line.ExpectedStarts;
-            return waiting = Keep(waiting, [.. line.Waiting.Select((job, i) => InLine(job, starts[i]))]);
-        }
-    }
+        => waiting = Keep(waiting, [.. line.Waiting.Zip(line.ExpectedStarts).GroupBy(w => w.First.Who).Select(s => InLine([.. s]))]);
 
-    /// <summary>The answer "Let it run now".</summary>
+    /// <summary>The answer "Let it run now", for a <see cref="WaitingRow" /> or a <see cref="WaitingJob" />.</summary>
     public Command Let { get; }
+
+    /// <summary>Shows or hides the jobs of a session.</summary>
+    public Command Fold { get; }
 
     /// <summary>Whether to ask "Did you forget the switch?".</summary>
     public bool HasReminder => reminder.Current.IsNeeded;
@@ -175,7 +182,7 @@ internal sealed class MainModel : INotifyPropertyChanged
         Kind = Holder.Session,
         Title = job.Who,
         Share = Words.Share(job),
-        Note = IsOn ? $"Finishing: {job.Why}" : job.Why,
+        Note = IsOn && job.StartedAt < control.Current.Since ? $"Finishing: {job.Why}" : job.Why,
         When = $"done ~{Words.Clock(job.StartedAt + job.Estimate)}",
         WhenNote = Words.Left(job, clock.GetLocalNow()),
     };
@@ -190,19 +197,61 @@ internal sealed class MainModel : INotifyPropertyChanged
         return new HolderRow { Kind = Holder.Free, Title = "Free", Note = line.LastUser.Length > 0 ? $"Last used by {line.LastUser}, until {Words.Clock(line.LastUntil)}" : string.Empty };
     }
 
-    private WaitingRow InLine(Job job, DateTimeOffset start)
+    private WaitingRow InLine((Job Job, DateTimeOffset Start)[] session)
     {
-        var needs = $"needs {Words.Span(job.Estimate)}";
+        var jobs = Array.ConvertAll(session, w => w.Job);
+        var first = jobs[0];
+        var asking = Array.FindAll(jobs, line.WaitsForUser);
+        var canLet = asking.Length > 0 && line.CanLet(asking[0]);
+        var isMixed = Array.Exists(jobs, j => j.Share != first.Share);
+        var needs = $"needs {Words.Span(GpuLine.Together(jobs))}";
         return new WaitingRow
         {
-            Id = job.Id,
-            Title = job.Who,
-            Share = Words.Share(job),
-            Note = job.Why,
-            When = line.IsBlocked ? needs : $"starts ~{Words.Clock(start)}",
-            WhenNote = line.IsBlocked ? $"asked {Words.Clock(job.AskedAt)}" : needs,
-            CanLet = line.CanLet(job),
+            Title = first.Who,
+            Share = isMixed ? string.Empty : Words.Share(first),
+            Note = jobs.Length == 1 ? first.Why : Text($"{jobs.Length} jobs"),
+            When = asking.Length > 0 ? needs : $"starts ~{Words.Clock(session.Min(w => w.Start))}",
+            WhenNote = asking.Length > 0 ? $"asked {Words.Clock(asking[0].AskedAt)}" : needs,
+            LetText = canLet ? LetText(asking.Length, jobs.Length) : string.Empty,
+            ToLet = canLet ? Array.ConvertAll(asking, j => j.Id) : [],
+            FoldText = (jobs.Length, unfolded.Contains(first.Who)) switch
+            {
+                (1, _) => string.Empty,
+                (_, true) => "Hide them",
+                _ => "Show them",
+            },
+            Jobs = jobs.Length > 1 && unfolded.Contains(first.Who) ? Array.ConvertAll(session, w => Line(w.Job, w.Start, isMixed)) : [],
         };
+    }
+
+    private WaitingJob Line(Job job, DateTimeOffset start, bool withShare) => new()
+    {
+        Id = job.Id,
+        Name = job.Why,
+        Share = withShare ? Words.Share(job) : string.Empty,
+        Start = line.WaitsForUser(job) ? string.Empty : $"~{Words.Clock(start)}",
+        Needs = Words.Span(job.Estimate),
+        CanLet = line.CanLet(job),
+    };
+
+    private static string LetText(int asking, int all)
+    {
+        if (all == 1)
+        {
+            return "Let it run now";
+        }
+
+        return asking == all ? Text($"Let all {all} run now") : Text($"Let {asking} more run now");
+    }
+
+    private void Turn(string session)
+    {
+        if (!unfolded.Remove(session))
+        {
+            unfolded.Add(session);
+        }
+
+        PropertyChanged(this, Everything);
     }
 
     private static ProgramRow Row(ProgramUsage program) => new()

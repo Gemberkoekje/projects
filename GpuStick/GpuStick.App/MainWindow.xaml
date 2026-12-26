@@ -87,13 +87,14 @@
       <Setter Property="Background" Value="#3D3D3D" />
       <Setter Property="BorderBrush" Value="#4B4B4B" />
       <Setter Property="FontSize" Value="13" />
+      <Setter Property="Padding" Value="12,5" />
       <Setter Property="Cursor" Value="Hand" />
       <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}" />
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
             <Border x:Name="Back" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                    BorderThickness="1" CornerRadius="4" Padding="12,5">
+                    BorderThickness="1" CornerRadius="4" Padding="{TemplateBinding Padding}">
               <ContentPresenter />
             </Border>
             <ControlTemplate.Triggers>
@@ -101,6 +102,91 @@
                 <Setter TargetName="Back" Property="Opacity" Value="0.85" />
               </Trigger>
             </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- A button or text that isn't there when it has nothing to say. -->
+    <Style x:Key="AnswerOrNothing" TargetType="Button" BasedOn="{StaticResource Answer}">
+      <Style.Triggers>
+        <Trigger Property="Content" Value="">
+          <Setter Property="Visibility" Value="Collapsed" />
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+
+    <Style x:Key="JobText" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="Foreground" Value="{StaticResource Quiet}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="TextAlignment" Value="Right" />
+      <Setter Property="Margin" Value="10,0,0,0" />
+      <Style.Triggers>
+        <Trigger Property="Text" Value="">
+          <Setter Property="Visibility" Value="Collapsed" />
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+
+    <!-- A narrow bar in the margin, over the content, so nothing moves when it appears. -->
+    <Style x:Key="Page" TargetType="RepeatButton">
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RepeatButton">
+            <Border Background="Transparent" />
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style TargetType="ScrollBar">
+      <Setter Property="Width" Value="14" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ScrollBar">
+            <Track x:Name="PART_Track" IsDirectionReversed="True">
+              <Track.DecreaseRepeatButton>
+                <RepeatButton Style="{StaticResource Page}" Command="ScrollBar.PageUpCommand" />
+              </Track.DecreaseRepeatButton>
+              <Track.IncreaseRepeatButton>
+                <RepeatButton Style="{StaticResource Page}" Command="ScrollBar.PageDownCommand" />
+              </Track.IncreaseRepeatButton>
+              <Track.Thumb>
+                <Thumb>
+                  <Thumb.Template>
+                    <ControlTemplate TargetType="Thumb">
+                      <Border Background="Transparent">
+                        <Border x:Name="Bar" Background="#7A7A7A" CornerRadius="3" Width="6" HorizontalAlignment="Center" />
+                      </Border>
+                      <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                          <Setter TargetName="Bar" Property="Background" Value="#A8A8A8" />
+                        </Trigger>
+                      </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                  </Thumb.Template>
+                </Thumb>
+              </Track.Thumb>
+            </Track>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="Scroll" TargetType="ScrollViewer">
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ScrollViewer">
+            <Grid>
+              <ScrollContentPresenter />
+              <ScrollBar x:Name="PART_VerticalScrollBar" HorizontalAlignment="Right" Maximum="{TemplateBinding ScrollableHeight}"
+                         ViewportSize="{TemplateBinding ViewportHeight}" Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"
+                         Value="{Binding VerticalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}" />
+            </Grid>
           </ControlTemplate>
         </Setter.Value>
       </Setter>
@@ -163,7 +249,7 @@
         </DockPanel>
       </Border>
 
-      <StackPanel Margin="14,4,14,4">
+      <Border DockPanel.Dock="Top" Margin="14,4,14,0">
         <Border Style="{StaticResource CardStyle}" Padding="0">
           <StackPanel>
             <ToggleButton Style="{StaticResource Switch}" IsChecked="{Binding IsOn}"
@@ -197,167 +283,220 @@
             </Border>
           </StackPanel>
         </Border>
+      </Border>
 
-        <Border>
-          <Border.Style>
-            <Style TargetType="Border" BasedOn="{StaticResource CardStyle}">
-              <Setter Property="BorderBrush" Value="#FBB315" />
-              <Setter Property="BorderThickness" Value="3,0,0,0" />
-              <Style.Triggers>
-                <DataTrigger Binding="{Binding Problem}" Value="">
-                  <Setter Property="Visibility" Value="Collapsed" />
-                </DataTrigger>
-              </Style.Triggers>
-            </Style>
-          </Border.Style>
-          <TextBlock Text="{Binding Problem}" TextWrapping="Wrap" />
-        </Border>
+      <ScrollViewer Style="{StaticResource Scroll}">
+        <StackPanel Margin="14,0,14,4">
+          <Border>
+            <Border.Style>
+              <Style TargetType="Border" BasedOn="{StaticResource CardStyle}">
+                <Setter Property="BorderBrush" Value="#FBB315" />
+                <Setter Property="BorderThickness" Value="3,0,0,0" />
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding Problem}" Value="">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </Border.Style>
+            <TextBlock Text="{Binding Problem}" TextWrapping="Wrap" />
+          </Border>
 
-        <Border Style="{StaticResource CardStyle}">
-          <StackPanel>
-            <TextBlock Text="Who has it" Style="{StaticResource Small}" FontWeight="SemiBold" />
-            <ItemsControl ItemsSource="{Binding Holders}" Focusable="False">
-              <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                  <DockPanel Margin="0,8,0,0">
-                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource HolderIcon}" Focusable="False" VerticalAlignment="Top" Margin="0,1,10,0" />
-                    <StackPanel DockPanel.Dock="Right" Margin="10,0,0,0">
-                      <TextBlock Text="{Binding When}" TextAlignment="Right" />
-                      <TextBlock Text="{Binding WhenNote}" TextAlignment="Right" FontSize="13" Foreground="{StaticResource Quiet}" />
-                    </StackPanel>
-                    <StackPanel>
-                      <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding Title, Mode=OneWay}" FontWeight="SemiBold" /> <Run Text="{Binding Share, Mode=OneWay}" FontSize="13" Foreground="{StaticResource Quiet}" /></TextBlock>
-                      <TextBlock Text="{Binding Note}" ToolTip="{Binding Note}" FontSize="13" Foreground="{StaticResource Quiet}" TextTrimming="CharacterEllipsis" />
-                    </StackPanel>
-                  </DockPanel>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
-          </StackPanel>
-        </Border>
+          <Border Style="{StaticResource CardStyle}">
+            <StackPanel>
+              <TextBlock Text="Who has it" Style="{StaticResource Small}" FontWeight="SemiBold" />
+              <ItemsControl ItemsSource="{Binding Holders}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <DockPanel Margin="0,8,0,0">
+                      <ContentControl Content="{Binding}" ContentTemplate="{StaticResource HolderIcon}" Focusable="False" VerticalAlignment="Top" Margin="0,1,10,0" />
+                      <StackPanel DockPanel.Dock="Right" Margin="10,0,0,0">
+                        <TextBlock Text="{Binding When}" TextAlignment="Right" />
+                        <TextBlock Text="{Binding WhenNote}" TextAlignment="Right" FontSize="13" Foreground="{StaticResource Quiet}" />
+                      </StackPanel>
+                      <StackPanel>
+                        <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding Title, Mode=OneWay}" FontWeight="SemiBold" /> <Run Text="{Binding Share, Mode=OneWay}" FontSize="13" Foreground="{StaticResource Quiet}" /></TextBlock>
+                        <TextBlock Text="{Binding Note}" ToolTip="{Binding Note}" FontSize="13" Foreground="{StaticResource Quiet}" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                    </DockPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
 
-        <Border>
-          <Border.Style>
-            <Style TargetType="Border" BasedOn="{StaticResource CardStyle}">
-              <Style.Triggers>
-                <DataTrigger Binding="{Binding HasWaiting}" Value="False">
-                  <Setter Property="Visibility" Value="Collapsed" />
-                </DataTrigger>
-              </Style.Triggers>
-            </Style>
-          </Border.Style>
-          <StackPanel>
-            <TextBlock Text="{Binding WaitingTitle}" Style="{StaticResource Small}" FontWeight="SemiBold" />
-            <ItemsControl ItemsSource="{Binding Waiting}" Focusable="False">
-              <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                  <DockPanel Margin="0,8,0,0">
-                    <Canvas Width="18" Height="18" VerticalAlignment="Top" Margin="0,1,10,0">
-                      <Ellipse Canvas.Left="1" Canvas.Top="1" Width="16" Height="16" Stroke="{StaticResource Quiet}" StrokeThickness="2" />
-                      <Path Data="M9,5 V9 L11.6,10.8" Stroke="{StaticResource Quiet}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
-                    </Canvas>
-                    <StackPanel DockPanel.Dock="Right" Margin="10,0,0,0">
-                      <TextBlock Text="{Binding When}" TextAlignment="Right" />
-                      <TextBlock Text="{Binding WhenNote}" TextAlignment="Right" FontSize="13" Foreground="{StaticResource Quiet}" />
-                    </StackPanel>
-                    <StackPanel>
-                      <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding Title, Mode=OneWay}" FontWeight="SemiBold" /> <Run Text="{Binding Share, Mode=OneWay}" FontSize="13" Foreground="{StaticResource Quiet}" /></TextBlock>
-                      <TextBlock Text="{Binding Note}" ToolTip="{Binding Note}" FontSize="13" Foreground="{StaticResource Quiet}" TextTrimming="CharacterEllipsis" />
-                      <Button Content="Let it run now" CommandParameter="{Binding Id}" HorizontalAlignment="Left" Margin="0,8,0,0"
-                              Command="{Binding DataContext.Let, RelativeSource={RelativeSource AncestorType=Window}}">
-                        <Button.Style>
-                          <Style TargetType="Button" BasedOn="{StaticResource Answer}">
-                            <Style.Triggers>
-                              <DataTrigger Binding="{Binding CanLet}" Value="False">
-                                <Setter Property="Visibility" Value="Collapsed" />
-                              </DataTrigger>
-                            </Style.Triggers>
-                          </Style>
-                        </Button.Style>
-                      </Button>
-                    </StackPanel>
-                  </DockPanel>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
-          </StackPanel>
-        </Border>
+          <Border>
+            <Border.Style>
+              <Style TargetType="Border" BasedOn="{StaticResource CardStyle}">
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding HasWaiting}" Value="False">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </Border.Style>
+            <StackPanel>
+              <TextBlock Text="{Binding WaitingTitle}" Style="{StaticResource Small}" FontWeight="SemiBold" />
+              <ItemsControl ItemsSource="{Binding Waiting}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border BorderBrush="{StaticResource Line}" Margin="0,8,0,0">
+                      <Border.Style>
+                        <Style TargetType="Border">
+                          <Setter Property="BorderThickness" Value="0,1,0,0" />
+                          <Setter Property="Padding" Value="0,8,0,0" />
+                          <Style.Triggers>
+                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource PreviousData}}" Value="{x:Null}">
+                              <Setter Property="BorderThickness" Value="0" />
+                              <Setter Property="Padding" Value="0" />
+                            </DataTrigger>
+                          </Style.Triggers>
+                        </Style>
+                      </Border.Style>
+                      <DockPanel>
+                        <Canvas Width="18" Height="18" VerticalAlignment="Top" Margin="0,1,10,0">
+                          <Ellipse Canvas.Left="1" Canvas.Top="1" Width="16" Height="16" Stroke="{StaticResource Quiet}" StrokeThickness="2" />
+                          <Path Data="M9,5 V9 L11.6,10.8" Stroke="{StaticResource Quiet}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                        </Canvas>
+                        <StackPanel>
+                          <DockPanel>
+                            <StackPanel DockPanel.Dock="Right" Margin="10,0,0,0">
+                              <TextBlock Text="{Binding When}" TextAlignment="Right" />
+                              <TextBlock Text="{Binding WhenNote}" TextAlignment="Right" FontSize="13" Foreground="{StaticResource Quiet}" />
+                            </StackPanel>
+                            <StackPanel>
+                              <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding Title, Mode=OneWay}" FontWeight="SemiBold" /> <Run Text="{Binding Share, Mode=OneWay}" FontSize="13" Foreground="{StaticResource Quiet}" /></TextBlock>
+                              <TextBlock Text="{Binding Note}" ToolTip="{Binding Note}" FontSize="13" Foreground="{StaticResource Quiet}" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                          </DockPanel>
+                          <StackPanel Orientation="Horizontal">
+                            <Button Style="{StaticResource AnswerOrNothing}" Content="{Binding LetText}" CommandParameter="{Binding}" Margin="0,8,6,0"
+                                    Command="{Binding DataContext.Let, RelativeSource={RelativeSource AncestorType=Window}}"
+                                    ToolTip="Starts what is in line now. Jobs that ask later wait for you again." />
+                            <Button Style="{StaticResource AnswerOrNothing}" Content="{Binding FoldText}" CommandParameter="{Binding Title}" Margin="0,8,0,0"
+                                    Command="{Binding DataContext.Fold, RelativeSource={RelativeSource AncestorType=Window}}" />
+                          </StackPanel>
+                          <Border BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Margin="0,10,0,0" Padding="0,6,0,0">
+                            <Border.Style>
+                              <Style TargetType="Border">
+                                <Style.Triggers>
+                                  <DataTrigger Binding="{Binding Jobs.Count}" Value="0">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                  </DataTrigger>
+                                </Style.Triggers>
+                              </Style>
+                            </Border.Style>
+                            <ItemsControl ItemsSource="{Binding Jobs}" Focusable="False">
+                              <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                  <DockPanel Height="28">
+                                    <Button DockPanel.Dock="Right" Content="Run" Padding="10,1" Margin="10,0,0,0" VerticalAlignment="Center" CommandParameter="{Binding}"
+                                            Command="{Binding DataContext.Let, RelativeSource={RelativeSource AncestorType=Window}}"
+                                            AutomationProperties.Name="{Binding Name, StringFormat=Run {0}}">
+                                      <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource Answer}">
+                                          <Style.Triggers>
+                                            <DataTrigger Binding="{Binding CanLet}" Value="False">
+                                              <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                          </Style.Triggers>
+                                        </Style>
+                                      </Button.Style>
+                                    </Button>
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Needs}" Style="{StaticResource JobText}" MinWidth="40" />
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Start}" Style="{StaticResource JobText}" />
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Share}" Style="{StaticResource JobText}" />
+                                    <TextBlock Text="{Binding Name}" ToolTip="{Binding Name}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                  </DockPanel>
+                                </DataTemplate>
+                              </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                          </Border>
+                        </StackPanel>
+                      </DockPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
 
-        <Border Style="{StaticResource CardStyle}">
-          <StackPanel>
-            <TextBlock Text="{Binding GpuName}" Style="{StaticResource Small}" FontWeight="SemiBold" Margin="0,0,0,8" />
+          <Border Style="{StaticResource CardStyle}">
+            <StackPanel>
+              <TextBlock Text="{Binding GpuName}" Style="{StaticResource Small}" FontWeight="SemiBold" Margin="0,0,0,8" />
 
-            <Grid Margin="0,0,0,8">
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="72" />
-                <ColumnDefinition />
-                <ColumnDefinition Width="98" />
-              </Grid.ColumnDefinitions>
-              <TextBlock Text="Usage" />
-              <ProgressBar Grid.Column="1" Style="{StaticResource Meter}" Value="{Binding Usage, Mode=OneWay}" AutomationProperties.Name="Usage" />
-              <TextBlock Grid.Column="2" Text="{Binding UsageText}" TextAlignment="Right" />
-            </Grid>
+              <Grid Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="72" />
+                  <ColumnDefinition />
+                  <ColumnDefinition Width="98" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="Usage" />
+                <ProgressBar Grid.Column="1" Style="{StaticResource Meter}" Value="{Binding Usage, Mode=OneWay}" AutomationProperties.Name="Usage" />
+                <TextBlock Grid.Column="2" Text="{Binding UsageText}" TextAlignment="Right" />
+              </Grid>
 
-            <Canvas Width="318" Height="40" HorizontalAlignment="Left">
-              <Line X2="318" Y1="39.5" Y2="39.5" Stroke="#474747" />
-              <Polyline Points="{Binding Graph}" Stroke="{StaticResource Blue}" StrokeThickness="2" StrokeLineJoin="Round" />
-            </Canvas>
-            <DockPanel Margin="0,2,0,8">
-              <TextBlock DockPanel.Dock="Right" Text="now" Style="{StaticResource Small}" />
-              <TextBlock Text="5 min ago" Style="{StaticResource Small}" />
-            </DockPanel>
+              <Canvas Width="318" Height="40" HorizontalAlignment="Left">
+                <Line X2="318" Y1="39.5" Y2="39.5" Stroke="#474747" />
+                <Polyline Points="{Binding Graph}" Stroke="{StaticResource Blue}" StrokeThickness="2" StrokeLineJoin="Round" />
+              </Canvas>
+              <DockPanel Margin="0,2,0,8">
+                <TextBlock DockPanel.Dock="Right" Text="now" Style="{StaticResource Small}" />
+                <TextBlock Text="5 min ago" Style="{StaticResource Small}" />
+              </DockPanel>
 
-            <Grid Margin="0,0,0,8">
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="72" />
-                <ColumnDefinition />
-                <ColumnDefinition Width="98" />
-              </Grid.ColumnDefinitions>
-              <TextBlock Text="Memory" />
-              <ProgressBar Grid.Column="1" Style="{StaticResource Meter}" Value="{Binding Memory, Mode=OneWay}" AutomationProperties.Name="Memory" />
-              <TextBlock Grid.Column="2" Text="{Binding MemoryText}" TextAlignment="Right" />
-            </Grid>
+              <Grid Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="72" />
+                  <ColumnDefinition />
+                  <ColumnDefinition Width="98" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="Memory" />
+                <ProgressBar Grid.Column="1" Style="{StaticResource Meter}" Value="{Binding Memory, Mode=OneWay}" AutomationProperties.Name="Memory" />
+                <TextBlock Grid.Column="2" Text="{Binding MemoryText}" TextAlignment="Right" />
+              </Grid>
 
-            <Grid>
-              <TextBlock Text="{Binding Temperature}" FontSize="13" />
-              <TextBlock Text="{Binding Power}" FontSize="13" HorizontalAlignment="Center" />
-              <TextBlock FontSize="13" HorizontalAlignment="Right"><Run Text="Fan" Foreground="{StaticResource Quiet}" /> <Run Text="{Binding Fan, Mode=OneWay}" /></TextBlock>
-            </Grid>
+              <Grid>
+                <TextBlock Text="{Binding Temperature}" FontSize="13" />
+                <TextBlock Text="{Binding Power}" FontSize="13" HorizontalAlignment="Center" />
+                <TextBlock FontSize="13" HorizontalAlignment="Right"><Run Text="Fan" Foreground="{StaticResource Quiet}" /> <Run Text="{Binding Fan, Mode=OneWay}" /></TextBlock>
+              </Grid>
 
-            <Border BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Margin="0,10,0,0" Padding="0,8,0,0">
-              <StackPanel>
-                <Grid Margin="0,0,0,2">
-                  <Grid.ColumnDefinitions>
-                    <ColumnDefinition />
-                    <ColumnDefinition Width="50" />
-                    <ColumnDefinition Width="104" />
-                  </Grid.ColumnDefinitions>
-                  <TextBlock Text="Program" Style="{StaticResource Small}" />
-                  <TextBlock Grid.Column="1" Text="Usage" Style="{StaticResource Small}" TextAlignment="Right" />
-                  <TextBlock Grid.Column="2" Text="Memory (rough)" Style="{StaticResource Small}" TextAlignment="Right"
-                             ToolTip="Windows can count memory that programs share more than once." />
-                </Grid>
-                <ItemsControl ItemsSource="{Binding Programs}" Focusable="False">
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                      <Grid Margin="0,2">
-                        <Grid.ColumnDefinitions>
-                          <ColumnDefinition />
-                          <ColumnDefinition Width="50" />
-                          <ColumnDefinition Width="104" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="{Binding Name}" FontSize="13" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" />
-                        <TextBlock Grid.Column="1" Text="{Binding Usage}" FontSize="13" TextAlignment="Right" />
-                        <TextBlock Grid.Column="2" Text="{Binding Memory}" FontSize="13" TextAlignment="Right" />
-                      </Grid>
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-              </StackPanel>
-            </Border>
-          </StackPanel>
-        </Border>
-      </StackPanel>
+              <Border BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Margin="0,10,0,0" Padding="0,8,0,0">
+                <StackPanel>
+                  <Grid Margin="0,0,0,2">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition />
+                      <ColumnDefinition Width="50" />
+                      <ColumnDefinition Width="104" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Program" Style="{StaticResource Small}" />
+                    <TextBlock Grid.Column="1" Text="Usage" Style="{StaticResource Small}" TextAlignment="Right" />
+                    <TextBlock Grid.Column="2" Text="Memory (rough)" Style="{StaticResource Small}" TextAlignment="Right"
+                               ToolTip="Windows can count memory that programs share more than once." />
+                  </Grid>
+                  <ItemsControl ItemsSource="{Binding Programs}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Grid Margin="0,2">
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition />
+                            <ColumnDefinition Width="50" />
+                            <ColumnDefinition Width="104" />
+                          </Grid.ColumnDefinitions>
+                          <TextBlock Text="{Binding Name}" FontSize="13" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" />
+                          <TextBlock Grid.Column="1" Text="{Binding Usage}" FontSize="13" TextAlignment="Right" />
+                          <TextBlock Grid.Column="2" Text="{Binding Memory}" FontSize="13" TextAlignment="Right" />
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
     </DockPanel>
   </Border>
 </Window>

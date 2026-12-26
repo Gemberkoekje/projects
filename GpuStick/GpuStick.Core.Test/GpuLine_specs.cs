@@ -92,6 +92,56 @@ public sealed class GpuLine_specs
     }
 
     [Test]
+    public void runs_every_job_the_user_lets_run_one_after_the_other()
+    {
+        var line = new GpuLine();
+        Job[] jobs = [Job("Other", RunMode.Wait), Job("First", RunMode.Wait, minute: 1), Job("Second", RunMode.Wait, minute: 2)];
+        Array.ForEach(jobs, j => line.Add(j, Blocked));
+
+        line.Let(jobs[1].Id);
+        line.Let(jobs[2].Id);
+
+        Heard(line.Decide(Blocked, Noon)).Should().Equal("First: Go");
+        line.Remove(jobs[1].Id);
+        Heard(line.Decide(Blocked, Noon)).Should().Equal("Second: Go");
+        line.Remove(jobs[2].Id);
+        line.Decide(Blocked, Noon).Should().BeEmpty();
+        line.Waiting.Should().ContainSingle().Which.Who.Should().Be("Other");
+    }
+
+    [Test]
+    public void expects_the_jobs_the_user_lets_run_before_the_others()
+    {
+        var line = Running("Vista");
+        line.Add(Job("Other", RunMode.Wait, minute: 1), Blocked);
+        var second = Job("Second", RunMode.Wait, minute: 2);
+        line.Add(second, Blocked);
+
+        line.Let(second.Id);
+
+        // In the order of Waiting: Other after Second, which starts when Vista is done.
+        line.ExpectedStarts(Noon).Should().Equal(Noon.AddMinutes(80), Noon.AddMinutes(40));
+    }
+
+    [Test]
+    public void asks_again_for_the_jobs_that_have_not_started()
+    {
+        var line = new GpuLine();
+        Job[] jobs = [Job("First", RunMode.Wait), Job("Second", RunMode.Wait, minute: 1), Job("Agreed in the chat", RunMode.UserOk, minute: 2)];
+        Array.ForEach(jobs, j => line.Add(j, Blocked));
+        line.Let(jobs[0].Id);
+        line.Let(jobs[1].Id);
+        line.Decide(Blocked, Noon);
+
+        line.AskAgain();
+
+        line.Running.Should().ContainSingle().Which.Who.Should().Be("First");
+        line.Remove(jobs[0].Id);
+        Heard(line.Decide(Blocked, Noon)).Should().Equal("Agreed in the chat: Go");
+        line.Waiting.Should().ContainSingle().Which.Who.Should().Be("Second");
+    }
+
+    [Test]
     public void starts_a_job_with_the_users_ok_while_the_switch_is_on()
     {
         var line = new GpuLine();
@@ -225,6 +275,14 @@ public sealed class GpuLine_specs
 
         // C starts when A is done at 12:40; the test when B is done at 13:40.
         line.ExpectedStarts(Noon.AddMinutes(10)).Should().Equal(Noon.AddMinutes(40), Noon.AddMinutes(100));
+    }
+
+    [Test]
+    public void tells_how_long_jobs_take_together()
+    {
+        GpuLine.Together([Job("A"), Job("B"), Job("C")]).Should().Be(TimeSpan.FromMinutes(120));
+        GpuLine.Together([Job("A", share: 40), Job("B", share: 40), Job("C", share: 40)]).Should().Be(TimeSpan.FromMinutes(80));
+        GpuLine.Together([Job("A", share: 40) with { Estimate = TimeSpan.FromMinutes(90) }, Job("B", share: 40)]).Should().Be(TimeSpan.FromMinutes(90));
     }
 
     private static GpuLine Running(string who, int share = GpuLine.Everything)

@@ -28,7 +28,7 @@ internal sealed class LineControl
         this.log = log;
         this.clock = clock;
         settled = clock.GetLocalNow() + Settling;
-        control.Changed += (_, _) => Move();
+        control.Changed += (_, _) => Switched();
         reminder.Changed += (_, _) => Move();
     }
 
@@ -47,10 +47,15 @@ internal sealed class LineControl
     /// <summary>When each waiting job can start, if everybody keeps to their estimate.</summary>
     public IReadOnlyList<DateTimeOffset> ExpectedStarts => line.ExpectedStarts(clock.GetLocalNow());
 
-    /// <summary>Tells whether "Let it run now" makes sense for a waiting job: the user has the GPU, and there is room.</summary>
+    /// <summary>Tells whether a waiting job can't start before the user says so, or is done with the GPU.</summary>
+    /// <param name="job">The job.</param>
+    /// <returns>True when it waits for the user.</returns>
+    public bool WaitsForUser(Job job) => IsBlocked && !job.HasUserOk;
+
+    /// <summary>Tells whether "Let it run now" makes sense for a waiting job: it waits for the user, and there is room.</summary>
     /// <param name="job">The job.</param>
     /// <returns>True when it would start right away.</returns>
-    public bool CanLet(Job job) => IsBlocked && line.HasRoomFor(job);
+    public bool CanLet(Job job) => WaitsForUser(job) && line.HasRoomFor(job);
 
     /// <summary>The session that had the GPU last, or an empty string.</summary>
     public string LastUser { get; private set; } = string.Empty;
@@ -122,11 +127,15 @@ internal sealed class LineControl
         }
     }
 
-    /// <summary>The answer "Let it run now".</summary>
-    /// <param name="job">The job.</param>
-    public void Let(JobId job)
+    /// <summary>The answer "Let it run now", for one or more jobs. They start in the order of the line, as they fit.</summary>
+    /// <param name="jobs">The jobs.</param>
+    public void Let(IReadOnlyList<JobId> jobs)
     {
-        line.Let(job);
+        foreach (var job in jobs)
+        {
+            line.Let(job);
+        }
+
         Move();
     }
 
@@ -162,9 +171,20 @@ internal sealed class LineControl
             control.Current.IsOn ? $"Switch: on since {Words.Clock(control.Current.Since)}. The user has the GPU." : "Switch: off.",
             .. reminder.Current.IsNeeded ? [$"Busy: {reminder.Current.Program} uses the GPU heavily. The user may have forgotten the switch."] : Array.Empty<string>(),
             .. line.Running.Select(j => $"Running: {j.Who}, {j.Why} ({Words.Share(j)}). Done ~{Words.Clock(j.StartedAt + j.Estimate)} ({Words.Left(j, now)})."),
-            .. line.Waiting.Select((j, i) => $"In line {i + 1}: {j.Who}, {j.Why} ({Words.Share(j)}). Needs {Words.Span(j.Estimate)}{(IsBlocked ? ", waits for the user" : $", starts ~{Words.Clock(starts[i])}")}."),
+            .. line.Waiting.Select((j, i) => $"In line {i + 1}: {j.Who}, {j.Why} ({Words.Share(j)}). Needs {Words.Span(j.Estimate)}{(WaitsForUser(j) ? ", waits for the user" : $", starts ~{Words.Clock(starts[i])}")}."),
             $"A new job would {NewJob()}.",
         ]);
+    }
+
+    /// <summary>Turning the switch on is the user's last word: jobs they let run before, but that wait, ask again.</summary>
+    private void Switched()
+    {
+        if (control.Current.IsOn)
+        {
+            line.AskAgain();
+        }
+
+        Move();
     }
 
     private string NewJob()

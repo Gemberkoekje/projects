@@ -38,19 +38,16 @@ internal sealed record HolderRow
     public string WhenNote { get; init; } = string.Empty;
 }
 
-/// <summary>A row of the line, ready to display.</summary>
+/// <summary>A session in line, with all its jobs, ready to display.</summary>
 internal sealed record WaitingRow
 {
-    /// <summary>The job.</summary>
-    public required JobId Id { get; init; }
-
     /// <summary>The session.</summary>
     public required string Title { get; init; }
 
-    /// <summary>How much of the GPU it needs.</summary>
+    /// <summary>How much of the GPU it needs, or an empty string when that differs per job.</summary>
     public required string Share { get; init; }
 
-    /// <summary>What it is for.</summary>
+    /// <summary>What its job is for, or how many jobs it has.</summary>
     public required string Note { get; init; }
 
     /// <summary>When it starts, or how long it needs.</summary>
@@ -58,6 +55,48 @@ internal sealed record WaitingRow
 
     /// <summary>The line below that.</summary>
     public required string WhenNote { get; init; }
+
+    /// <summary>The button that lets it run, or an empty string for no button.</summary>
+    public required string LetText { get; init; }
+
+    /// <summary>The jobs that button lets run.</summary>
+    public required IReadOnlyList<JobId> ToLet { get; init; }
+
+    /// <summary>The button that shows or hides its jobs, or an empty string when it has only one.</summary>
+    public required string FoldText { get; init; }
+
+    /// <summary>Its jobs, or nothing while they are hidden.</summary>
+    public required IReadOnlyList<WaitingJob> Jobs { get; init; }
+
+    /// <summary>Compares the lists by what is in them, so rows are only replaced when they look different.</summary>
+    /// <param name="other">The other row.</param>
+    /// <returns>True when they are the same.</returns>
+    public bool Equals(WaitingRow other) => other is not null
+        && (Title, Share, Note, When, WhenNote, LetText, FoldText) == (other.Title, other.Share, other.Note, other.When, other.WhenNote, other.LetText, other.FoldText)
+        && ToLet.SequenceEqual(other.ToLet)
+        && Jobs.SequenceEqual(other.Jobs);
+
+    /// <inheritdoc />
+    public override int GetHashCode() => HashCode.Combine(Title, Note, When);
+}
+
+/// <summary>One job of a session that has more of them in line, ready to display.</summary>
+internal sealed record WaitingJob
+{
+    /// <summary>The job.</summary>
+    public required JobId Id { get; init; }
+
+    /// <summary>What it is for.</summary>
+    public required string Name { get; init; }
+
+    /// <summary>How much of the GPU it needs, or an empty string when the row of the session says it.</summary>
+    public required string Share { get; init; }
+
+    /// <summary>When it starts, or an empty string when it waits for the user.</summary>
+    public required string Start { get; init; }
+
+    /// <summary>How long it needs.</summary>
+    public required string Needs { get; init; }
 
     /// <summary>Whether the user can let it run.</summary>
     public required bool CanLet { get; init; }

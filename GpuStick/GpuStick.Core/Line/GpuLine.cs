@@ -64,6 +64,15 @@ public sealed class GpuLine
         }
     }
 
+    /// <summary>Takes back every <see cref="Let" /> of a job that hasn't started: the user wants the GPU after all.</summary>
+    public void AskAgain()
+    {
+        for (var place = 0; place < waiting.Count; place++)
+        {
+            waiting[place] = waiting[place] with { IsLet = false };
+        }
+    }
+
     /// <summary>Moves the line. Call it after every change.</summary>
     /// <param name="blocked">Whether the user has the GPU.</param>
     /// <param name="now">The time.</param>
@@ -72,8 +81,7 @@ public sealed class GpuLine
     {
         var decisions = Take(IsReplaced, Verdict.Replaced);
 
-        // Jobs the user agreed to go first; the others only when the user doesn't have the GPU.
-        foreach (var job in waiting.OrderByDescending(j => j.HasUserOk).ToArray())
+        foreach (var job in InTurn())
         {
             if (!Fits(job, running))
             {
@@ -104,9 +112,9 @@ public sealed class GpuLine
     public IReadOnlyList<DateTimeOffset> ExpectedStarts(DateTimeOffset now)
     {
         var busy = running.ConvertAll(j => (End: j.ExpectedEnd(now), Job: j));
-        var starts = new List<DateTimeOffset>();
+        var starts = new Dictionary<JobId, DateTimeOffset>();
         var at = now;
-        foreach (var job in waiting)
+        foreach (var job in InTurn())
         {
             busy.RemoveAll(b => b.End <= at && b.End > now);
             while (!Fits(job, busy.Select(b => b.Job)))
@@ -115,11 +123,22 @@ public sealed class GpuLine
                 busy.RemoveAll(b => b.End <= at);
             }
 
-            starts.Add(at);
+            starts[job.Id] = at;
             busy.Add((at + job.Estimate, job));
         }
 
-        return starts;
+        return waiting.ConvertAll(j => starts[j.Id]);
+    }
+
+    /// <summary>Works out how long jobs take together, if nobody else uses the GPU: side by side where they fit.</summary>
+    /// <param name="jobs">The jobs, at least one.</param>
+    /// <returns>The time from the first start to the last end.</returns>
+    public static TimeSpan Together(IReadOnlyList<Job> jobs)
+    {
+        var line = new GpuLine();
+        line.waiting.AddRange(jobs);
+        var start = DateTimeOffset.UnixEpoch;
+        return line.ExpectedStarts(start).Zip(jobs, (at, job) => at + job.Estimate - start).Max();
     }
 
     /// <summary>Tells how much of the GPU a new job can get right away.</summary>
@@ -144,6 +163,9 @@ public sealed class GpuLine
         var used = others.Sum(j => j.Share);
         return used == 0 || (!job.IsExclusive && used + job.Share <= MostShared);
     }
+
+    /// <summary>The waiting jobs in the order they start: the ones the user agreed to go first.</summary>
+    private Job[] InTurn() => [.. waiting.OrderByDescending(j => j.HasUserOk)];
 
     private bool IsReplaced(Job job) => job.Mode != RunMode.UserOk && waiting.Exists(j => j.Mode == RunMode.UserOk && j.IsSameWork(job));
 
