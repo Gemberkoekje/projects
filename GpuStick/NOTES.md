@@ -31,6 +31,7 @@ Not checked: a real session that gets exit code 75 and asks the user.
 ### Files
 
 - `~/.claude/CLAUDE.md` (outside this repository): the section "Shared GPU".
+- `.github/workflows/ci-gpustick.yml` builds and tests every pull request that touches this folder; `.github/dependabot.yml` has an entry for this folder.
 
 ## Step 2: sessions take turns (2026-12-26)
 

@@ -1,0 +1,42 @@
+name: CI - GPU Stick
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'GpuStick/**'
+      - '.github/workflows/ci-gpustick.yml'
+  pull_request:
+    paths:
+      - 'GpuStick/**'
+      - '.github/workflows/ci-gpustick.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    name: Build + test (windows)
+    # The app (WPF) and the gpu command are net10.0-windows projects. Hosted runners have no NVIDIA GPU and
+    # nobody at the screen, so this doesn't start the app: GpuStick/NOTES.md says what was tried by hand.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+          cache: true
+          cache-dependency-path: GpuStick/**/packages.lock.json
+
+      # In locked mode, because CI is set: it fails when a lock file wasn't updated with its project.
+      - name: Restore
+        run: dotnet restore ./GpuStick/GpuStick.slnx
+
+      - name: Build
+        run: dotnet build ./GpuStick/GpuStick.slnx --no-restore --configuration Release
+
+      - name: Test
+        run: dotnet test ./GpuStick/GpuStick.slnx --no-build --configuration Release --verbosity normal
