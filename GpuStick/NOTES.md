@@ -1,5 +1,43 @@
 # GPU Stick: notes
 
+## A long line (2026-12-27)
+
+To understand this, start by reading `MainModel.InLine` in `GpuStick.App/MainModel.cs`, then `Place` in
+`GpuStick.App/MainWindow.xaml.cs`. The mock is `design/mock-long-line.html`.
+
+**Built:** one row per session in the line, with "Let all 11 run now" and "Show them", and a window that stays on the
+screen. Before, 11 waiting jobs made the window taller than the screen, with the switch above the top of it.
+
+### Decisions
+
+- "Let all run now" is for the jobs in the row at that moment. A job that asks later waits for the user again.
+- Jobs the user let run, but that still wait, show when they start. "Yours when ... is done" counts them too.
+- Turning the switch on takes back every "Let it run now" of a job that hasn't started: the last thing the user said
+  counts. An OK given in the chat (`--user-ok`) stays.
+- The time a session needs is worked out from its jobs: one after the other, or side by side when their shares fit.
+- The switch and the close button stay in place; the rest scrolls when it doesn't fit. The list has no scroll bar of its own.
+- A window the user has dragged moves up when it grows past the bottom of its screen.
+
+### Gotchas
+
+- UI Automation, which tests and screen readers use, can miss a row that hasn't changed while the window does draw it.
+  The list of programs has this too. Check with a picture.
+- After a restart of the app, waiting jobs the user let run ask again: `gpu` doesn't know about the click.
+
+### Checked
+
+96 unit tests. With the real app and real `gpu` commands: 11 jobs of one session and one of another with the switch off
+and on, showing and hiding, letting one run, letting all run, a job that asks later, changing one's mind with the switch,
+and the checks of the line from step 2 again. A window limited to a low screen, one placed on a real screen of 768 high,
+and one placed low on the main screen. The mouse wheel, with events made by the app itself.
+Not checked: dragging the window and scrolling by hand, screens with different scaling.
+
+### Files
+
+- `GpuStick.Core/Line/GpuLine.cs`: `AskAgain`, `Together`, and expected starts in the order jobs really start.
+- `GpuStick.App`: `HolderRow.cs` (`WaitingRow` is a session now, `WaitingJob` a job), `MainModel.cs`, `MainWindow.xaml`,
+  `MainWindow.xaml.cs`, `Shell/LineControl.cs`.
+
 ## Step 3: the rule for sessions (2026-12-26)
 
 To understand this, start by reading the section "Shared GPU" in the global `~/.claude/CLAUDE.md`, then
