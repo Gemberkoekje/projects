@@ -17,7 +17,7 @@ RUN dotnet publish src/ByGalacticAccord.Client/ByGalacticAccord.Client.csproj -c
  && find /publish/wwwroot -name '*.br' -delete
 
 # The unprivileged image runs as uid 101 and listens on 8080.
-FROM nginxinc/nginx-unprivileged:1.30-alpine
+FROM nginxinc/nginx-unprivileged:1.31-alpine
 # One worker per CPU of the pod's limit, not per core of the node.
 ENV NGINX_ENTRYPOINT_WORKER_PROCESSES_AUTOTUNE=1
 COPY nginx.conf /etc/nginx/conf.d/default.conf
