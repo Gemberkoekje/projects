@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPU Stick: window mock</title>
+<style>
+:root {
+  color-scheme: dark;
+  --page: #0b0b0b;
+  --win: #202020;
+  --card: #2b2b2b;
+  --line: #3a3a3a;
+  --ink: #efefef;
+  --ink2: #a8a8a8;
+  --blue: #338ced;
+  --blue-track: #1c3854;
+  --amber: #fbb315;
+  --green: #0aac23;
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 28px; background: var(--page); color: var(--ink); font: 14px/1.4 "Segoe UI", system-ui, sans-serif; }
+.states { display: grid; grid-template-columns: repeat(auto-fit, 372px); gap: 32px 28px; }
+.state h2 { margin: 0 0 10px; font-size: 15px; font-weight: 600; }
+.win { background: var(--win); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.bar { display: flex; align-items: center; gap: 8px; padding: 9px 14px; font-size: 12px; color: var(--ink2); }
+.bar .x { margin-left: auto; }
+.body { padding: 4px 14px 14px; }
+.card { background: var(--card); border-radius: 6px; padding: 12px; margin-bottom: 10px; }
+.switch { display: flex; align-items: center; gap: 12px; }
+.switch b { font-size: 16px; font-weight: 600; display: block; }
+.switch span.sub { color: var(--ink2); font-size: 13px; }
+.toggle { margin-left: auto; flex: none; width: 52px; height: 28px; border-radius: 14px; border: 2px solid #8a8a8a; position: relative; }
+.toggle::after { content: ""; position: absolute; top: 4px; left: 4px; width: 16px; height: 16px; border-radius: 50%; background: #c8c8c8; }
+.toggle.on { background: var(--blue); border-color: var(--blue); }
+.toggle.on::after { left: 28px; background: #fff; }
+h3 { margin: 0 0 8px; font-size: 12px; font-weight: 600; color: var(--ink2); }
+.row { display: flex; gap: 10px; align-items: flex-start; }
+.row + .row { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.row .what { flex: 1; min-width: 0; }
+.row .what b { font-weight: 600; display: block; }
+.row .what span { color: var(--ink2); font-size: 13px; }
+.row .when { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.row .when span { display: block; color: var(--ink2); font-size: 13px; }
+.icon { flex: none; width: 18px; height: 18px; margin-top: 1px; }
+.btn { display: inline-block; margin-top: 8px; padding: 5px 12px; border-radius: 4px; background: #3d3d3d; border: 1px solid #4b4b4b; font-size: 13px; }
+.meter { display: grid; grid-template-columns: 62px 1fr auto; gap: 10px; align-items: center; margin-bottom: 8px; }
+.meter .track { height: 8px; border-radius: 4px; background: var(--blue-track); overflow: hidden; }
+.meter .fill { height: 100%; border-radius: 4px; background: var(--blue); }
+.meter .val { font-variant-numeric: tabular-nums; min-width: 86px; text-align: right; }
+.spark { display: block; width: 100%; height: 40px; margin: 2px 0 2px; }
+.cap { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink2); margin-bottom: 8px; }
+.facts { display: flex; justify-content: space-between; font-size: 13px; }
+.facts span { color: var(--ink2); }
+table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; border-top: 1px solid var(--line); }
+th { text-align: right; font-weight: 400; color: var(--ink2); font-size: 12px; padding: 8px 0 2px; }
+td { text-align: right; padding: 2px 0; font-variant-numeric: tabular-nums; }
+th:first-child, td:first-child { text-align: left; }
+.extras { display: flex; flex-wrap: wrap; gap: 32px 28px; margin-top: 32px; }
+.extras > div { width: 372px; }
+.extras h2 { margin: 0 0 10px; font-size: 15px; font-weight: 600; }
+.tray { display: grid; grid-template-columns: 24px 1fr; gap: 10px 12px; align-items: center; }
+.tray svg { width: 20px; height: 20px; }
+.remind { margin-top: 12px; padding: 10px 12px; border-left: 3px solid var(--amber); background: #363023; border-radius: 4px; }
+.remind b { display: block; font-weight: 600; }
+.remind > span { font-size: 13px; }
+.btn.main { background: var(--blue); border-color: var(--blue); color: #fff; }
+.toast b { display: block; font-weight: 600; }
+.toast span { color: var(--ink2); }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="free" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" fill="none" stroke="#0aac23" stroke-width="2"/></symbol>
+  <symbol id="busy" viewBox="0 0 18 18"><circle cx="9" cy="9" r="8" fill="#338ced"/><path d="M7 5.5v7l5.5-3.5z" fill="#fff"/></symbol>
+  <symbol id="you" viewBox="0 0 18 18"><circle cx="9" cy="9" r="8" fill="#fbb315"/><circle cx="9" cy="7" r="2.4" fill="#0b0b0b"/><path d="M4.6 13.4a4.6 4.6 0 0 1 8.8 0z" fill="#0b0b0b"/></symbol>
+  <symbol id="wait" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" fill="none" stroke="#a8a8a8" stroke-width="2"/><path d="M9 5v4l2.6 1.8" fill="none" stroke="#a8a8a8" stroke-width="2" stroke-linecap="round"/></symbol>
+</svg>
+
+<div class="states">
+
+  <section class="state">
+    <h2>1. Nobody is using it</h2>
+    <div class="win">
+      <div class="bar">GPU Stick <span class="x">✕</span></div>
+      <div class="body">
+        <div class="card switch">
+          <div><b>I'm using my GPU</b><span class="sub">Off. Claude can start GPU work.</span></div>
+          <div class="toggle"></div>
+        </div>
+        <div class="card">
+          <h3>Who has it</h3>
+          <div class="row"><svg class="icon"><use href="#free"/></svg><div class="what"><b>Free</b><span>Last used by Vista, until 13:20</span></div></div>
+        </div>
+        <div class="card">
+          <h3>RTX 3070</h3>
+          <div class="meter"><span>Usage</span><div class="track"><div class="fill" style="width:4%"></div></div><span class="val">4%</span></div>
+          <svg class="spark" viewBox="0 0 320 40" preserveAspectRatio="none"><path d="M0 39.5H320" stroke="#474747"/><path d="M0 37 30 36 60 38 90 35 120 37 150 38 180 31 200 36 230 37 260 38 290 36 320 37" fill="none" stroke="#338ced" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+          <div class="cap"><span>5 min ago</span><span>now</span></div>
+          <div class="meter"><span>Memory</span><div class="track"><div class="fill" style="width:32%"></div></div><span class="val">2.6 of 8.0 GB</span></div>
+          <div class="facts"><div>41 °C</div><div>23 W</div><div><span>Fan</span> 0%</div></div>
+          <table>
+            <tr><th>Program</th><th>Usage</th><th>Memory (rough)</th></tr>
+            <tr><td>Chrome</td><td>2%</td><td>0.4 GB</td></tr>
+            <tr><td>Discord</td><td>1%</td><td>0.1 GB</td></tr>
+            <tr><td>Steam</td><td>0%</td><td>0.2 GB</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="state">
+    <h2>2. Claude has it, another session waits</h2>
+    <div class="win">
+      <div class="bar">GPU Stick <span class="x">✕</span></div>
+      <div class="body">
+        <div class="card switch">
+          <div><b>I'm using my GPU</b><span class="sub">Off. Claude can start GPU work.</span></div>
+          <div class="toggle"></div>
+        </div>
+        <div class="card">
+          <h3>Who has it</h3>
+          <div class="row"><svg class="icon"><use href="#busy"/></svg><div class="what"><b>Vista</b><span>Reference render</span></div><div class="when">done ~14:45<span>25 min left</span></div></div>
+        </div>
+        <div class="card">
+          <h3>Next in line</h3>
+          <div class="row"><svg class="icon"><use href="#wait"/></svg><div class="what"><b>GemberFit</b><span>Training run</span></div><div class="when">starts ~14:45<span>needs 20 min</span></div></div>
+        </div>
+        <div class="card">
+          <h3>RTX 3070</h3>
+          <div class="meter"><span>Usage</span><div class="track"><div class="fill" style="width:52%"></div></div><span class="val">52%</span></div>
+          <svg class="spark" viewBox="0 0 320 40" preserveAspectRatio="none"><path d="M0 39.5H320" stroke="#474747"/><path d="M0 37 40 36 70 37 84 18 110 20 140 17 170 21 200 18 230 20 260 17 290 20 320 19" fill="none" stroke="#338ced" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+          <div class="cap"><span>5 min ago</span><span>now</span></div>
+          <div class="meter"><span>Memory</span><div class="track"><div class="fill" style="width:61%"></div></div><span class="val">4.9 of 8.0 GB</span></div>
+          <div class="facts"><div>63 °C</div><div>148 W</div><div><span>Fan</span> 41%</div></div>
+          <table>
+            <tr><th>Program</th><th>Usage</th><th>Memory (rough)</th></tr>
+            <tr><td>Vista.App</td><td>49%</td><td>2.3 GB</td></tr>
+            <tr><td>Chrome</td><td>2%</td><td>0.4 GB</td></tr>
+            <tr><td>Discord</td><td>1%</td><td>0.1 GB</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="state">
+    <h2>3. You flip the switch during a test</h2>
+    <div class="win">
+      <div class="bar">GPU Stick <span class="x">✕</span></div>
+      <div class="body">
+        <div class="card switch">
+          <div><b>I'm using my GPU</b><span class="sub">On. Yours when Vista is done, ~14:45.</span></div>
+          <div class="toggle on"></div>
+        </div>
+        <div class="card">
+          <h3>Who has it</h3>
+          <div class="row"><svg class="icon"><use href="#busy"/></svg><div class="what"><b>Vista</b><span>Finishing: Reference render</span></div><div class="when">done ~14:45<span>12 min left</span></div></div>
+        </div>
+        <div class="card">
+          <h3>Waiting for you</h3>
+          <div class="row"><svg class="icon"><use href="#wait"/></svg><div class="what"><b>GemberFit</b><span>Training run</span></div><div class="when">needs 20 min</div></div>
+        </div>
+        <div class="card">
+          <h3>RTX 3070</h3>
+          <div class="meter"><span>Usage</span><div class="track"><div class="fill" style="width:50%"></div></div><span class="val">50%</span></div>
+          <svg class="spark" viewBox="0 0 320 40" preserveAspectRatio="none"><path d="M0 39.5H320" stroke="#474747"/><path d="M0 19 30 21 60 18 90 20 120 17 150 21 180 18 210 20 240 19 270 17 300 20 320 20" fill="none" stroke="#338ced" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+          <div class="cap"><span>5 min ago</span><span>now</span></div>
+          <div class="meter"><span>Memory</span><div class="track"><div class="fill" style="width:61%"></div></div><span class="val">4.9 of 8.0 GB</span></div>
+          <div class="facts"><div>64 °C</div><div>151 W</div><div><span>Fan</span> 43%</div></div>
+          <table>
+            <tr><th>Program</th><th>Usage</th><th>Memory (rough)</th></tr>
+            <tr><td>Vista.App</td><td>47%</td><td>2.3 GB</td></tr>
+            <tr><td>Chrome</td><td>2%</td><td>0.4 GB</td></tr>
+            <tr><td>Discord</td><td>1%</td><td>0.1 GB</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="state">
+    <h2>4. You're playing, a session asks</h2>
+    <div class="win">
+      <div class="bar">GPU Stick <span class="x">✕</span></div>
+      <div class="body">
+        <div class="card switch">
+          <div><b>I'm using my GPU</b><span class="sub">On since 14:32. Claude asks first.</span></div>
+          <div class="toggle on"></div>
+        </div>
+        <div class="card">
+          <h3>Who has it</h3>
+          <div class="row"><svg class="icon"><use href="#you"/></svg><div class="what"><b>You</b><span>Vista finished at 14:41</span></div></div>
+        </div>
+        <div class="card">
+          <h3>Waiting for you</h3>
+          <div class="row"><svg class="icon"><use href="#wait"/></svg><div class="what"><b>GemberFit</b><span>Training run</span><br><div class="btn">Let it run now</div></div><div class="when">needs 20 min<span>asked 14:41</span></div></div>
+        </div>
+        <div class="card">
+          <h3>RTX 3070</h3>
+          <div class="meter"><span>Usage</span><div class="track"><div class="fill" style="width:93%"></div></div><span class="val">93%</span></div>
+          <svg class="spark" viewBox="0 0 320 40" preserveAspectRatio="none"><path d="M0 39.5H320" stroke="#474747"/><path d="M0 36 30 37 50 22 70 8 100 4 130 6 160 3 190 5 220 4 250 7 280 3 320 4" fill="none" stroke="#338ced" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+          <div class="cap"><span>5 min ago</span><span>now</span></div>
+          <div class="meter"><span>Memory</span><div class="track"><div class="fill" style="width:84%"></div></div><span class="val">6.7 of 8.0 GB</span></div>
+          <div class="facts"><div>71 °C</div><div>214 W</div><div><span>Fan</span> 58%</div></div>
+          <table>
+            <tr><th>Program</th><th>Usage</th><th>Memory (rough)</th></tr>
+            <tr><td>Minecraft</td><td>90%</td><td>4.1 GB</td></tr>
+            <tr><td>Chrome</td><td>1%</td><td>0.4 GB</td></tr>
+            <tr><td>Discord</td><td>1%</td><td>0.1 GB</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div class="extras">
+  <section class="state">
+    <h2>5. A game runs, but the switch is off</h2>
+    <div class="win">
+      <div class="bar">GPU Stick <span class="x">✕</span></div>
+      <div class="body">
+        <div class="card">
+          <div class="switch">
+            <div><b>I'm using my GPU</b><span class="sub">Off. Claude can start GPU work.</span></div>
+            <div class="toggle"></div>
+          </div>
+          <div class="remind">
+            <b>Did you forget the switch?</b>
+            <span>Minecraft has used the GPU heavily for 2 min.</span>
+            <div><span class="btn main">Turn it on</span> <span class="btn">Not me</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Who has it</h3>
+          <div class="row"><svg class="icon"><use href="#free"/></svg><div class="what"><b>Free</b><span>Last used by Vista, until 13:20</span></div></div>
+        </div>
+        <div style="color:var(--ink2);font-size:13px;text-align:center">usage and memory as in the others</div>
+      </div>
+    </div>
+  </section>
+  <div>
+    <h2>The reminder, when the window is closed</h2>
+    <div class="card toast"><b>Did you forget the switch?</b><span>Minecraft has used the GPU heavily for 2 min. Click to turn it on.</span></div>
+    <p style="color:var(--ink2);margin:0">Once each time a program starts using it. "Not me" is remembered for good; the menu by the clock can undo it.</p>
+  </div>
+  <div>
+    <h2>Icon by the clock</h2>
+    <div class="card tray">
+      <svg><use href="#free"/></svg><span>Free</span>
+      <svg><use href="#busy"/></svg><span>Claude has it</span>
+      <svg><use href="#you"/></svg><span>You have it</span>
+    </div>
+    <p style="color:var(--ink2);margin:0">Click opens the window. The right-click menu has the switch too.</p>
+  </div>
+  <div>
+    <h2>When a test finishes for you</h2>
+    <div class="card toast"><b>The GPU is yours</b><span>Vista finished at 14:41.</span></div>
+    <p style="color:var(--ink2);margin:0">Only after you flipped the switch during a test.</p>
+  </div>
+</div>
+
+</body>
+</html>

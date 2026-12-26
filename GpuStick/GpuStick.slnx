@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".globalconfig" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="NOTES.md" />
+    <File Path="PLAN.md" />
+  </Folder>
+  <Project Path="GpuStick.App/GpuStick.App.csproj" />
+  <Project Path="GpuStick.Cli/GpuStick.Cli.csproj" />
+  <Project Path="GpuStick.Core/GpuStick.Core.csproj" />
+  <Project Path="GpuStick.Core.Test/GpuStick.Core.Test.csproj" />
+</Solution>

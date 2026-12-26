@@ -1,0 +1,129 @@
+using System.Diagnostics;
+
+namespace GpuStick.Cli;
+
+/// <summary>"gpu run": waits for the GPU, runs the command, and gives the GPU back.</summary>
+/// <param name="request">What to run, and for whom.</param>
+/// <param name="clock">Gives the time.</param>
+internal sealed class RunCommand(RunRequest request, TimeProvider clock)
+{
+    private static readonly TimeSpan Patience = TimeSpan.FromSeconds(3);
+
+    /// <summary>How often a running job tells the app about its processes, or looks whether a stopped app is back.</summary>
+    private static readonly TimeSpan Pace = TimeSpan.FromSeconds(2);
+
+    /// <summary>How long a waiting command waits for the app to come back, for instance during an update.</summary>
+    private static readonly TimeSpan LongestGap = TimeSpan.FromMinutes(2);
+
+    private Job job = new()
+    {
+        Id = JobId.Next(),
+        Who = request.Who,
+        Why = request.Why,
+        Estimate = request.Estimate,
+        Share = request.Share,
+        Mode = request.Mode,
+        Command = string.Join(' ', request.Command),
+        Folder = Environment.CurrentDirectory,
+        AskedAt = clock.GetLocalNow(),
+    };
+
+    /// <summary>Runs it.</summary>
+    /// <returns>The exit code of the command, or one of <see cref="ExitCodes" />.</returns>
+    public async Task<int> Run()
+    {
+        ParentWatch.Start(Stop);
+
+        using var connection = new Connection();
+        if (!await connection.Open(Hello(), Patience))
+        {
+            Say("Not started. GPU Stick, the app that keeps track of the GPU, isn't running.");
+            Say("Ask the user to start it, or when you may proceed without it.");
+            return ExitCodes.AskUser;
+        }
+
+        while (true)
+        {
+            var answers = await connection.Receive();
+            if (answers.Count == 0)
+            {
+                if (await connection.Open(Hello(), LongestGap))
+                {
+                    continue;
+                }
+
+                Say("Not started. GPU Stick has stopped. Ask the user to start it, or when you may proceed without it.");
+                return ExitCodes.AskUser;
+            }
+
+            switch (answers[0].Verdict)
+            {
+                case Verdict.Go:
+                    Say(answers[0].Text);
+                    return await RunJob(connection);
+
+                case Verdict.Ask:
+                    Say($"Not started. {answers[0].Text}");
+                    Say("Ask the user in the chat when you may proceed. Meanwhile, stay in line: run the same command with --wait, in the background.");
+                    Say("It then starts by itself when the GPU is free, or when the user clicks \"Let it run now\" in GPU Stick.");
+                    Say("If the user says yes in the chat, run it with --user-ok instead. That replaces the one that waits.");
+                    return ExitCodes.AskUser;
+
+                case Verdict.Replaced:
+                    Say(answers[0].Text);
+                    return ExitCodes.Ok;
+
+                default:
+                    Say(answers[0].Text);
+                    break;
+            }
+        }
+    }
+
+    private async Task<int> RunJob(Connection connection)
+    {
+        job = job with { StartedAt = clock.GetLocalNow() };
+        if (!JobObject.Enter())
+        {
+            Say("Warning: if this session is stopped, the command may keep running.");
+        }
+
+        // Ctrl+C also reaches the command. Wait for it to end, so the GPU isn't given away too early.
+        Console.CancelKeyPress += (_, e) => e.Cancel = true;
+
+        using var process = new Process();
+        if (!Launcher.Start(process, request.Command))
+        {
+            Say($"Can't start {request.Command[0]}: there is no such program.");
+            await End(connection, ExitCodes.NotFound);
+            return ExitCodes.NotFound;
+        }
+
+        var ended = process.WaitForExitAsync();
+        while (await Task.WhenAny(ended, Task.Delay(Pace)) != ended)
+        {
+            if (!await connection.Send(new ClientMessage { Kind = ClientMessageKind.Processes, Processes = JobObject.Processes() }))
+            {
+                // The app has stopped. The job goes on; tell the app about it when it is back.
+                await connection.Open(Hello(), TimeSpan.Zero);
+            }
+        }
+
+        JobObject.Release();
+        await End(connection, process.ExitCode);
+        return process.ExitCode;
+    }
+
+    private static Task End(Connection connection, int exitCode) => connection.Send(new ClientMessage { Kind = ClientMessageKind.Done, ExitCode = exitCode });
+
+    private ClientMessage Hello() => new() { Kind = ClientMessageKind.Run, Job = job };
+
+    private static void Stop()
+    {
+        Say("Stopped: the shell that started this has ended.");
+        Environment.Exit(1);
+    }
+
+    /// <summary>Our own words go to the error output, so they don't end up in the output of the command.</summary>
+    private static void Say(string text) => Console.Error.WriteLine($"gpu: {text}");
+}

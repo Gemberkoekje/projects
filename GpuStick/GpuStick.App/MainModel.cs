@@ -1,0 +1,230 @@
+using System.ComponentModel;
+using System.Windows.Media;
+
+namespace GpuStick.App;
+
+/// <summary>What the window shows, as text and numbers ready to display. Use it from the UI thread.</summary>
+internal sealed class MainModel : INotifyPropertyChanged
+{
+    private const double Gigabyte = 1024 * 1024 * 1024;
+    private const int ProgramRows = 3;
+
+    private static readonly PropertyChangedEventArgs Everything = new(string.Empty);
+    private static readonly ProgramRow NoProgram = new() { Name = "–", Usage = string.Empty, Memory = string.Empty };
+
+    private readonly SwitchControl control;
+    private readonly ReminderControl reminder;
+    private readonly LineControl line;
+    private readonly TimeProvider clock;
+    private string readingProblem = string.Empty;
+    private IReadOnlyList<HolderRow> holders = [];
+    private IReadOnlyList<WaitingRow> waiting = [];
+
+    public MainModel(SwitchControl control, ReminderControl reminder, LineControl line, TimeProvider clock)
+    {
+        this.control = control;
+        this.reminder = reminder;
+        this.line = line;
+        this.clock = clock;
+        TurnOn = new Command(_ => reminder.TurnOn());
+        NotMe = new Command(_ => reminder.AnswerNotMe());
+        Let = new Command(job => line.Let((JobId)job));
+        control.Changed += (_, _) => PropertyChanged(this, Everything);
+        reminder.Changed += (_, _) => PropertyChanged(this, Everything);
+        line.Changed += (_, _) => PropertyChanged(this, Everything);
+    }
+
+    /// <inheritdoc />
+    public event PropertyChangedEventHandler PropertyChanged = (_, _) => { };
+
+    /// <summary>The switch. Setting it moves and saves it.</summary>
+    public bool IsOn
+    {
+        get => control.Current.IsOn;
+        set => control.Turn(value);
+    }
+
+    /// <summary>The line under the switch: what it means right now.</summary>
+    public string SwitchText
+    {
+        get
+        {
+            if (!IsOn)
+            {
+                return HasReminder ? $"Off, but Claude asks first while {reminder.Current.Program} is busy." : "Off. Claude can start GPU work.";
+            }
+
+            if (line.Running.Count == 0)
+            {
+                return $"On since {Moment(control.Current.Since.ToLocalTime())}. Claude asks first.";
+            }
+
+            var who = line.Running.Count == 1 ? $"{line.Running[0].Who} is" : "the sessions are";
+            return $"On. Yours when {who} done, ~{Words.Clock(line.Running.Max(j => j.StartedAt + j.Estimate))}.";
+        }
+    }
+
+    /// <summary>Who has the GPU: the user, nobody, or one or more sessions.</summary>
+    public IReadOnlyList<HolderRow> Holders => holders = Keep(holders, line.Running.Count > 0 ? [.. line.Running.Select(Session)] : [Nobody()]);
+
+    /// <summary>The title above the line.</summary>
+    public string WaitingTitle => line.IsBlocked ? "Waiting for you" : "Next in line";
+
+    /// <summary>Whether somebody waits.</summary>
+    public bool HasWaiting => line.Waiting.Count > 0;
+
+    /// <summary>The jobs in line.</summary>
+    public IReadOnlyList<WaitingRow> Waiting
+    {
+        get
+        {
+            var starts = line.ExpectedStarts;
+            return waiting = Keep(waiting, [.. line.Waiting.Select((job, i) => InLine(job, starts[i]))]);
+        }
+    }
+
+    /// <summary>The answer "Let it run now".</summary>
+    public Command Let { get; }
+
+    /// <summary>Whether to ask "Did you forget the switch?".</summary>
+    public bool HasReminder => reminder.Current.IsNeeded;
+
+    /// <summary>Why the app asks: which program uses the GPU, and for how long.</summary>
+    public string ReminderText => $"{reminder.Current.Program} has used the GPU heavily for {Duration(clock.GetLocalNow() - reminder.Current.Since)}.";
+
+    /// <summary>The answer "Turn it on".</summary>
+    public Command TurnOn { get; }
+
+    /// <summary>The answer "Not me".</summary>
+    public Command NotMe { get; }
+
+    /// <summary>What is wrong, or an empty string.</summary>
+    public string Problem => string.Join(Environment.NewLine, new[] { control.Problem, reminder.Problem, readingProblem }.Where(p => p.Length > 0));
+
+    /// <summary>The name of the card.</summary>
+    public string GpuName { get; private set; } = "GPU";
+
+    /// <summary>The usage, 0 to 100.</summary>
+    public double Usage { get; private set; }
+
+    /// <summary>The usage as text.</summary>
+    public string UsageText { get; private set; } = "–";
+
+    /// <summary>The share of the memory in use, 0 to 100.</summary>
+    public double Memory { get; private set; }
+
+    /// <summary>The memory as text, such as "2.6 of 8.0 GB".</summary>
+    public string MemoryText { get; private set; } = "–";
+
+    /// <summary>The temperature.</summary>
+    public string Temperature { get; private set; } = "–";
+
+    /// <summary>The power it draws.</summary>
+    public string Power { get; private set; } = "–";
+
+    /// <summary>The fan speed.</summary>
+    public string Fan { get; private set; } = "–";
+
+    /// <summary>The usage graph, in the coordinates of the graph's 318 by 40 canvas.</summary>
+    public PointCollection Graph { get; private set; } = [];
+
+    /// <summary>The busiest programs. Always the same number of rows, so the window doesn't jump.</summary>
+    public IReadOnlyList<ProgramRow> Programs { get; private set; } = [NoProgram, NoProgram, NoProgram];
+
+    /// <summary>Takes over a new status.</summary>
+    /// <param name="status">What the monitor read.</param>
+    public void Show(GpuStatus status)
+    {
+        readingProblem = string.Join(' ', status.Reading.Messages.Select(m => m.Message));
+        if (status.Reading.IsValid)
+        {
+            Show(status.Reading.Value);
+        }
+        else
+        {
+            Usage = 0;
+            Memory = 0;
+            UsageText = MemoryText = Temperature = Power = Fan = "–";
+        }
+
+        Graph = [.. status.History.Select(p => new System.Windows.Point(p.X * 318, 39 - (p.Y * 37)))];
+        Programs = [.. status.Programs.Select(Row).Concat(Enumerable.Repeat(NoProgram, ProgramRows)).Take(ProgramRows)];
+        PropertyChanged(this, Everything);
+    }
+
+    private void Show(GpuReading reading)
+    {
+        GpuName = reading.Name;
+        Usage = reading.UsagePercent;
+        UsageText = Text($"{reading.UsagePercent:0}%");
+        Memory = 100 * reading.MemoryUsed / reading.MemoryTotal;
+        MemoryText = Text($"{reading.MemoryUsed / Gigabyte:0.0} of {reading.MemoryTotal / Gigabyte:0.0} GB");
+        Temperature = Text($"{reading.TemperatureCelsius:0} °C");
+        Power = Text($"{reading.PowerWatts:0} W");
+        Fan = Text($"{reading.FanPercent:0}%");
+    }
+
+    /// <summary>
+    /// Keeps the rows that are on screen when nothing changed. New ones every second would swallow a click on a
+    /// button that is replaced between pressing and releasing the mouse.
+    /// </summary>
+    private static IReadOnlyList<T> Keep<T>(IReadOnlyList<T> shown, IReadOnlyList<T> now) => shown.SequenceEqual(now) ? shown : now;
+
+    private HolderRow Session(Job job) => new()
+    {
+        Kind = Holder.Session,
+        Title = job.Who,
+        Share = Words.Share(job),
+        Note = IsOn ? $"Finishing: {job.Why}" : job.Why,
+        When = $"done ~{Words.Clock(job.StartedAt + job.Estimate)}",
+        WhenNote = Words.Left(job, clock.GetLocalNow()),
+    };
+
+    private HolderRow Nobody()
+    {
+        if (IsOn)
+        {
+            return new HolderRow { Kind = Holder.You, Title = "You", Note = line.LastUntil > control.Current.Since ? $"{line.LastUser} finished at {Words.Clock(line.LastUntil)}" : string.Empty };
+        }
+
+        return new HolderRow { Kind = Holder.Free, Title = "Free", Note = line.LastUser.Length > 0 ? $"Last used by {line.LastUser}, until {Words.Clock(line.LastUntil)}" : string.Empty };
+    }
+
+    private WaitingRow InLine(Job job, DateTimeOffset start)
+    {
+        var needs = $"needs {Words.Span(job.Estimate)}";
+        return new WaitingRow
+        {
+            Id = job.Id,
+            Title = job.Who,
+            Share = Words.Share(job),
+            Note = job.Why,
+            When = line.IsBlocked ? needs : $"starts ~{Words.Clock(start)}",
+            WhenNote = line.IsBlocked ? $"asked {Words.Clock(job.AskedAt)}" : needs,
+            CanLet = line.CanLet(job),
+        };
+    }
+
+    private static ProgramRow Row(ProgramUsage program) => new()
+    {
+        Name = program.Name,
+        Usage = Text($"{program.UsagePercent:0}%"),
+        Memory = Text($"{program.Memory / Gigabyte:0.0} GB"),
+    };
+
+    private static string Text(FormattableString text) => FormattableString.Invariant(text);
+
+    private static string Duration(TimeSpan time) => time.TotalMinutes < 60 ? Text($"{Math.Floor(time.TotalMinutes):0} min") : Text($"{Math.Floor(time.TotalHours):0} h {time.Minutes} min");
+
+    private string Moment(DateTimeOffset at)
+    {
+        var today = clock.GetLocalNow().Date;
+        var time = at.ToString("HH:mm", CultureInfo.InvariantCulture);
+        if (at.Date == today)
+        {
+            return time;
+        }
+
+        return at.Date == today.AddDays(-1) ? $"yesterday {time}" : at.ToString("d MMM HH:mm", CultureInfo.InvariantCulture);
+    }
+}
