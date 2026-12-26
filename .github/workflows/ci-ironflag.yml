@@ -29,7 +29,7 @@ jobs:
       # license activated below applies to the same Editor that runs the tests).
       - name: Setup Unity
         id: unity-setup
-        uses: buildalon/unity-setup@v2
+        uses: buildalon/unity-setup@v3
         with:
           version-file: ${{ env.UNITY_PROJECT_PATH }}/ProjectSettings/ProjectVersion.txt
           build-targets: StandaloneWindows64
@@ -39,7 +39,7 @@ jobs:
       # into the Unity account (same as Unity Hub's login/logout activation cycle).
       # Requires the repo secrets UNITY_EMAIL/UNITY_PASSWORD to be configured.
       - name: Activate Unity license
-        uses: buildalon/activate-unity-license@v2
+        uses: buildalon/activate-unity-license@v3
         with:
           license: personal
           username: ${{ secrets.UNITY_EMAIL }}
@@ -71,14 +71,14 @@ jobs:
 
       - name: Setup Unity
         id: unity-setup
-        uses: buildalon/unity-setup@v2
+        uses: buildalon/unity-setup@v3
         with:
           version-file: ${{ env.UNITY_PROJECT_PATH }}/ProjectSettings/ProjectVersion.txt
           build-targets: StandaloneWindows64
           cache-installation: true
 
       - name: Activate Unity license
-        uses: buildalon/activate-unity-license@v2
+        uses: buildalon/activate-unity-license@v3
         with:
           license: personal
           username: ${{ secrets.UNITY_EMAIL }}
