@@ -1,0 +1,67 @@
+namespace GpuStick.Core.Test;
+
+public sealed class RunRequest_specs
+{
+    [Test]
+    public void reads_all_options_and_leaves_the_command_alone()
+    {
+        var request = RunRequest.Parse(["--who", "Vista", "--why", "Reference render", "--for", "40m", "--share", "30", "--", "dotnet", "Vista.App.dll", "--wait", "--", "x"]).Value;
+
+        request.Should().BeEquivalentTo(new RunRequest
+        {
+            Who = "Vista",
+            Why = "Reference render",
+            Estimate = TimeSpan.FromMinutes(40),
+            Share = 30,
+            Mode = RunMode.Ask,
+            Command = ["dotnet", "Vista.App.dll", "--wait", "--", "x"],
+        });
+    }
+
+    [TestCase("--wait", RunMode.Wait)]
+    [TestCase("--user-ok", RunMode.UserOk)]
+    public void reads_the_mode(string option, RunMode expected)
+        => RunRequest.Parse(["--who", "V", "--why", "R", "--for", "1h", option, "--", "x"]).Value.Mode.Should().Be(expected);
+
+    [TestCase("40", 40)]
+    [TestCase("40m", 40)]
+    [TestCase("40min", 40)]
+    [TestCase("2h", 120)]
+    [TestCase("1h30m", 90)]
+    [TestCase("1H30", 90)]
+    public void reads_the_time(string text, int minutes)
+        => RunRequest.Parse(["--who", "V", "--why", "R", "--for", text, "--", "x"]).Value.Estimate.Should().Be(TimeSpan.FromMinutes(minutes));
+
+    [Test]
+    public void has_the_gpu_to_itself_unless_it_says_otherwise()
+        => RunRequest.Parse(["--who", "V", "--why", "R", "--for", "1h", "--", "x"]).Value.Share.Should().Be(GpuLine.Everything);
+
+    [TestCase("1", true)]
+    [TestCase("95%", true)]
+    [TestCase("96", false)]
+    [TestCase("100", false)]
+    [TestCase("0", false)]
+    [TestCase("half", false)]
+    public void takes_a_share_up_to_95(string share, bool ok)
+        => RunRequest.Parse(["--who", "V", "--why", "R", "--for", "1h", "--share", share, "--", "x"]).IsValid.Should().Be(ok);
+
+    [TestCase("")]
+    [TestCase("0")]
+    [TestCase("soon")]
+    [TestCase("-5")]
+    public void refuses_what_is_not_a_time(string text)
+        => RunRequest.Parse(["--who", "V", "--why", "R", "--for", text, "--", "x"]).IsValid.Should().BeFalse();
+
+    [Test]
+    public void says_everything_that_is_missing() => RunRequest.Parse([]).Messages.Should().HaveCount(4);
+
+    [Test]
+    public void does_not_take_the_command_for_a_value()
+        => RunRequest.Parse(["--why", "R", "--for", "1h", "--who", "--", "dotnet"]).Messages.Should().ContainSingle().Which.Message.Should().StartWith("--who");
+
+    [Test]
+    public void refuses_two_modes() => RunRequest.Parse(["--who", "V", "--why", "R", "--for", "1h", "--wait", "--user-ok", "--", "x"]).IsValid.Should().BeFalse();
+
+    [Test]
+    public void refuses_a_command_without_dashes() => RunRequest.Parse(["--who", "V", "--why", "R", "--for", "1h", "dotnet"]).IsValid.Should().BeFalse();
+}
