@@ -1,5 +1,117 @@
 # GPU Stick: notes
 
+## Tests that need memory (2026-12-28)
+
+To understand this, start by reading `GpuLine.Turns` in `GpuStick.Core/Line/GpuLine.cs` (who may start),
+`GpuStick.Core/Line/PcMemory.cs` (what counts as free) and `GpuStick.Cli/Strays.cs` (programs that Windows keeps out of the job).
+The mock is `design/mock-memory.html`; `PLAN.md` has the rules.
+
+**Built:** `--memory`, `--share 0` and `--exclusive gpu | memory | both` for `gpu run`, the card "PC memory", and the most memory a
+job used, in its output and in the log.
+The rule in the global `~/.claude/CLAUDE.md`, now "Shared GPU and memory", has it too. It and `RunRequest.Usage` must say the same. On
+another PC, install first and change the rule after that: an older `gpu` refuses the new options.
+
+### Decisions
+
+- Leaving out `--share` still means the GPU to itself, so what sessions already use keeps working.
+- "Free" is what Windows can give right away (`ullAvailPhys`), not what it has promised to programs: that was 60 to 70 GB on this PC of
+  32 GB, with a page file that Windows makes larger itself.
+- What a running job has taken is what its processes have in memory. The most it used is what they asked Windows for, which can
+  be more: Java asks for memory it doesn't use yet.
+- A job that waits for the GPU keeps only the GPU for itself. One that has its turn on the GPU but waits for memory keeps both.
+  Otherwise others could keep passing it.
+- A job that only the user can make room for holds nobody up. "Let it run now" puts it first; it then only waits for jobs that
+  need memory and already run.
+- "The GPU is yours", the tray icon and "Yours when ... is done" look only at jobs that use the GPU.
+
+### Gotchas
+
+- Windows runs apps from the Microsoft Store outside the job object, and refuses to add them. `python` is often one of those: the
+  launcher of the Store comes first on the PATH here. So its memory wasn't counted, and it went on when its session was
+  stopped, already since step 2. `Strays` finds such programs by who started whom, counts them, and ends them with the job.
+  If only `gpu.exe` itself is killed, such as in Task Manager, they still go on.
+- `QueryInformationJobObject` without a job answers about the job you are in yourself: that of the session.
+- A build server that already ran, such as a Gradle daemon, isn't a child of the job. Its memory counts as the user's.
+- `Strays` looks every 2 seconds, so it can miss the last peak of a Store program.
+- The free memory in a row of the window only follows larger changes. A new row every second would swallow a click.
+- With little free memory, results of tests on this PC vary. Use small amounts, or far too large ones.
+
+### Checked
+
+161 unit tests; nine rules broken on purpose were all noticed. With the real app and real `gpu` commands: a test next to a render
+that has the GPU to itself, all three kinds of exclusive, a test that waits for another one's memory, one that needs more than there
+is (the text, others passing it, `--user-ok`, 75 after 10 minutes, the button), what a job uses and its most, the
+Store's Python counted and ended with its shell, the switch, a restart of the app during a job, wrong options. Jobs coming and going
+with random options: nothing exclusive ever had a rival next to it. The window in each state of the mock. Installing,
+a refused update during a job, and an update.
+The rule, with the installed app: two test agents got an ordinary request that said to follow `CLAUDE.md` but didn't name GPU Stick.
+The one with a test of 2.5 GB asked for 3 GB without the GPU; the one with a benchmark used `--exclusive both` and waited for that test.
+Not checked: real tests of a session with the new options, and two large tests that really fill the memory.
+
+### Files
+
+- `GpuStick.Core/Line`: `PcMemory.cs`, `GpuLine.cs`, `Job.cs`, `RunRequest.cs`, `Messages.cs`, `Words.cs`.
+  Tests: `GpuLine_memory_specs.cs` and the existing ones.
+- `GpuStick.Cli`: `Strays.cs`, `JobObject.cs`, `RunCommand.cs`.
+- `GpuStick.App`: `Shell/MemoryMeter.cs`, `Shell/LineControl.cs`, `MainModel.cs`, `MainWindow.xaml`, `HolderRow.cs`; words in
+  `WatchControl.cs` and `TrayIcon.cs`.
+
+## A job that takes much too long (2026-12-28)
+
+To understand this, start by reading `GpuStick.Core/Line/LateWarnings.cs` (when to warn), `GpuStick.App/Shell/WatchControl.cs`
+(whom to warn) and `GpuStick.Cli/WatchCommand.cs` (what the hook runs).
+
+**Built:** `gpu watch`. A session that has started a GPU job in the background ends its turn, and only wakes up when the job
+ends. So a job that hangs keeps the GPU until somebody notices. `gpu watch` waits next to it, and wakes the session.
+
+It needs this hook in `~/.claude/settings.json`, added on 2026-12-28 with the user's OK. On another PC, add it after
+installing: an older `gpu` doesn't know `watch`.
+
+```json
+"Stop": [
+  { "hooks": [ { "type": "command", "command": "\"$HOME/.gpustick/app/gpu.exe\" watch", "asyncRewake": true, "timeout": 86400 } ] }
+]
+```
+
+### Decisions
+
+- A job is late at half as long again as its estimate, and at least 10 minutes over: 13 minutes for one of 3, an hour for
+  one of 40. In the log of the first two days, 129 of 1,576 jobs ran past their estimate and 6 were late by this rule. Two of
+  those ran for 49 and 95 minutes with an estimate of 3 and 4.
+- It warns and stops nothing: only the session can tell a hang from slow work. If the job goes on, the session hears it
+  again when the job has run twice as long as at the last warning.
+- The hook runs at the end of every turn (`Stop`), not after commands that contain `gpu`: six of the eight jobs looked at
+  were started by scripts the sessions wrote, where a hook can't see it. It also starts a new watch after each warning.
+- The session is recognised by `CLAUDE_CODE_SESSION_ID`, which Claude Code sets for commands and for hooks. `--who` won't do:
+  several sessions use the same name.
+- There is one watch per session; a new one replaces the old one. Without a job for an hour it ends, without waking the
+  session. A watch takes about 8 MB of memory of its own.
+- `install.ps1` doesn't wait for watches, only for jobs. They end when the app closes.
+
+### Gotchas
+
+- Only exit code 2 wakes a session, and Claude Code shows it what `gpu` wrote to the error output.
+- The default time limit of a hook is 10 minutes, and it does count for `asyncRewake`. Hence the `timeout`, in seconds.
+- `Stop` doesn't run when the user interrupts a turn. The watch of the turn before may still be there; otherwise the session
+  isn't warned until it has ended another turn.
+- After a restart of the app a session can hear a warning again: the app keeps them in memory only.
+- The time the PC sleeps counts as time the job has run.
+
+### Checked
+
+106 unit tests. With the real app and the real `gpu`: jobs with a start in the past (late, not late yet, of another session,
+of no session, two at once), no second warning right away, a second watch, the switch on with a job in line, through bash,
+and what ends a watch: its shell stopping, the app closing, no app. A real job of 1 minute that hangs, started by a script.
+Updating with only a watch running, and the refusal while a job runs.
+The hook, in a session of the desktop app that was already open when the setting was added: it had ended its turn, a pretend
+job that was late was reported to the installed app, and the warning woke it.
+Not checked: a warning in the middle of a turn, and what a session does about a job that really hangs.
+
+### Files
+
+- `GpuStick.Core/Line`: `LateWarnings.cs`, `SessionId.cs`, `Job.Session`, `ClientMessageKind.Watch`.
+- `GpuStick.App/Shell`: `WatchControl.cs`, `LineServer.cs`. `GpuStick.Cli`: `WatchCommand.cs`. `install.ps1`.
+
 ## A long line (2026-12-27)
 
 To understand this, start by reading `MainModel.InLine` in `GpuStick.App/MainModel.cs`, then `Place` in

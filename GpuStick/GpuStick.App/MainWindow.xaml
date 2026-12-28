@@ -218,6 +218,21 @@
       </DataTemplate.Triggers>
     </DataTemplate>
 
+    <!-- A job that runs. -->
+    <DataTemplate x:Key="HolderTemplate">
+      <DockPanel Margin="0,8,0,0">
+        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource HolderIcon}" Focusable="False" VerticalAlignment="Top" Margin="0,1,10,0" />
+        <StackPanel DockPanel.Dock="Right" Margin="10,0,0,0">
+          <TextBlock Text="{Binding When}" TextAlignment="Right" />
+          <TextBlock Text="{Binding WhenNote}" TextAlignment="Right" FontSize="13" Foreground="{StaticResource Quiet}" />
+        </StackPanel>
+        <StackPanel>
+          <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding Title, Mode=OneWay}" FontWeight="SemiBold" /> <Run Text="{Binding Share, Mode=OneWay}" FontSize="13" Foreground="{StaticResource Quiet}" /></TextBlock>
+          <TextBlock Text="{Binding Note}" ToolTip="{Binding Note}" FontSize="13" Foreground="{StaticResource Quiet}" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+      </DockPanel>
+    </DataTemplate>
+
     <Style x:Key="CloseButton" TargetType="Button">
       <Setter Property="Foreground" Value="{StaticResource Quiet}" />
       <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}" />
@@ -304,24 +319,8 @@
 
           <Border Style="{StaticResource CardStyle}">
             <StackPanel>
-              <TextBlock Text="Who has it" Style="{StaticResource Small}" FontWeight="SemiBold" />
-              <ItemsControl ItemsSource="{Binding Holders}" Focusable="False">
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate>
-                    <DockPanel Margin="0,8,0,0">
-                      <ContentControl Content="{Binding}" ContentTemplate="{StaticResource HolderIcon}" Focusable="False" VerticalAlignment="Top" Margin="0,1,10,0" />
-                      <StackPanel DockPanel.Dock="Right" Margin="10,0,0,0">
-                        <TextBlock Text="{Binding When}" TextAlignment="Right" />
-                        <TextBlock Text="{Binding WhenNote}" TextAlignment="Right" FontSize="13" Foreground="{StaticResource Quiet}" />
-                      </StackPanel>
-                      <StackPanel>
-                        <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding Title, Mode=OneWay}" FontWeight="SemiBold" /> <Run Text="{Binding Share, Mode=OneWay}" FontSize="13" Foreground="{StaticResource Quiet}" /></TextBlock>
-                        <TextBlock Text="{Binding Note}" ToolTip="{Binding Note}" FontSize="13" Foreground="{StaticResource Quiet}" TextTrimming="CharacterEllipsis" />
-                      </StackPanel>
-                    </DockPanel>
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
+              <TextBlock Text="Who has the GPU" Style="{StaticResource Small}" FontWeight="SemiBold" />
+              <ItemsControl ItemsSource="{Binding Holders}" ItemTemplate="{StaticResource HolderTemplate}" Focusable="False" />
             </StackPanel>
           </Border>
 
@@ -369,6 +368,17 @@
                               <TextBlock Text="{Binding Note}" ToolTip="{Binding Note}" FontSize="13" Foreground="{StaticResource Quiet}" TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                           </DockPanel>
+                          <TextBlock Text="{Binding Problem}" FontSize="13" TextWrapping="Wrap">
+                            <TextBlock.Style>
+                              <Style TargetType="TextBlock">
+                                <Style.Triggers>
+                                  <Trigger Property="Text" Value="">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                  </Trigger>
+                                </Style.Triggers>
+                              </Style>
+                            </TextBlock.Style>
+                          </TextBlock>
                           <StackPanel Orientation="Horizontal">
                             <Button Style="{StaticResource AnswerOrNothing}" Content="{Binding LetText}" CommandParameter="{Binding}" Margin="0,8,6,0"
                                     Command="{Binding DataContext.Let, RelativeSource={RelativeSource AncestorType=Window}}"
@@ -418,6 +428,34 @@
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
+            </StackPanel>
+          </Border>
+
+          <Border Style="{StaticResource CardStyle}">
+            <StackPanel>
+              <TextBlock Text="PC memory" Style="{StaticResource Small}" FontWeight="SemiBold" Margin="0,0,0,8" />
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="72" />
+                  <ColumnDefinition />
+                  <ColumnDefinition Width="98" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="In use" />
+                <ProgressBar Grid.Column="1" Style="{StaticResource Meter}" Value="{Binding PcMemoryUsed, Mode=OneWay}" AutomationProperties.Name="PC memory in use" />
+                <TextBlock Grid.Column="2" Text="{Binding PcMemoryText}" TextAlignment="Right" />
+              </Grid>
+              <Border BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Margin="0,10,0,0" Padding="0,2,0,0">
+                <Border.Style>
+                  <Style TargetType="Border">
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding MemoryJobs.Count}" Value="0">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </Border.Style>
+                <ItemsControl ItemsSource="{Binding MemoryJobs}" ItemTemplate="{StaticResource HolderTemplate}" Focusable="False" />
+              </Border>
             </StackPanel>
           </Border>
 

@@ -280,9 +280,9 @@ public sealed class GpuLine_specs
     [Test]
     public void tells_how_long_jobs_take_together()
     {
-        GpuLine.Together([Job("A"), Job("B"), Job("C")]).Should().Be(TimeSpan.FromMinutes(120));
-        GpuLine.Together([Job("A", share: 40), Job("B", share: 40), Job("C", share: 40)]).Should().Be(TimeSpan.FromMinutes(80));
-        GpuLine.Together([Job("A", share: 40) with { Estimate = TimeSpan.FromMinutes(90) }, Job("B", share: 40)]).Should().Be(TimeSpan.FromMinutes(90));
+        new GpuLine().Together([Job("A"), Job("B"), Job("C")]).Should().Be(TimeSpan.FromMinutes(120));
+        new GpuLine().Together([Job("A", share: 40), Job("B", share: 40), Job("C", share: 40)]).Should().Be(TimeSpan.FromMinutes(80));
+        new GpuLine().Together([Job("A", share: 40) with { Estimate = TimeSpan.FromMinutes(90) }, Job("B", share: 40)]).Should().Be(TimeSpan.FromMinutes(90));
     }
 
     private static GpuLine Running(string who, int share = GpuLine.Everything)

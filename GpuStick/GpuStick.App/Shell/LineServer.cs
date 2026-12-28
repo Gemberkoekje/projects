@@ -5,11 +5,12 @@ namespace GpuStick.App.Shell;
 
 /// <summary>
 /// Listens for the gpu command on a named pipe that only this user can open. Started on the UI thread, it stays
-/// there between waits, so it can use the <see cref="LineControl" /> directly.
+/// there between waits, so it can use the <see cref="LineControl" /> and the <see cref="WatchControl" /> directly.
 /// </summary>
 /// <param name="line">The line.</param>
+/// <param name="watch">Warns sessions.</param>
 /// <param name="status">Describes how things are, for "gpu status".</param>
-internal sealed class LineServer(LineControl line, Func<string> status) : IDisposable
+internal sealed class LineServer(LineControl line, WatchControl watch, Func<string> status) : IDisposable
 {
     private readonly CancellationTokenSource stop = new();
     private readonly TaskCompletionSource broken = new();
@@ -68,6 +69,9 @@ internal sealed class LineServer(LineControl line, Func<string> status) : IDispo
         var sending = Task.CompletedTask;
         var job = default(JobId);
         var how = "stopped";
+        var most = 0d;
+        var session = default(SessionId);
+        Action<ServerMessage> answer = Send;
 
         try
         {
@@ -83,7 +87,12 @@ internal sealed class LineServer(LineControl line, Func<string> status) : IDispo
 
                     case ClientMessageKind.Run when message.Job is not null && job == default:
                         job = message.Job.Id;
-                        line.Join(message.Job, Send);
+                        line.Join(message.Job, answer);
+                        break;
+
+                    case ClientMessageKind.Watch when message.Session.IsKnown && !session.IsKnown:
+                        session = message.Session;
+                        watch.Join(session, answer);
                         break;
 
                     case ClientMessageKind.Processes:
@@ -92,6 +101,7 @@ internal sealed class LineServer(LineControl line, Func<string> status) : IDispo
 
                     case ClientMessageKind.Done:
                         how = $"done with exit code {message.ExitCode.ToString(CultureInfo.InvariantCulture)}";
+                        most = message.MostMemory;
                         break;
 
                     default:
@@ -105,7 +115,8 @@ internal sealed class LineServer(LineControl line, Func<string> status) : IDispo
         }
         finally
         {
-            line.Leave(job, how);
+            line.Leave(job, how, most);
+            watch.Leave(session, answer);
         }
 
         void Send(ServerMessage message) => sending = SendAfter(sending, pipe, message);

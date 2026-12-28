@@ -33,6 +33,9 @@ switch (args.FirstOrDefault(string.Empty))
             return answers.Count > 0 ? ExitCodes.Ok : ExitCodes.AskUser;
         }
 
+    case "watch":
+        return await WatchCommand.Run();
+
     case "" or "help" or "--help" or "-h" or "/?":
         Console.WriteLine(RunRequest.Usage);
         return ExitCodes.Ok;

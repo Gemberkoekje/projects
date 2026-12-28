@@ -3,7 +3,7 @@
 A small Windows tray app that says who has the GPU: you, one or more AI sessions, or nobody.
 Sessions talk to it through one command, `gpu`.
 
-Status (2026-12-26): all three steps are done.
+Status (2026-12-28): steps 1 to 5 are done and in use.
 To understand this, start with `design/mock.html`, then this file; `NOTES.md` says what is built and how.
 
 ## What a session does
@@ -60,11 +60,47 @@ The user asked for this on 2026-12-26. Mock: picture 5 in `design/mock.html`.
 
 ## Getting sessions to use it
 
-The section "Shared GPU" in the global `~/.claude/CLAUDE.md` (added on 2026-12-26 with the user's OK): every GPU job goes
-through `gpu run`, in the background; on exit code 75, ask the user and wait. A rule is not a lock: a session that
-ignores it still shows up in the window's program list.
+The section "Shared GPU and memory" in the global `~/.claude/CLAUDE.md` (added on 2026-12-26 and extended on 2026-12-28, both with
+the user's OK): every GPU job and every test that needs 2 GB of memory or more goes through `gpu run`, in the background; on exit
+code 75, ask the user and wait. A rule is not a lock: a session that ignores it still shows up in the window's program list.
 
 A hook that refuses known GPU commands without `gpu run` is possible later, if the rule turns out not to be enough.
+
+## Tests that need memory
+
+The user asked for this on 2026-12-28. Mock: `design/mock-memory.html`.
+
+**Why.** Sessions used the stick for this in a makeshift way: tests labelled "(memory, no GPU)" that claimed 45% of the GPU, so
+that two ran at a time. Two of them ran while the GPU was at 0%, with two more in line and 10 GB of memory free. GPU jobs waited
+for them too. The PC has 32 GB; one such test took up to 4 GB, over 10 to 13 processes.
+
+**What a session does.** `--memory` says how much it needs, in GB. `--share 0` means no GPU:
+
+```
+gpu run --who AdventureEngine --why "All tests" --for 3m --share 0 --memory 5 -- ./gradlew test
+gpu run --who Vista --why "Reference render" --for 40m --share 40 --memory 6 -- dotnet Vista.App.dll ...
+```
+
+**Exclusive** is one of three, as the user asked on 2026-12-28:
+
+| Option | Who may run next to it |
+|---|---|
+| `--exclusive gpu`, or no `--share` | Tests that need only memory |
+| `--exclusive memory`, with `--share` | Jobs that use the GPU and don't ask for memory |
+| `--exclusive both` | Nobody |
+
+**Rules**
+
+- A job starts when the memory that is free now, minus what running jobs asked for but haven't taken yet, covers what it
+  needs and leaves 2 GB. It looks at the real free memory, because the user's own programs take most of it.
+- A job waits only for what it needs. The line stays first come, first served among jobs that want the same thing: a memory
+  test doesn't wait for a render, and a render doesn't wait for a memory test.
+- While the switch is on, memory tests ask first too: the user wants the PC, and a game needs memory as well.
+- If the running jobs can't free enough, the user's own programs have the memory. The window then shows what the job needs with
+  "Let it run now", and the session asks in the chat after 10 minutes (exit code 75). A short peak passes by itself.
+  Meanwhile other jobs pass it.
+- When a job ends, `gpu` says the most memory it used, so the session can ask for the right amount next time. Nothing
+  enforces the number, as with the share.
 
 ## Build
 
@@ -94,3 +130,5 @@ A hook that refuses known GPU commands without `gpu run` is possible later, if t
 1. Tray app with the switch, usage, memory and program list, started with Windows, and the forgotten-switch reminder. Built.
 2. `gpu run`, `gpu status`, the line with shares, the "who has it" and "waiting" cards, and the check for other heavy programs. Built.
 3. The rule in the global `CLAUDE.md`. Added; `NOTES.md` says how it was tried.
+4. A warning to the session when its job takes much longer than expected. Built, with a hook in the user's Claude settings; `NOTES.md` has it.
+5. Tests that need memory, and exclusive use of the GPU, the memory or both. Built, and in the rule in `CLAUDE.md`.

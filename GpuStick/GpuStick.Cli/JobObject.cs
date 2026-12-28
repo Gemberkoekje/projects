@@ -2,7 +2,8 @@ namespace GpuStick.Cli;
 
 /// <summary>
 /// Ties the command and everything it starts to this process: when this process ends, however that happens,
-/// Windows ends them too. So a stopped session never leaves work on the GPU.
+/// Windows ends them too. So a stopped session never leaves work on the GPU. Windows keeps some programs out: those are
+/// for <see cref="Strays" />.
 /// </summary>
 internal static partial class JobObject
 {
@@ -30,9 +31,15 @@ internal static partial class JobObject
     public static void Release() => _ = Limit(0);
 
     /// <summary>Gives the processes in the job, this one included.</summary>
-    /// <returns>Their ids.</returns>
+    /// <returns>Their ids; nothing before <see cref="Enter" />.</returns>
     public static IReadOnlyList<int> Processes()
     {
+        if (job == 0)
+        {
+            // Windows would take this for a question about the job that we ourselves are in: that of the session.
+            return [];
+        }
+
         // Two 32-bit counts, then the ids at the size of a pointer.
         var size = 8 + (MostProcesses * nint.Size);
         var buffer = Marshal.AllocHGlobal(size);
@@ -50,6 +57,16 @@ internal static partial class JobObject
         {
             Marshal.FreeHGlobal(buffer);
         }
+    }
+
+    /// <summary>Gives the most memory that the processes in the job had together at any moment.</summary>
+    /// <returns>The memory in GB; 0 when it isn't known.</returns>
+    public static double MostMemory()
+    {
+        var limits = default(ExtendedLimits);
+        return QueryInformationJobObject(job, ExtendedLimitInformation, ref limits, Marshal.SizeOf<ExtendedLimits>(), 0)
+            ? limits.PeakMemory / (1024d * 1024 * 1024)
+            : 0;
     }
 
     private static bool Limit(uint flags)
@@ -75,17 +92,25 @@ internal static partial class JobObject
     [LibraryImport("kernel32.dll")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool QueryInformationJobObject(nint job, int kind, ref ExtendedLimits limits, int size, nint used);
+
+    [LibraryImport("kernel32.dll")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool AssignProcessToJobObject(nint job, nint process);
 
     [LibraryImport("kernel32.dll")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     private static partial nint GetCurrentProcess();
 
-    /// <summary>JOBOBJECT_EXTENDED_LIMIT_INFORMATION on 64-bit Windows; we only set the flags.</summary>
+    /// <summary>JOBOBJECT_EXTENDED_LIMIT_INFORMATION on 64-bit Windows; we only set the flags, and read PeakJobMemoryUsed.</summary>
     [StructLayout(LayoutKind.Explicit, Size = 144)]
     private struct ExtendedLimits
     {
         [FieldOffset(16)]
         public uint Flags;
+
+        [FieldOffset(136)]
+        public ulong PeakMemory;
     }
 }

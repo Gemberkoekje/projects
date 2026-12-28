@@ -1,3 +1,5 @@
+using Qowaiv.Validation.Abstractions;
+
 namespace GpuStick.Core.Test;
 
 public sealed class RunRequest_specs
@@ -13,6 +15,8 @@ public sealed class RunRequest_specs
             Why = "Reference render",
             Estimate = TimeSpan.FromMinutes(40),
             Share = 30,
+            Memory = 0,
+            IsMemoryExclusive = false,
             Mode = RunMode.Ask,
             Command = ["dotnet", "Vista.App.dll", "--wait", "--", "x"],
         });
@@ -41,9 +45,58 @@ public sealed class RunRequest_specs
     [TestCase("96", false)]
     [TestCase("100", false)]
     [TestCase("0", false)]
+    [TestCase("-1", false)]
     [TestCase("half", false)]
     public void takes_a_share_up_to_95(string share, bool ok)
         => RunRequest.Parse(["--who", "V", "--why", "R", "--for", "1h", "--share", share, "--", "x"]).IsValid.Should().Be(ok);
+
+    [TestCase("5", 5)]
+    [TestCase("2.5", 2.5)]
+    [TestCase("5g", 5)]
+    [TestCase("12GB", 12)]
+    [TestCase("12 GB", 12)]
+    public void reads_the_memory_and_no_gpu(string text, double gigabytes)
+    {
+        var request = Parse("--share", "0", "--memory", text).Value;
+
+        request.Memory.Should().Be(gigabytes);
+        request.Share.Should().Be(0);
+        request.IsMemoryExclusive.Should().BeFalse();
+    }
+
+    [TestCase("")]
+    [TestCase("0")]
+    [TestCase("-5")]
+    [TestCase("2,5")]
+    [TestCase("512m")]
+    [TestCase("a lot")]
+    public void refuses_what_is_not_an_amount_of_memory(string text) => Parse("--share", "0", "--memory", text).IsValid.Should().BeFalse();
+
+    [Test]
+    public void does_not_take_a_next_option_for_the_memory() => Parse("--memory", "--wait").IsValid.Should().BeFalse();
+
+    [TestCase(new[] { "--exclusive", "gpu" }, GpuLine.Everything, false)]
+    [TestCase(new[] { "--exclusive", "gpu", "--memory", "4" }, GpuLine.Everything, false)]
+    [TestCase(new[] { "--exclusive", "memory", "--share", "0" }, 0, true)]
+    [TestCase(new[] { "--exclusive", "memory", "--share", "40", "--memory", "4" }, 40, true)]
+    [TestCase(new[] { "--exclusive", "both" }, GpuLine.Everything, true)]
+    [TestCase(new[] { "--exclusive", "Both", "--memory", "4" }, GpuLine.Everything, true)]
+    [TestCase(new[] { "--memory", "4" }, GpuLine.Everything, false)]
+    public void has_the_gpu_or_the_memory_or_both_to_itself(string[] options, int share, bool memory)
+    {
+        var request = Parse(options).Value;
+
+        request.Share.Should().Be(share);
+        request.IsMemoryExclusive.Should().Be(memory);
+    }
+
+    [TestCase(new[] { "--exclusive", "gpu", "--share", "40" }, "--share lets others use the GPU too")]
+    [TestCase(new[] { "--exclusive", "both", "--share", "0" }, "--share lets others use the GPU too")]
+    [TestCase(new[] { "--exclusive", "memory" }, "With --exclusive memory, say with --share")]
+    [TestCase(new[] { "--exclusive", "all" }, "--exclusive must be gpu, memory or both")]
+    [TestCase(new[] { "--exclusive" }, "--exclusive must be gpu, memory or both")]
+    public void explains_what_is_wrong_with_exclusive(string[] options, string problem)
+        => Parse(options).Messages.Should().ContainSingle().Which.Message.Should().StartWith(problem);
 
     [TestCase("")]
     [TestCase("0")]
@@ -64,4 +117,6 @@ public sealed class RunRequest_specs
 
     [Test]
     public void refuses_a_command_without_dashes() => RunRequest.Parse(["--who", "V", "--why", "R", "--for", "1h", "dotnet"]).IsValid.Should().BeFalse();
+
+    private static Result<RunRequest> Parse(params string[] options) => RunRequest.Parse(["--who", "V", "--why", "R", "--for", "1h", .. options, "--", "x"]);
 }

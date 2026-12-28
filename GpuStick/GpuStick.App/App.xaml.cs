@@ -31,15 +31,19 @@ public sealed partial class App : System.Windows.Application, IDisposable
         var clock = TimeProvider.System;
         var control = new SwitchControl(new SwitchStore(AppFolder.Home), clock);
         var reminder = new ReminderControl(control, new NotMeStore(AppFolder.Home), clock);
-        var line = new LineControl(control, reminder, new JobLog(AppFolder.Home, clock), clock);
+        var log = new JobLog(AppFolder.Home, clock);
+        var line = new LineControl(control, reminder, log, clock);
+        var watch = new WatchControl(line, control, log, clock);
         var model = new MainModel(control, reminder, line, clock);
         var window = new MainWindow { DataContext = model };
-        var monitor = new GpuMonitor(clock, status => Dispatcher.BeginInvoke(() => model.Show(status)), averages => Dispatcher.BeginInvoke(() => reminder.Update(averages)))
+        var monitor = new GpuMonitor(clock, status => Dispatcher.BeginInvoke(() => Show(status)), averages => Dispatcher.BeginInvoke(() => reminder.Update(averages)))
         {
             Guarding = !control.Current.IsOn,
         };
-        var server = new LineServer(line, () => $"{line.Describe()}\n{Describe(monitor.Latest)}");
+        var server = new LineServer(line, watch, () => $"{line.Describe()}\n{Describe(monitor.Latest)}");
         parts.Add(server);
+        parts.Add(line);
+        parts.Add(watch);
         parts.Add(monitor);
         parts.Add(new TrayIcon(control, reminder, line, window, () => Shutdown()));
         line.Changed += (_, _) => monitor.Sessions = line.Processes;
@@ -51,9 +55,17 @@ public sealed partial class App : System.Windows.Application, IDisposable
         CrashWith(monitor.Run());
         CrashWith(server.Run());
         CrashWith(line.Settle());
+        CrashWith(line.Run());
+        CrashWith(watch.Run());
         if (!e.Args.Contains(Commands.InTray))
         {
             window.Open();
+        }
+
+        void Show(GpuStatus status)
+        {
+            line.Measure();
+            model.Show(status);
         }
     }
 

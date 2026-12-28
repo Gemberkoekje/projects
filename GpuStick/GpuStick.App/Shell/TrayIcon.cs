@@ -89,12 +89,13 @@ internal sealed class TrayIcon : IDisposable
 
     private void Show()
     {
-        var (image, text) = line.Running.Count switch
+        var onGpu = line.OnGpu();
+        var (image, text) = onGpu.Count switch
         {
             0 when control.Current.IsOn => (yours, "you have the GPU"),
             0 => (free, "the GPU is free"),
-            1 => (busy, $"{line.Running[0].Who} has the GPU, done ~{Words.Clock(line.Running[0].StartedAt + line.Running[0].Estimate)}"),
-            _ => (busy, $"{line.Running.Count} sessions have the GPU"),
+            1 => (busy, $"{onGpu[0].Who} has the GPU, done ~{Words.Clock(onGpu[0].StartedAt + onGpu[0].Estimate)}"),
+            _ => (busy, $"{onGpu.Count} sessions have the GPU"),
         };
         icon.Icon = image;
 

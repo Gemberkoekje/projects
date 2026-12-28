@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPU Stick: mock of tests that need memory</title>
+<style>
+:root {
+  color-scheme: dark;
+  --page: #0b0b0b;
+  --win: #202020;
+  --card: #2b2b2b;
+  --line: #3a3a3a;
+  --ink: #efefef;
+  --ink2: #a8a8a8;
+  --blue: #338ced;
+  --blue-track: #1c3854;
+  --amber: #fbb315;
+  --green: #0aac23;
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 28px; background: var(--page); color: var(--ink); font: 14px/1.4 "Segoe UI", system-ui, sans-serif; }
+.states { display: grid; grid-template-columns: repeat(auto-fit, 372px); gap: 32px 28px; }
+.state h2 { margin: 0 0 10px; font-size: 15px; font-weight: 600; }
+.win { background: var(--win); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.bar { display: flex; align-items: center; gap: 8px; padding: 9px 14px; font-size: 12px; color: var(--ink2); }
+.bar .x { margin-left: auto; }
+.body { padding: 4px 14px 14px; }
+.card { background: var(--card); border-radius: 6px; padding: 12px; margin-bottom: 10px; }
+.switch { display: flex; align-items: center; gap: 12px; }
+.switch b { font-size: 16px; font-weight: 600; display: block; }
+.switch span.sub { color: var(--ink2); font-size: 13px; }
+.toggle { margin-left: auto; flex: none; width: 52px; height: 28px; border-radius: 14px; border: 2px solid #8a8a8a; position: relative; }
+.toggle::after { content: ""; position: absolute; top: 4px; left: 4px; width: 16px; height: 16px; border-radius: 50%; background: #c8c8c8; }
+.toggle.on { background: var(--blue); border-color: var(--blue); }
+.toggle.on::after { left: 28px; background: #fff; }
+h3 { margin: 0 0 8px; font-size: 12px; font-weight: 600; color: var(--ink2); }
+.row { display: flex; gap: 10px; align-items: flex-start; }
+.row + .row { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.row .what { flex: 1; min-width: 0; }
+.row .what b { font-weight: 600; display: block; }
+.row .what span { color: var(--ink2); font-size: 13px; }
+.row .when { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.row .when span { display: block; color: var(--ink2); font-size: 13px; }
+.icon { flex: none; width: 18px; height: 18px; margin-top: 1px; }
+.btn { display: inline-block; margin-top: 8px; padding: 5px 12px; border-radius: 4px; background: #3d3d3d; border: 1px solid #4b4b4b; font-size: 13px; }
+.meter { display: grid; grid-template-columns: 62px 1fr auto; gap: 10px; align-items: center; margin-bottom: 8px; }
+.meter .track { height: 8px; border-radius: 4px; background: var(--blue-track); overflow: hidden; }
+.meter .fill { height: 100%; border-radius: 4px; background: var(--blue); }
+.meter .val { font-variant-numeric: tabular-nums; min-width: 86px; text-align: right; }
+.spark { display: block; width: 100%; height: 40px; margin: 2px 0 2px; }
+.cap { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink2); margin-bottom: 8px; }
+.facts { display: flex; justify-content: space-between; font-size: 13px; }
+.facts span { color: var(--ink2); }
+table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; border-top: 1px solid var(--line); }
+th { text-align: right; font-weight: 400; color: var(--ink2); font-size: 12px; padding: 8px 0 2px; }
+td { text-align: right; padding: 2px 0; font-variant-numeric: tabular-nums; }
+th:first-child, td:first-child { text-align: left; }
+.extras { display: flex; flex-wrap: wrap; gap: 32px 28px; margin-top: 32px; }
+.extras > div { width: 372px; }
+.extras h2 { margin: 0 0 10px; font-size: 15px; font-weight: 600; }
+.tray { display: grid; grid-template-columns: 24px 1fr; gap: 10px 12px; align-items: center; }
+.tray svg { width: 20px; height: 20px; }
+.remind { margin-top: 12px; padding: 10px 12px; border-left: 3px solid var(--amber); background: #363023; border-radius: 4px; }
+.remind b { display: block; font-weight: 600; }
+.remind > span { font-size: 13px; }
+.btn.main { background: var(--blue); border-color: var(--blue); color: #fff; }
+.toast b { display: block; font-weight: 600; }
+.toast span { color: var(--ink2); }
+</style>
+<style>
+.states { align-items: start; }
+.quiet { color: var(--ink2); font-size: 13px; font-weight: 400; }
+.jobs { margin: 10px 0 0 28px; border-top: 1px solid var(--line); padding-top: 6px; }
+.job { display: flex; align-items: center; gap: 10px; height: 28px; font-size: 13px; }
+.job .n { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.job .m { color: var(--ink2); font-variant-numeric: tabular-nums; }
+.job .btn { margin: 0; padding: 1px 10px; }
+.btn + .btn { margin-left: 6px; }
+.low { height: 560px; display: flex; flex-direction: column; }
+.low .top { padding: 4px 14px 0; }
+.low .scroll { flex: 1; overflow: hidden; position: relative; padding: 0 14px; }
+.low .scroll::after { content: ""; position: absolute; right: 4px; top: 2px; width: 5px; height: 46%; border-radius: 3px; background: #7a7a7a; }
+p.say { margin: 10px 2px 0; color: var(--ink2); font-size: 13px; }
+</style>
+<style>.mem .meter { margin-bottom: 0; } .mem .row { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); } .row .what .why { color: var(--ink); }</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="free" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" fill="none" stroke="#0aac23" stroke-width="2"/></symbol>
+  <symbol id="busy" viewBox="0 0 18 18"><circle cx="9" cy="9" r="8" fill="#338ced"/><path d="M7 5.5v7l5.5-3.5z" fill="#fff"/></symbol>
+  <symbol id="you" viewBox="0 0 18 18"><circle cx="9" cy="9" r="8" fill="#fbb315"/><circle cx="9" cy="7" r="2.4" fill="#0b0b0b"/><path d="M4.6 13.4a4.6 4.6 0 0 1 8.8 0z" fill="#0b0b0b"/></symbol>
+  <symbol id="wait" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" fill="none" stroke="#a8a8a8" stroke-width="2"/><path d="M9 5v4l2.6 1.8" fill="none" stroke="#a8a8a8" stroke-width="2" stroke-linecap="round"/></symbol>
+</svg>
+<div class="states">
+<section class="state"><h2>1. A memory test next to a render</h2><div class="win"><div class="bar">GPU Stick <span class="x">✕</span></div><div class="body"><div class="card switch"><div><b>I'm using my GPU</b><span class="sub">Off. Claude can start GPU work.</span></div><div class="toggle"></div></div><div class="card"><h3>Who has the GPU</h3><div class="row"><svg class="icon"><use href="#busy"/></svg><div class="what"><b style="display:inline">Vista</b> <span class="quiet">40%</span><br><span>Reference render</span></div><div class="when">done ~14:45<span>25 min left</span></div></div></div><div class="card mem"><h3>PC memory</h3><div class="meter"><span>In use</span><div class="track"><div class="fill" style="width:72%"></div></div><span class="val">23 of 32 GB</span></div><div class="row"><svg class="icon"><use href="#busy"/></svg><div class="what"><b style="display:inline">AdventureEngine</b> <span class="quiet">5 GB</span><br><span>All tests</span></div><div class="when">done ~14:23<span>3 min left</span></div></div></div><div class="card"><h3>RTX 3070</h3>
+<div class="meter"><span>Usage</span><div class="track"><div class="fill" style="width:44%"></div></div><span class="val">44%</span></div>
+<svg class="spark" viewBox="0 0 320 40" preserveAspectRatio="none"><path d="M0 39.5H320" stroke="#474747"/><path d="M0 34 30 33 60 35 90 34 120 22 150 23 180 21 210 24 240 22 270 23 300 21 320 23" fill="none" stroke="#338ced" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+<div class="cap"><span>5 min ago</span><span>now</span></div>
+<div class="meter"><span>Memory</span><div class="track"><div class="fill" style="width:61%"></div></div><span class="val">4.9 of 8.0 GB</span></div>
+<div class="facts"><div>48 °C</div><div>96 W</div><div><span>Fan</span> 30%</div></div>
+<table><tr><th>Program</th><th>Usage</th><th>Memory (rough)</th></tr><tr><td>Vista</td><td>38%</td><td>2.9 GB</td></tr><tr><td>Chrome</td><td>4%</td><td>1.7 GB</td></tr><tr><td>Steam</td><td>2%</td><td>0.2 GB</td></tr></table></div></div></div><p class="say">Memory tests get their own card. They don't take a turn on the GPU, and the number is what each one uses now.</p></section>
+<section class="state"><h2>2. Each waits only for what it needs</h2><div class="win"><div class="bar">GPU Stick <span class="x">✕</span></div><div class="body"><div class="card switch"><div><b>I'm using my GPU</b><span class="sub">Off. Claude can start GPU work.</span></div><div class="toggle"></div></div><div class="card"><h3>Who has the GPU</h3><div class="row"><svg class="icon"><use href="#busy"/></svg><div class="what"><b style="display:inline">Vista</b> <span class="quiet">40%</span><br><span>Reference render</span></div><div class="when">done ~14:45<span>25 min left</span></div></div></div><div class="card"><h3>Next in line</h3><div class="row"><svg class="icon"><use href="#wait"/></svg><div class="what"><b style="display:inline">RayTracer</b> <span class="quiet">GPU exclusive</span><br><span>Benchmark</span></div><div class="when">starts ~14:45<span>needs 10 min</span></div></div><div class="row"><svg class="icon"><use href="#wait"/></svg><div class="what"><b style="display:inline">TheCuratool</b> <span class="quiet">6 GB memory</span><br><span>Import test</span></div><div class="when">starts ~14:23<span>needs 5 min</span></div></div></div><div class="card mem"><h3>PC memory</h3><div class="meter"><span>In use</span><div class="track"><div class="fill" style="width:84%"></div></div><span class="val">27 of 32 GB</span></div><div class="row"><svg class="icon"><use href="#busy"/></svg><div class="what"><b style="display:inline">AdventureEngine</b> <span class="quiet">9 GB</span><br><span>All tests</span></div><div class="when">done ~14:23<span>3 min left</span></div></div></div><div class="card"><h3>RTX 3070</h3>
+<div class="meter"><span>Usage</span><div class="track"><div class="fill" style="width:44%"></div></div><span class="val">44%</span></div>
+<svg class="spark" viewBox="0 0 320 40" preserveAspectRatio="none"><path d="M0 39.5H320" stroke="#474747"/><path d="M0 34 30 33 60 35 90 34 120 22 150 23 180 21 210 24 240 22 270 23 300 21 320 23" fill="none" stroke="#338ced" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+<div class="cap"><span>5 min ago</span><span>now</span></div>
+<div class="meter"><span>Memory</span><div class="track"><div class="fill" style="width:61%"></div></div><span class="val">4.9 of 8.0 GB</span></div>
+<div class="facts"><div>48 °C</div><div>96 W</div><div><span>Fan</span> 30%</div></div>
+<table><tr><th>Program</th><th>Usage</th><th>Memory (rough)</th></tr><tr><td>Vista</td><td>38%</td><td>2.9 GB</td></tr><tr><td>Chrome</td><td>4%</td><td>1.7 GB</td></tr><tr><td>Steam</td><td>2%</td><td>0.2 GB</td></tr></table></div></div></div><p class="say">RayTracer waits for the GPU. The second test waits for memory, not for RayTracer.</p></section>
+<section class="state"><h2>3. Your own programs use the memory</h2><div class="win"><div class="bar">GPU Stick <span class="x">✕</span></div><div class="body"><div class="card switch"><div><b>I'm using my GPU</b><span class="sub">Off. Claude can start GPU work.</span></div><div class="toggle"></div></div><div class="card"><h3>Who has the GPU</h3><div class="row"><svg class="icon"><use href="#free"/></svg><div class="what"><b>Free</b><span>Last used by Vista, until 14:20</span></div></div></div><div class="card"><h3>Waiting for you</h3><div class="row"><svg class="icon"><use href="#wait"/></svg><div class="what"><b style="display:inline">AdventureEngine</b> <span class="quiet">12 GB memory</span><br><span>All tests</span><br><span class="why">Needs 12 GB, and 7 GB is free.</span><br><div class="btn">Let it run now</div></div><div class="when">needs 3 min<span>asked 14:20</span></div></div></div><div class="card mem"><h3>PC memory</h3><div class="meter"><span>In use</span><div class="track"><div class="fill" style="width:78%"></div></div><span class="val">25 of 32 GB</span></div></div><div class="card"><h3>RTX 3070</h3>
+<div class="meter"><span>Usage</span><div class="track"><div class="fill" style="width:5%"></div></div><span class="val">5%</span></div>
+<svg class="spark" viewBox="0 0 320 40" preserveAspectRatio="none"><path d="M0 39.5H320" stroke="#474747"/><path d="M0 33 30 34 60 31 90 35 120 32 150 34 180 30 210 34 240 33 270 35 300 33 320 36" fill="none" stroke="#338ced" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+<div class="cap"><span>5 min ago</span><span>now</span></div>
+<div class="meter"><span>Memory</span><div class="track"><div class="fill" style="width:28%"></div></div><span class="val">2.2 of 8.0 GB</span></div>
+<div class="facts"><div>48 °C</div><div>22 W</div><div><span>Fan</span> 0%</div></div>
+<table><tr><th>Program</th><th>Usage</th><th>Memory (rough)</th></tr><tr><td>Chrome</td><td>4%</td><td>1.7 GB</td></tr><tr><td>Steam</td><td>2%</td><td>0.2 GB</td></tr><tr><td>Discord</td><td>1%</td><td>0.1 GB</td></tr></table></div></div></div><p class="say">No other test will free enough, so it asks you, in the window and in the chat. It starts by itself once there is room.</p></section>
+<section class="state"><h2>4. No memory tests</h2><div class="win"><div class="bar">GPU Stick <span class="x">✕</span></div><div class="body"><div class="card switch"><div><b>I'm using my GPU</b><span class="sub">Off. Claude can start GPU work.</span></div><div class="toggle"></div></div><div class="card"><h3>Who has the GPU</h3><div class="row"><svg class="icon"><use href="#free"/></svg><div class="what"><b>Free</b><span>Last used by Vista, until 14:20</span></div></div></div><div class="card mem"><h3>PC memory</h3><div class="meter"><span>In use</span><div class="track"><div class="fill" style="width:53%"></div></div><span class="val">17 of 32 GB</span></div></div><div class="card"><h3>RTX 3070</h3>
+<div class="meter"><span>Usage</span><div class="track"><div class="fill" style="width:5%"></div></div><span class="val">5%</span></div>
+<svg class="spark" viewBox="0 0 320 40" preserveAspectRatio="none"><path d="M0 39.5H320" stroke="#474747"/><path d="M0 33 30 34 60 31 90 35 120 32 150 34 180 30 210 34 240 33 270 35 300 33 320 36" fill="none" stroke="#338ced" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+<div class="cap"><span>5 min ago</span><span>now</span></div>
+<div class="meter"><span>Memory</span><div class="track"><div class="fill" style="width:28%"></div></div><span class="val">2.2 of 8.0 GB</span></div>
+<div class="facts"><div>48 °C</div><div>22 W</div><div><span>Fan</span> 0%</div></div>
+<table><tr><th>Program</th><th>Usage</th><th>Memory (rough)</th></tr><tr><td>Chrome</td><td>4%</td><td>1.7 GB</td></tr><tr><td>Steam</td><td>2%</td><td>0.2 GB</td></tr><tr><td>Discord</td><td>1%</td><td>0.1 GB</td></tr></table></div></div></div><p class="say">Most of the time: one small card more than now.</p></section>
+</div>
+</body>
+</html>

@@ -1,6 +1,6 @@
 namespace GpuStick.Core.Line;
 
-/// <summary>GPU work of a session: waiting in line, or running.</summary>
+/// <summary>Work of a session that needs the GPU or a lot of memory: waiting in line, or running.</summary>
 public sealed record Job
 {
     /// <summary>Identifies the job.</summary>
@@ -8,6 +8,9 @@ public sealed record Job
 
     /// <summary>The session or project, such as "Vista".</summary>
     public required string Who { get; init; }
+
+    /// <summary>The Claude session it belongs to, to warn that one. Not known when something else started it.</summary>
+    public SessionId Session { get; init; }
 
     /// <summary>What it is for, such as "Reference render".</summary>
     public required string Why { get; init; }
@@ -17,9 +20,16 @@ public sealed record Job
 
     /// <summary>
     /// How much of the GPU it needs, in percent: the larger of its usage and its memory. The session estimates it;
-    /// Windows can't hold a program to it. <see cref="GpuLine.Everything" /> means that nobody else may run.
+    /// Windows can't hold a program to it. <see cref="GpuLine.Everything" /> means that nobody else may use it, and 0 that
+    /// the job doesn't.
     /// </summary>
     public required int Share { get; init; }
+
+    /// <summary>How much of the PC's memory it needs, in GB. 0 when it doesn't say.</summary>
+    public double Memory { get; init; }
+
+    /// <summary>Whether no other job that needs memory may run next to it.</summary>
+    public bool IsMemoryExclusive { get; init; }
 
     /// <summary>What to do when the user has the GPU.</summary>
     public required RunMode Mode { get; init; }
@@ -39,8 +49,14 @@ public sealed record Job
     /// <summary>Whether the user clicked "Let it run now".</summary>
     public bool IsLet { get; init; }
 
-    /// <summary>Whether it must have the GPU to itself, such as for a performance test.</summary>
-    public bool IsExclusive => Share == GpuLine.Everything;
+    /// <summary>Whether it needs the GPU.</summary>
+    public bool UsesGpu => Share > 0;
+
+    /// <summary>Whether it needs a lot of memory.</summary>
+    public bool NeedsMemory => Memory > 0 || IsMemoryExclusive;
+
+    /// <summary>Whether it must have the GPU to itself. A job that only needs memory may still run next to it.</summary>
+    public bool IsGpuExclusive => Share == GpuLine.Everything;
 
     /// <summary>Whether it has started.</summary>
     public bool IsStarted => StartedAt > DateTimeOffset.MinValue;
