@@ -16,7 +16,7 @@ internal enum Holder
     You = 3,
 }
 
-/// <summary>A row of "Who has it", ready to display.</summary>
+/// <summary>A row of "Who has the GPU" or "PC memory", ready to display.</summary>
 internal sealed record HolderRow
 {
     /// <summary>The kind, for the icon.</summary>
@@ -25,7 +25,7 @@ internal sealed record HolderRow
     /// <summary>The session, "You" or "Free".</summary>
     public required string Title { get; init; }
 
-    /// <summary>How much of the GPU it takes, or an empty string.</summary>
+    /// <summary>How much it takes, or an empty string.</summary>
     public string Share { get; init; } = string.Empty;
 
     /// <summary>The line below it.</summary>
@@ -44,11 +44,14 @@ internal sealed record WaitingRow
     /// <summary>The session.</summary>
     public required string Title { get; init; }
 
-    /// <summary>How much of the GPU it needs, or an empty string when that differs per job.</summary>
+    /// <summary>How much it needs, or an empty string when that differs per job.</summary>
     public required string Share { get; init; }
 
     /// <summary>What its job is for, or how many jobs it has.</summary>
     public required string Note { get; init; }
+
+    /// <summary>Why it can't start without the user, or an empty string.</summary>
+    public required string Problem { get; init; }
 
     /// <summary>When it starts, or how long it needs.</summary>
     public required string When { get; init; }
@@ -72,7 +75,7 @@ internal sealed record WaitingRow
     /// <param name="other">The other row.</param>
     /// <returns>True when they are the same.</returns>
     public bool Equals(WaitingRow other) => other is not null
-        && (Title, Share, Note, When, WhenNote, LetText, FoldText) == (other.Title, other.Share, other.Note, other.When, other.WhenNote, other.LetText, other.FoldText)
+        && (Title, Share, Note, Problem, When, WhenNote, LetText, FoldText) == (other.Title, other.Share, other.Note, other.Problem, other.When, other.WhenNote, other.LetText, other.FoldText)
         && ToLet.SequenceEqual(other.ToLet)
         && Jobs.SequenceEqual(other.Jobs);
 
@@ -89,7 +92,7 @@ internal sealed record WaitingJob
     /// <summary>What it is for.</summary>
     public required string Name { get; init; }
 
-    /// <summary>How much of the GPU it needs, or an empty string when the row of the session says it.</summary>
+    /// <summary>How much it needs, or an empty string when the row of the session says it.</summary>
     public required string Share { get; init; }
 
     /// <summary>When it starts, or an empty string when it waits for the user.</summary>

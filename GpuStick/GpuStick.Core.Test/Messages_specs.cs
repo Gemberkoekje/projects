@@ -9,9 +9,12 @@ public sealed class Messages_specs
         {
             Id = JobId.Next(),
             Who = "Vista",
+            Session = new SessionId("94eb7e40"),
             Why = "Two\nlines, \"quotes\" and é",
             Estimate = TimeSpan.FromMinutes(40),
             Share = 40,
+            Memory = 2.5,
+            IsMemoryExclusive = true,
             Mode = RunMode.Wait,
             Command = "dotnet x",
             Folder = @"C:\git",
@@ -27,6 +30,29 @@ public sealed class Messages_specs
     [TestCase("hello")]
     [TestCase("null")]
     public void nonsense_is_no_message(string line) => ClientMessage.FromLine(line).Kind.Should().Be(ClientMessageKind.None);
+
+    [TestCase(40, 0, false, "40%")]
+    [TestCase(100, 0, false, "GPU exclusive")]
+    [TestCase(100, 6, false, "GPU exclusive, 6 GB")]
+    [TestCase(40, 6, false, "40%, 6 GB")]
+    [TestCase(40, 6, true, "40%, memory exclusive")]
+    [TestCase(0, 2.5, false, "2.5 GB memory")]
+    [TestCase(0, 6, true, "memory exclusive")]
+    [TestCase(100, 6, true, "both exclusive")]
+    public void writes_what_a_job_takes(int share, double memory, bool alone, string expected) => Words.Share(new Job
+    {
+        Id = JobId.Next(),
+        Who = "Vista",
+        Why = "Test",
+        Estimate = TimeSpan.FromMinutes(1),
+        Share = share,
+        Memory = memory,
+        IsMemoryExclusive = alone,
+        Mode = RunMode.Ask,
+        Command = "x",
+        Folder = @"C:\work",
+        AskedAt = DateTimeOffset.UnixEpoch,
+    }).Should().Be(expected);
 
     [TestCase(0.2, "1 min")]
     [TestCase(20, "20 min")]

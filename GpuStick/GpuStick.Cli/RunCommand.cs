@@ -2,12 +2,15 @@ using System.Diagnostics;
 
 namespace GpuStick.Cli;
 
-/// <summary>"gpu run": waits for the GPU, runs the command, and gives the GPU back.</summary>
+/// <summary>"gpu run": waits for the GPU or for memory, runs the command, and gives them back.</summary>
 /// <param name="request">What to run, and for whom.</param>
 /// <param name="clock">Gives the time.</param>
 internal sealed class RunCommand(RunRequest request, TimeProvider clock)
 {
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(3);
+
+    /// <summary>When to look at the processes of a job for the first time: a short job is over before <see cref="Pace" />.</summary>
+    private static readonly TimeSpan FirstLook = TimeSpan.FromMilliseconds(500);
 
     /// <summary>How often a running job tells the app about its processes, or looks whether a stopped app is back.</summary>
     private static readonly TimeSpan Pace = TimeSpan.FromSeconds(2);
@@ -15,13 +18,21 @@ internal sealed class RunCommand(RunRequest request, TimeProvider clock)
     /// <summary>How long a waiting command waits for the app to come back, for instance during an update.</summary>
     private static readonly TimeSpan LongestGap = TimeSpan.FromMinutes(2);
 
+    /// <summary>From how much memory a job that didn't ask for any hears what it used, in GB.</summary>
+    private const double Much = 2;
+
+    private readonly Strays strays = new();
+
     private Job job = new()
     {
         Id = JobId.Next(),
         Who = request.Who,
+        Session = WatchCommand.Session,
         Why = request.Why,
         Estimate = request.Estimate,
         Share = request.Share,
+        Memory = request.Memory,
+        IsMemoryExclusive = request.IsMemoryExclusive,
         Mode = request.Mode,
         Command = string.Join(' ', request.Command),
         Folder = Environment.CurrentDirectory,
@@ -65,7 +76,7 @@ internal sealed class RunCommand(RunRequest request, TimeProvider clock)
                 case Verdict.Ask:
                     Say($"Not started. {answers[0].Text}");
                     Say("Ask the user in the chat when you may proceed. Meanwhile, stay in line: run the same command with --wait, in the background.");
-                    Say("It then starts by itself when the GPU is free, or when the user clicks \"Let it run now\" in GPU Stick.");
+                    Say("It then starts by itself when there is room, or when the user clicks \"Let it run now\" in GPU Stick.");
                     Say("If the user says yes in the chat, run it with --user-ok instead. That replaces the one that waits.");
                     return ExitCodes.AskUser;
 
@@ -95,32 +106,44 @@ internal sealed class RunCommand(RunRequest request, TimeProvider clock)
         if (!Launcher.Start(process, request.Command))
         {
             Say($"Can't start {request.Command[0]}: there is no such program.");
-            await End(connection, ExitCodes.NotFound);
+            await End(connection, ExitCodes.NotFound, 0);
             return ExitCodes.NotFound;
         }
 
         var ended = process.WaitForExitAsync();
-        while (await Task.WhenAny(ended, Task.Delay(Pace)) != ended)
+        for (var pause = FirstLook; await Task.WhenAny(ended, Task.Delay(pause)) != ended; pause = Pace)
         {
-            if (!await connection.Send(new ClientMessage { Kind = ClientMessageKind.Processes, Processes = JobObject.Processes() }))
+            var inJob = JobObject.Processes();
+            if (!await connection.Send(new ClientMessage { Kind = ClientMessageKind.Processes, Processes = [.. inJob, .. strays.Look(inJob)] }))
             {
                 // The app has stopped. The job goes on; tell the app about it when it is back.
                 await connection.Open(Hello(), TimeSpan.Zero);
             }
         }
 
+        var most = JobObject.MostMemory() + strays.MostMemory;
         JobObject.Release();
-        await End(connection, process.ExitCode);
+        await End(connection, process.ExitCode, most);
+        if (job.Memory > 0)
+        {
+            Say($"Done. It used at most {Words.Memory(most)} of memory, and asked for {Words.Memory(job.Memory)}.");
+        }
+        else if (job.NeedsMemory || most >= Much)
+        {
+            Say($"Done. It used at most {Words.Memory(most)} of memory.");
+        }
+
         return process.ExitCode;
     }
 
-    private static Task End(Connection connection, int exitCode) => connection.Send(new ClientMessage { Kind = ClientMessageKind.Done, ExitCode = exitCode });
+    private static Task End(Connection connection, int exitCode, double memory) => connection.Send(new ClientMessage { Kind = ClientMessageKind.Done, ExitCode = exitCode, MostMemory = memory });
 
     private ClientMessage Hello() => new() { Kind = ClientMessageKind.Run, Job = job };
 
-    private static void Stop()
+    private void Stop()
     {
         Say("Stopped: the shell that started this has ended.");
+        strays.End(JobObject.Processes());
         Environment.Exit(1);
     }
 

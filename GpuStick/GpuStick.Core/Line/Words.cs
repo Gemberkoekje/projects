@@ -25,10 +25,27 @@ public static class Words
         return rest == 0 ? $"{hours} h" : $"{hours} h {rest} min";
     }
 
-    /// <summary>Writes how much of the GPU a job takes, such as "40%" or "exclusive".</summary>
+    /// <summary>Writes what a job takes, such as "40%", "GPU exclusive", "6 GB memory", "40%, 6 GB" or "both exclusive".</summary>
     /// <param name="job">The job.</param>
     /// <returns>The text.</returns>
-    public static string Share(Job job) => job.IsExclusive ? "exclusive" : string.Create(CultureInfo.InvariantCulture, $"{job.Share}%");
+    public static string Share(Job job)
+    {
+        var gpu = job.IsGpuExclusive ? "GPU exclusive" : string.Create(CultureInfo.InvariantCulture, $"{job.Share}%");
+        return job switch
+        {
+            { IsGpuExclusive: true, IsMemoryExclusive: true } => "both exclusive",
+            { UsesGpu: true, IsMemoryExclusive: true } => $"{gpu}, memory exclusive",
+            { IsMemoryExclusive: true } => "memory exclusive",
+            { UsesGpu: true, Memory: > 0 } => $"{gpu}, {Memory(job.Memory)}",
+            { UsesGpu: true } => gpu,
+            _ => $"{Memory(job.Memory)} memory",
+        };
+    }
+
+    /// <summary>Writes an amount of memory, such as "5 GB" or "2.5 GB".</summary>
+    /// <param name="gigabytes">The amount in GB.</param>
+    /// <returns>The text.</returns>
+    public static string Memory(double gigabytes) => string.Create(CultureInfo.InvariantCulture, $"{gigabytes:0.#} GB");
 
     /// <summary>Writes how far a running job is, such as "25 min left" or "10 min over".</summary>
     /// <param name="job">The job.</param>

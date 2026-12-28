@@ -19,6 +19,8 @@ internal sealed class MainModel : INotifyPropertyChanged
     private readonly HashSet<string> unfolded = [];
     private string readingProblem = string.Empty;
     private IReadOnlyList<HolderRow> holders = [];
+    private IReadOnlyList<HolderRow> memoryJobs = [];
+    private double freeMemory;
     private IReadOnlyList<WaitingRow> waiting = [];
 
     public MainModel(SwitchControl control, ReminderControl reminder, LineControl line, TimeProvider clock)
@@ -60,14 +62,14 @@ internal sealed class MainModel : INotifyPropertyChanged
                 return HasReminder ? $"Off, but Claude asks first while {reminder.Current.Program} is busy." : "Off. Claude can start GPU work.";
             }
 
-            if (line.Running.Count == 0)
+            if (line.OnGpu().Count == 0)
             {
                 return $"On since {Moment(control.Current.Since.ToLocalTime())}. Claude asks first.";
             }
 
             // The ones that run, and the ones that start by themselves because the user let them.
-            var ends = line.Running.Select(j => (j.Who, End: j.StartedAt + j.Estimate))
-                .Concat(line.Waiting.Zip(line.ExpectedStarts, (j, start) => (Job: j, End: start + j.Estimate)).Where(w => !line.WaitsForUser(w.Job)).Select(w => (w.Job.Who, w.End)))
+            var ends = line.OnGpu().Select(j => (j.Who, End: j.StartedAt + j.Estimate))
+                .Concat(line.Waiting.Zip(line.ExpectedStarts, (j, start) => (Job: j, End: start + j.Estimate)).Where(w => w.Job.UsesGpu && !line.WaitsForUser(w.Job)).Select(w => (w.Job.Who, w.End)))
                 .ToArray();
             var who = ends.DistinctBy(e => e.Who).Count() == 1 ? $"{ends[0].Who} is" : "the sessions are";
             return $"On. Yours when {who} done, ~{Words.Clock(ends.Max(e => e.End))}.";
@@ -75,7 +77,17 @@ internal sealed class MainModel : INotifyPropertyChanged
     }
 
     /// <summary>Who has the GPU: the user, nobody, or one or more sessions.</summary>
-    public IReadOnlyList<HolderRow> Holders => holders = Keep(holders, line.Running.Count > 0 ? [.. line.Running.Select(Session)] : [Nobody()]);
+    public IReadOnlyList<HolderRow> Holders => holders = Keep(holders, line.OnGpu().Count > 0 ? [.. line.OnGpu().Select(j => Session(j, Words.Share(j)))] : [Nobody()]);
+
+    /// <summary>The share of the PC's memory in use, 0 to 100.</summary>
+    public double PcMemoryUsed => 100 * line.Memory.Used / line.Memory.Total;
+
+    /// <summary>The PC's memory in use as text, such as "23 of 32 GB".</summary>
+    public string PcMemoryText => Text($"{line.Memory.Used:0} of {line.Memory.Total:0} GB");
+
+    /// <summary>The jobs that need memory but not the GPU, with what they use now.</summary>
+    public IReadOnlyList<HolderRow> MemoryJobs
+        => memoryJobs = Keep(memoryJobs, [.. line.Running.Where(j => !j.UsesGpu).Select(j => Session(j, Words.Memory(line.Memory.TakenBy(j))))]);
 
     /// <summary>The title above the line.</summary>
     public string WaitingTitle => line.Waiting.Any(line.WaitsForUser) ? "Waiting for you" : "Next in line";
@@ -177,12 +189,17 @@ internal sealed class MainModel : INotifyPropertyChanged
     /// </summary>
     private static IReadOnlyList<T> Keep<T>(IReadOnlyList<T> shown, IReadOnlyList<T> now) => shown.SequenceEqual(now) ? shown : now;
 
-    private HolderRow Session(Job job) => new()
+    private HolderRow Session(Job job, string share) => new()
     {
         Kind = Holder.Session,
         Title = job.Who,
-        Share = Words.Share(job),
-        Note = IsOn && job.StartedAt < control.Current.Since ? $"Finishing: {job.Why}" : job.Why,
+        Share = share,
+        Note = job switch
+        {
+            _ when IsOn && job.StartedAt < control.Current.Since => $"Finishing: {job.Why}",
+            { UsesGpu: false, IsMemoryExclusive: true } => $"Exclusive: {job.Why}",
+            _ => job.Why,
+        },
         When = $"done ~{Words.Clock(job.StartedAt + job.Estimate)}",
         WhenNote = Words.Left(job, clock.GetLocalNow()),
     };
@@ -203,13 +220,14 @@ internal sealed class MainModel : INotifyPropertyChanged
         var first = jobs[0];
         var asking = Array.FindAll(jobs, line.WaitsForUser);
         var canLet = asking.Length > 0 && line.CanLet(asking[0]);
-        var isMixed = Array.Exists(jobs, j => j.Share != first.Share);
-        var needs = $"needs {Words.Span(GpuLine.Together(jobs))}";
+        var isMixed = Array.Exists(jobs, j => Words.Share(j) != Words.Share(first));
+        var needs = $"needs {Words.Span(line.Together(jobs))}";
         return new WaitingRow
         {
             Title = first.Who,
             Share = isMixed ? string.Empty : Words.Share(first),
             Note = jobs.Length == 1 ? first.Why : Text($"{jobs.Length} jobs"),
+            Problem = HowShort(Array.FindAll(asking, line.IsShort)),
             When = asking.Length > 0 ? needs : $"starts ~{Words.Clock(session.Min(w => w.Start))}",
             WhenNote = asking.Length > 0 ? $"asked {Words.Clock(asking[0].AskedAt)}" : needs,
             LetText = canLet ? LetText(asking.Length, jobs.Length) : string.Empty,
@@ -222,6 +240,25 @@ internal sealed class MainModel : INotifyPropertyChanged
             },
             Jobs = jobs.Length > 1 && unfolded.Contains(first.Who) ? Array.ConvertAll(session, w => Line(w.Job, w.Start, isMixed)) : [],
         };
+    }
+
+    /// <summary>
+    /// Says that jobs need more memory than there is. The free memory changes all the time; following every change would
+    /// replace the row, and swallow a click on its button.
+    /// </summary>
+    private string HowShort(Job[] jobs)
+    {
+        if (jobs.Length == 0)
+        {
+            return string.Empty;
+        }
+
+        freeMemory = Math.Abs(line.Memory.Free - freeMemory) < 0.7 ? freeMemory : line.Memory.Free;
+        var most = jobs.Max(j => j.Memory);
+        var needs = $"{(jobs.Length > 1 ? "They need up to" : "Needs")} {Words.Memory(most)}";
+        return most > freeMemory
+            ? $"{needs}, and {Words.Memory(freeMemory)} is free."
+            : $"{needs}, which leaves you less than {Words.Memory(PcMemory.KeptFree)}.";
     }
 
     private WaitingJob Line(Job job, DateTimeOffset start, bool withShare) => new()

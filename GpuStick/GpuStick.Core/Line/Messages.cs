@@ -11,7 +11,7 @@ public enum ClientMessageKind
     /// <summary>Asks how things are. The app answers and hangs up.</summary>
     Status = 1,
 
-    /// <summary>Asks for the GPU, or tells about a job that already runs.</summary>
+    /// <summary>Asks for the GPU or for memory, or tells about a job that already runs.</summary>
     Run = 2,
 
     /// <summary>Tells which processes belong to the running job.</summary>
@@ -19,6 +19,9 @@ public enum ClientMessageKind
 
     /// <summary>Tells that the job is done.</summary>
     Done = 4,
+
+    /// <summary>Waits for a warning that a job of a session takes much longer than expected.</summary>
+    Watch = 5,
 }
 
 /// <summary>
@@ -33,11 +36,17 @@ public sealed record ClientMessage
     /// <summary>The job, for <see cref="ClientMessageKind.Run" />.</summary>
     public Job Job { get; init; }
 
+    /// <summary>The session, for <see cref="ClientMessageKind.Watch" />.</summary>
+    public SessionId Session { get; init; }
+
     /// <summary>The process ids, for <see cref="ClientMessageKind.Processes" />.</summary>
     public IReadOnlyList<int> Processes { get; init; } = [];
 
     /// <summary>The exit code of the command, for <see cref="ClientMessageKind.Done" />.</summary>
     public int ExitCode { get; init; }
+
+    /// <summary>The most memory the command used, in GB, for <see cref="ClientMessageKind.Done" />. 0 when that isn't known.</summary>
+    public double MostMemory { get; init; }
 
     /// <summary>Writes the message as one line.</summary>
     /// <returns>The JSON.</returns>
@@ -52,10 +61,10 @@ public sealed record ClientMessage
 /// <summary>What the app says to the gpu command: one line of JSON.</summary>
 public sealed record ServerMessage
 {
-    /// <summary>The verdict on the job, or <see cref="Verdict.None" /> for an answer to a status question.</summary>
+    /// <summary>The verdict on the job, or <see cref="Verdict.None" /> for an answer to anything else.</summary>
     public required Verdict Verdict { get; init; }
 
-    /// <summary>What to tell the session.</summary>
+    /// <summary>What to tell the session. Empty when there is nothing (more) to watch.</summary>
     public required string Text { get; init; }
 
     /// <summary>Writes the message as one line.</summary>
