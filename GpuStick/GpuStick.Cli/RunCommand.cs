@@ -114,7 +114,7 @@ internal sealed class RunCommand(RunRequest request, TimeProvider clock)
         for (var pause = FirstLook; await Task.WhenAny(ended, Task.Delay(pause)) != ended; pause = Pace)
         {
             var inJob = JobObject.Processes();
-            if (!await connection.Send(new ClientMessage { Kind = ClientMessageKind.Processes, Processes = [.. inJob, .. strays.Look(inJob)] }))
+            if (!await connection.Send(new ClientMessage { Kind = ClientMessageKind.Processes, Processes = [.. inJob, .. strays.Look(inJob, job.StartedAt)] }))
             {
                 // The app has stopped. The job goes on; tell the app about it when it is back.
                 await connection.Open(Hello(), TimeSpan.Zero);

@@ -3,7 +3,7 @@
 ## Tests that need memory (2026-12-28)
 
 To understand this, start by reading `GpuLine.Turns` in `GpuStick.Core/Line/GpuLine.cs` (who may start),
-`GpuStick.Core/Line/PcMemory.cs` (what counts as free) and `GpuStick.Cli/Strays.cs` (programs that Windows keeps out of the job).
+`GpuStick.Core/Line/PcMemory.cs` (what counts as free) and `GpuStick.Cli/Strays.cs` (programs of a job that Windows doesn't count with it).
 The mock is `design/mock-memory.html`; `PLAN.md` has the rules.
 
 **Built:** `--memory`, `--share 0` and `--exclusive gpu | memory | both` for `gpu run`, the card "PC memory", and the most memory a
@@ -31,8 +31,16 @@ another PC, install first and change the rule after that: an older `gpu` refuses
   stopped, already since step 2. `Strays` finds such programs by who started whom, counts them, and ends them with the job.
   If only `gpu.exe` itself is killed, such as in Task Manager, they still go on.
 - `QueryInformationJobObject` without a job answers about the job you are in yourself: that of the session.
-- A build server that already ran, such as a Gradle daemon, isn't a child of the job. Its memory counts as the user's.
-- `Strays` looks every 2 seconds, so it can miss the last peak of a Store program.
+- Gradle starts tests from a daemon that often already ran, and that isn't a child of the job. The first version missed it, and
+  told a session "It used at most 0.2 GB" for tests that took about 3.7 GB. `GradleDaemons` finds the daemon by its connection with
+  the command, and counts it with everything it has started. It is never ended: when the command is gone, Gradle stops the
+  tests itself, within a second, and the daemon goes on.
+- Only for Gradle. A job can also have a connection with a database, a browser or the Claude app, which aren't part of it. The memory
+  of another build server that already ran still counts as the user's.
+- The daemon's own memory counts too, though it was already taken when the job started. So `gpu` says what a run needs when no daemon
+  runs yet, and a job may wait for a bit more than it needs.
+- Only connections over IPv4, which is what Gradle uses here.
+- `Strays` looks every 2 seconds, so it can miss the last peak of a Store program or of tests that Gradle runs.
 - The free memory in a row of the window only follows larger changes. A new row every second would swallow a click.
 - With little free memory, results of tests on this PC vary. Use small amounts, or far too large ones.
 
@@ -46,13 +54,17 @@ with random options: nothing exclusive ever had a rival next to it. The window i
 a refused update during a job, and an update.
 The rule, with the installed app: two test agents got an ordinary request that said to follow `CLAUDE.md` but didn't name GPU Stick.
 The one with a test of 2.5 GB asked for 3 GB without the GPU; the one with a benchmark used `--exclusive both` and waited for that test.
-Not checked: real tests of a session with the new options, and two large tests that really fill the memory.
+Gradle 9.9.3, with a daemon that ran before the job: `gpu` gives the memory of the daemon and its test server, compared with what
+Windows says about those processes; a small run after a large one doesn't get the number of the large one; a killed shell ends the
+server and not the daemon; a daemon that one job started and another uses counts once; a local server that isn't Gradle's doesn't
+count.
+Not checked: the real tests of a session after the change for Gradle, and two large tests that really fill the memory.
 
 ### Files
 
 - `GpuStick.Core/Line`: `PcMemory.cs`, `GpuLine.cs`, `Job.cs`, `RunRequest.cs`, `Messages.cs`, `Words.cs`.
   Tests: `GpuLine_memory_specs.cs` and the existing ones.
-- `GpuStick.Cli`: `Strays.cs`, `JobObject.cs`, `RunCommand.cs`.
+- `GpuStick.Cli`: `Strays.cs`, `GradleDaemons.cs`, `JobObject.cs`, `RunCommand.cs`.
 - `GpuStick.App`: `Shell/MemoryMeter.cs`, `Shell/LineControl.cs`, `MainModel.cs`, `MainWindow.xaml`, `HolderRow.cs`; words in
   `WatchControl.cs` and `TrayIcon.cs`.
 
