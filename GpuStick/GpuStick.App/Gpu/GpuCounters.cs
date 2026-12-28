@@ -1,8 +1,8 @@
 namespace GpuStick.App.Gpu;
 
 /// <summary>
-/// Reads the GPU counters Windows keeps per process, the ones Task Manager shows. NVML can't give these for
-/// a desktop card. Usage is measured between two calls of <see cref="Collect" />, so the first one gives none.
+/// Reads the GPU counters Windows keeps per process. NVML can't give these for a desktop card.
+/// Usage is measured between two calls of <see cref="Collect" />, so the first one gives none.
 /// Not thread safe: only the monitor's own loop uses it.
 /// </summary>
 internal sealed partial class GpuCounters : IDisposable
@@ -20,7 +20,9 @@ internal sealed partial class GpuCounters : IDisposable
     {
         _ = OpenQuery(0, 0, out query);
         _ = AddCounter(query, @"\GPU Engine(*)\Utilization Percentage", 0, out engines);
-        _ = AddCounter(query, @"\GPU Process Memory(*)\Dedicated Usage", 0, out memory);
+
+        // Not "Dedicated Usage", which Task Manager shows: it gave 6 GB for a program that had 0.4 GB.
+        _ = AddCounter(query, @"\GPU Process Memory(*)\Local Usage", 0, out memory);
     }
 
     /// <summary>Takes a new measurement.</summary>
@@ -30,7 +32,7 @@ internal sealed partial class GpuCounters : IDisposable
     /// <returns>The values, or none when Windows has none.</returns>
     public IReadOnlyList<CounterSample> Engines() => Values(engines);
 
-    /// <summary>Gives the dedicated GPU memory per process, in bytes.</summary>
+    /// <summary>Gives the memory each process has on the GPU now, in bytes.</summary>
     /// <returns>The values, or none when Windows has none.</returns>
     public IReadOnlyList<CounterSample> Memory() => Values(memory);
 

@@ -510,8 +510,8 @@
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="Program" Style="{StaticResource Small}" />
                     <TextBlock Grid.Column="1" Text="Usage" Style="{StaticResource Small}" TextAlignment="Right" />
-                    <TextBlock Grid.Column="2" Text="Memory (rough)" Style="{StaticResource Small}" TextAlignment="Right"
-                               ToolTip="Windows can count memory that programs share more than once." />
+                    <TextBlock Grid.Column="2" Text="Memory" Style="{StaticResource Small}" TextAlignment="Right"
+                               ToolTip="What the program has in GPU memory now." />
                   </Grid>
                   <ItemsControl ItemsSource="{Binding Programs}" Focusable="False">
                     <ItemsControl.ItemTemplate>

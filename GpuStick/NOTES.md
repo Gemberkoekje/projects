@@ -291,6 +291,11 @@ Exit, and delete `%USERPROFILE%\.gpustick`.
   The rows show "–" for a second.
 - Usage per program is that of its busiest engine, as in Task Manager. It is measured at another moment than the total,
   so the two differ a little.
+- GPU memory per program is the Windows counter `Local Usage`. Until 2026-12-28 it was `Dedicated Usage`, the number Task Manager
+  shows, and that can be far too high: 6.1 GB for the Desktop Window Manager that had 0.4, and 17 GB for all programs together on a
+  card of 8 with 4.2 in use. `Local Usage` adds up to a bit less than the card has in use.
+  Checked with a program that took and freed known amounts: both counters followed it, so what makes `Dedicated Usage` go wrong isn't
+  known. On a nearly full card 64 MB of 512 didn't show, probably because Windows had moved it to normal memory; not repeated.
 - A program run by `dotnet` or `java` shows its window title, or just "dotnet" when it has no window. Step 2 knows the
   name of a session's job and can do better. "Not me" for such a program counts for
   everything that shows under that same name.
