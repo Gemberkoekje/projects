@@ -1,5 +1,49 @@
 # GPU Stick: notes
 
+## Short jobs first (2026-12-28)
+
+To understand this, start by reading `GpuLine.Next` in `GpuStick.Core/Line/GpuLine.cs` (who may start) and
+`GpuStick.Core/Line/Passes.cs` (how the time is counted). `PLAN.md` has the rules.
+
+**Built:** a short job goes ahead of longer ones in line, for at most 5 minutes per job that waits. The window and `gpu status` show
+the order in which jobs will start. The log now says when a job joins the line, and how long it waited when it starts.
+Installed the same day. The rule in the global `~/.claude/CLAUDE.md` says it too, so that sessions give an honest estimate.
+
+### Decisions
+
+- A fixed limit, not a part of the job's own time: that is easier to explain, and it did better in a simulation with the job
+  lengths of the log. With 10 minutes short jobs gained a bit more, and long ones lost more.
+- "Shortest first" without a limit is out: with enough short jobs, a long one never starts.
+- Not in it: sessions that take turns. This rule does little when one session puts in a series of jobs that are about as short as
+  those of the others. In a real line of 21 jobs of 2 to 5 minutes, a new test of 1 minute would wait 1 minute instead of 59, but the
+  second session still waits 29 minutes for its first job. With turns that would be 3, and the session with the series would be done
+  after 59 minutes instead of 29. On average, turns made no difference in the simulation.
+- A short job that can't start yet doesn't go ahead: it would hold the others up without that being counted.
+- A short job counts for the jobs it goes ahead of, also when it runs next to another job and may not delay them at all.
+
+### Gotchas
+
+- The 5 minutes are exact when jobs want the whole GPU and keep to their estimate. Side by side, another order also changes which
+  jobs fit together: some start much later and about as many much earlier. In 1,500 random days with shares and memory it was about
+  a minute on average, and up to 81 minutes for one job. In the worst cases, jobs that had asked earlier got their turn first.
+- A memory test still passes a job that waits for the GPU, whatever its length, and that isn't counted. That rule is from step 5.
+- After a restart of the app the count starts at 0 again: `gpu` registers its job again, without it.
+- `ExpectedStarts` tries out what will happen on a copy of the count. On the real one, every look at the window would add to it.
+
+### Checked
+
+184 unit tests; 17 rules broken on purpose were all noticed, two of them only after adding a test. The old and the new line played the same
+random days: jobs that are equally long start at exactly the same moment, and with only jobs for the whole GPU nobody starts more than 5.00
+minutes later. With the real app and `gpu`: the example of the user, with the order in the window, the status and the log, and the
+eight earlier scenarios for memory, exclusive jobs and the switch. The example worked with the installed app too, and a job of 6 minutes, just
+over the limit, kept its place there.
+Not checked: whether waits really get shorter in daily use. The log can tell that from now on.
+
+### Files
+
+- `GpuStick.Core/Line`: `GpuLine.cs`, `Passes.cs`, `RunRequest.cs` (the help). Tests: `GpuLine_short_jobs_specs.cs`.
+- `GpuStick.App`: `Shell/LineControl.cs` (status, log), `MainModel.cs` (order in the window).
+
 ## Tests that need memory (2026-12-28)
 
 To understand this, start by reading `GpuLine.Turns` in `GpuStick.Core/Line/GpuLine.cs` (who may start),
@@ -208,7 +252,8 @@ you" with "Let it run now", the blue tray icon, the notification "The GPU is you
 
 - A job without `--share` has the GPU to itself. Jobs with a share run side by side up to 95% together. The share is the
   session's own estimate: Windows can't cap a program's GPU use. The user keeps an eye on it in the window.
-- Nobody overtakes, not even a small job that would fit. Otherwise a job that needs the whole GPU might never start.
+- Nobody overtakes, not even a small job that would fit. Otherwise a job that needs the whole GPU might never start. (Since
+  2026-12-28 a short job may, for a limited time.)
 - "The user has the GPU" means: the switch is on, or the app is asking "Did you forget the switch?". So a program with
   "Not me" doesn't hold up sessions.
 - One open pipe is one job. When the pipe breaks, the job is out of the line. So nothing has to be given back.
@@ -295,7 +340,8 @@ Exit, and delete `%USERPROFILE%\.gpustick`.
   shows, and that can be far too high: 6.1 GB for the Desktop Window Manager that had 0.4, and 17 GB for all programs together on a
   card of 8 with 4.2 in use. `Local Usage` adds up to a bit less than the card has in use.
   Checked with a program that took and freed known amounts: both counters followed it, so what makes `Dedicated Usage` go wrong isn't
-  known. On a nearly full card 64 MB of 512 didn't show, probably because Windows had moved it to normal memory; not repeated.
+  known. On a nearly full card 64 MB of 512 didn't show, probably because Windows had moved it to normal memory. With room on the card
+  every step was exact.
 - A program run by `dotnet` or `java` shows its window title, or just "dotnet" when it has no window. Step 2 knows the
   name of a session's job and can do better. "Not me" for such a program counts for
   everything that shows under that same name.

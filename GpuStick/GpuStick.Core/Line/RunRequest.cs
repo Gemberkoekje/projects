@@ -18,6 +18,7 @@ public sealed partial record RunRequest
           --who      your session or project, such as Vista
           --why      what it is for, such as "Reference render"
           --for      how long you expect it to take: 40m, 2h or 1h30m
+                     Be honest: a short job can go ahead of longer ones, and the others then count on your estimate
           --share    let other sessions run next to it: the part of the GPU it needs, in usage or in GPU memory,
                      whichever is more, such as 40. Sessions share the GPU up to 95% together.
                      Leave it out to have the GPU to yourself, or when you don't know. 0 is for a test that needs a lot

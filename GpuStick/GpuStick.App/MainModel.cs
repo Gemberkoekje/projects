@@ -69,7 +69,7 @@ internal sealed class MainModel : INotifyPropertyChanged
 
             // The ones that run, and the ones that start by themselves because the user let them.
             var ends = line.OnGpu().Select(j => (j.Who, End: j.StartedAt + j.Estimate))
-                .Concat(line.Waiting.Zip(line.ExpectedStarts, (j, start) => (Job: j, End: start + j.Estimate)).Where(w => w.Job.UsesGpu && !line.WaitsForUser(w.Job)).Select(w => (w.Job.Who, w.End)))
+                .Concat(line.InOrder.Where(w => w.Job.UsesGpu && !line.WaitsForUser(w.Job)).Select(w => (w.Job.Who, End: w.Start + w.Job.Estimate)))
                 .ToArray();
             var who = ends.DistinctBy(e => e.Who).Count() == 1 ? $"{ends[0].Who} is" : "the sessions are";
             return $"On. Yours when {who} done, ~{Words.Clock(ends.Max(e => e.End))}.";
@@ -95,9 +95,9 @@ internal sealed class MainModel : INotifyPropertyChanged
     /// <summary>Whether somebody waits.</summary>
     public bool HasWaiting => line.Waiting.Count > 0;
 
-    /// <summary>The sessions in line, each at the place of its first job.</summary>
+    /// <summary>The sessions in line, each at the place of its first job to start.</summary>
     public IReadOnlyList<WaitingRow> Waiting
-        => waiting = Keep(waiting, [.. line.Waiting.Zip(line.ExpectedStarts).GroupBy(w => w.First.Who).Select(s => InLine([.. s]))]);
+        => waiting = Keep(waiting, [.. line.InOrder.GroupBy(w => w.Job.Who).Select(s => InLine([.. s]))]);
 
     /// <summary>The answer "Let it run now", for a <see cref="WaitingRow" /> or a <see cref="WaitingJob" />.</summary>
     public Command Let { get; }

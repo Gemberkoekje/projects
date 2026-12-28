@@ -3,7 +3,7 @@
 A small Windows tray app that says who has the GPU: you, one or more AI sessions, or nobody.
 Sessions talk to it through one command, `gpu`.
 
-Status (2026-12-28): steps 1 to 5 are done and in use.
+Status (2026-12-28): steps 1 to 6 are done and in use.
 To understand this, start with `design/mock.html`, then this file; `NOTES.md` says what is built and how.
 
 ## What a session does
@@ -38,7 +38,8 @@ The session asks in chat and keeps `gpu run --wait` in line in the background. A
 
 - A job has the GPU to itself, unless it says how much it needs (`--share 40`). Jobs with a share run side by side up to
   95% together. The user asked for this on 2026-12-26; the share is the session's own estimate, and nothing enforces it.
-- The line is first come, first served. Nobody overtakes, so a job that needs the whole GPU gets its turn.
+- The line is first come, first served, except that a short job may go ahead of longer ones for a limited time (see "Short jobs
+  first"). So a job that needs the whole GPU gets its turn.
 - Turning the switch on never stops a running job. It only stops new ones from starting.
 - A job of several steps uses one `gpu run` per step, so the switch takes effect between steps.
 - The GPU is held only while the command runs. There is no separate claim and release, so a session
@@ -93,7 +94,7 @@ gpu run --who Vista --why "Reference render" --for 40m --share 40 --memory 6 -- 
 
 - A job starts when the memory that is free now, minus what running jobs asked for but haven't taken yet, covers what it
   needs and leaves 2 GB. It looks at the real free memory, because the user's own programs take most of it.
-- A job waits only for what it needs. The line stays first come, first served among jobs that want the same thing: a memory
+- A job waits only for what it needs. The order of the line counts among jobs that want the same thing: a memory
   test doesn't wait for a render, and a render doesn't wait for a memory test.
 - While the switch is on, memory tests ask first too: the user wants the PC, and a game needs memory as well.
 - If the running jobs can't free enough, the user's own programs have the memory. The window then shows what the job needs with
@@ -101,6 +102,27 @@ gpu run --who Vista --why "Reference render" --for 40m --share 40 --memory 6 -- 
   Meanwhile other jobs pass it.
 - When a job ends, `gpu` says the most memory it used, so the session can ask for the right amount next time. Nothing
   enforces the number, as with the share.
+
+## Short jobs first
+
+The user asked for this on 2026-12-28, and chose the limit of 5 minutes.
+
+**Why.** With four tests of 15 minutes in line, a test of 1 minute waited an hour for its turn.
+
+**Rules**
+
+- A waiting job may go ahead of jobs that say they take at least twice as long.
+- Each waiting job counts how much time others got by going ahead of it: 5 minutes in total, and then nobody passes it any more.
+  A short job counts for what it said, for more while it runs over, and for what it really took once it is done.
+- Only a job that can start right away goes ahead, the shortest one first. A running job is never stopped.
+- Nobody goes ahead of a job that the user agreed to.
+- The window and `gpu status` show the line in the order in which jobs will start.
+
+In the example, the test of 1 minute waits 14 minutes instead of 59, and the last long one 46 instead of 45. A new test of 1 minute
+every minute, all day, makes each long one start 5 minutes later.
+
+**Estimates now matter.** The 5 minutes hold if a job that goes ahead takes as long as it said. In the log of this PC (1,823 jobs), 1
+to 3% took more than twice as long.
 
 ## Build
 
@@ -132,3 +154,4 @@ gpu run --who Vista --why "Reference render" --for 40m --share 40 --memory 6 -- 
 3. The rule in the global `CLAUDE.md`. Added; `NOTES.md` says how it was tried.
 4. A warning to the session when its job takes much longer than expected. Built, with a hook in the user's Claude settings; `NOTES.md` has it.
 5. Tests that need memory, and exclusive use of the GPU, the memory or both. Built, and in the rule in `CLAUDE.md`.
+6. Short jobs first. Done, also in the rule in `CLAUDE.md`.
