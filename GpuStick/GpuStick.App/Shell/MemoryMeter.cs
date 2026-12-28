@@ -9,13 +9,15 @@ internal static partial class MemoryMeter
     private const uint QueryLimitedInformation = 0x1000;
 
     /// <summary>Measures it now. Takes well under a millisecond per job.</summary>
-    /// <param name="jobs">The processes of each running job.</param>
+    /// <param name="jobs">The processes of each running job, in the order in which they started.</param>
     /// <returns>The memory.</returns>
     /// <exception cref="Win32Exception">When Windows doesn't say how much memory there is.</exception>
     public static PcMemory Read(IReadOnlyDictionary<JobId, IReadOnlyList<int>> jobs)
     {
         // The jobs first. If one grows in between, it then counts twice for a moment, and not as free.
-        var taken = jobs.ToDictionary(j => j.Key, j => j.Value.Sum(Taken) / Gigabyte);
+        // Two jobs can both have the same Gradle daemon. That counts once, for the one that started last.
+        var counted = new HashSet<int>();
+        var taken = jobs.Reverse().ToDictionary(j => j.Key, j => j.Value.Where(counted.Add).Sum(Taken) / Gigabyte);
         var status = new MemoryStatus { Size = (uint)Marshal.SizeOf<MemoryStatus>() };
         if (!GlobalMemoryStatusEx(ref status))
         {
