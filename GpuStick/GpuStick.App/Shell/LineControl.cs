@@ -50,11 +50,11 @@ internal sealed class LineControl : IDisposable
     /// <summary>The memory of the PC, as it was last measured.</summary>
     public PcMemory Memory => line.Memory;
 
-    /// <summary>The jobs in line.</summary>
+    /// <summary>The jobs in line, in the order they asked.</summary>
     public IReadOnlyList<Job> Waiting => line.Waiting;
 
-    /// <summary>When each waiting job can start, if everybody keeps to their estimate.</summary>
-    public IReadOnlyList<DateTimeOffset> ExpectedStarts => line.ExpectedStarts(clock.GetLocalNow());
+    /// <summary>The jobs in line in the order they will start, with when that is if everybody keeps to their estimate.</summary>
+    public IReadOnlyList<(Job Job, DateTimeOffset Start)> InOrder => line.InOrder(clock.GetLocalNow());
 
     /// <summary>Gives the jobs that have the GPU.</summary>
     /// <returns>The jobs.</returns>
@@ -110,6 +110,7 @@ internal sealed class LineControl : IDisposable
         Move();
         if (line.Waiting.Any(j => j.Id == job.Id))
         {
+            log.Write($"{job.Who}: in line, {Words.Share(job)}, expected {Words.Span(job.Estimate)} ({job.Why})");
             answer(new ServerMessage { Verdict = Verdict.Wait, Text = WhyWait(job) });
         }
     }
@@ -214,12 +215,11 @@ internal sealed class LineControl : IDisposable
     {
         Measure();
         var now = clock.GetLocalNow();
-        var starts = ExpectedStarts;
         return string.Join('\n', [
             control.Current.IsOn ? $"Switch: on since {Words.Clock(control.Current.Since)}. The user has the GPU." : "Switch: off.",
             .. reminder.Current.IsNeeded ? [$"Busy: {reminder.Current.Program} uses the GPU heavily. The user may have forgotten the switch."] : Array.Empty<string>(),
             .. line.Running.Select(j => $"Running: {j.Who}, {j.Why} ({Words.Share(j)}{(j.NeedsMemory ? $", uses {Words.Memory(Memory.TakenBy(j))} now" : string.Empty)}). Done ~{Words.Clock(j.StartedAt + j.Estimate)} ({Words.Left(j, now)})."),
-            .. line.Waiting.Select((j, i) => $"In line {i + 1}: {j.Who}, {j.Why} ({Words.Share(j)}). Needs {Words.Span(j.Estimate)}{(WaitsForUser(j) ? ", waits for the user" : $", starts ~{Words.Clock(starts[i])}")}."),
+            .. InOrder.Select((w, i) => $"In line {i + 1}: {w.Job.Who}, {w.Job.Why} ({Words.Share(w.Job)}). Needs {Words.Span(w.Job.Estimate)}{(WaitsForUser(w.Job) ? ", waits for the user" : $", starts ~{Words.Clock(w.Start)}")}."),
             $"A new job would {NewJob()}.",
             string.Create(CultureInfo.InvariantCulture, $"Memory of the PC: {Memory.Used:0.0} of {Memory.Total:0.0} GB used. {NewMemory()}"),
         ]);
@@ -245,7 +245,7 @@ internal sealed class LineControl : IDisposable
 
         return line.Room() switch
         {
-            0 => "wait in line",
+            0 => "wait in line; a short one can go ahead of longer ones",
             GpuLine.Everything => "start right away",
             var room => $"start right away with --share {room} or less, and wait in line otherwise",
         };
@@ -292,7 +292,7 @@ internal sealed class LineControl : IDisposable
 
         log.Write(decision.Verdict switch
         {
-            Verdict.Go => $"{job.Who}: started, {Words.Share(job)}, expected {Words.Span(job.Estimate)} ({job.Why}){Ok(job)}",
+            Verdict.Go => $"{job.Who}: started{Waited(job)}, {Words.Share(job)}, expected {Words.Span(job.Estimate)} ({job.Why}){Ok(job)}",
             Verdict.Ask => $"{job.Who}: told to ask the user ({job.Why})",
             _ => $"{job.Who}: replaced by the same command with the user's OK ({job.Why})",
         });
@@ -306,6 +306,13 @@ internal sealed class LineControl : IDisposable
         {
             sessions.Remove(job.Id);
         }
+    }
+
+    /// <summary>Says how long a job was in line, such as " after 0:14:02 in line".</summary>
+    private static string Waited(Job job)
+    {
+        var waited = job.StartedAt - job.AskedAt;
+        return waited < TimeSpan.FromSeconds(1) ? string.Empty : $" after {waited.ToString(@"h\:mm\:ss", CultureInfo.InvariantCulture)} in line";
     }
 
     private static string Ok(Job job)

@@ -1,9 +1,10 @@
 namespace GpuStick.Core.Line;
 
 /// <summary>
-/// Who has the GPU or a lot of the PC's memory, and who waits for it: first come, first served. A job has the GPU to
-/// itself, or shares it with others up to <see cref="MostShared" />. It gets memory when that is really free, to itself
-/// if it asks for that. Nobody overtakes a job that waits for the same thing, or a job that needs a lot would never start.
+/// Who has the GPU or a lot of the PC's memory, and who waits for it. A job has the GPU to itself, or shares it with
+/// others up to <see cref="MostShared" />. It gets memory when that is really free, to itself if it asks for that.
+/// First come, first served, except that a short job may go ahead of longer ones that wait for the same thing. Each job
+/// lets others ahead for <see cref="MostPassed" /> in total and no longer, or a job that needs a lot would never start.
 /// "Blocked" is when the user has the GPU: the switch is on, or a program of theirs keeps it busy. Blocking never
 /// stops a job that runs. Not thread safe.
 /// </summary>
@@ -21,9 +22,19 @@ public sealed class GpuLine
     /// </summary>
     public static readonly TimeSpan Patience = TimeSpan.FromMinutes(10);
 
+    /// <summary>
+    /// How long a job lets shorter ones go ahead, all of them together. It starts that much later at most, if the shorter ones
+    /// keep to their estimate.
+    /// </summary>
+    public static readonly TimeSpan MostPassed = TimeSpan.FromMinutes(5);
+
+    /// <summary>How many times as long a job must take for a shorter one to go ahead of it.</summary>
+    private const int MuchLonger = 2;
+
     private readonly List<Job> running = [];
     private readonly List<Job> waiting = [];
     private readonly Dictionary<JobId, DateTimeOffset> shortSince = [];
+    private readonly Passes passes = new();
     private PcMemory memory = PcMemory.Unknown;
 
     /// <summary>The jobs that run.</summary>
@@ -99,13 +110,15 @@ public sealed class GpuLine
         KeepShortSince(now);
         decisions.AddRange(Take(j => j.Mode == RunMode.Ask && shortSince.TryGetValue(j.Id, out var since) && (blocked || now - since >= Patience), Verdict.Ask));
 
-        foreach (var job in Turns(InTurn(), running))
+        passes.Count(waiting, running, now);
+        foreach (var (job, passed) in Turns(InTurn(), running, passes))
         {
             if (!blocked || job.HasUserOk)
             {
                 var started = job with { StartedAt = now };
                 waiting.Remove(job);
                 running.Add(started);
+                passes.Add(started, passed);
                 decisions.Add(new Decision(started, Verdict.Go));
             }
             else if (job.Mode == RunMode.Ask)
@@ -129,13 +142,15 @@ public sealed class GpuLine
         var busy = running.ConvertAll(j => (End: j.ExpectedEnd(now), Job: j));
         var starts = new Dictionary<JobId, DateTimeOffset>();
         var left = InTurn();
+        var expected = passes.Copy();
         var at = now;
         while (true)
         {
             var others = busy.ConvertAll(b => b.Job);
-            foreach (var job in Turns(left, others))
+            foreach (var (job, passed) in Turns(left, others, expected))
             {
                 others.Add(job);
+                expected.Add(job, passed);
                 busy.Add((at + job.Estimate, job));
                 starts[job.Id] = at;
             }
@@ -150,6 +165,15 @@ public sealed class GpuLine
             busy.RemoveAll(b => b.End <= at);
         }
     }
+
+    /// <summary>Gives the jobs in line in the order they will start, as far as that can be told now.</summary>
+    /// <param name="now">The time.</param>
+    /// <returns>
+    /// Each job in <see cref="Waiting" /> with its expected start. Those that wait for the user's own memory come first: they
+    /// need the user, and their start means nothing.
+    /// </returns>
+    public IReadOnlyList<(Job Job, DateTimeOffset Start)> InOrder(DateTimeOffset now)
+        => [.. waiting.Zip(ExpectedStarts(now)).OrderBy(w => WaitsForUsersMemory(w.First) ? DateTimeOffset.MinValue : w.Second)];
 
     /// <summary>Works out how long jobs take together, if no other jobs run: side by side where they fit.</summary>
     /// <param name="jobs">The jobs, at least one.</param>
@@ -195,38 +219,51 @@ public sealed class GpuLine
     /// <returns>True when only the user can make room, or let it run anyway.</returns>
     public bool IsShort(Job job) => job.Memory > 0 && job.Memory > memory.ForJobs;
 
-    /// <summary>
-    /// Gives the jobs that fit, one by one. Nobody overtakes: a job that waits for the GPU keeps it for itself, and one
-    /// that has its turn on the GPU but waits for memory keeps both.
-    /// </summary>
-    /// <param name="jobs">The jobs, in the order they start.</param>
+    /// <summary>Gives the jobs whose turn it is, one by one, with the jobs that each of them goes ahead of.</summary>
+    /// <param name="jobs">The jobs in line, first one first.</param>
     /// <param name="others">The jobs next to it. Add each job that starts before asking for the next one.</param>
-    private IEnumerable<Job> Turns(Job[] jobs, List<Job> others)
+    /// <param name="counted">How much time others got so far. Add each job that starts here too.</param>
+    private IEnumerable<(Job Job, IReadOnlyList<Job> Passed)> Turns(Job[] jobs, List<Job> others, Passes counted)
     {
-        var (gpuIsOpen, memoryIsOpen) = (true, true);
-        foreach (var job in jobs)
+        var left = jobs.ToList();
+        while (Next(left, others, counted) is [var next, .. var passed])
         {
-            if (WaitsForUsersMemory(job))
-            {
-                // That can take hours, so it holds nobody up.
-                continue;
-            }
-
-            if (job.UsesGpu && !(gpuIsOpen && FitsOnGpu(job, others)))
-            {
-                gpuIsOpen = false;
-            }
-            else if (job.NeedsMemory && !(memoryIsOpen && FitsInMemory(job, others)))
-            {
-                memoryIsOpen = false;
-                gpuIsOpen &= !job.UsesGpu;
-            }
-            else
-            {
-                yield return job;
-            }
+            left.Remove(next);
+            yield return (next, passed);
         }
     }
+
+    /// <summary>
+    /// Finds the shortest job that can start now and may go ahead of everyone before it who wants the same thing. A job that
+    /// waits for the GPU keeps it for itself, and one that has its turn on the GPU but waits for memory keeps both.
+    /// </summary>
+    /// <returns>The job, followed by the ones it goes ahead of; or nothing.</returns>
+    private Job[] Next(List<Job> jobs, List<Job> others, Passes counted)
+    {
+        Job[] next = [];
+        var before = new List<(Job Job, bool KeepsMemory)>();
+
+        // One that waits for the user's own memory can wait for hours, so it holds nobody up.
+        foreach (var job in jobs.Where(j => !WaitsForUsersMemory(j)))
+        {
+            var forGpu = job.UsesGpu ? before.FindAll(b => b.Job.UsesGpu) : [];
+            var forMemory = job.NeedsMemory ? before.FindAll(b => b.KeepsMemory) : [];
+            var hasGpu = FitsOnGpu(job, others) && forGpu.TrueForAll(b => MayPass(job, b.Job, counted));
+            var hasMemory = FitsInMemory(job, others) && forMemory.TrueForAll(b => MayPass(job, b.Job, counted));
+            if (hasGpu && hasMemory && (next.Length == 0 || job.Estimate < next[0].Estimate))
+            {
+                next = [job, .. forGpu.Union(forMemory).Select(b => b.Job)];
+            }
+
+            before.Add((job, job.NeedsMemory && hasGpu));
+        }
+
+        return next;
+    }
+
+    /// <summary>Whether a job may go ahead of one that asked earlier. Nobody goes ahead of a job that the user agreed to.</summary>
+    private static bool MayPass(Job job, Job earlier, Passes counted)
+        => !earlier.HasUserOk && job.Estimate * MuchLonger <= earlier.Estimate && counted.For(earlier.Id) + job.Estimate <= MostPassed;
 
     private static bool FitsOnGpu(Job job, List<Job> others)
     {
