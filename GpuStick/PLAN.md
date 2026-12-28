@@ -119,8 +119,8 @@ gpu run --who Vista --why "Reference render" --for 40m --share 40 --memory 6 -- 
 ## Measured on this PC (2026-12-26)
 
 - `nvidia-smi` gives usage, memory, temperature, power and fan. The app reads the same values from NVML.
-- `nvidia-smi` shows N/A for memory per program. The Windows counters do report it, but they added up to
-  over 10 GB on an 8 GB card, so the window calls it rough.
+- `nvidia-smi` shows N/A for memory per program. The Windows counters do report it. The first
+  one tried added up to over 10 GB on an 8 GB card; the app now uses another one (see `NOTES.md`, step 1).
 - Reading those counters took over 9 seconds from PowerShell for two reads. The app reads them every
   second while the window is open, and every 10 seconds while it is closed and the switch is off.
 - Usage was 26% in one reading with no GPU job running, so usage alone can't tell whether the GPU is free.
