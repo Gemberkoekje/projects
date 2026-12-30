@@ -255,11 +255,11 @@ internal sealed class LineControl : IDisposable
     {
         (true, _) => string.Empty,
         (_, < 0.1) => "A new job that needs memory would wait in line.",
-        (_, var room) => $"A new job can get {Words.Memory(room)} right away.",
+        (_, var room) => $"A new job can get {Words.Room(room)} right away.",
     };
 
     /// <summary>Says why there is too little memory for a job, such as "It needs 12 GB of memory, and 7 GB is free.".</summary>
-    private string HowShort(Job job) => $"It needs {Words.Memory(job.Memory)} of memory, and {Words.Memory(Memory.Free)} is free. {Words.Memory(PcMemory.KeptFree)} of that stays free for the user.";
+    private string HowShort(Job job) => $"It needs {Words.Memory(job.Memory)} of memory, and {Words.Room(Memory.Free)} is free.";
 
     private string WhyWait(Job job)
     {

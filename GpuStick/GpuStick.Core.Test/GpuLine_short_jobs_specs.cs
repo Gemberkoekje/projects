@@ -212,7 +212,7 @@ public sealed class GpuLine_short_jobs_specs
     private static GpuLine Line(params Job[] jobs)
     {
         var line = new GpuLine();
-        line.Measured(new PcMemory { Total = 32, Free = 30, Taken = new Dictionary<JobId, double>() });
+        line.Measured(new PcMemory { Total = 32, Free = 28, Taken = new Dictionary<JobId, double>() });
         foreach (var (job, second) in jobs.Select((j, i) => (j, i)))
         {
             line.Add(job with { AskedAt = Noon.AddSeconds(second) }, Free);

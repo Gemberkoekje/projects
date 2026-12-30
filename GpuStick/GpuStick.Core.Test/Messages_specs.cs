@@ -31,6 +31,11 @@ public sealed class Messages_specs
     [TestCase("null")]
     public void nonsense_is_no_message(string line) => ClientMessage.FromLine(line).Kind.Should().Be(ClientMessageKind.None);
 
+    [TestCase(6.97, "6.9 GB")]
+    [TestCase(7, "7 GB")]
+    [TestCase(0.05, "0 GB")]
+    public void never_writes_more_room_than_there_is(double free, string expected) => Words.Room(free).Should().Be(expected);
+
     [TestCase(40, 0, false, "40%")]
     [TestCase(100, 0, false, "GPU exclusive")]
     [TestCase(100, 6, false, "GPU exclusive, 6 GB")]

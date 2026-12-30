@@ -3,9 +3,6 @@ namespace GpuStick.Core.Line;
 /// <summary>The memory of the PC at one moment, in GB.</summary>
 public sealed record PcMemory
 {
-    /// <summary>What stays free for the user when a job starts.</summary>
-    public const double KeptFree = 2;
-
     /// <summary>Nothing measured yet: no job waits for memory.</summary>
     public static readonly PcMemory Unknown = new() { Total = 0, Free = double.PositiveInfinity };
 
@@ -21,8 +18,11 @@ public sealed record PcMemory
     /// <summary>What is in use.</summary>
     public double Used => Total - Free;
 
-    /// <summary>What all jobs can have together: the user's own programs keep what they use, and get <see cref="KeptFree" />.</summary>
-    public double ForJobs => Free + Taken.Values.Sum() - KeptFree;
+    /// <summary>
+    /// What all jobs can have together: everything that the user's own programs don't use. Nothing is kept free for the user on
+    /// top of that, because most jobs take less than they ask for.
+    /// </summary>
+    public double ForJobs => Free + Taken.Values.Sum();
 
     /// <summary>What a running job uses.</summary>
     /// <param name="job">The job.</param>

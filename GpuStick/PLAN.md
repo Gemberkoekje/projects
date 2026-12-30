@@ -93,7 +93,8 @@ gpu run --who Vista --why "Reference render" --for 40m --share 40 --memory 6 -- 
 **Rules**
 
 - A job starts when the memory that is free now, minus what running jobs asked for but haven't taken yet, covers what it
-  needs and leaves 2 GB. It looks at the real free memory, because the user's own programs take most of it.
+  needs. It looks at the real free memory, because the user's own programs take most of it. Until 2026-12-30 it also had to leave
+  2 GB for the user. They had that removed: most tests take less than they ask for, and it held up tests that would have fitted.
 - A job waits only for what it needs. The order of the line counts among jobs that want the same thing: a memory
   test doesn't wait for a render, and a render doesn't wait for a memory test.
 - While the switch is on, memory tests ask first too: the user wants the PC, and a game needs memory as well.

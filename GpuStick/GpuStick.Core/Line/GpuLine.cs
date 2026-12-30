@@ -181,7 +181,7 @@ public sealed class GpuLine
     public TimeSpan Together(IReadOnlyList<Job> jobs)
     {
         var line = new GpuLine();
-        line.Measured(memory with { Free = memory.ForJobs + PcMemory.KeptFree, Taken = new Dictionary<JobId, double>() });
+        line.Measured(memory with { Free = memory.ForJobs, Taken = new Dictionary<JobId, double>() });
         line.waiting.AddRange(jobs.Select(j => j with { IsLet = true }));
         var start = DateTimeOffset.UnixEpoch;
         return line.ExpectedStarts(start).Zip(jobs, (at, job) => at + job.Estimate - start).Max();
