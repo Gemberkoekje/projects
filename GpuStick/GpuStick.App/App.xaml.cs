@@ -34,7 +34,11 @@ public sealed partial class App : System.Windows.Application, IDisposable
         var log = new JobLog(AppFolder.Home, clock);
         var line = new LineControl(control, reminder, log, clock);
         var watch = new WatchControl(line, control, log, clock);
-        var model = new MainModel(control, reminder, line, clock);
+        var secondStore = new SecondPcStore(AppFolder.SecondPc);
+        var secondPc = secondStore.Load();
+        var secondProblem = secondStore.Exists ? string.Join(' ', secondPc.Messages.Select(m => m.Message)) : string.Empty;
+        var second = new SecondPcModel(new SwitchControl(new SwitchStore(AppFolder.SecondPc), clock), secondPc.IsValid, secondProblem, clock);
+        var model = new MainModel(control, reminder, line, second, clock);
         var window = new MainWindow { DataContext = model };
         var monitor = new GpuMonitor(clock, status => Dispatcher.BeginInvoke(() => Show(status)), averages => Dispatcher.BeginInvoke(() => reminder.Update(averages)))
         {
@@ -57,6 +61,13 @@ public sealed partial class App : System.Windows.Application, IDisposable
         CrashWith(line.Settle());
         CrashWith(line.Run());
         CrashWith(watch.Run());
+        if (secondPc.IsValid)
+        {
+            var secondMonitor = new SecondPcMonitor(secondPc.Value, secondStore.KnownHosts, clock, status => Dispatcher.BeginInvoke(() => second.Show(status)));
+            parts.Add(secondMonitor);
+            CrashWith(secondMonitor.Run());
+        }
+
         if (!e.Args.Contains(Commands.InTray))
         {
             window.Open();

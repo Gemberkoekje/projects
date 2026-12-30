@@ -1,9 +1,9 @@
 namespace GpuStick.Core;
 
-/// <summary>The "I'm using my GPU" switch: its position, and since when it has been there.</summary>
+/// <summary>The "I'm using my GPU" switch, or the one of the second PC: its position, and since when it has been there.</summary>
 public sealed record GpuSwitch
 {
-    /// <summary>True when the user has claimed the GPU.</summary>
+    /// <summary>True when the user has claimed the GPU, or the second PC.</summary>
     public required bool IsOn { get; init; }
 
     /// <summary>When the switch was last moved.</summary>

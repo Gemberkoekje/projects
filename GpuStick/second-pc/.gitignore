@@ -1,0 +1,3 @@
+# Belong to one pair of PCs: the public key of the main PC, and what the second PC answers.
+key.pub
+result.txt

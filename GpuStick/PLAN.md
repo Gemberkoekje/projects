@@ -3,7 +3,7 @@
 A small Windows tray app that says who has the GPU: you, one or more AI sessions, or nobody.
 Sessions talk to it through one command, `gpu`.
 
-Status (2026-12-28): steps 1 to 6 are done and in use.
+Status (2026-12-30): steps 1 to 6 are done and in use. Of the second PC, the window is built; tests can't run there yet.
 To understand this, start with `design/mock.html`, then this file; `NOTES.md` says what is built and how.
 
 ## What a session does
@@ -125,6 +125,45 @@ every minute, all day, makes each long one start 5 minutes later.
 **Estimates now matter.** The 5 minutes hold if a job that goes ahead takes as long as it said. In the log of this PC (1,823 jobs), 1
 to 3% took more than twice as long.
 
+## A second PC
+
+The user asked for this on 2026-12-30: they have a second PC that is usually off, and slower. Steps 1 and 2 are done.
+
+**Why.** Tests that need memory but no GPU mostly wait for each other. A replay of 552 of them from the log of this PC, first come first
+served, with a second PC that takes a test only if it would be done sooner there and that needs 30 seconds extra for each:
+
+| Memory for tests there | 1.5x as slow | 2x as slow | 3x as slow |
+|---|---|---|---|
+| 12 GB | 6 h | 15 h | 28 h |
+| 8 GB | 13 h | 21 h | 29 h |
+| 5 GB | 31 h | 32 h | 32 h |
+
+With one PC, those tests wait 32 hours in total.
+
+**Measured** on 2026-12-30 with a real test of 415 parts, alone on each PC: 3:44 here and 5:38 there, so 1.5x as long. It took 4.4 GB of memory
+there, and 8 to 9 GB was free with a browser open. The replay with these numbers gives 7.6 hours of waiting instead of 32.
+
+**Steps**
+
+1. Set up the second PC with `second-pc/setup.cmd`, and time the same test on both PCs. Done.
+2. The window with both PCs, and the switch for the second one, as in `design/mock-second-pc.html`. Built, without the tests there.
+3. `gpu run` copies the project folder there, runs the test and brings the results back. A session says when a test may run elsewhere, and
+   which files outside the folder it needs.
+
+**Decided**
+
+- The GPU Stick on the main PC keeps the line for both PCs, and its window gets the switch for the second one. A program that is started
+  through SSH can't show a window there, and this way everything can be installed and updated from the main PC.
+- One line for both PCs. A test goes where it will be done first, and the line says so when that is the second PC.
+- Each switch counts for its own PC. While "I'm using my GPU" is on, tests that may run on the second PC go on there.
+- With its switch on, a test that runs there may finish, and no new one starts there.
+- GPU Stick finds out by itself whether the second PC is on. While it isn't, tests run here. A test that ran there when it went off
+  starts again here, and the window says so.
+- The second PC is on Wi-Fi, and few Wi-Fi adapters can wake a PC. So the user turns it on, and it helps while it is on.
+- SSH, with a key, instead of a network connection of our own: whoever can start a test there can run anything there.
+- The tests there run in an account without administrator rights, that only gets in with the key of the main PC and from the same network.
+- Speed measurements stay on the main PC. So do jobs for the GPU, for now.
+
 ## Build
 
 - C#, .NET 10. Three projects: `GpuStick.Core` (line and switch rules, no Windows code, tested),
@@ -156,3 +195,4 @@ to 3% took more than twice as long.
 4. A warning to the session when its job takes much longer than expected. Built, with a hook in the user's Claude settings; `NOTES.md` has it.
 5. Tests that need memory, and exclusive use of the GPU, the memory or both. Built, and in the rule in `CLAUDE.md`.
 6. Short jobs first. Done, also in the rule in `CLAUDE.md`.
+7. A second PC, in the three steps of its own chapter. The first two are built.

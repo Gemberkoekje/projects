@@ -1,5 +1,75 @@
 # GPU Stick: notes
 
+## A second PC, step 2: the window (2026-12-30)
+
+To understand this, start by reading `SecondPcMonitor` in `GpuStick.App/Shell/SecondPcMonitor.cs`, and "A second PC" in `PLAN.md`.
+
+**Built:** the window says whether the second PC is on, how much of its memory is in use, and has a switch "I'm using the second PC". The
+switch is saved, but does nothing yet: tests can't run there before step 3, and the text under it says so. `gpu status` doesn't mention
+the second PC yet either.
+
+**To set it up**, put two files in `%USERPROFILE%\.gpustick\second-pc`. Without the first one, the window doesn't mention a second PC.
+
+- `pc.json`: `{ "Address": "name-of-the-pc", "Account": "gpustick", "Key": "C:\\Users\\...\\.ssh\\id_ed25519" }`
+- `known_hosts`: `second-pc ssh-ed25519 AAAA...`, the key of that PC. `ssh-keyscan -t ed25519 <address>` gives it; compare it with the one that
+  `setup.cmd` showed there.
+
+The app adds `switch.json` to them.
+
+### Decisions
+
+- One lasting connection. This PC asks for the memory every 2 seconds, and the second PC only answers. When the connection is gone, no more
+  questions come, and the program there ends. The other way round, a loop there that keeps sending, went on after the connection was cut.
+- That works here too: when the app crashes, `ssh` loses its input and ends.
+- Every 10 seconds the app looks whether something answers on port 22, and it only starts `ssh` when that is so. Usually the second PC is
+  off, and then this costs next to nothing.
+- After 10 seconds of silence the connection counts as gone. The app looks again right away, so a short break doesn't show as "isn't on".
+- The PC is found by its name, because the router can give it another address. Its key is stored under the fixed name `second-pc`
+  (`HostKeyAlias`), so that decides whether it is the right PC.
+
+### Gotchas
+
+- `powershell -Command` reads its input itself. A loop there with `[Console]::In.ReadLine()` gets one line at most, and then waits forever, also
+  after the connection is gone. `$input | ForEach-Object { }` gets each line right away and ends with the input.
+- With `LogLevel=ERROR`, the `ssh` of Windows says nothing about a refused connection. So the app doesn't set it.
+- The window has an owner that isn't visible, because it isn't in the taskbar. So `Process.MainWindowHandle` is 0; UI Automation finds it.
+- The second PC lost its network connection for 2 minutes during the tests, while it stayed on. In step 3 a test there has to go on without a
+  connection, and `gpu` has to find it again. Its screen is set to go off after an hour, and that was about when it happened, but that isn't proven.
+
+### Checked
+
+218 unit tests. For real, with a test copy of the app and the second PC: on, not answering, a refused key, a PC with another key, a closed
+port, no second PC set up, the switch, a connection that froze and came back, and a crash of the app. Nothing stayed behind on either PC. The program
+there takes about 70 MB, and too little processor time to measure in 4 seconds. Not checked: really turning the second PC off.
+
+Files: `GpuStick.Core/Second` (new), `AppFolder.cs`, `GpuSwitch.cs`, `Line/Words.cs` in `GpuStick.Core`; `SecondPcModel.cs`,
+`Shell/SecondPcMonitor.cs` (new), `App.xaml.cs`, `MainModel.cs`, `MainWindow.xaml` in `GpuStick.App`.
+
+## A second PC, step 1: set it up and measure (2026-12-30)
+
+To understand this, start by reading "A second PC" in `PLAN.md`, and then `second-pc/setup-second-pc.ps1`.
+
+**Built:** `second-pc/setup.cmd`, which the user runs once on the second PC, and `remove.cmd`, which undoes it. Nothing changed in the app or `gpu`.
+Put the public key of the main PC next to it as `key.pub`; git ignores that file.
+
+**Measured:** the same test takes 1.5x as long there (5:38 instead of 3:44), and passes. Copying a project of 15 MB (packed) takes 4 seconds over
+Wi-Fi, and unpacking it 4 more. The first run took 11:26, because Gradle had to download everything.
+
+### Gotchas
+
+- The key file is in `C:\ProgramData\ssh`, not in the folder of the account: that folder doesn't exist until the first connection, and Windows
+  would give the account another folder if the script made it.
+- The SSH server ignores a key file with the wrong owner or rights. The script uses the numbers of the Windows groups, because their names
+  depend on the language.
+- `Get-CimInstance` is refused for this account over SSH. `GlobalMemoryStatusEx` works.
+- `cmd` started by a Claude session doesn't look in the current folder for programs: write `.\gradlew.bat`.
+- SSH doesn't keep a PC awake. `SetThreadExecutionState` in the program that runs the test does.
+
+### Checked
+
+The script with stand-ins for everything that changes Windows, in 18 situations: running it again, removing it, SSH already in use, no key,
+no Java, and failures halfway, after which nobody can connect. Then for real, once, on the second PC. Not checked for real: `remove.cmd`.
+
 ## No memory kept free for the user (2026-12-30)
 
 To understand this, start by reading `PcMemory.ForJobs` in `GpuStick.Core/Line/PcMemory.cs`.

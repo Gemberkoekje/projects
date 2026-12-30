@@ -2,6 +2,7 @@ global using GpuStick.App.Gpu;
 global using GpuStick.App.Shell;
 global using GpuStick.Core;
 global using GpuStick.Core.Line;
+global using GpuStick.Core.Second;
 global using Qowaiv.Validation.Abstractions;
 global using System;
 global using System.Collections.Generic;
