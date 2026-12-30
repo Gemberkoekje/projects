@@ -25,6 +25,9 @@ internal sealed class WatchControl(LineControl line, SwitchControl control, JobL
     private readonly LateWarnings warnings = new();
     private readonly Dictionary<SessionId, Watcher> watchers = [];
 
+    /// <summary>The jobs that run, on both PCs.</summary>
+    private IEnumerable<Job> Running => line.Running.Concat(line.There);
+
     /// <summary>Starts to watch for a session. The one that already did is no longer needed.</summary>
     /// <param name="session">The session.</param>
     /// <param name="answer">Sends the one answer it gets: a warning, or an empty text when there is nothing to watch.</param>
@@ -66,16 +69,16 @@ internal sealed class WatchControl(LineControl line, SwitchControl control, JobL
     private void Look()
     {
         var now = clock.GetLocalNow();
-        warnings.Keep(line.Running);
+        warnings.Keep([.. Running]);
         foreach (var (session, watcher) in watchers.ToArray())
         {
-            var late = line.Running.Where(j => j.Session == session && warnings.IsDue(j, now)).ToArray();
+            var late = Running.Where(j => j.Session == session && warnings.IsDue(j, now)).ToArray();
             if (late.Length > 0)
             {
                 watcher.Answer(new ServerMessage { Verdict = Verdict.None, Text = Warning(late, now) });
                 watchers.Remove(session);
             }
-            else if (line.Running.Concat(line.Waiting).Any(j => j.Session == session))
+            else if (Running.Concat(line.Waiting).Any(j => j.Session == session))
             {
                 watchers[session] = watcher with { BusyAt = now };
             }

@@ -36,6 +36,27 @@ internal sealed record HolderRow
 
     /// <summary>How long that is from now, such as "25 min left".</summary>
     public string WhenNote { get; init; } = string.Empty;
+
+    /// <summary>Makes the row of a job that runs.</summary>
+    /// <param name="job">The job.</param>
+    /// <param name="share">How much it takes.</param>
+    /// <param name="mine">The switch of the PC that it runs on.</param>
+    /// <param name="now">The time.</param>
+    /// <returns>The row.</returns>
+    public static HolderRow Session(Job job, string share, GpuSwitch mine, DateTimeOffset now) => new()
+    {
+        Kind = Holder.Session,
+        Title = job.Who,
+        Share = share,
+        Note = job switch
+        {
+            _ when mine.IsOn && job.StartedAt < mine.Since => $"Finishing: {job.Why}",
+            { UsesGpu: false, IsMemoryExclusive: true } => $"Exclusive: {job.Why}",
+            _ => job.Why,
+        },
+        When = $"done ~{Words.Clock(job.StartedAt + job.Estimate)}",
+        WhenNote = Words.Left(job, now),
+    };
 }
 
 /// <summary>A session in line, with all its jobs, ready to display.</summary>

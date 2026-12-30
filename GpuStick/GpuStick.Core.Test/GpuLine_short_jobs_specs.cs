@@ -206,7 +206,7 @@ public sealed class GpuLine_short_jobs_specs
     {
         var line = Line(Running("A", 15), Job("B", 15), Job("Short of memory", 15, share: 0, memory: 40), Job("Quick", 1));
 
-        line.InOrder(Noon).Select(w => w.Job.Who).Should().Equal("Short of memory", "Quick", "B");
+        line.InOrder(Free, Noon).Select(w => w.Job.Who).Should().Equal("Short of memory", "Quick", "B");
     }
 
     private static GpuLine Line(params Job[] jobs)
@@ -241,5 +241,5 @@ public sealed class GpuLine_short_jobs_specs
     private static IEnumerable<string> Heard(IReadOnlyList<Decision> decisions) => decisions.Select(d => $"{d.Job.Who}: {d.Verdict}");
 
     private static IEnumerable<string> Expected(GpuLine line, DateTimeOffset now)
-        => line.InOrder(now).Select(w => $"{w.Job.Who} {w.Start.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture)}");
+        => line.InOrder(Free, now).Select(w => $"{w.Job.Who} {w.Start.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture)}");
 }

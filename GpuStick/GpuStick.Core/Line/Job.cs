@@ -31,6 +31,12 @@ public sealed record Job
     /// <summary>Whether no other job that needs memory may run next to it.</summary>
     public bool IsMemoryExclusive { get; init; }
 
+    /// <summary>Whether its session says that it may run on the second PC.</summary>
+    public bool MayGoThere { get; init; }
+
+    /// <summary>Whether it runs on the second PC. Its <see cref="Estimate" /> is then the time it takes there.</summary>
+    public bool IsThere { get; init; }
+
     /// <summary>What to do when the user has the GPU.</summary>
     public required RunMode Mode { get; init; }
 

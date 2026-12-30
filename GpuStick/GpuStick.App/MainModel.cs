@@ -174,6 +174,7 @@ internal sealed class MainModel : INotifyPropertyChanged
         Graph = [.. status.History.Select(p => new System.Windows.Point(p.X * 318, 39 - (p.Y * 37)))];
         Programs = [.. status.Programs.Select(Row).Concat(Enumerable.Repeat(NoProgram, ProgramRows)).Take(ProgramRows)];
         PropertyChanged(this, Everything);
+        SecondPc.Refresh();
     }
 
     private void Show(GpuReading reading)
@@ -194,20 +195,7 @@ internal sealed class MainModel : INotifyPropertyChanged
     /// </summary>
     private static IReadOnlyList<T> Keep<T>(IReadOnlyList<T> shown, IReadOnlyList<T> now) => shown.SequenceEqual(now) ? shown : now;
 
-    private HolderRow Session(Job job, string share) => new()
-    {
-        Kind = Holder.Session,
-        Title = job.Who,
-        Share = share,
-        Note = job switch
-        {
-            _ when IsOn && job.StartedAt < control.Current.Since => $"Finishing: {job.Why}",
-            { UsesGpu: false, IsMemoryExclusive: true } => $"Exclusive: {job.Why}",
-            _ => job.Why,
-        },
-        When = $"done ~{Words.Clock(job.StartedAt + job.Estimate)}",
-        WhenNote = Words.Left(job, clock.GetLocalNow()),
-    };
+    private HolderRow Session(Job job, string share) => HolderRow.Session(job, share, control.Current, clock.GetLocalNow());
 
     private HolderRow Nobody()
     {
@@ -219,7 +207,7 @@ internal sealed class MainModel : INotifyPropertyChanged
         return new HolderRow { Kind = Holder.Free, Title = "Free", Note = line.LastUser.Length > 0 ? $"Last used by {line.LastUser}, until {Words.Clock(line.LastUntil)}" : string.Empty };
     }
 
-    private WaitingRow InLine((Job Job, DateTimeOffset Start)[] session)
+    private WaitingRow InLine(ExpectedJob[] session)
     {
         var jobs = Array.ConvertAll(session, w => w.Job);
         var first = jobs[0];
@@ -227,14 +215,20 @@ internal sealed class MainModel : INotifyPropertyChanged
         var canLet = asking.Length > 0 && line.CanLet(asking[0]);
         var isMixed = Array.Exists(jobs, j => Words.Share(j) != Words.Share(first));
         var needs = $"needs {Words.Span(line.Together(jobs))}";
+        var next = session.MinBy(w => w.Start);
         return new WaitingRow
         {
             Title = first.Who,
             Share = isMixed ? string.Empty : Words.Share(first),
             Note = jobs.Length == 1 ? first.Why : Text($"{jobs.Length} jobs"),
             Problem = HowShort(Array.FindAll(asking, line.IsShort)),
-            When = asking.Length > 0 ? needs : $"starts ~{Words.Clock(session.Min(w => w.Start))}",
-            WhenNote = asking.Length > 0 ? $"asked {Words.Clock(asking[0].AskedAt)}" : needs,
+            When = asking.Length > 0 ? needs : $"starts ~{Words.Clock(next.Start)}",
+            WhenNote = (asking.Length, next.IsThere) switch
+            {
+                (> 0, _) => $"asked {Words.Clock(asking[0].AskedAt)}",
+                (_, true) => "on second PC",
+                _ => needs,
+            },
             LetText = canLet ? LetText(asking.Length, jobs.Length) : string.Empty,
             ToLet = canLet ? Array.ConvertAll(asking, j => j.Id) : [],
             FoldText = (jobs.Length, unfolded.Contains(first.Who)) switch
@@ -243,7 +237,7 @@ internal sealed class MainModel : INotifyPropertyChanged
                 (_, true) => "Hide them",
                 _ => "Show them",
             },
-            Jobs = jobs.Length > 1 && unfolded.Contains(first.Who) ? Array.ConvertAll(session, w => Line(w.Job, w.Start, isMixed)) : [],
+            Jobs = jobs.Length > 1 && unfolded.Contains(first.Who) ? Array.ConvertAll(session, w => Line(w, isMixed)) : [],
         };
     }
 
@@ -263,15 +257,19 @@ internal sealed class MainModel : INotifyPropertyChanged
         return $"{(jobs.Length > 1 ? "They need up to" : "Needs")} {Words.Memory(most)}, and {Words.Room(freeMemory)} is free.";
     }
 
-    private WaitingJob Line(Job job, DateTimeOffset start, bool withShare) => new()
+    private WaitingJob Line(ExpectedJob expected, bool withShare)
     {
-        Id = job.Id,
-        Name = job.Why,
-        Share = withShare ? Words.Share(job) : string.Empty,
-        Start = line.WaitsForUser(job) ? string.Empty : $"~{Words.Clock(start)}",
-        Needs = Words.Span(job.Estimate),
-        CanLet = line.CanLet(job),
-    };
+        var where = expected.IsThere ? " there" : string.Empty;
+        return new WaitingJob
+        {
+            Id = expected.Job.Id,
+            Name = expected.Job.Why,
+            Share = withShare ? Words.Share(expected.Job) : string.Empty,
+            Start = line.WaitsForUser(expected.Job) ? string.Empty : $"~{Words.Clock(expected.Start)}{where}",
+            Needs = Words.Span(expected.Job.Estimate),
+            CanLet = line.CanLet(expected.Job),
+        };
+    }
 
     private static string LetText(int asking, int all)
     {

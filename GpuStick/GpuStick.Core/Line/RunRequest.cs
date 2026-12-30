@@ -9,7 +9,8 @@ public sealed partial record RunRequest
     /// <summary>How to use it.</summary>
     public const string Usage = """
         gpu run --who <session> --why <reason> --for <time> [--share <percent>] [--memory <GB>]
-                [--exclusive gpu | memory | both] [--wait | --user-ok] -- <command>
+                [--exclusive gpu | memory | both] [--wait | --user-ok]
+                [--anywhere [--with <file or folder>] [--env <name>]] -- <command>
         gpu status
         gpu watch
 
@@ -29,6 +30,11 @@ public sealed partial record RunRequest
                      gpu     the GPU to yourself, as without --share. Tests that need only memory may run next to it
                      memory  no other test that needs memory. Also say --share: 0 for no GPU
                      both    no other job at all, for a performance test
+          --anywhere  it may run on the second PC, when it is done sooner there. For a test with --share 0 and --memory. You see
+                     its output and get its exit code, but files it writes stay there. The current folder goes along, without
+                     what git ignores, and JAVA_HOME becomes the same version there
+          --with     with --anywhere: a file or folder outside the current one, or one that git ignores, that it needs
+          --env      with --anywhere: a variable it needs. JAVA_TOOL_OPTIONS, JAVA_OPTS and GRADLE_OPTS always go along
           --wait     you have asked the user: stay in line until they let it run
           --user-ok  the user said yes in the chat
 
@@ -61,6 +67,15 @@ public sealed partial record RunRequest
     /// <summary>What to do when the user has the GPU.</summary>
     public required RunMode Mode { get; init; }
 
+    /// <summary>Whether it may run on the second PC.</summary>
+    public bool IsAnywhere { get; init; }
+
+    /// <summary>The files and folders it needs there on top of the current folder.</summary>
+    public IReadOnlyList<string> With { get; init; } = [];
+
+    /// <summary>The names of the variables it needs there on top of the usual ones.</summary>
+    public IReadOnlyList<string> Variables { get; init; } = [];
+
     /// <summary>The program to run and its arguments.</summary>
     public required IReadOnlyList<string> Command { get; init; }
 
@@ -73,6 +88,8 @@ public sealed partial record RunRequest
         var shares = new List<int>();
         var memory = 0d;
         var modes = new HashSet<RunMode>();
+        var isAnywhere = false;
+        var (with, variables) = (new List<string>(), new List<string>());
         var problems = new List<string>();
         var place = 0;
         for (; place < args.Count && args[place] != "--"; place++)
@@ -87,6 +104,9 @@ public sealed partial record RunRequest
                 case "--exclusive": exclusive = Value() is { Length: > 0 } what ? what.ToLowerInvariant() : "?"; break;
                 case "--wait": modes.Add(RunMode.Wait); break;
                 case "--user-ok": modes.Add(RunMode.UserOk); break;
+                case "--anywhere": isAnywhere = true; break;
+                case "--with": with.Add(Value()); break;
+                case "--env": variables.Add(Value()); break;
                 default: problems.Add($"Unknown option {args[place]}. Put -- before the command."); break;
             }
         }
@@ -98,11 +118,12 @@ public sealed partial record RunRequest
         Need(estimate > TimeSpan.Zero, "--for is missing or not a time: use something like 40m, 2h or 1h30m.");
         problems.AddRange(Needs(shares, memory, exclusive));
         Need(modes.Count < 2, "Use --wait or --user-ok, not both.");
+        problems.AddRange(Luggage(isAnywhere, isForMemoryOnly: memory > 0 && shares.LastOrDefault(GpuLine.Everything) == 0 && exclusive.Length == 0, with, variables));
         Need(command.Length > 0, "There is no command. Put it after --.");
 
         return problems.Count > 0
             ? Result.WithMessages<RunRequest>(problems.Select(p => ValidationMessage.Error(p)))
-            : Result.For(new RunRequest { Who = who, Why = why, Estimate = estimate, Share = shares.LastOrDefault(GpuLine.Everything), Memory = memory, IsMemoryExclusive = exclusive is "memory" or "both", Mode = modes.FirstOrDefault(RunMode.Ask), Command = command });
+            : Result.For(new RunRequest { Who = who, Why = why, Estimate = estimate, Share = shares.LastOrDefault(GpuLine.Everything), Memory = memory, IsMemoryExclusive = exclusive is "memory" or "both", Mode = modes.FirstOrDefault(RunMode.Ask), IsAnywhere = isAnywhere, With = with, Variables = variables, Command = command });
 
         string Value() => place + 1 < args.Count && args[place + 1] != "--" ? args[++place].Trim() : string.Empty;
 
@@ -148,6 +169,30 @@ public sealed partial record RunRequest
             default:
                 yield return "--exclusive must be gpu, memory or both.";
                 break;
+        }
+    }
+
+    /// <summary>Tells what is wrong with what it says about the second PC.</summary>
+    private static IEnumerable<string> Luggage(bool isAnywhere, bool isForMemoryOnly, List<string> with, List<string> variables)
+    {
+        if (isAnywhere && !isForMemoryOnly)
+        {
+            yield return "--anywhere is for a test without GPU work: use it with --share 0 and --memory, and without --exclusive.";
+        }
+
+        if (!isAnywhere && with.Count + variables.Count > 0)
+        {
+            yield return "--with and --env are for a test on the second PC: use them with --anywhere.";
+        }
+
+        if (with.Contains(string.Empty))
+        {
+            yield return "--with needs a file or folder.";
+        }
+
+        if (variables.Contains(string.Empty))
+        {
+            yield return "--env needs the name of a variable.";
         }
     }
 

@@ -22,6 +22,28 @@ public sealed class RunRequest_specs
         });
     }
 
+    [Test]
+    public void reads_what_goes_along_to_the_second_pc()
+    {
+        var request = Parse("--share", "0", "--memory", "5", "--anywhere", "--with", @"C:\a.gradle", "--with", "packs", "--env", "THROW_DIR").Value;
+
+        request.IsAnywhere.Should().BeTrue();
+        request.With.Should().Equal(@"C:\a.gradle", "packs");
+        request.Variables.Should().Equal("THROW_DIR");
+    }
+
+    [TestCase("--anywhere")]
+    [TestCase("--share", "0", "--anywhere")]
+    [TestCase("--share", "10", "--memory", "5", "--anywhere")]
+    [TestCase("--share", "0", "--share", "10", "--memory", "5", "--anywhere")]
+    [TestCase("--memory", "5", "--anywhere")]
+    [TestCase("--share", "0", "--memory", "5", "--exclusive", "memory", "--anywhere")]
+    [TestCase("--share", "0", "--memory", "5", "--with", "x")]
+    [TestCase("--share", "0", "--memory", "5", "--env", "X")]
+    [TestCase("--share", "0", "--memory", "5", "--anywhere", "--with")]
+    [TestCase("--share", "0", "--memory", "5", "--anywhere", "--env")]
+    public void only_sends_a_test_without_gpu_work_there(params string[] options) => Parse(options).IsValid.Should().BeFalse();
+
     [TestCase("--wait", RunMode.Wait)]
     [TestCase("--user-ok", RunMode.UserOk)]
     public void reads_the_mode(string option, RunMode expected)

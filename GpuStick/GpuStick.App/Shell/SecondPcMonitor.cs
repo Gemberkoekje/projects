@@ -23,7 +23,7 @@ internal sealed class SecondPcMonitor(SecondPc pc, string knownHosts, TimeProvid
 
     private const int SshPort = 22;
 
-    private static readonly string Ssh = Path.Combine(Environment.SystemDirectory, "OpenSSH", "ssh.exe");
+    private static readonly string Ssh = Path.Combine(SecondPc.Programs, "ssh.exe");
 
     private static readonly TimeSpan Pace = TimeSpan.FromSeconds(2);
 

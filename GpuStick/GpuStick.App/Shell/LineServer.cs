@@ -95,6 +95,14 @@ internal sealed class LineServer(LineControl line, WatchControl watch, Func<stri
                         watch.Join(session, answer);
                         break;
 
+                    case ClientMessageKind.Back when message.Job is not null && message.Job.Id == job:
+                        line.Return(message.Job, message.Reason);
+                        break;
+
+                    case ClientMessageKind.Processes when message.MemoryThere > 0:
+                        line.Take(job, message.MemoryThere);
+                        break;
+
                     case ClientMessageKind.Processes:
                         line.Take(job, message.Processes);
                         break;

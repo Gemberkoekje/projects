@@ -32,13 +32,14 @@ public sealed partial class App : System.Windows.Application, IDisposable
         var control = new SwitchControl(new SwitchStore(AppFolder.Home), clock);
         var reminder = new ReminderControl(control, new NotMeStore(AppFolder.Home), clock);
         var log = new JobLog(AppFolder.Home, clock);
-        var line = new LineControl(control, reminder, log, clock);
-        var watch = new WatchControl(line, control, log, clock);
         var secondStore = new SecondPcStore(AppFolder.SecondPc);
         var secondPc = secondStore.Load();
         var secondProblem = secondStore.Exists ? string.Join(' ', secondPc.Messages.Select(m => m.Message)) : string.Empty;
-        var second = new SecondPcModel(new SwitchControl(new SwitchStore(AppFolder.SecondPc), clock), secondPc.IsValid, secondProblem, clock);
-        var model = new MainModel(control, reminder, line, second, clock);
+        var secondSwitch = new SwitchControl(new SwitchStore(AppFolder.SecondPc), clock);
+        var second = new SecondPcControl(secondSwitch, secondPc, clock);
+        var line = new LineControl(control, reminder, second, log, clock);
+        var watch = new WatchControl(line, control, log, clock);
+        var model = new MainModel(control, reminder, line, new SecondPcModel(secondSwitch, second, line, secondProblem, clock), clock);
         var window = new MainWindow { DataContext = model };
         var monitor = new GpuMonitor(clock, status => Dispatcher.BeginInvoke(() => Show(status)), averages => Dispatcher.BeginInvoke(() => reminder.Update(averages)))
         {
@@ -52,6 +53,7 @@ public sealed partial class App : System.Windows.Application, IDisposable
         parts.Add(new TrayIcon(control, reminder, line, window, () => Shutdown()));
         line.Changed += (_, _) => monitor.Sessions = line.Processes;
         window.IsVisibleChanged += (_, _) => monitor.Watched = window.IsVisible;
+        secondSwitch.Changed += (_, _) => line.Move();
         control.Changed += (_, _) => monitor.Guarding = !control.Current.IsOn;
         instance.Listen(() => Dispatcher.BeginInvoke(window.Open), () => Dispatcher.BeginInvoke(() => Shutdown()));
 

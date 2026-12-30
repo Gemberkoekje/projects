@@ -22,6 +22,9 @@ public enum ClientMessageKind
 
     /// <summary>Waits for a warning that a job of a session takes much longer than expected.</summary>
     Watch = 5,
+
+    /// <summary>Tells that the job can't run on the second PC after all, and asks for a place in line to run it here.</summary>
+    Back = 6,
 }
 
 /// <summary>
@@ -33,7 +36,7 @@ public sealed record ClientMessage
     /// <summary>What it is about.</summary>
     public required ClientMessageKind Kind { get; init; }
 
-    /// <summary>The job, for <see cref="ClientMessageKind.Run" />.</summary>
+    /// <summary>The job, for <see cref="ClientMessageKind.Run" /> and <see cref="ClientMessageKind.Back" />.</summary>
     public Job Job { get; init; }
 
     /// <summary>The session, for <see cref="ClientMessageKind.Watch" />.</summary>
@@ -41,6 +44,12 @@ public sealed record ClientMessage
 
     /// <summary>The process ids, for <see cref="ClientMessageKind.Processes" />.</summary>
     public IReadOnlyList<int> Processes { get; init; } = [];
+
+    /// <summary>What the job uses on the second PC now, in GB, for <see cref="ClientMessageKind.Processes" />.</summary>
+    public double MemoryThere { get; init; }
+
+    /// <summary>Why, for <see cref="ClientMessageKind.Back" />.</summary>
+    public string Reason { get; init; } = string.Empty;
 
     /// <summary>The exit code of the command, for <see cref="ClientMessageKind.Done" />.</summary>
     public int ExitCode { get; init; }
@@ -66,6 +75,9 @@ public sealed record ServerMessage
 
     /// <summary>What to tell the session. Empty when there is nothing (more) to watch.</summary>
     public required string Text { get; init; }
+
+    /// <summary>How long the job is expected to take, for <see cref="Verdict.GoThere" />: it takes longer there.</summary>
+    public TimeSpan Estimate { get; init; }
 
     /// <summary>Writes the message as one line.</summary>
     /// <returns>The JSON.</returns>
