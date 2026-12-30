@@ -47,6 +47,14 @@ public static class Words
     /// <returns>The text.</returns>
     public static string Memory(double gigabytes) => string.Create(CultureInfo.InvariantCulture, $"{gigabytes:0.#} GB");
 
+    /// <summary>
+    /// Writes how much memory there is for a job. It rounds down: a job of 7 GB that doesn't fit in 6.97 GB shouldn't read that
+    /// 7 GB is free.
+    /// </summary>
+    /// <param name="gigabytes">The amount in GB.</param>
+    /// <returns>The text.</returns>
+    public static string Room(double gigabytes) => Memory(Math.Floor(gigabytes * 10) / 10);
+
     /// <summary>Writes how far a running job is, such as "25 min left" or "10 min over".</summary>
     /// <param name="job">The job.</param>
     /// <param name="now">The time.</param>

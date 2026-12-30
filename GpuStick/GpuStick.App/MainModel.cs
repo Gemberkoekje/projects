@@ -253,12 +253,9 @@ internal sealed class MainModel : INotifyPropertyChanged
             return string.Empty;
         }
 
-        freeMemory = Math.Abs(line.Memory.Free - freeMemory) < 0.7 ? freeMemory : line.Memory.Free;
         var most = jobs.Max(j => j.Memory);
-        var needs = $"{(jobs.Length > 1 ? "They need up to" : "Needs")} {Words.Memory(most)}";
-        return most > freeMemory
-            ? $"{needs}, and {Words.Memory(freeMemory)} is free."
-            : $"{needs}, which leaves you less than {Words.Memory(PcMemory.KeptFree)}.";
+        freeMemory = freeMemory < most && Math.Abs(line.Memory.Free - freeMemory) < 0.7 ? freeMemory : line.Memory.Free;
+        return $"{(jobs.Length > 1 ? "They need up to" : "Needs")} {Words.Memory(most)}, and {Words.Room(freeMemory)} is free.";
     }
 
     private WaitingJob Line(Job job, DateTimeOffset start, bool withShare) => new()

@@ -1,5 +1,20 @@
 # GPU Stick: notes
 
+## No memory kept free for the user (2026-12-30)
+
+To understand this, start by reading `PcMemory.ForJobs` in `GpuStick.Core/Line/PcMemory.cs`.
+
+**Built:** a job starts when what it asks for fits in the free memory. Before, 2 GB had to stay free for the user on top of that. The
+user had it removed, because it held up tests that would have fitted.
+
+- In the log, 468 of 683 jobs (69%) took at most what they asked for, but 97 took over 1 GB more. The 2 GB absorbed that. Now
+  Windows has to use its page file when such a job runs while the memory is full, and the PC gets slow.
+- What a running job asked for but hasn't taken yet still counts, and "Let it run now" is still there for a job that doesn't fit.
+- The texts round the free memory down (`Words.Room`). Otherwise a job of 7 GB could read that 7 GB is free, and still not start.
+- In the tests 2 GB less is free than before, so that each still tests the same.
+
+Files: `PcMemory.cs`, `GpuLine.cs`, `Words.cs` in `GpuStick.Core/Line`; `MainModel.cs` and `Shell/LineControl.cs` in `GpuStick.App`.
+
 ## Short jobs first (2026-12-28)
 
 To understand this, start by reading `GpuLine.Next` in `GpuStick.Core/Line/GpuLine.cs` (who may start) and
