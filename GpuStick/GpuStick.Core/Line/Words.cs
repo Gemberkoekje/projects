@@ -10,6 +10,21 @@ public static class Words
     /// <returns>The text.</returns>
     public static string Clock(DateTimeOffset at) => at.ToLocalTime().ToString("HH:mm", CultureInfo.InvariantCulture);
 
+    /// <summary>Writes a time that can be longer ago, such as "14:45", "yesterday 14:45" or "24 Dec 14:45".</summary>
+    /// <param name="at">The time.</param>
+    /// <param name="now">The time now.</param>
+    /// <returns>The text.</returns>
+    public static string Moment(DateTimeOffset at, DateTimeOffset now)
+    {
+        var (day, today) = (at.ToLocalTime().Date, now.ToLocalTime().Date);
+        if (day == today)
+        {
+            return Clock(at);
+        }
+
+        return day == today.AddDays(-1) ? $"yesterday {Clock(at)}" : $"{day.ToString("d MMM", CultureInfo.InvariantCulture)} {Clock(at)}";
+    }
+
     /// <summary>Writes a duration, such as "20 min" or "1 h 30 min". Rounds up, so it is never "0 min".</summary>
     /// <param name="time">The duration.</param>
     /// <returns>The text.</returns>

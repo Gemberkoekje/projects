@@ -17,6 +17,9 @@ public static class AppFolder
     /// <summary>The folder install.ps1 puts the app and the gpu command in.</summary>
     public static string Installed { get; } = Path.Combine(Home, "app");
 
+    /// <summary>The folder with what we need for the second PC: where it is, its key, and its switch.</summary>
+    public static string SecondPc { get; } = Path.Combine(Home, "second-pc");
+
     /// <summary>A name of its own for each home folder, so a test never talks to the real app.</summary>
     public static string Id { get; } = "GpuStick-" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(Home.ToUpperInvariant())))[..16];
 }

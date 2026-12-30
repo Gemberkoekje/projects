@@ -23,18 +23,20 @@ internal sealed class MainModel : INotifyPropertyChanged
     private double freeMemory;
     private IReadOnlyList<WaitingRow> waiting = [];
 
-    public MainModel(SwitchControl control, ReminderControl reminder, LineControl line, TimeProvider clock)
+    public MainModel(SwitchControl control, ReminderControl reminder, LineControl line, SecondPcModel secondPc, TimeProvider clock)
     {
         this.control = control;
         this.reminder = reminder;
         this.line = line;
         this.clock = clock;
+        SecondPc = secondPc;
         TurnOn = new Command(_ => reminder.TurnOn());
         NotMe = new Command(_ => reminder.AnswerNotMe());
         Let = new Command(row => line.Let(row is WaitingRow session ? session.ToLet : [((WaitingJob)row).Id]));
         Fold = new Command(session => Turn((string)session));
         control.Changed += (_, _) => PropertyChanged(this, Everything);
         reminder.Changed += (_, _) => PropertyChanged(this, Everything);
+        secondPc.PropertyChanged += (_, _) => PropertyChanged(this, new PropertyChangedEventArgs(nameof(Problem)));
         line.Changed += (_, _) =>
         {
             unfolded.IntersectWith(line.Waiting.CountBy(j => j.Who).Where(s => s.Value > 1).Select(s => s.Key));
@@ -64,7 +66,7 @@ internal sealed class MainModel : INotifyPropertyChanged
 
             if (line.OnGpu().Count == 0)
             {
-                return $"On since {Moment(control.Current.Since.ToLocalTime())}. Claude asks first.";
+                return $"On since {Words.Moment(control.Current.Since, clock.GetLocalNow())}. Claude asks first.";
             }
 
             // The ones that run, and the ones that start by themselves because the user let them.
@@ -118,7 +120,10 @@ internal sealed class MainModel : INotifyPropertyChanged
     public Command NotMe { get; }
 
     /// <summary>What is wrong, or an empty string.</summary>
-    public string Problem => string.Join(Environment.NewLine, new[] { control.Problem, reminder.Problem, readingProblem }.Where(p => p.Length > 0));
+    public string Problem => string.Join(Environment.NewLine, new[] { control.Problem, reminder.Problem, readingProblem, SecondPc.Problem }.Where(p => p.Length > 0));
+
+    /// <summary>The second PC.</summary>
+    public SecondPcModel SecondPc { get; }
 
     /// <summary>The name of the card.</summary>
     public string GpuName { get; private set; } = "GPU";
@@ -298,16 +303,4 @@ internal sealed class MainModel : INotifyPropertyChanged
     private static string Text(FormattableString text) => FormattableString.Invariant(text);
 
     private static string Duration(TimeSpan time) => time.TotalMinutes < 60 ? Text($"{Math.Floor(time.TotalMinutes):0} min") : Text($"{Math.Floor(time.TotalHours):0} h {time.Minutes} min");
-
-    private string Moment(DateTimeOffset at)
-    {
-        var today = clock.GetLocalNow().Date;
-        var time = at.ToString("HH:mm", CultureInfo.InvariantCulture);
-        if (at.Date == today)
-        {
-            return time;
-        }
-
-        return at.Date == today.AddDays(-1) ? $"yesterday {time}" : at.ToString("d MMM HH:mm", CultureInfo.InvariantCulture);
-    }
 }

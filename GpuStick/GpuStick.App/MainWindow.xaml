@@ -459,6 +459,46 @@
             </StackPanel>
           </Border>
 
+          <Border Padding="0">
+            <Border.Style>
+              <Style TargetType="Border" BasedOn="{StaticResource CardStyle}">
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding SecondPc.IsSetUp}" Value="False">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </Border.Style>
+            <StackPanel>
+              <ToggleButton Style="{StaticResource Switch}" IsChecked="{Binding SecondPc.IsOn}"
+                            AutomationProperties.Name="I'm using the second PC" AutomationProperties.HelpText="{Binding SecondPc.SwitchText}">
+                <StackPanel>
+                  <TextBlock Text="I'm using the second PC" FontSize="16" FontWeight="SemiBold" />
+                  <TextBlock Text="{Binding SecondPc.SwitchText}" FontSize="13" Foreground="{StaticResource Quiet}" TextWrapping="Wrap" />
+                </StackPanel>
+              </ToggleButton>
+              <Grid Margin="12,-2,12,12">
+                <Grid.Style>
+                  <Style TargetType="Grid">
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding SecondPc.HasMemory}" Value="False">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </Grid.Style>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="72" />
+                  <ColumnDefinition />
+                  <ColumnDefinition Width="98" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="Memory" />
+                <ProgressBar Grid.Column="1" Style="{StaticResource Meter}" Value="{Binding SecondPc.MemoryUsed, Mode=OneWay}" AutomationProperties.Name="Memory of the second PC in use" />
+                <TextBlock Grid.Column="2" Text="{Binding SecondPc.MemoryText}" TextAlignment="Right" />
+              </Grid>
+            </StackPanel>
+          </Border>
+
           <Border Style="{StaticResource CardStyle}">
             <StackPanel>
               <TextBlock Text="{Binding GpuName}" Style="{StaticResource Small}" FontWeight="SemiBold" Margin="0,0,0,8" />

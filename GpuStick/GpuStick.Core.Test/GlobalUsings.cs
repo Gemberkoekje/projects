@@ -1,6 +1,7 @@
 global using AwesomeAssertions;
 global using GpuStick.Core;
 global using GpuStick.Core.Line;
+global using GpuStick.Core.Second;
 global using NUnit.Framework;
 global using System;
 global using System.Collections.Generic;
