@@ -69,12 +69,14 @@ public sealed record SecondPcStatus
 
     /// <summary>Says what the switch "I'm using the second PC" means right now.</summary>
     /// <param name="mine">The switch.</param>
+    /// <param name="tests">The tests that run there.</param>
     /// <param name="now">The time.</param>
     /// <returns>The text.</returns>
-    public string Describe(GpuSwitch mine, DateTimeOffset now) => State switch
+    public string Describe(GpuSwitch mine, IReadOnlyList<Job> tests, DateTimeOffset now) => State switch
     {
+        SecondPcState.On when mine.IsOn && tests.Count > 0 => $"On. Yours when {(tests.DistinctBy(j => j.Who).Count() == 1 ? $"{tests[0].Who} is" : "the sessions are")} done, ~{Words.Clock(tests.Max(j => j.StartedAt + j.Estimate))}.",
         SecondPcState.On when mine.IsOn => $"On since {Words.Moment(mine.Since, now)}. No tests there.",
-        SecondPcState.On => "Off. Tests can't run there yet.",
+        SecondPcState.On => "Off. Claude can run tests there.",
         SecondPcState.Off => "That PC isn't on. Tests run here.",
         SecondPcState.NoEntry => $"That PC is on, but GPU Stick can't get in{(Reason.Length > 0 ? $": {Reason}" : string.Empty)}. Tests run here.",
         _ => "Looking whether that PC is on.",

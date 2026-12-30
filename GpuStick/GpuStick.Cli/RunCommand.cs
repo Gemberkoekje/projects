@@ -22,6 +22,8 @@ internal sealed class RunCommand(RunRequest request, TimeProvider clock)
     private const double Much = 2;
 
     private readonly Strays strays = new();
+    private readonly Luggage luggage = new(request);
+    private volatile Func<Task> stopThere = NotThere;
 
     private Job job = new()
     {
@@ -33,6 +35,7 @@ internal sealed class RunCommand(RunRequest request, TimeProvider clock)
         Share = request.Share,
         Memory = request.Memory,
         IsMemoryExclusive = request.IsMemoryExclusive,
+        MayGoThere = request.IsAnywhere,
         Mode = request.Mode,
         Command = string.Join(' ', request.Command),
         Folder = Environment.CurrentDirectory,
@@ -43,6 +46,12 @@ internal sealed class RunCommand(RunRequest request, TimeProvider clock)
     /// <returns>The exit code of the command, or one of <see cref="ExitCodes" />.</returns>
     public async Task<int> Run()
     {
+        if (request.IsAnywhere && luggage.Problems() is { Count: > 0 } problems)
+        {
+            Say(string.Join($"{Environment.NewLine}gpu: ", problems));
+            return ExitCodes.Usage;
+        }
+
         ParentWatch.Start(Stop);
 
         using var connection = new Connection();
@@ -73,11 +82,18 @@ internal sealed class RunCommand(RunRequest request, TimeProvider clock)
                     Say(answers[0].Text);
                     return await RunJob(connection);
 
+                case Verdict.GoThere:
+                    var end = await RunThere(connection, answers[0].Estimate);
+                    if (end.IsDone)
+                    {
+                        return end.ExitCode;
+                    }
+
+                    await ComeBack(connection, end.Problem);
+                    break;
+
                 case Verdict.Ask:
-                    Say($"Not started. {answers[0].Text}");
-                    Say("Ask the user in the chat when you may proceed. Meanwhile, stay in line: run the same command with --wait, in the background.");
-                    Say("It then starts by itself when there is room, or when the user clicks \"Let it run now\" in GPU Stick.");
-                    Say("If the user says yes in the chat, run it with --user-ok instead. That replaces the one that waits.");
+                    SayAsk(answers[0].Text);
                     return ExitCodes.AskUser;
 
                 case Verdict.Replaced:
@@ -88,6 +104,60 @@ internal sealed class RunCommand(RunRequest request, TimeProvider clock)
                     Say(answers[0].Text);
                     break;
             }
+        }
+    }
+
+    private static void SayAsk(string reason)
+    {
+        Say($"Not started. {reason}");
+        Say("Ask the user in the chat when you may proceed. Meanwhile, stay in line: run the same command with --wait, in the background.");
+        Say("It then starts by itself when there is room, or when the user clicks \"Let it run now\" in GPU Stick.");
+        Say("If the user says yes in the chat, run it with --user-ok instead. That replaces the one that waits.");
+    }
+
+    /// <summary>Runs the test on the second PC.</summary>
+    /// <param name="connection">The connection with the app.</param>
+    /// <param name="estimate">How long it should take there.</param>
+    /// <returns>How it ended. When it isn't done, it has to run here.</returns>
+    private async Task<ThereNews> RunThere(Connection connection, TimeSpan estimate)
+    {
+        job = job with { StartedAt = clock.GetLocalNow(), IsThere = true, Estimate = estimate };
+        Say("Started on the second PC. Files that it writes stay there.");
+        using var run = new SecondPcRun(luggage, job.Id, Say, StillThere);
+        Console.CancelKeyPress += StopWithKeys;
+        stopThere = run.Stop;
+        var end = await run.Run();
+        stopThere = NotThere;
+        Console.CancelKeyPress -= StopWithKeys;
+        if (end.IsDone)
+        {
+            await End(connection, end.ExitCode, end.MostMemory);
+            Say($"Done. It used at most {Words.Memory(end.MostMemory)} of memory on the second PC, and asked for {Words.Memory(job.Memory)}.");
+        }
+
+        return end;
+
+        async Task StillThere(double memory)
+        {
+            if (!await connection.Send(new ClientMessage { Kind = ClientMessageKind.Processes, MemoryThere = memory }))
+            {
+                // The app has stopped. The test goes on; tell the app about it when it is back.
+                await connection.Open(Hello(), TimeSpan.Zero);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Goes back in line, to run here. It keeps the place it had. If the user has the PC by now it waits for them: the session
+    /// thinks that its test runs, so telling it to ask makes no sense any more.
+    /// </summary>
+    private async Task ComeBack(Connection connection, string problem)
+    {
+        Say($"It can't run on the second PC. {problem} It runs on this PC instead.");
+        job = job with { StartedAt = DateTimeOffset.MinValue, IsThere = false, MayGoThere = false, Estimate = request.Estimate, Mode = job.Mode == RunMode.Ask ? RunMode.Wait : job.Mode };
+        if (!await connection.Send(new ClientMessage { Kind = ClientMessageKind.Back, Job = job, Reason = problem }))
+        {
+            await connection.Open(Hello(), LongestGap);
         }
     }
 
@@ -103,7 +173,7 @@ internal sealed class RunCommand(RunRequest request, TimeProvider clock)
         Console.CancelKeyPress += (_, e) => e.Cancel = true;
 
         using var process = new Process();
-        if (!Launcher.Start(process, request.Command))
+        if (!Launcher.Start(process, request.Command, hasInput: true))
         {
             Say($"Can't start {request.Command[0]}: there is no such program.");
             await End(connection, ExitCodes.NotFound, 0);
@@ -140,9 +210,21 @@ internal sealed class RunCommand(RunRequest request, TimeProvider clock)
 
     private ClientMessage Hello() => new() { Kind = ClientMessageKind.Run, Job = job };
 
-    private void Stop()
+    private static Task NotThere() => Task.CompletedTask;
+
+    private void StopWithKeys(object sender, ConsoleCancelEventArgs e)
     {
-        Say("Stopped: the shell that started this has ended.");
+        // Not yet: the test there has to hear it first.
+        e.Cancel = true;
+        _ = Stop("Ctrl+C.");
+    }
+
+    private void Stop() => _ = Stop("The shell that started this has ended.");
+
+    private async Task Stop(string reason)
+    {
+        Say($"Stopped: {reason}");
+        await stopThere();
         strays.End(JobObject.Processes());
         Environment.Exit(1);
     }

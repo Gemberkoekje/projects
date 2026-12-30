@@ -17,4 +17,7 @@ public enum Verdict
 
     /// <summary>The same work was asked for again with the user's OK, so this one is no longer needed.</summary>
     Replaced = 4,
+
+    /// <summary>It can start on the second PC now.</summary>
+    GoThere = 5,
 }

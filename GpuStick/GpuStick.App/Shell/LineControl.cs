@@ -17,6 +17,7 @@ internal sealed class LineControl : IDisposable
 
     private readonly SwitchControl control;
     private readonly ReminderControl reminder;
+    private readonly SecondPcControl second;
     private readonly JobLog log;
     private readonly TimeProvider clock;
     private readonly PeriodicTimer timer;
@@ -25,10 +26,11 @@ internal sealed class LineControl : IDisposable
     private readonly Dictionary<JobId, IReadOnlyList<int>> processes = [];
     private readonly DateTimeOffset settled;
 
-    public LineControl(SwitchControl control, ReminderControl reminder, JobLog log, TimeProvider clock)
+    public LineControl(SwitchControl control, ReminderControl reminder, SecondPcControl second, JobLog log, TimeProvider clock)
     {
         this.control = control;
         this.reminder = reminder;
+        this.second = second;
         this.log = log;
         this.clock = clock;
         timer = new PeriodicTimer(Pace, clock);
@@ -36,6 +38,7 @@ internal sealed class LineControl : IDisposable
         Measure();
         control.Changed += (_, _) => Switched();
         reminder.Changed += (_, _) => Move();
+        second.Changed += (_, _) => Move();
     }
 
     /// <summary>Raised when the line, or who has the GPU, has changed.</summary>
@@ -44,8 +47,11 @@ internal sealed class LineControl : IDisposable
     /// <summary>Raised when the last job is done, and the user, who turned on the switch while it ran, has the GPU.</summary>
     public event EventHandler GpuIsYours = (_, _) => { };
 
-    /// <summary>The jobs that run.</summary>
+    /// <summary>The jobs that run on this PC.</summary>
     public IReadOnlyList<Job> Running => line.Running;
+
+    /// <summary>The tests that run on the second PC.</summary>
+    public IReadOnlyList<Job> There => line.There;
 
     /// <summary>The memory of the PC, as it was last measured.</summary>
     public PcMemory Memory => line.Memory;
@@ -53,8 +59,8 @@ internal sealed class LineControl : IDisposable
     /// <summary>The jobs in line, in the order they asked.</summary>
     public IReadOnlyList<Job> Waiting => line.Waiting;
 
-    /// <summary>The jobs in line in the order they will start, with when that is if everybody keeps to their estimate.</summary>
-    public IReadOnlyList<(Job Job, DateTimeOffset Start)> InOrder => line.InOrder(clock.GetLocalNow());
+    /// <summary>The jobs in line in the order they will start, with when and where that is if everybody keeps to their estimate.</summary>
+    public IReadOnlyList<ExpectedJob> InOrder => line.InOrder(IsBlocked, clock.GetLocalNow());
 
     /// <summary>Gives the jobs that have the GPU.</summary>
     /// <returns>The jobs.</returns>
@@ -63,7 +69,7 @@ internal sealed class LineControl : IDisposable
     /// <summary>Tells whether a waiting job can't start before the user says so, or is done with the GPU.</summary>
     /// <param name="job">The job.</param>
     /// <returns>True when it waits for the user.</returns>
-    public bool WaitsForUser(Job job) => !job.HasUserOk && (IsBlocked || line.IsShort(job));
+    public bool WaitsForUser(Job job) => !job.HasUserOk && !line.CanGoThere(job) && (IsBlocked || line.IsShort(job));
 
     /// <summary>Tells whether a job can't start because the user's own programs use the memory.</summary>
     /// <param name="job">The job.</param>
@@ -108,7 +114,31 @@ internal sealed class LineControl : IDisposable
         }
 
         Move();
-        if (line.Waiting.Any(j => j.Id == job.Id))
+        SayWait(job);
+    }
+
+    /// <summary>Puts a test in line again that can't run on the second PC after all. It gets the place it had.</summary>
+    /// <param name="job">The test, as it should run here.</param>
+    /// <param name="reason">Why it came back.</param>
+    public void Return(Job job, string reason)
+    {
+        if (!sessions.ContainsKey(job.Id))
+        {
+            return;
+        }
+
+        log.Write($"{job.Who}: back from the second PC. {reason} ({job.Why})");
+        line.Remove(job.Id);
+        second.Leave(job.Id);
+        second.Return(job);
+        line.Add(job, IsBlocked);
+        Move();
+        SayWait(job);
+    }
+
+    private void SayWait(Job job)
+    {
+        if (line.Waiting.Any(j => j.Id == job.Id) && sessions.TryGetValue(job.Id, out var answer))
         {
             log.Write($"{job.Who}: in line, {Words.Share(job)}, expected {Words.Span(job.Estimate)} ({job.Why})");
             answer(new ServerMessage { Verdict = Verdict.Wait, Text = WhyWait(job) });
@@ -127,6 +157,18 @@ internal sealed class LineControl : IDisposable
         }
     }
 
+    /// <summary>Takes note of what a test on the second PC uses.</summary>
+    /// <param name="job">The test.</param>
+    /// <param name="memory">The memory in GB.</param>
+    public void Take(JobId job, double memory)
+    {
+        if (line.There.Any(j => j.Id == job))
+        {
+            second.Take(job, memory);
+            Changed(this, EventArgs.Empty);
+        }
+    }
+
     /// <summary>Takes a session out: its job is done, or it is gone.</summary>
     /// <param name="job">The job.</param>
     /// <param name="how">How it ended, for the log.</param>
@@ -139,13 +181,14 @@ internal sealed class LineControl : IDisposable
         }
 
         processes.Remove(job);
-        var ended = line.Running.Where(j => j.Id == job).ToArray();
+        second.Leave(job);
+        var ended = line.Running.Concat(line.There).Where(j => j.Id == job).ToArray();
         line.Remove(job);
         foreach (var done in ended)
         {
             var now = clock.GetLocalNow();
             (LastUser, LastUntil) = done.UsesGpu ? (done.Who, now) : (LastUser, LastUntil);
-            log.Write($"{done.Who}: {how} after {(now - done.StartedAt).ToString(@"h\:mm\:ss", CultureInfo.InvariantCulture)}{(most >= 0.1 ? $", used at most {Words.Memory(most)} of memory" : string.Empty)} ({done.Why})");
+            log.Write($"{done.Who}: {how}{(done.IsThere ? " on the second PC" : string.Empty)} after {(now - done.StartedAt).ToString(@"h\:mm\:ss", CultureInfo.InvariantCulture)}{(most >= 0.1 ? $", used at most {Words.Memory(most)} of memory" : string.Empty)} ({done.Why})");
         }
 
         Move();
@@ -168,7 +211,11 @@ internal sealed class LineControl : IDisposable
     }
 
     /// <summary>Measures the memory, for what the window shows. The line itself measures before each decision.</summary>
-    public void Measure() => line.Measured(MemoryMeter.Read(line.Running.ToDictionary(j => j.Id, j => processes.GetValueOrDefault(j.Id, []))));
+    public void Measure()
+    {
+        line.Measured(MemoryMeter.Read(line.Running.ToDictionary(j => j.Id, j => processes.GetValueOrDefault(j.Id, []))));
+        line.Measured(second.Now);
+    }
 
     /// <summary>Moves the line. Also call it once after <see cref="Settling" />.</summary>
     public void Move()
@@ -219,11 +266,28 @@ internal sealed class LineControl : IDisposable
             control.Current.IsOn ? $"Switch: on since {Words.Clock(control.Current.Since)}. The user has the GPU." : "Switch: off.",
             .. reminder.Current.IsNeeded ? [$"Busy: {reminder.Current.Program} uses the GPU heavily. The user may have forgotten the switch."] : Array.Empty<string>(),
             .. line.Running.Select(j => $"Running: {j.Who}, {j.Why} ({Words.Share(j)}{(j.NeedsMemory ? $", uses {Words.Memory(Memory.TakenBy(j))} now" : string.Empty)}). Done ~{Words.Clock(j.StartedAt + j.Estimate)} ({Words.Left(j, now)})."),
-            .. InOrder.Select((w, i) => $"In line {i + 1}: {w.Job.Who}, {w.Job.Why} ({Words.Share(w.Job)}). Needs {Words.Span(w.Job.Estimate)}{(WaitsForUser(w.Job) ? ", waits for the user" : $", starts ~{Words.Clock(w.Start)}")}."),
+            .. line.There.Select(j => $"Running on the second PC: {j.Who}, {j.Why} ({Words.Share(j)}, uses {Words.Memory(second.TakenBy(j.Id))} now). Done ~{Words.Clock(j.StartedAt + j.Estimate)} ({Words.Left(j, now)})."),
+            .. InOrder.Select((w, i) => $"In line {i + 1}: {w.Job.Who}, {w.Job.Why} ({Words.Share(w.Job)}). Needs {Words.Span(w.Job.Estimate)}, {Start(w)}."),
             $"A new job would {NewJob()}.",
             string.Create(CultureInfo.InvariantCulture, $"Memory of the PC: {Memory.Used:0.0} of {Memory.Total:0.0} GB used. {NewMemory()}"),
+            .. second.IsSetUp ? [$"Second PC: {SecondPc()}"] : Array.Empty<string>(),
         ]);
     }
+
+    private string Start(ExpectedJob expected) => (WaitsForUser(expected.Job), expected.IsThere) switch
+    {
+        (true, _) => "waits for the user",
+        (_, true) => $"starts ~{Words.Clock(expected.Start)} on the second PC",
+        _ => $"starts ~{Words.Clock(expected.Start)}",
+    };
+
+    /// <summary>Says for a session what it can do with the second PC.</summary>
+    private string SecondPc() => (second.Status.State, second.Now.IsOpen) switch
+    {
+        (SecondPcState.On, true) => string.Create(CultureInfo.InvariantCulture, $"on, {second.Status.Memory.Used:0.0} of {second.Status.Memory.Total:0.0} GB used. A test that says --anywhere can run there when there is room."),
+        (SecondPcState.On, false) => "the user is using it. Tests run here.",
+        _ => "not on. Tests run here.",
+    };
 
     /// <summary>Turning the switch on is the user's last word: jobs they let run before, but that wait, ask again.</summary>
     private void Switched()
@@ -263,6 +327,11 @@ internal sealed class LineControl : IDisposable
 
     private string WhyWait(Job job)
     {
+        if (line.CanGoThere(job) && !job.HasUserOk && (IsBlocked || line.IsShort(job)))
+        {
+            return "In line. It starts by itself when there is room on the second PC.";
+        }
+
         if (IsBlocked)
         {
             var until = control.Current.IsOn ? "the user turns the switch off" : $"{reminder.Current.Program} is no longer busy";
@@ -286,6 +355,7 @@ internal sealed class LineControl : IDisposable
             Verdict.Ask when control.Current.IsOn => "The user is using the GPU.",
             Verdict.Ask when !IsBlocked => $"{HowShort(job)} The programs of the user have the rest.",
             Verdict.Ask => $"{reminder.Current.Program} is using the GPU heavily. The switch is off, but the user may have forgotten it.",
+            Verdict.GoThere => "Started on the second PC.",
             Verdict.Replaced => "Not needed any more: the same command was started again with --user-ok.",
             _ => "Started.",
         };
@@ -293,16 +363,17 @@ internal sealed class LineControl : IDisposable
         log.Write(decision.Verdict switch
         {
             Verdict.Go => $"{job.Who}: started{Waited(job)}, {Words.Share(job)}, expected {Words.Span(job.Estimate)} ({job.Why}){Ok(job)}",
+            Verdict.GoThere => $"{job.Who}: started on the second PC{Waited(job)}, {Words.Share(job)}, expected {Words.Span(job.Estimate)} ({job.Why})",
             Verdict.Ask => $"{job.Who}: told to ask the user ({job.Why})",
             _ => $"{job.Who}: replaced by the same command with the user's OK ({job.Why})",
         });
 
         if (sessions.TryGetValue(job.Id, out var answer))
         {
-            answer(new ServerMessage { Verdict = decision.Verdict, Text = text });
+            answer(new ServerMessage { Verdict = decision.Verdict, Text = text, Estimate = job.Estimate });
         }
 
-        if (decision.Verdict != Verdict.Go)
+        if (decision.Verdict is not (Verdict.Go or Verdict.GoThere))
         {
             sessions.Remove(job.Id);
         }

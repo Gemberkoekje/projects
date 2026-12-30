@@ -3,7 +3,7 @@
 A small Windows tray app that says who has the GPU: you, one or more AI sessions, or nobody.
 Sessions talk to it through one command, `gpu`.
 
-Status (2026-12-30): steps 1 to 6 are done and in use. Of the second PC, the window is built; tests can't run there yet.
+Status (2026-12-30): all steps are done and installed.
 To understand this, start with `design/mock.html`, then this file; `NOTES.md` says what is built and how.
 
 ## What a session does
@@ -61,7 +61,7 @@ The user asked for this on 2026-12-26. Mock: picture 5 in `design/mock.html`.
 
 ## Getting sessions to use it
 
-The section "Shared GPU and memory" in the global `~/.claude/CLAUDE.md` (added on 2026-12-26 and extended on 2026-12-28, both with
+The section "Shared GPU and memory" in the global `~/.claude/CLAUDE.md` (added on 2026-12-26, extended on 2026-12-28 and 2026-12-30, each time with
 the user's OK): every GPU job and every test that needs 2 GB of memory or more goes through `gpu run`, in the background; on exit
 code 75, ask the user and wait. A rule is not a lock: a session that ignores it still shows up in the window's program list.
 
@@ -127,7 +127,7 @@ to 3% took more than twice as long.
 
 ## A second PC
 
-The user asked for this on 2026-12-30: they have a second PC that is usually off, and slower. Steps 1 and 2 are done.
+The user asked for this on 2026-12-30: they have a second PC that is usually off, and slower. All steps below are built.
 
 **Why.** Tests that need memory but no GPU mostly wait for each other. A replay of 552 of them from the log of this PC, first come first
 served, with a second PC that takes a test only if it would be done sooner there and that needs 30 seconds extra for each:
@@ -146,9 +146,8 @@ there, and 8 to 9 GB was free with a browser open. The replay with these numbers
 **Steps**
 
 1. Set up the second PC with `second-pc/setup.cmd`, and time the same test on both PCs. Done.
-2. The window with both PCs, and the switch for the second one, as in `design/mock-second-pc.html`. Built, without the tests there.
-3. `gpu run` copies the project folder there, runs the test and brings the results back. A session says when a test may run elsewhere, and
-   which files outside the folder it needs.
+2. The window with both PCs, and the switch for the second one, as in `design/mock-second-pc.html`. Built.
+3. `gpu run --anywhere` copies the project folder there, runs the test and passes its output on. See "A test on the second PC". Built.
 
 **Decided**
 
@@ -163,6 +162,44 @@ there, and 8 to 9 GB was free with a browser open. The replay with these numbers
 - SSH, with a key, instead of a network connection of our own: whoever can start a test there can run anything there.
 - The tests there run in an account without administrator rights, that only gets in with the key of the main PC and from the same network.
 - Speed measurements stay on the main PC. So do jobs for the GPU, for now.
+
+### A test on the second PC
+
+```
+gpu run --anywhere --who Skylark --why "All tests" --for 4m --share 0 --memory 7 -- ./gradlew test
+```
+
+**What a session says**
+
+| Option | Meaning |
+|---|---|
+| `--anywhere` | The test may run on the second PC. Only for a test without GPU work that says how much memory it needs, and not with `--exclusive` |
+| `--with <file or folder>` | It also needs this. Can be repeated. For what is outside the current folder, or what git ignores. Where the command or a variable names this path, it gets the path on the second PC |
+| `--env <name>` | It also needs this variable of the session. Can be repeated |
+
+- The session sees the output while the test runs, and gets its exit code, as if it ran here. Files that the test writes stay there, so a test whose
+  files the session needs doesn't use `--anywhere`.
+- The current folder is copied without what git ignores, so also without secrets in an `.env`. Only what changed since the last time goes over.
+- `JAVA_HOME` becomes the Java there with the same main version. `JAVA_TOOL_OPTIONS`, `JAVA_OPTS` and `GRADLE_OPTS` go along by themselves. Other
+  variables only with `--env`: a Claude session has some with secrets in them.
+
+**Where it runs**
+
+- Here, when it is its turn here. Otherwise on the second PC, when there is room and it would be done sooner there than after waiting here. A test
+  counts for 1.5x its estimate there (`TimesAsLong` in `pc.json`), plus 30 seconds for the copying.
+- While the user has the main PC, such a test doesn't ask them anything as long as the second PC can take it.
+
+**When something goes wrong**
+
+- The test there doesn't depend on the connection. Its output goes to a file, and `gpu` reads on where it was when the connection is back.
+- After 3 minutes without a connection, `gpu` gives up on the second PC, and the test starts again here, at its old place in line. The test there stops
+  by itself after 4 minutes in which nobody asked for its output.
+- When it can't start there, because there is no such program or no such Java, it runs here too.
+- When the session stops the test, it also stops there.
+
+**How**
+
+- The program on the second PC is `gpu` itself, as one file that needs no .NET there. `gpu run` copies it over when that PC doesn't have this version yet.
 
 ## Build
 
@@ -195,4 +232,4 @@ there, and 8 to 9 GB was free with a browser open. The replay with these numbers
 4. A warning to the session when its job takes much longer than expected. Built, with a hook in the user's Claude settings; `NOTES.md` has it.
 5. Tests that need memory, and exclusive use of the GPU, the memory or both. Built, and in the rule in `CLAUDE.md`.
 6. Short jobs first. Done, also in the rule in `CLAUDE.md`.
-7. A second PC, in the three steps of its own chapter. The first two are built.
+7. A second PC, in the three steps of its own chapter. Built, and in the rule in `CLAUDE.md`.

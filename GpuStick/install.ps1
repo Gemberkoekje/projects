@@ -40,6 +40,12 @@ foreach ($project in 'GpuStick.App\GpuStick.App.csproj', 'GpuStick.Cli\GpuStick.
     if ($LASTEXITCODE -ne 0) { throw 'The build failed; the installed app is unchanged.' }
 }
 
+# The gpu for the second PC: one file, with .NET in it, because that PC may not have that. It has a lock file of its own,
+# or this would change the one of the project.
+$there = '-r', 'win-x64', '--self-contained', '-p:PublishSingleFile=true', '-p:EnableCompressionInSingleFile=true', '-p:DebugType=none', '-p:NuGetLockFilePath=obj\there.lock.json'
+& dotnet publish (Join-Path $PSScriptRoot 'GpuStick.Cli\GpuStick.Cli.csproj') -c Release -o (Join-Path $new 'there') @there --nologo -v quiet
+if ($LASTEXITCODE -ne 0) { throw 'The build for the second PC failed; the installed app is unchanged.' }
+
 Stop-IfInUse
 
 if (Test-Path -LiteralPath $exe) {

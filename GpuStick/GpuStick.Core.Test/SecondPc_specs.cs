@@ -15,9 +15,15 @@ public sealed class SecondPc_specs
 
     [Test]
     public void uses_only_its_own_key_and_account()
-        => Pc.Ssh("known_hosts", "echo hi").Should().ContainInConsecutiveOrder("-F", "none", "-i", @"C:\Users\Me\.ssh\id", "-l", "tests", "-o", "IdentitiesOnly=yes");
+        => Pc.Ssh("known_hosts", "echo hi").Should().ContainInConsecutiveOrder("-F", "none", "-i", @"C:\Users\Me\.ssh\id", "-o", "IdentitiesOnly=yes").And.ContainInConsecutiveOrder("-l", "tests");
 
     [Test]
     public void an_address_is_never_read_as_an_option()
         => (Pc with { Address = "-oProxyCommand=calc" }).Ssh("known_hosts", "echo hi").Should().EndWith(["--", "-oProxyCommand=calc", "echo hi"]);
+
+    [Test]
+    public void copies_a_file_with_the_same_rules() => Pc.Scp("known_hosts", @"C:\app\gpu.exe", ".gpustick/gpu.exe").Should()
+        .Contain("StrictHostKeyChecking=yes")
+        .And.Contain("IdentitiesOnly=yes")
+        .And.EndWith(["--", @"C:\app\gpu.exe", "tests@other-pc:.gpustick/gpu.exe"]);
 }

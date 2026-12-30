@@ -36,6 +36,9 @@ switch (args.FirstOrDefault(string.Empty))
     case "watch":
         return await WatchCommand.Run();
 
+    case "there":
+        return await ThereCommand.Run(args[1..]);
+
     case "" or "help" or "--help" or "-h" or "/?":
         Console.WriteLine(RunRequest.Usage);
         return ExitCodes.Ok;

@@ -1,5 +1,62 @@
 # GPU Stick: notes
 
+## A second PC, step 3: tests run there (2026-12-30)
+
+To understand this, start by reading `SecondPcRun` in `GpuStick.Cli/SecondPcRun.cs` (this PC) and `ThereHost` in `GpuStick.Cli/ThereHost.cs` (the
+second one), `OtherPc` and `GpuLine.Decide` in `GpuStick.Core/Line`, and "A test on the second PC" in `PLAN.md`.
+
+**Built:** `gpu run --anywhere` may run a test on the second PC. The session sees the output while it runs and gets its exit code. The window shows
+the tests there under that PC, with the memory they use, and its switch now counts. `gpu status` mentions the second PC. The installer also builds
+the `gpu` for the second PC, in `app\there`, and `gpu run` copies that over when needed.
+
+Installed the same day, and the rule in the global `~/.claude/CLAUDE.md` tells sessions about `--anywhere`.
+
+### Decisions
+
+- The test there runs in a program of its own, that doesn't depend on the connection: `gpu there host`. Its output goes to files.
+  `gpu there follow` reads those from where the session was, so a connection that is cut costs nothing.
+- `gpu` here tries to connect again for 3 minutes. The test there stops after 4 minutes in which nobody asked for it. It has to be longer, or `gpu`
+  could find a test that has just stopped.
+- The app keeps counting on a second PC that doesn't answer for 3 minutes too: nothing starts there, but a test that waits for it doesn't ask the
+  user anything yet.
+- A test that comes back from the second PC gets its old place in line, and doesn't go there again.
+- Copies of a project stay there, so the next test only copies what changed. Two tests of one project at the same time each get a copy.
+  They go away after 14 days without use, the output after a day.
+- A path that the second PC doesn't have is refused right away, also when the test would run here. Otherwise a session only finds out on the day
+  that the second PC is on.
+- At most 500 MB goes over before a test. More takes minutes over Wi-Fi.
+
+### Gotchas
+
+- The SSH server of Windows puts everything a session starts in a job that ends with the session. A program only stays when it is started with
+  `CREATE_BREAKAWAY_FROM_JOB`.
+- Git Bash changes `/c` in `cmd /c` to `C:/`, also for `gpu run`. With `--anywhere` that is refused as a path that isn't there; `cmd //c` works.
+- Someone who isn't an administrator can't use `Get-CimInstance` over SSH there. `Get-Process` works.
+- Publishing `gpu` as one file changes `packages.lock.json`, so the installer gives it a lock file of its own in `obj`.
+
+- A test that takes longer than expected counts as "done any moment now" for the times in the window. The first version also used that to
+  decide whether the next one could start there, so that one started next to it without enough memory. `OtherPc.HasRoom` decides that now.
+
+### Checked
+
+296 unit tests. For real, with a test copy of the app and the second PC:
+
+- A full test of 421 parts: all passed in 7:25, in a folder that wasn't there yet, with 5.1 GB of memory.
+- 40,000 lines of output and errors mixed: complete and in the right order. Errors apart, output without a line end, an exit code.
+- The connection cut twice: nothing missing, nothing twice. Gone for good: after 3 minutes the test was back in line here, and there it stopped by itself.
+- The session's command stopped, or killed: nothing stayed behind on either PC.
+- The app restarted during a test there. A test in line that waited for room there.
+- Copying a project of 2,500 files (20 MB): 14 seconds the first time for the whole command, 3 seconds when nothing changed.
+- A folder without git, `--with` and `--env`, a program that isn't there, and options that don't go together.
+- A test that took longer than it said: the next one waited for it. A test that was ended there halfway: back in line here within 20 seconds.
+
+Not checked: turning the second PC off during a test, and really running out of memory there.
+
+Files: `GpuStick.Core/Line` (`OtherPc.cs`, `ExpectedJob.cs` new; `GpuLine.cs`, `Messages.cs`, `RunRequest.cs`), `GpuStick.Core/Second` (`Copy.cs`, `PathMap.cs`,
+`JavaVersion.cs`, `Wire.cs`, `ThereMessages.cs` new), `GpuStick.Cli` (`SecondPcRun.cs`, `SshLink.cs`, `Luggage.cs`, `Output.cs` for this PC; `ThereCommand.cs`,
+`ThereHost.cs`, `ThereJob.cs`, `ThereFolders.cs`, `Detached.cs` for the second one; `RunCommand.cs`), `GpuStick.App` (`Shell/SecondPcControl.cs` new; `Shell/LineControl.cs`,
+`Shell/LineServer.cs`, `Shell/WatchControl.cs`, `SecondPcModel.cs`, `MainModel.cs`, `MainWindow.xaml`), and `install.ps1`.
+
 ## A second PC, step 2: the window (2026-12-30)
 
 To understand this, start by reading `SecondPcMonitor` in `GpuStick.App/Shell/SecondPcMonitor.cs`, and "A second PC" in `PLAN.md`.

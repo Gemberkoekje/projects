@@ -496,6 +496,33 @@
                 <ProgressBar Grid.Column="1" Style="{StaticResource Meter}" Value="{Binding SecondPc.MemoryUsed, Mode=OneWay}" AutomationProperties.Name="Memory of the second PC in use" />
                 <TextBlock Grid.Column="2" Text="{Binding SecondPc.MemoryText}" TextAlignment="Right" />
               </Grid>
+              <Border BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Margin="12,0,12,12" Padding="0,8,0,0">
+                <Border.Style>
+                  <Style TargetType="Border">
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding SecondPc.Tests.Count}" Value="0">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </Border.Style>
+                <ItemsControl ItemsSource="{Binding SecondPc.Tests}" ItemTemplate="{StaticResource HolderTemplate}" Focusable="False" />
+              </Border>
+              <Border BorderBrush="#FBB315" BorderThickness="3,0,0,0" Margin="12,0,12,12" Padding="10,2,0,2">
+                <Border.Style>
+                  <Style TargetType="Border">
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding SecondPc.CameBack}" Value="">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </Border.Style>
+                <StackPanel>
+                  <TextBlock Text="{Binding SecondPc.CameBackTitle}" FontWeight="SemiBold" />
+                  <TextBlock Text="{Binding SecondPc.CameBack}" FontSize="13" Foreground="{StaticResource Quiet}" TextWrapping="Wrap" />
+                </StackPanel>
+              </Border>
             </StackPanel>
           </Border>
 
