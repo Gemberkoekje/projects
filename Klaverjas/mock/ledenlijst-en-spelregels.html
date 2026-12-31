@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Klaverjassen – ontwerp ledenlijst en spelregels</title>
+<!--
+  Mock, not approved yet: the member list and the club's rules for the players.
+  The user's calls (2026-12-31): behind the players' password; no member can opt out; one switch turns the
+  whole list off; phone, email, address and birthday; members only, no substitutes; not the other club's
+  list; only Dad prints it.
+  Invented names, addresses, birthdays and numbers. The rules are the club's own, with
+  the typing errors corrected. Static: nothing works, it only shows the layout. The styles are the app's own
+  site.css, then what is new.
+-->
+<style>
+/* Taken from the approved mock (../mock/index.html): Verdana, big type, plain controls, one obvious next button. */
+:root {
+  --page: #eef2ef;
+  --card: #ffffff;
+  --ink: #141a16;
+  --ink-soft: #46524a;
+  --line: #c7d1ca;
+  --accent: #1d5a39;
+  --accent-dark: #123f27;
+  --accent-soft: #e2efe6;
+  --warn-ink: #6e4400;
+  --warn-bg: #fff3d1;
+  --warn-line: #c98a00;
+  --bad-ink: #9b1c1c;
+  --bad-bg: #fde8e8;
+  --ok-ink: #17602d;
+  --ok-bg: #e0f3e5;
+  --focus: #f0b323;
+  /* Dad's Invulblad colours: green plays, yellow sits out a round, light red is absent */
+  --st-speelt: #a9d08e;
+  --st-slaper: #ffff66;
+  --st-afwezig: #f4b6b6;
+  /* The sheet's own colours; the layout overrides the first four from Instellingen */
+  --c-first: #ffff00;
+  --c-second: #e9a3e4;
+  --c-third: #5bb8ec;
+  --c-absent: #92d88b;
+  --c-rest: #e3f1da;
+  --c-head: #d3ebf7;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 100%; }
+body {
+  margin: 0; background: var(--page); color: var(--ink);
+  font-family: Verdana, Geneva, "DejaVu Sans", sans-serif; font-size: 1.25rem; line-height: 1.5;
+}
+.wrap { max-width: 78rem; margin: 0 auto; padding: 0 1.25rem; }
+h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 .4rem; }
+h2 { font-size: 1.4rem; line-height: 1.25; margin: 0 0 .75rem; }
+h3 { font-size: 1.15rem; margin: 0 0 .5rem; }
+p { margin: 0 0 1rem; }
+:focus-visible { outline: 4px solid var(--focus); outline-offset: 2px; }
+.muted { color: var(--ink-soft); }
+.lead { font-size: 1.15rem; color: var(--ink-soft); margin-bottom: 1.25rem; }
+[hidden] { display: none !important; }
+
+/* ---------- Header + tabs ---------- */
+.top { background: var(--accent); color: #fff; }
+.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-top: .8rem; padding-bottom: .8rem; }
+.brand { font-size: 1.6rem; font-weight: 700; display: flex; align-items: baseline; gap: .6rem; flex-wrap: wrap; }
+.brand small { font-size: 1rem; font-weight: 400; opacity: .9; }
+.suit { font-size: 1.9rem; line-height: 1; }
+.logout { font: inherit; font-size: 1rem; color: #fff; background: transparent; border: 2px solid rgba(255,255,255,.75); border-radius: 6px; padding: .3rem .8rem; cursor: pointer; }
+nav.tabs { background: #fff; border-bottom: 2px solid var(--line); }
+nav.tabs .wrap { display: flex; gap: .25rem; flex-wrap: wrap; }
+nav.tabs a { font-weight: 700; color: var(--accent); text-decoration: none; border-bottom: 5px solid transparent; padding: .85rem 1.1rem .6rem; }
+nav.tabs a:hover { background: var(--accent-soft); }
+nav.tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
+
+main { padding: 1.5rem 0 3rem; }
+main.has-savebar { padding-bottom: 9rem; }
+
+/* ---------- Building blocks ---------- */
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1.4rem 1.5rem; margin-bottom: 1.25rem; }
+.btn { font: inherit; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3.1rem; padding: .55rem 1.3rem; border-radius: 8px; border: 2px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; text-decoration: none; }
+.btn:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+.btn.secondary { background: #fff; color: var(--accent); }
+.btn.secondary:hover { background: var(--accent-soft); }
+.btn.big { font-size: 1.4rem; min-height: 3.8rem; padding: .7rem 1.8rem; }
+.btn.small { font-size: 1rem; min-height: 2.5rem; padding: .3rem .9rem; }
+.btn.danger { background: #fff; color: var(--bad-ink); border-color: var(--bad-ink); }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+
+.banner { border-radius: 8px; padding: 1rem 1.2rem; margin-bottom: 1.25rem; border: 2px solid; }
+.banner p:last-child, .banner ul:last-child { margin-bottom: 0; }
+.banner.ok { background: var(--ok-bg); border-color: var(--ok-ink); color: var(--ok-ink); }
+.banner.warn { background: var(--warn-bg); border-color: var(--warn-line); color: var(--warn-ink); }
+.banner ul { margin: .25rem 0 0; padding-left: 1.4rem; }
+
+.field { margin-bottom: 1.4rem; }
+.field > label, .field > .label { display: block; font-weight: 700; margin-bottom: .2rem; }
+.help { font-size: 1rem; color: var(--ink-soft); margin: 0 0 .45rem; }
+input.text, select { font: inherit; padding: .45rem .6rem; border: 2px solid #8a978e; border-radius: 6px; width: 100%; max-width: 32rem; background: #fff; color: var(--ink); }
+input.text.short { max-width: 9rem; }
+select.round { width: auto; font-size: 1rem; padding: .25rem .4rem; }
+.inline { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+input[type="color"] { width: 3.2rem; height: 2.4rem; padding: .1rem; border: 2px solid #8a978e; border-radius: 6px; background: #fff; }
+
+/* Speelt / Slaper / Afwezig: radio buttons drawn as one segmented control, so it works without script too */
+.seg { display: inline-flex; border: 2px solid #8a978e; border-radius: 8px; overflow: hidden; vertical-align: middle; }
+.seg label { position: relative; display: block; }
+.seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.seg span { display: block; font-size: 1rem; padding: .35rem .75rem; border-left: 2px solid #8a978e; background: #fff; cursor: pointer; }
+.seg label:first-child span { border-left: none; }
+.seg input:checked + span { font-weight: 700; }
+.seg input[value="Speelt"]:checked + span { background: var(--st-speelt); }
+.seg input[value="Slaper"]:checked + span { background: var(--st-slaper); }
+.seg input[value="Afwezig"]:checked + span { background: var(--st-afwezig); }
+.seg input:focus-visible + span { outline: 4px solid var(--focus); outline-offset: -4px; }
+
+/* ---------- Avonden ---------- */
+.next { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; border-left: 8px solid var(--accent); }
+.next .when { font-size: 1.5rem; font-weight: 700; margin: 0; }
+table.list { width: 100%; border-collapse: collapse; }
+table.list th { text-align: left; font-size: 1rem; color: var(--ink-soft); padding: .45rem .6rem; border-bottom: 2px solid var(--line); }
+table.list td { padding: .55rem .6rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
+table.list tr:last-child td { border-bottom: none; }
+table.list tr.off td { color: var(--ink-soft); font-style: italic; }
+table.list td.knop { text-align: right; white-space: nowrap; }
+table.list td.tel { white-space: nowrap; }
+
+/* ---------- Uitslag invullen ---------- */
+.dateline { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; align-items: center; margin-bottom: 1rem; }
+.dateline .date { font-size: 1.45rem; font-weight: 700; }
+.scroll { overflow-x: auto; }
+table.entry { width: 100%; border-collapse: collapse; }
+table.entry th { text-align: left; font-size: 1rem; color: var(--ink-soft); padding: .4rem .5rem; border-bottom: 2px solid var(--line); white-space: nowrap; }
+table.entry td { padding: .3rem .5rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
+table.entry tbody tr:nth-child(even) td { background: #f6f9f7; }
+table.entry .name { font-weight: 700; }
+table.entry td.st { white-space: nowrap; }
+table.entry tr.is-afwezig .name { color: var(--ink-soft); font-weight: 400; }
+input.num { font: inherit; font-size: 1.3rem; width: 6.2em; padding: .3rem .5rem; border: 2px solid #8a978e; border-radius: 6px; text-align: right; font-variant-numeric: tabular-nums; background: #fff; color: var(--ink); }
+input.num.pits { width: 3.4em; }
+input.num:disabled { background: #eceeec; color: #5b625d; border-color: #cfd5d1; }
+input.num.flag { border-color: var(--warn-line); background: var(--warn-bg); }
+input.num.bad { border-color: var(--bad-ink); background: var(--bad-bg); }
+td.hint { font-size: 1rem; min-width: 13rem; }
+.hint.warn { color: var(--warn-ink); font-weight: 700; }
+.hint.bad { color: var(--bad-ink); font-weight: 700; }
+.hint.info { color: var(--ink-soft); }
+
+.savebar { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 3px solid var(--accent); box-shadow: 0 -4px 14px rgba(0,0,0,.08); z-index: 5; }
+.savebar .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1.5rem; padding-top: .7rem; padding-bottom: .7rem; }
+.facts { display: flex; flex-wrap: wrap; gap: .2rem 1.4rem; font-size: 1.05rem; }
+.facts b { font-size: 1.15rem; }
+.facts .todo { color: var(--warn-ink); font-weight: 700; }
+
+/* ---------- Stand ---------- */
+.stand-wrap { display: flex; flex-direction: column; gap: 1.75rem; align-items: flex-start; }
+.stand-wrap > div { max-width: 100%; }
+table.stand { border-collapse: collapse; font-size: 1rem; background: #fff; }
+table.stand caption { text-align: left; font-size: 1.35rem; font-weight: 700; padding-bottom: .35rem; }
+table.stand th, table.stand td { border: 1px solid #6f7a73; padding: .2rem .45rem; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
+table.stand thead th { background: var(--c-head); font-size: .82rem; line-height: 1.25; }
+table.stand td.nm { text-align: left; }
+table.stand td.tot { font-weight: 700; }
+table.stand td.gap { background: #e8f2f8; font-weight: 700; }
+table.stand td.vrij { color: var(--ink-soft); font-style: italic; font-size: .85rem; }
+table.stand tr.sub td { font-style: italic; }
+table.stand tfoot td { font-weight: 700; background: #f3f6f4; }
+.c1 { background: var(--c-first) !important; }
+.c2 { background: var(--c-second) !important; }
+.c3 { background: var(--c-third) !important; }
+.ca { background: var(--c-absent) !important; }
+.cr { background: var(--c-rest) !important; }
+.legend { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .6rem; font-size: .9rem; }
+.legend span { padding: .1rem .7rem; border: 1px solid #6f7a73; }
+.winners { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+.winners li { display: flex; align-items: center; gap: .5rem; }
+.medal { display: inline-grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 50%; border: 1px solid #6f7a73; font-weight: 700; font-size: .95rem; }
+
+/* ---------- Kaartjes en tafelindeling (from the mock) ---------- */
+.checklist { columns: 3 15rem; column-gap: 2rem; }
+.checklist label { display: flex; gap: .55rem; align-items: center; padding: .2rem 0; break-inside: avoid; cursor: pointer; }
+.checklist input { width: 1.4rem; height: 1.4rem; accent-color: var(--accent); }
+.sleepers { display: grid; gap: .6rem; margin: 1rem 0 .4rem; }
+.sleepers .srow { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding: .55rem .8rem; border: 2px solid var(--line); border-radius: 10px; background: #fbfcfb; }
+.sleepers .srow .tag { background: var(--st-slaper); border: 1.5px solid #b9b94a; padding: .1rem .5rem; font-weight: 700; min-width: 6.5rem; text-align: center; font-size: 1rem; border-radius: 0; color: var(--ink); }
+.sleepers select { width: 25rem; max-width: 100%; }
+.print-row { margin-top: 1.25rem; padding-top: 1.1rem; border-top: 2px solid var(--line); }
+.rounds { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 1rem; }
+.round { border: 2px solid var(--line); border-radius: 10px; padding: .8rem 1rem; background: #fbfcfb; }
+.round h3 { margin-bottom: .4rem; }
+.round table { width: 100%; border-collapse: collapse; font-size: 1rem; }
+.round td { padding: .25rem .3rem; border-top: 1px solid var(--line); vertical-align: top; }
+.round td.t { font-weight: 700; white-space: nowrap; width: 5.2rem; }
+.round td.nrs { font-size: 1.15rem; }
+.round .vs { color: var(--ink-soft); font-size: .9rem; }
+.round .stil { background: var(--st-slaper); }
+
+/* ---------- Excel inlezen ---------- */
+.feiten { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .75rem; margin: 0; padding: 0; list-style: none; }
+.feiten li { background: #f4f7f5; border: 1px solid var(--line); border-radius: 8px; padding: .7rem .9rem; font-size: 1.05rem; }
+.feiten b { display: block; font-size: 1.6rem; }
+table.list.smal { max-width: 36rem; }
+table.list .n { text-align: right; font-variant-numeric: tabular-nums; }
+table.list tr.let td { background: var(--warn-bg); }
+.tag { display: inline-block; font-size: .9rem; font-weight: 700; padding: .05rem .5rem; border-radius: 4px; }
+.tag.ok { background: var(--ok-bg); color: var(--ok-ink); }
+.tag.let { background: #ffe7a8; color: var(--warn-ink); }
+details summary { cursor: pointer; color: var(--accent); font-weight: 700; font-size: 1.05rem; margin-top: .6rem; }
+.goed { color: var(--ok-ink); font-weight: 700; }
+input.file { font: inherit; font-size: 1.05rem; padding: .45rem .6rem; border: 2px solid #8a978e; border-radius: 6px; background: #fff; max-width: 100%; }
+hr.sep { border: 0; border-top: 2px solid var(--line); margin: 1.4rem 0; }
+
+/* ---------- Spelers ---------- */
+.bewerk { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; }
+.bewerk input.text, .bewerk select { width: auto; }
+
+/* ---------- Inloggen ---------- */
+.login { max-width: 30rem; margin: 3rem auto; }
+.login .brand { color: var(--accent); margin-bottom: 1rem; }
+.login .fout { color: var(--bad-ink); font-weight: 700; }
+
+/* ---------- Spelerspagina (D5; from the mock's phone view) ---------- */
+body.spelers { font-size: 1.1rem; }
+.p-head { background: var(--accent); color: #fff; font-weight: 700; font-size: 1.25rem; }
+.p-head .wrap { padding-top: .8rem; padding-bottom: .8rem; }
+.p-body { padding-top: 1.1rem; padding-bottom: 1.5rem; }
+.p-body h1 { font-size: 1.5rem; margin-bottom: .1rem; }
+.p-body h2 { font-size: 1.2rem; margin: 1.25rem 0 .4rem; }
+.p-body .datum { margin: 0; }
+.p-body .printen { margin: .6rem 0 0; }
+.p-card { border: 1px solid var(--line); border-radius: 10px; padding: .8rem 1rem; margin: 1rem 0; background: #fbfcfb; }
+.p-card h2 { margin-top: 0; }
+.p-card.bericht { white-space: pre-line; background: var(--accent-soft); border-color: var(--accent); }
+.p-winnaars { list-style: none; margin: 0; padding: 0; }
+.p-winnaars li { display: flex; align-items: center; gap: .6rem; padding: .25rem 0; }
+.p-winnaars li b { margin-left: auto; font-variant-numeric: tabular-nums; }
+table.ptab { width: 100%; border-collapse: collapse; font-size: 1rem; margin-bottom: 1.25rem; background: #fff; }
+table.ptab th { white-space: nowrap; text-align: left; font-size: .85rem; color: var(--ink-soft); border-bottom: 2px solid var(--line); padding: .3rem .35rem; }
+table.ptab td { border-bottom: 1px solid var(--line); padding: .35rem .35rem; font-variant-numeric: tabular-nums; }
+table.ptab td.r, table.ptab th.r { text-align: right; }
+table.ptab td.pl, table.ptab th.pl { width: 2rem; text-align: center; font-weight: 700; }
+.klein { font-size: .9rem; }
+.bijgewerkt { margin-top: 1.25rem; }
+.beheer-link { text-align: right; font-size: .85rem; margin: 1.5rem 0 0; }
+.beheer-link a { color: var(--ink-soft); }
+.alleen-computer { display: none; }
+@media (min-width: 60rem) {
+  .alleen-telefoon { display: none; }
+  .alleen-computer { display: block; margin-top: 1.25rem; }
+  .p-body .p-card { max-width: 40rem; }
+}
+
+/* ---------- Alle uitslagen: every evening of the season (Dad, 2026-12-08) ---------- */
+.p-body .printen { display: flex; flex-wrap: wrap; gap: .5rem; }
+.terug { margin: 0 0 .6rem; font-size: 1rem; }
+.terug a { color: var(--accent); }
+.uitleg { max-width: 46rem; }
+.kies label { display: block; font-weight: 700; margin: .8rem 0 .3rem; }
+.kies select { font-size: 1.1rem; }
+table.ptab td.dt { white-space: nowrap; }
+table.ptab tr.vrijrij td { color: var(--ink-soft); font-style: italic; font-size: .9rem; }
+table.ptab tfoot td { border-top: 2px solid var(--line); border-bottom: none; }
+.knoppen { display: flex; gap: .5rem; margin: .4rem 0 .8rem; }
+.knoppen[hidden] { display: none; }
+.knoppen button { font: inherit; font-weight: 700; padding: .35rem 1rem; border: 2px solid var(--accent); border-radius: 8px; background: #fff; color: var(--accent); cursor: pointer; }
+.knoppen button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.blad-titel { margin: .2rem 0 .4rem; font-size: 1.35rem; }
+[data-blad] + [data-blad] { margin-top: 1.5rem; }
+/* Only the evenings scroll: the sheet's title sits above the box, name and total are sticky inside it. */
+.alles-scroll { overflow-x: auto; width: fit-content; max-width: 100%; border: 1px solid var(--line); background: #fff; }
+table.stand.alles { font-size: .9rem; }
+table.stand.alles th.nm, table.stand.alles td.nm { position: sticky; left: 0; z-index: 1; text-align: left; box-sizing: border-box; width: 11.5rem; min-width: 11.5rem; max-width: 11.5rem; overflow: hidden; text-overflow: ellipsis; background: #fff; }
+table.stand.alles th.tot, table.stand.alles td.tot { position: sticky; left: calc(11.5rem - 1px); z-index: 1; box-sizing: border-box; min-width: 4.6rem; background: var(--c-rest); box-shadow: 2px 0 0 #6f7a73; }
+table.stand.alles tr.sub td.nm { background: #f7f7f7; }
+table.stand.alles thead th.nm, table.stand.alles thead th.tot { background: var(--c-head); }
+table.stand.alles th.maand { text-align: left; }
+table.stand.alles td.vrij { font-size: .75rem; }
+.schuif { margin: .4rem 0 0; }
+
+.p-login { max-width: 26rem; }
+.p-login label { display: block; font-weight: 700; margin-bottom: .3rem; }
+.p-login input.text { margin-bottom: 1rem; }
+.p-login .btn { width: 100%; }
+.p-login .fout { color: var(--bad-ink); font-weight: 700; }
+
+/* ---------- Stand online ---------- */
+.status-ok { color: var(--ok-ink); font-weight: 700; }
+.status-warn { color: var(--warn-ink); font-weight: 700; }
+.status-open { color: var(--ink-soft); }
+.banner.big { font-size: 1.35rem; font-weight: 700; }
+textarea.text { font: inherit; width: 100%; max-width: 40rem; min-height: 6rem; padding: .5rem .7rem; border: 2px solid #8a978e; border-radius: 6px; background: #fff; color: var(--ink); }
+.btn:disabled { background: var(--ok-bg); border-color: var(--ok-ink); color: var(--ok-ink); cursor: default; }
+
+/* ---------- E-mail (from the mock) ---------- */
+.bevestig { border: 3px solid var(--accent); border-radius: 10px; padding: 1rem 1.2rem; background: var(--accent-soft); }
+.actions form { display: inline-flex; margin: 0; }
+.mail { background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.mail-head { background: #f3f5f4; padding: 1rem 1.25rem; font-size: 1rem; border-bottom: 1px solid var(--line); }
+.mail-head div { margin: .1rem 0; }
+.mail-head .subject { font-size: 1.3rem; font-weight: 700; margin-bottom: .4rem; }
+.mail iframe { display: block; width: 100%; border: 0; min-height: 30rem; }
+.attach { display: inline-flex; gap: .5rem; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: .45rem .8rem; background: #fafafa; font-size: 1rem; margin-top: .5rem; color: var(--ink); text-decoration: none; }
+.attach .pdf { background: #b3261e; color: #fff; font-weight: 700; font-size: .75rem; padding: .1rem .35rem; border-radius: 3px; }
+
+/* ---------- New in this design: the players' tabs, the member list, the rules ---------- */
+.p-tabs { background: #fff; border-bottom: 2px solid var(--line); }
+.p-tabs .wrap { display: flex; flex-wrap: wrap; }
+.p-tabs a { font-weight: 700; font-size: 1.05rem; color: var(--accent); text-decoration: none; border-bottom: 5px solid transparent; padding: .75rem .7rem .5rem; }
+.p-tabs a:first-child { margin-left: -.7rem; }
+.p-tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
+
+.afzeggen b { white-space: nowrap; }
+.link { color: var(--accent); text-decoration: underline; }
+.afzeggen .link { white-space: nowrap; }
+
+/* Phone: one line per member, everything else opens under it (a <details>, so no script) */
+.leden { margin: .8rem 0 1.25rem; border-top: 2px solid var(--line); background: #fff; }
+.lid { border-bottom: 1px solid var(--line); }
+.lid summary { display: flex; align-items: center; gap: .6rem; min-height: 3.2rem; margin: 0; padding: .4rem .7rem; list-style: none; color: var(--ink); font-size: 1.15rem; }
+.lid summary::-webkit-details-marker { display: none; }
+.lid summary::after { content: "+"; margin-left: auto; color: var(--accent); font-size: 1.7rem; line-height: 1; }
+.lid[open] summary::after { content: "\2212"; }
+.lid[open] { background: var(--accent-soft); }
+.functie { display: inline-block; font-size: .9rem; font-weight: 400; color: var(--ink-soft); }
+.lid .meer { padding: .2rem .7rem 1rem; }
+.lid .btn { width: 100%; margin-bottom: .5rem; justify-content: flex-start; }
+.lid .btn .wat { font-weight: 400; min-width: 4.6rem; }
+.lid .btn.email { font-size: .95rem; overflow-wrap: anywhere; }
+.lid dl { margin: .5rem 0 0; }
+.lid dt { font-size: .9rem; color: var(--ink-soft); }
+.lid dd { margin: 0 0 .5rem; }
+
+/* Computer: everything in one table, two lines a member */
+table.ledentabel { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--line); font-size: 1.1rem; line-height: 1.4; }
+table.ledentabel th { text-align: left; background: var(--c-head); font-size: 1rem; padding: .5rem .8rem; border-bottom: 2px solid #6f7a73; }
+table.ledentabel td { padding: .5rem .8rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.ledentabel tbody tr:nth-child(even) td { background: #f6f9f7; }
+table.ledentabel .tel, table.ledentabel .vj { white-space: nowrap; }
+table.ledentabel .soort { display: inline-block; min-width: 4.4rem; color: var(--ink-soft); font-size: .95rem; }
+
+/* The rules */
+.snel { display: flex; flex-wrap: wrap; gap: .5rem; margin: .8rem 0 1.2rem; }
+.snel a { font-size: 1rem; font-weight: 700; color: var(--accent); background: #fff; border: 2px solid var(--accent); border-radius: 8px; padding: .3rem .8rem; text-decoration: none; }
+.regels { max-width: 50rem; }
+.regel { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); padding: .8rem 0; border-top: 1px solid var(--line); }
+.regel > .nr { font-weight: 700; color: var(--accent); }
+.regel h2 { margin: 0 0 .4rem; font-size: 1.2rem; }
+.regel p { margin: 0 0 .5rem; }
+.regel p:last-child { margin-bottom: 0; }
+.regel .punt { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr); }
+.regel table { border-collapse: collapse; margin: .2rem 0 .3rem; background: #fff; width: 100%; max-width: 32rem; }
+.regel td { border: 1px solid var(--line); padding: .3rem .6rem; }
+.regel td.w { text-align: right; white-space: nowrap; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* Beheer */
+.schakel { align-items: flex-start; }
+.schakel > div:first-child { flex: 1 1 30rem; }
+.schakel.uit { border-left-color: #8a978e; }
+.schakel .actions { flex: 0 1 auto; }
+.nieuw { outline: 4px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
+textarea.text.bovenaan { min-height: 8rem; }
+.bewerk .vak span { display: block; font-size: 1rem; font-weight: 700; margin-bottom: .15rem; }
+.bewerk .vak input.text, .bewerk .vak select { width: 100%; }
+.vakken { align-items: flex-end; padding: .5rem 0; }
+.vakken .actions { width: 100%; }
+textarea.text.regeltekst { max-width: none; height: 34rem; line-height: 1.5; font-size: 1.1rem; }
+.tekens { margin: 0 0 1rem; padding-left: 1.4rem; font-size: 1.05rem; }
+.tekens code { font: inherit; font-weight: 700; background: var(--accent-soft); padding: 0 .3rem; border-radius: 4px; }
+
+/* ---------- Only for this mock ---------- */
+body { background: #d9dedb; }
+.stap { background: #111; color: #fff; padding: 1rem 0 .9rem; margin-top: 2.5rem; }
+.stap:first-child { margin-top: 0; }
+.stap h1, .stap h2 { margin: 0 0 .3rem; }
+.stap p { margin: 0; font-size: 1.05rem; }
+.computer { overflow-x: auto; }
+.computer > .venster { min-width: 76rem; }
+.venster { background: var(--page); }
+.venster + .venster { border-top: 6px solid #111; }
+.venster main { padding-bottom: 2rem; }
+.telefoons { display: flex; flex-wrap: wrap; gap: 2rem; justify-content: center; align-items: flex-end; padding: 1.5rem .75rem 0; }
+.telefoons figure { margin: 0; width: 390px; max-width: 100%; }
+.telefoons figcaption { font-size: 1.05rem; margin-bottom: .6rem; }
+.telefoon { background: var(--page); border: 10px solid #222; border-radius: 28px; height: 800px; overflow: hidden auto; font-size: 1.1rem; }
+.spelerscherm { font-size: 1.1rem; }
+.spelerscherm main { padding-top: 1.1rem; }
+.papier { overflow-x: auto; padding: 1.5rem 0; }
+.vel { width: 210mm; height: 297mm; margin: 0 auto; padding: 12mm 11mm; background: #fff; box-shadow: 0 2px 10px rgba(0, 0, 0, .25); font-size: 9.5pt; line-height: 1.3; }
+.vel h1 { font-size: 17pt; margin: 0; }
+.vel .kop { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 3mm; }
+.vel table { width: 100%; border-collapse: collapse; }
+.vel th { text-align: left; background: var(--c-head); border: .3mm solid #555; padding: 1mm 1.6mm; }
+.vel td { border: .3mm solid #555; padding: .9mm 1.6mm; vertical-align: top; height: 10.4mm; }
+.vel .nw { white-space: nowrap; }
+.vel .functie { font-size: 8.5pt; }
+.vel .onder { border: .5mm solid #555; background: #ffff99; padding: 2mm 3mm; margin: 3mm 0 0; }
+</style>
+</head>
+<body>
+<section class="stap"><div class="wrap"><h1>Ledenlijst en spelregels</h1><p>Een ontwerp om te bekijken: de knoppen doen nog niets. Alle namen, adressen en nummers zijn verzonnen.</p></div></section>
+
+<section class="stap"><div class="wrap"><h2>1. Op de telefoon</h2><p>Bovenaan de spelerspagina komen drie knoppen: Stand, Ledenlijst en Spelregels. Het wachtwoord blijft hetzelfde. U kunt in elk scherm omlaag schuiven.</p></div></section>
+
+<div class="telefoons">
+<figure><figcaption><b>Stand</b>, zoals nu, met de knoppen erboven</figcaption><div class="telefoon"><header class="p-head"><div class="wrap"><span aria-hidden="true">♣</span> De Samenspelers 2026</div></header>
+<nav class="p-tabs"><div class="wrap"><a aria-current="page">Stand</a><a aria-current="false">Ledenlijst</a><a aria-current="false">Spelregels</a></div></nav><main class="wrap p-body"><h1>Stand na week 51</h1><p class="muted datum">maandag 14 december 2026</p>
+<p class="printen"><a class="btn secondary">🖨 Stand printen</a><a class="btn secondary">Alle uitslagen van 2026</a></p>
+<div class="p-card"><h2>Winnaars van de avond</h2><ol class="p-winnaars"><li><span class="medal c1">1</span> Corrie Smits <b>5312</b></li><li><span class="medal c2">2</span> Joop Verhoeven <b>5244</b></li><li><span class="medal c3">3</span> Kees Bakker <b>5178</b></li></ol></div>
+<h2>Punten</h2><table class="ptab"><thead><tr><th class="pl">#</th><th>Naam</th><th class="r">Totaal</th><th class="r">wk 51</th></tr></thead><tbody>
+<tr><td class="pl c1">1</td><td>Annie de Graaf</td><td class="r"><b>216483</b></td><td class="r">4918</td></tr><tr><td class="pl c2">2</td><td>Kees Bakker</td><td class="r"><b>211633</b></td><td class="r c3">5178</td></tr><tr><td class="pl c3">3</td><td>Joop Verhoeven</td><td class="r"><b>210077</b></td><td class="r c2">5244</td></tr><tr><td class="pl">4</td><td>Riet Mulder</td><td class="r"><b>209124</b></td><td class="r">4155</td></tr></tbody></table>
+<p class="muted klein">… en de rest, zoals nu.</p><p class="beheer-link"><span class="link">Beheer</span></p></main></div></figure>
+<figure><figcaption><b>Ledenlijst</b>: tik op een naam en dan op het nummer om te bellen</figcaption><div class="telefoon"><header class="p-head"><div class="wrap"><span aria-hidden="true">♣</span> De Samenspelers 2026</div></header>
+<nav class="p-tabs"><div class="wrap"><a aria-current="false">Stand</a><a aria-current="page">Ledenlijst</a><a aria-current="false">Spelregels</a></div></nav><main class="wrap p-body"><h1>Ledenlijst</h1><p class="muted datum">20 leden, bijgewerkt op 14 december 2026</p>
+<div class="p-card afzeggen"><b>Kunt u niet komen?</b> Zeg het af vóór maandag 17.00 uur, bij Theo (secretaris) <span class="link">06-00 11 22 09</span> of Kees (teller) <span class="link">0123-45 67 01</span>, of per e-mail: <span class="link">afzeggen@voorbeeld.nl</span></div>
+<p style="margin:0">Tik op een naam voor het telefoonnummer en het adres.</p>
+<div class="leden"><details class="lid" open><summary>Kees Bakker <span class="functie">Teller</span></summary><div class="meer"><a class="btn"><span class="wat">Mobiel</span> 06-00 11 22 01</a><a class="btn secondary"><span class="wat">Vast</span> 0123-45 67 01</a><a class="btn secondary email">kees.bakker@voorbeeld.nl</a><dl><dt>Adres</dt><dd>Dorpsstraat 2<br>1234 AB Ons Dorp</dd><dt>Verjaardag</dt><dd>1 april</dd></dl></div></details><details class="lid"><summary>Ria Bos</summary><div class="meer"><a class="btn"><span class="wat">Mobiel</span> 06-00 11 22 02</a><a class="btn secondary email">ria.bos@voorbeeld.nl</a><dl><dt>Adres</dt><dd>Molenweg 15<br>1234 AB Ons Dorp</dd><dt>Verjaardag</dt><dd>8 mei</dd></dl></div></details><details class="lid"><summary>Lenie Brouwer</summary><div class="meer"><a class="btn"><span class="wat">Mobiel</span> 06-00 11 22 03</a><a class="btn secondary email">lenie.brouwer@voorbeeld.nl</a><dl><dt>Adres</dt><dd>Kerkpad 31<br>1234 AB Ons Dorp</dd><dt>Verjaardag</dt><dd>14 juli</dd></dl></div></details><details class="lid"><summary>Harrie van Dam</summary><div class="meer"><a class="btn"><span class="wat">Mobiel</span> 06-00 11 22 04</a><a class="btn secondary"><span class="wat">Vast</span> 0123-45 67 04</a><a class="btn secondary email">harrie.vandam@voorbeeld.nl</a><dl><dt>Adres</dt><dd>Lindelaan 4<br>1234 AB Ons Dorp</dd><dt>Verjaardag</dt><dd>30 september</dd></dl></div></details><details class="lid"><summary>Ton Dekker</summary><div class="meer"><a class="btn secondary"><span class="wat">Vast</span> 0123-45 67 05</a><a class="btn secondary email">ton.dekker@voorbeeld.nl</a><dl><dt>Adres</dt><dd>Beukenhof 19<br>1234 AB Ons Dorp</dd><dt>Verjaardag</dt><dd>16 november</dd></dl></div></details><details class="lid"><summary>Annie de Graaf</summary><div class="meer"><a class="btn"><span class="wat">Mobiel</span> 06-00 11 22 06</a><a class="btn secondary email">annie.degraaf@voorbeeld.nl</a><dl><dt>Adres</dt><dd>Dorpsstraat 22<br>1234 AB Ons Dorp</dd><dt>Verjaardag</dt><dd>6 augustus</dd></dl></div></details><details class="lid"><summary>Nel Hendriks <span class="functie">Voorzitter</span></summary><div class="meer"><a class="btn"><span class="wat">Mobiel</span> 06-00 11 22 07</a><a class="btn secondary"><span class="wat">Vast</span> 0123-45 67 07</a><a class="btn secondary email">nel.hendriks@voorbeeld.nl</a><dl><dt>Adres</dt><dd>Schoolstraat 9<br>1234 AB Ons Dorp</dd><dt>Verjaardag</dt><dd>21 januari</dd></dl></div></details><details class="lid"><summary>Frits Hoekstra</summary><div class="meer"><a class="btn"><span class="wat">Mobiel</span> 06-00 11 22 08</a><a class="btn secondary email">frits.hoekstra@voorbeeld.nl</a><dl><dt>Adres</dt><dd>Groene Weide 35<br>1234 AB Ons Dorp</dd><dt>Verjaardag</dt><dd>13 oktober</dd></dl></div></details><details class="lid"><summary>Theo Jansen <span class="functie">Secretaris</span></summary><div class="meer"><a class="btn"><span class="wat">Mobiel</span> 06-00 11 22 09</a><a class="btn secondary"><span class="wat">Vast</span> 0123-45 67 09</a><a class="btn secondary email">theo.jansen@voorbeeld.nl</a><dl><dt>Adres</dt><dd>Binnenweg 17<br>1234 AB Ons Dorp</dd><dt>Verjaardag</dt><dd>9 juni</dd></dl></div></details><details class="lid"><summary>Gerrit Kok</summary><div class="meer"><a class="btn"><span class="wat">Mobiel</span> 06-00 11 22 10</a><a class="btn secondary email">gerrit.kok@voorbeeld.nl</a><dl><dt>Adres</dt><dd>Parkzicht 41<br>1234 AB Ons Dorp</dd><dt>Verjaardag</dt><dd>27 december</dd></dl></div></details><details class="lid"><summary>Mien Koster</summary><div class="meer"><a class="btn"><span class="wat">Mobiel</span> 06-00 11 22 11</a><a class="btn secondary"><span class="wat">Vast</span> 0123-45 67 11</a><a class="btn secondary email">mien.koster@voorbeeld.nl</a><dl><dt>Adres</dt><dd>Molenweg 28<br>1234 AB Ons Dorp</dd><dt>Verjaardag</dt><dd>2 februari</dd></dl></div></details><details class="lid"><summary>Sjaak Meijer</summary><div class="meer"><a class="btn"><span class="wat">Mobiel</span> 06-00 11 22 12</a><a class="btn secondary email">sjaak.meijer@voorbeeld.nl</a><dl><dt>Adres</dt><dd>Akkerlaan 5<br>1234 AB Ons Dorp</dd><dt>Verjaardag</dt><dd>18 maart</dd></dl></div></details><details class="lid"><summary>Riet Mulder</summary><div class="meer"><a class="btn"><span class="wat">Mobiel</span> 06-00 11 22 13</a><a class="btn secondary"><span class="wat">Vast</span> 0123-45 67 13</a><a class="btn secondary email">riet.mulder@voorbeeld.nl</a><dl><dt>Adres</dt><dd>Lindelaan 33<br>1234 AB Ons Dorp</dd><dt>Verjaardag</dt><dd>31 juli</dd></dl></div></details><details class="lid"><summary>Wilhelmina van Oosterhout</summary><div class="meer"><a class="btn"><span class="wat">Mobiel</span> 06-00 11 22 14</a><a class="btn secondary email">wilhelmina.vanoosterhout@voorbeeld.nl</a><dl><dt>Adres</dt><dd>Burgemeester de Vrieslaan 11<br>1234 AB Ons Dorp</dd><dt>Verjaardag</dt><dd>15 september</dd></dl></div></details><details class="lid"><summary>Marga Peters <span class="functie">Penningmeester</span></summary><div class="meer"><a class="btn"><span class="wat">Mobiel</span> 06-00 11 22 15</a><a class="btn secondary"><span class="wat">Vast</span> 0123-45 67 15</a><a class="btn secondary email">marga.peters@voorbeeld.nl</a><dl><dt>Adres</dt><dd>Kerkpad 38<br>1234 AB Ons Dorp</dd><dt>Verjaardag</dt><dd>20 november</dd></dl></div></details><details class="lid"><summary>Dineke Prins</summary><div class="meer"><a class="btn secondary"><span class="wat">Vast</span> 0123-45 67 16</a><dl><dt>Adres</dt><dd>Beukenhof 20<br>1234 AB Ons Dorp</dd><dt>Verjaardag</dt><dd>5 mei</dd></dl></div></details><details class="lid"><summary>Corrie Smits</summary><div class="meer"><a class="btn"><span class="wat">Mobiel</span> 06-00 11 22 17</a><a class="btn secondary email">corrie.smits@voorbeeld.nl</a><dl><dt>Adres</dt><dd>Schoolstraat 14<br>1234 AB Ons Dorp</dd><dt>Verjaardag</dt><dd>17 januari</dd></dl></div></details><details class="lid"><summary>Joop Verhoeven</summary><div class="meer"><a class="btn"><span class="wat">Mobiel</span> 06-00 11 22 18</a><a class="btn secondary email">joop.verhoeven@voorbeeld.nl</a><dl><dt>Adres</dt><dd>Akkerlaan 43<br>1234 AB Ons Dorp</dd><dt>Verjaardag</dt><dd>8 augustus</dd></dl></div></details><details class="lid"><summary>Bep Willems</summary><div class="meer"><a class="btn secondary"><span class="wat">Vast</span> 0123-45 67 19</a><dl><dt>Adres</dt><dd>Parkzicht 25<br>1234 AB Ons Dorp</dd><dt>Verjaardag</dt><dd>12 oktober</dd></dl></div></details><details class="lid"><summary>Piet de Wit</summary><div class="meer"><a class="btn"><span class="wat">Mobiel</span> 06-00 11 22 20</a><a class="btn secondary email">piet.dewit@voorbeeld.nl</a><dl><dt>Adres</dt><dd>Binnenweg 8<br>1234 AB Ons Dorp</dd><dt>Verjaardag</dt><dd>29 juni</dd></dl></div></details></div><p class="beheer-link"><span class="link">Beheer</span></p></main></div></figure>
+<figure><figcaption><b>Spelregels</b>, met bovenaan knoppen om snel te zoeken</figcaption><div class="telefoon"><header class="p-head"><div class="wrap"><span aria-hidden="true">♣</span> De Samenspelers 2026</div></header>
+<nav class="p-tabs"><div class="wrap"><a aria-current="false">Stand</a><a aria-current="false">Ledenlijst</a><a aria-current="page">Spelregels</a></div></nav><main class="wrap p-body"><h1>Spelregels</h1><div class="snel"><a>Speelwijze</a><a>Geven</a><a>Troef</a><a>Roem</a><a>De waarde van de kaarten + de laatste slag</a><a>Puntentelling</a><a>Slotbepaling</a></div><div class="regels"><section class="regel"><div class="nr">1</div><div><h2>Speelwijze</h2>
+<p>Bij binnenkomst wordt er eerst een nummer getrokken. U krijgt dan een puntenkaart met uw naam en het zojuist getrokken nummer erop. Op dit kaartje houdt u de stand en de pitten bij.</p>
+<p>Aan het einde van het derde spel dit inleveren bij de teller.</p>
+<p>Wij spelen volgens het Amsterdams / Utrechts klaverjassysteem.</p>
+<p>Per avond worden er 3 partijen van 16 spellen gedaan.</p>
+<p>Je speelt per avond nooit met dezelfde personen aan tafel.</p></div></section>
+<section class="regel"><div class="nr">2</div><div><h2>Geven</h2>
+<p>Er wordt gegeven 3-2-3 met de klok mee.</p></div></section>
+<section class="regel"><div class="nr">3</div><div><h2>Troef</h2>
+<p>De troef is naar eigen keuze, voor degene die links naast de schrijver zit en verplicht moet spelen.</p>
+<p>Elke kleur mag troef gemaakt worden, ook al heb je zelf de kleur niet.</p></div></section>
+<section class="regel"><div class="nr">4</div><div><h2>Roem</h2>
+<p class="punt"><span>A.</span><span>Alleen roem op tafel is geldig.</span></p>
+<p class="punt"><span>B.</span><span>Roem moet worden gemeld voor het opnemen van de slag.</span></p>
+<p class="punt"><span>C.</span><span>De roemkaarten zijn:</span></p>
+<table><tbody><tr><td>4 boeren</td><td class="w">200 roem</td></tr><tr><td>4 azen / heren / vrouwen / tienen</td><td class="w">100 roem</td></tr><tr><td>Een vierkaart opvolgend</td><td class="w">50 roem</td></tr><tr><td>Een driekaart opvolgend</td><td class="w">20 roem</td></tr><tr><td>Stuk (vrouw + heer van de troef)</td><td class="w">20 roem</td></tr></tbody></table></div></section>
+<section class="regel"><div class="nr">5</div><div><h2>De waarde van de kaarten + de laatste slag</h2>
+<table><tbody><tr><td>Troefboer</td><td class="w">20 punten</td></tr><tr><td>Troefnegen (nel)</td><td class="w">14 punten</td></tr><tr><td>Azen</td><td class="w">11 punten</td></tr><tr><td>Tienen</td><td class="w">10 punten</td></tr><tr><td>Heren</td><td class="w">4 punten</td></tr><tr><td>Vrouwen</td><td class="w">3 punten</td></tr><tr><td>Boeren</td><td class="w">2 punten</td></tr><tr><td>De laatste slag</td><td class="w">10 punten</td></tr></tbody></table></div></section>
+<section class="regel"><div class="nr">6</div><div><p>Een gevraagde kleur moet altijd bekend worden.</p></div></section>
+<section class="regel"><div class="nr">7</div><div><p>Kan niet worden bekend, is men verplicht te troeven, tenzij de slag aan de maat ligt.</p></div></section>
+<section class="regel"><div class="nr">8</div><div><p>Kan een volgende speler eveneens niet bekennen, moet deze een hogere troef spelen dan de reeds gespeelde troef, tenzij de slag aan de maat ligt.</p></div></section>
+<section class="regel"><div class="nr">9</div><div><p>Indien een troef wordt voorgespeeld, moet iedere volgende speler een hogere troef spelen dan de hoogste der gespeelde kaarten (overtroeven). Is dit niet mogelijk, dan moet er normaal bekend worden.</p></div></section>
+<section class="regel"><div class="nr">10</div><div><p>Ondertroeven is alleen toegestaan als men niet anders kan.</p></div></section>
+<section class="regel"><div class="nr">11</div><div><p>Een gespeelde kaart mag niet worden teruggenomen.</p></div></section>
+<section class="regel"><div class="nr">12</div><div><p>Een reeds gedekte slag mag niet meer worden ingezien, met uitzondering van de eerste slag, nadat eenieder zijn/haar tweede kaart heeft gespeeld.</p></div></section>
+<section class="regel"><div class="nr">13</div><div><p>Spelers mogen, tijdens het spel, over het spel, geen inlichtingen of adviezen verstrekken.</p>
+<p>Er mag natuurlijk wel over allerlei andere zaken gepraat worden.</p>
+<p>Ook mag je voor het begin van het spel vragen hoe er gespeeld wordt (bijvoorbeeld kleintje boer, of de manier van seinen).</p></div></section>
+<section class="regel"><div class="nr">14</div><div><p>Onder verzaken wordt verstaan het niet nakomen van de punten in 6 tot en met 10.</p></div></section>
+<section class="regel"><div class="nr">15</div><div><h2>Puntentelling</h2>
+<p class="punt"><span>a.</span><span>Behaalt het paar dat het spel heeft opgenomen de meerderheid van punten (=&nbsp;meer dan 81 punten), dan noteren alle spelers de behaalde punten van het eigen paar.</span></p>
+<p class="punt"><span>b.</span><span>Behaalt het spelende paar niet de meerderheid van punten, dan is het paar nat en gaan alle punten naar het niet spelende paar (162 punten + alle roem).</span></p>
+<p class="punt"><span>c.</span><span>Behaalt het paar dat het spel heeft opgenomen alle slagen, dan wordt daar een pit voor genoteerd, waarvoor 100 punten roem mogen worden geschreven (162 + 100).</span></p>
+<p class="punt"><span>d.</span><span>Voor het behalen van de meerderheid is nodig: meerderheid in punten + roem.</span></p>
+<p class="punt"><span>e.</span><span>Verzaken: onder verzaken wordt verstaan het niet volgen van de spelregels volgens het Amsterdams / Utrechts spelsysteem. Men heeft pas verzaakt wanneer de slag weg is; ligt de slag nog open, dan mag men herstellen. Bij het verzaken krijgt de niet verzakende partij 162 punten en de verzakende partij 0 punten.</span></p></div></section>
+<section class="regel"><div class="nr">16</div><div><h2>Slotbepaling</h2>
+<p class="punt"><span>•</span><span>Eventuele geschillen worden direct aan de wedstrijdleiding voorgelegd.</span></p>
+<p class="punt"><span>•</span><span>Na inleveren van de telstaten kan men niets meer wijzigen.</span></p>
+<p class="punt"><span>•</span><span>Bij ongeoorloofd spel kan de desbetreffende speler verdere deelname worden ontzegd.</span></p>
+<p class="punt"><span>•</span><span>Geen kaarten trekken en weer terugsteken, ook niet de nadruk leggen op een gespeelde kaart.</span></p>
+<p class="punt"><span>•</span><span>Afnemen van geschudde kaarten moet worden toegestaan.</span></p>
+<p class="punt"><span>•</span><span>Wanneer een tot spelen verplichte speler geen plaatje heeft, mag hij/zij laten overgeven. Een tien geldt wel als een plaatje.</span></p>
+<p class="punt"><span>•</span><span>Wanneer een speler een speelavond overslaat, krijgt hij/zij daar 4200 punten voor.</span></p>
+<p class="punt"><span>•</span><span>Wanneer een speler op een speelavond een ronde moet slapen (stilzitten), krijgt hij/zij daarvoor 1600 punten per ronde.</span></p>
+<p class="punt"><span>•</span><span>In gevallen waarin dit reglement niet voorziet, beslist het bestuur.</span></p></div></section></div><p class="beheer-link"><span class="link">Beheer</span></p></main></div></figure>
+</div>
+
+<section class="stap"><div class="wrap"><h2>2. De ledenlijst op de computer</h2><p>Alles in één overzicht, op achternaam. Alleen de leden, geen invallers.</p></div></section>
+
+<div class="computer"><div class="venster spelerscherm"><header class="p-head"><div class="wrap"><span aria-hidden="true">♣</span> De Samenspelers 2026</div></header>
+<nav class="p-tabs"><div class="wrap"><a aria-current="false">Stand</a><a aria-current="page">Ledenlijst</a><a aria-current="false">Spelregels</a></div></nav><main class="wrap p-body">
+<h1>Ledenlijst</h1><p class="muted datum">20 leden, bijgewerkt op 14 december 2026</p>
+<div class="p-card afzeggen" style="max-width:none"><b>Kunt u niet komen?</b> Zeg het af vóór maandag 17.00 uur, bij Theo (secretaris) <span class="link">06-00 11 22 09</span> of Kees (teller) <span class="link">0123-45 67 01</span>, of per e-mail: <span class="link">afzeggen@voorbeeld.nl</span></div>
+<table class="ledentabel"><thead><tr><th>Naam</th><th>Telefoon</th><th>E-mail</th><th>Adres</th><th>Verjaardag</th></tr></thead><tbody><tr><td><b>Kees Bakker</b><br><span class="functie">Teller</span></td><td class="tel"><span class="soort">Mobiel</span> 06-00 11 22 01<br><span class="soort">Vast</span> 0123-45 67 01</td><td><span class="link">kees.bakker<wbr>@voorbeeld.nl</span></td><td class="vj">Dorpsstraat 2<br>1234 AB Ons Dorp</td><td class="vj">1 april</td></tr>
+<tr><td><b>Ria Bos</b></td><td class="tel"><span class="soort">Mobiel</span> 06-00 11 22 02</td><td><span class="link">ria.bos<wbr>@voorbeeld.nl</span></td><td class="vj">Molenweg 15<br>1234 AB Ons Dorp</td><td class="vj">8 mei</td></tr>
+<tr><td><b>Lenie Brouwer</b></td><td class="tel"><span class="soort">Mobiel</span> 06-00 11 22 03</td><td><span class="link">lenie.brouwer<wbr>@voorbeeld.nl</span></td><td class="vj">Kerkpad 31<br>1234 AB Ons Dorp</td><td class="vj">14 juli</td></tr>
+<tr><td><b>Harrie van Dam</b></td><td class="tel"><span class="soort">Mobiel</span> 06-00 11 22 04<br><span class="soort">Vast</span> 0123-45 67 04</td><td><span class="link">harrie.vandam<wbr>@voorbeeld.nl</span></td><td class="vj">Lindelaan 4<br>1234 AB Ons Dorp</td><td class="vj">30 september</td></tr>
+<tr><td><b>Ton Dekker</b></td><td class="tel"><span class="soort">Vast</span> 0123-45 67 05</td><td><span class="link">ton.dekker<wbr>@voorbeeld.nl</span></td><td class="vj">Beukenhof 19<br>1234 AB Ons Dorp</td><td class="vj">16 november</td></tr>
+<tr><td><b>Annie de Graaf</b></td><td class="tel"><span class="soort">Mobiel</span> 06-00 11 22 06</td><td><span class="link">annie.degraaf<wbr>@voorbeeld.nl</span></td><td class="vj">Dorpsstraat 22<br>1234 AB Ons Dorp</td><td class="vj">6 augustus</td></tr>
+<tr><td><b>Nel Hendriks</b><br><span class="functie">Voorzitter</span></td><td class="tel"><span class="soort">Mobiel</span> 06-00 11 22 07<br><span class="soort">Vast</span> 0123-45 67 07</td><td><span class="link">nel.hendriks<wbr>@voorbeeld.nl</span></td><td class="vj">Schoolstraat 9<br>1234 AB Ons Dorp</td><td class="vj">21 januari</td></tr>
+<tr><td><b>Frits Hoekstra</b></td><td class="tel"><span class="soort">Mobiel</span> 06-00 11 22 08</td><td><span class="link">frits.hoekstra<wbr>@voorbeeld.nl</span></td><td class="vj">Groene Weide 35<br>1234 AB Ons Dorp</td><td class="vj">13 oktober</td></tr>
+<tr><td><b>Theo Jansen</b><br><span class="functie">Secretaris</span></td><td class="tel"><span class="soort">Mobiel</span> 06-00 11 22 09<br><span class="soort">Vast</span> 0123-45 67 09</td><td><span class="link">theo.jansen<wbr>@voorbeeld.nl</span></td><td class="vj">Binnenweg 17<br>1234 AB Ons Dorp</td><td class="vj">9 juni</td></tr>
+<tr><td><b>Gerrit Kok</b></td><td class="tel"><span class="soort">Mobiel</span> 06-00 11 22 10</td><td><span class="link">gerrit.kok<wbr>@voorbeeld.nl</span></td><td class="vj">Parkzicht 41<br>1234 AB Ons Dorp</td><td class="vj">27 december</td></tr>
+<tr><td><b>Mien Koster</b></td><td class="tel"><span class="soort">Mobiel</span> 06-00 11 22 11<br><span class="soort">Vast</span> 0123-45 67 11</td><td><span class="link">mien.koster<wbr>@voorbeeld.nl</span></td><td class="vj">Molenweg 28<br>1234 AB Ons Dorp</td><td class="vj">2 februari</td></tr>
+<tr><td><b>Sjaak Meijer</b></td><td class="tel"><span class="soort">Mobiel</span> 06-00 11 22 12</td><td><span class="link">sjaak.meijer<wbr>@voorbeeld.nl</span></td><td class="vj">Akkerlaan 5<br>1234 AB Ons Dorp</td><td class="vj">18 maart</td></tr>
+<tr><td><b>Riet Mulder</b></td><td class="tel"><span class="soort">Mobiel</span> 06-00 11 22 13<br><span class="soort">Vast</span> 0123-45 67 13</td><td><span class="link">riet.mulder<wbr>@voorbeeld.nl</span></td><td class="vj">Lindelaan 33<br>1234 AB Ons Dorp</td><td class="vj">31 juli</td></tr>
+<tr><td><b>Wilhelmina van Oosterhout</b></td><td class="tel"><span class="soort">Mobiel</span> 06-00 11 22 14</td><td><span class="link">wilhelmina.vanoosterhout<wbr>@voorbeeld.nl</span></td><td class="vj">Burgemeester de Vrieslaan 11<br>1234 AB Ons Dorp</td><td class="vj">15 september</td></tr>
+<tr><td><b>Marga Peters</b><br><span class="functie">Penningmeester</span></td><td class="tel"><span class="soort">Mobiel</span> 06-00 11 22 15<br><span class="soort">Vast</span> 0123-45 67 15</td><td><span class="link">marga.peters<wbr>@voorbeeld.nl</span></td><td class="vj">Kerkpad 38<br>1234 AB Ons Dorp</td><td class="vj">20 november</td></tr>
+<tr><td><b>Dineke Prins</b></td><td class="tel"><span class="soort">Vast</span> 0123-45 67 16</td><td></td><td class="vj">Beukenhof 20<br>1234 AB Ons Dorp</td><td class="vj">5 mei</td></tr>
+<tr><td><b>Corrie Smits</b></td><td class="tel"><span class="soort">Mobiel</span> 06-00 11 22 17</td><td><span class="link">corrie.smits<wbr>@voorbeeld.nl</span></td><td class="vj">Schoolstraat 14<br>1234 AB Ons Dorp</td><td class="vj">17 januari</td></tr>
+<tr><td><b>Joop Verhoeven</b></td><td class="tel"><span class="soort">Mobiel</span> 06-00 11 22 18</td><td><span class="link">joop.verhoeven<wbr>@voorbeeld.nl</span></td><td class="vj">Akkerlaan 43<br>1234 AB Ons Dorp</td><td class="vj">8 augustus</td></tr>
+<tr><td><b>Bep Willems</b></td><td class="tel"><span class="soort">Vast</span> 0123-45 67 19</td><td></td><td class="vj">Parkzicht 25<br>1234 AB Ons Dorp</td><td class="vj">12 oktober</td></tr>
+<tr><td><b>Piet de Wit</b></td><td class="tel"><span class="soort">Mobiel</span> 06-00 11 22 20</td><td><span class="link">piet.dewit<wbr>@voorbeeld.nl</span></td><td class="vj">Binnenweg 8<br>1234 AB Ons Dorp</td><td class="vj">29 juni</td></tr></tbody></table>
+<p class="beheer-link"><span class="link">Beheer</span></p></main></div></div>
+
+<section class="stap"><div class="wrap"><h2>3. De spelregels op de computer</h2><p>De tekst uit Excel. Alleen de tikfouten zijn verbeterd.</p></div></section>
+
+<div class="computer"><div class="venster spelerscherm"><header class="p-head"><div class="wrap"><span aria-hidden="true">♣</span> De Samenspelers 2026</div></header>
+<nav class="p-tabs"><div class="wrap"><a aria-current="false">Stand</a><a aria-current="false">Ledenlijst</a><a aria-current="page">Spelregels</a></div></nav><main class="wrap p-body">
+<h1>Spelregels</h1><div class="snel"><a>Speelwijze</a><a>Geven</a><a>Troef</a><a>Roem</a><a>De waarde van de kaarten + de laatste slag</a><a>Puntentelling</a><a>Slotbepaling</a></div><div class="regels"><section class="regel"><div class="nr">1</div><div><h2>Speelwijze</h2>
+<p>Bij binnenkomst wordt er eerst een nummer getrokken. U krijgt dan een puntenkaart met uw naam en het zojuist getrokken nummer erop. Op dit kaartje houdt u de stand en de pitten bij.</p>
+<p>Aan het einde van het derde spel dit inleveren bij de teller.</p>
+<p>Wij spelen volgens het Amsterdams / Utrechts klaverjassysteem.</p>
+<p>Per avond worden er 3 partijen van 16 spellen gedaan.</p>
+<p>Je speelt per avond nooit met dezelfde personen aan tafel.</p></div></section>
+<section class="regel"><div class="nr">2</div><div><h2>Geven</h2>
+<p>Er wordt gegeven 3-2-3 met de klok mee.</p></div></section>
+<section class="regel"><div class="nr">3</div><div><h2>Troef</h2>
+<p>De troef is naar eigen keuze, voor degene die links naast de schrijver zit en verplicht moet spelen.</p>
+<p>Elke kleur mag troef gemaakt worden, ook al heb je zelf de kleur niet.</p></div></section>
+<section class="regel"><div class="nr">4</div><div><h2>Roem</h2>
+<p class="punt"><span>A.</span><span>Alleen roem op tafel is geldig.</span></p>
+<p class="punt"><span>B.</span><span>Roem moet worden gemeld voor het opnemen van de slag.</span></p>
+<p class="punt"><span>C.</span><span>De roemkaarten zijn:</span></p>
+<table><tbody><tr><td>4 boeren</td><td class="w">200 roem</td></tr><tr><td>4 azen / heren / vrouwen / tienen</td><td class="w">100 roem</td></tr><tr><td>Een vierkaart opvolgend</td><td class="w">50 roem</td></tr><tr><td>Een driekaart opvolgend</td><td class="w">20 roem</td></tr><tr><td>Stuk (vrouw + heer van de troef)</td><td class="w">20 roem</td></tr></tbody></table></div></section>
+<section class="regel"><div class="nr">5</div><div><h2>De waarde van de kaarten + de laatste slag</h2>
+<table><tbody><tr><td>Troefboer</td><td class="w">20 punten</td></tr><tr><td>Troefnegen (nel)</td><td class="w">14 punten</td></tr><tr><td>Azen</td><td class="w">11 punten</td></tr><tr><td>Tienen</td><td class="w">10 punten</td></tr><tr><td>Heren</td><td class="w">4 punten</td></tr><tr><td>Vrouwen</td><td class="w">3 punten</td></tr><tr><td>Boeren</td><td class="w">2 punten</td></tr><tr><td>De laatste slag</td><td class="w">10 punten</td></tr></tbody></table></div></section>
+<section class="regel"><div class="nr">6</div><div><p>Een gevraagde kleur moet altijd bekend worden.</p></div></section>
+<section class="regel"><div class="nr">7</div><div><p>Kan niet worden bekend, is men verplicht te troeven, tenzij de slag aan de maat ligt.</p></div></section>
+<section class="regel"><div class="nr">8</div><div><p>Kan een volgende speler eveneens niet bekennen, moet deze een hogere troef spelen dan de reeds gespeelde troef, tenzij de slag aan de maat ligt.</p></div></section>
+<section class="regel"><div class="nr">9</div><div><p>Indien een troef wordt voorgespeeld, moet iedere volgende speler een hogere troef spelen dan de hoogste der gespeelde kaarten (overtroeven). Is dit niet mogelijk, dan moet er normaal bekend worden.</p></div></section>
+<section class="regel"><div class="nr">10</div><div><p>Ondertroeven is alleen toegestaan als men niet anders kan.</p></div></section>
+<section class="regel"><div class="nr">11</div><div><p>Een gespeelde kaart mag niet worden teruggenomen.</p></div></section>
+<section class="regel"><div class="nr">12</div><div><p>Een reeds gedekte slag mag niet meer worden ingezien, met uitzondering van de eerste slag, nadat eenieder zijn/haar tweede kaart heeft gespeeld.</p></div></section>
+<section class="regel"><div class="nr">13</div><div><p>Spelers mogen, tijdens het spel, over het spel, geen inlichtingen of adviezen verstrekken.</p>
+<p>Er mag natuurlijk wel over allerlei andere zaken gepraat worden.</p>
+<p>Ook mag je voor het begin van het spel vragen hoe er gespeeld wordt (bijvoorbeeld kleintje boer, of de manier van seinen).</p></div></section>
+<section class="regel"><div class="nr">14</div><div><p>Onder verzaken wordt verstaan het niet nakomen van de punten in 6 tot en met 10.</p></div></section>
+<section class="regel"><div class="nr">15</div><div><h2>Puntentelling</h2>
+<p class="punt"><span>a.</span><span>Behaalt het paar dat het spel heeft opgenomen de meerderheid van punten (=&nbsp;meer dan 81 punten), dan noteren alle spelers de behaalde punten van het eigen paar.</span></p>
+<p class="punt"><span>b.</span><span>Behaalt het spelende paar niet de meerderheid van punten, dan is het paar nat en gaan alle punten naar het niet spelende paar (162 punten + alle roem).</span></p>
+<p class="punt"><span>c.</span><span>Behaalt het paar dat het spel heeft opgenomen alle slagen, dan wordt daar een pit voor genoteerd, waarvoor 100 punten roem mogen worden geschreven (162 + 100).</span></p>
+<p class="punt"><span>d.</span><span>Voor het behalen van de meerderheid is nodig: meerderheid in punten + roem.</span></p>
+<p class="punt"><span>e.</span><span>Verzaken: onder verzaken wordt verstaan het niet volgen van de spelregels volgens het Amsterdams / Utrechts spelsysteem. Men heeft pas verzaakt wanneer de slag weg is; ligt de slag nog open, dan mag men herstellen. Bij het verzaken krijgt de niet verzakende partij 162 punten en de verzakende partij 0 punten.</span></p></div></section>
+<section class="regel"><div class="nr">16</div><div><h2>Slotbepaling</h2>
+<p class="punt"><span>•</span><span>Eventuele geschillen worden direct aan de wedstrijdleiding voorgelegd.</span></p>
+<p class="punt"><span>•</span><span>Na inleveren van de telstaten kan men niets meer wijzigen.</span></p>
+<p class="punt"><span>•</span><span>Bij ongeoorloofd spel kan de desbetreffende speler verdere deelname worden ontzegd.</span></p>
+<p class="punt"><span>•</span><span>Geen kaarten trekken en weer terugsteken, ook niet de nadruk leggen op een gespeelde kaart.</span></p>
+<p class="punt"><span>•</span><span>Afnemen van geschudde kaarten moet worden toegestaan.</span></p>
+<p class="punt"><span>•</span><span>Wanneer een tot spelen verplichte speler geen plaatje heeft, mag hij/zij laten overgeven. Een tien geldt wel als een plaatje.</span></p>
+<p class="punt"><span>•</span><span>Wanneer een speler een speelavond overslaat, krijgt hij/zij daar 4200 punten voor.</span></p>
+<p class="punt"><span>•</span><span>Wanneer een speler op een speelavond een ronde moet slapen (stilzitten), krijgt hij/zij daarvoor 1600 punten per ronde.</span></p>
+<p class="punt"><span>•</span><span>In gevallen waarin dit reglement niet voorziet, beslist het bestuur.</span></p></div></section></div>
+<p class="beheer-link"><span class="link">Beheer</span></p></main></div></div>
+
+<section class="stap"><div class="wrap"><h2>4. Beheer: de ledenlijst aan- en uitzetten</h2><p>Bovenaan Spelers. De lijst begint uit. Eerst vult u de gegevens in, dan zet u hem aan.</p></div></section>
+
+<div class="computer"><div class="venster">
+<header class="top"><div class="wrap"><div class="brand"><span class="suit" aria-hidden="true">♣</span> <span>De Samenspelers</span> <small>Beheer</small></div><span class="logout">Uitloggen</span></div></header>
+<nav class="tabs"><div class="wrap"><a aria-current="false">Avonden</a><a aria-current="false">Stand</a><a aria-current="page">Spelers</a><a aria-current="false">Instellingen</a></div></nav>
+<main class="wrap">
+<h1>Spelers</h1>
+<p class="lead">De leden en de invallers. Alleen leden staan in de jaarstand.</p><div class="card next schakel uit"><div>
+<p class="muted" style="margin:0">Ledenlijst voor de spelers</p><p class="when">Staat uit</p>
+<p style="margin:.3rem 0 0; font-size:1.05rem">Niemand kan de ledenlijst nu zien. Hier in Beheer blijven alle gegevens gewoon staan.</p>
+<p class="muted" style="margin:.4rem 0 0; font-size:1rem">Nog niet ingevuld: e-mail van Dineke Prins, e-mail van Bep Willems.</p></div>
+<div class="actions"><a class="btn big">Ledenlijst aanzetten</a><a class="btn secondary">Eerst bekijken</a><a class="btn secondary">Ledenlijst printen</a></div></div><div class="card"><table class="list"><thead><tr><th>Naam</th><th>Telefoon</th><th>Soort</th><th>E-mailadres</th><th>Doet mee?</th><th></th></tr></thead><tbody><tr><td><b>Kees Bakker</b><br><span class="functie">Teller</span></td><td class="tel">06-00 11 22 01<br>0123-45 67 01</td><td>Lid</td><td>kees.bakker@voorbeeld.nl</td><td>Doet mee</td><td class="knop"><a class="btn secondary small">Wijzigen</a></td></tr><tr><td><b>Ria Bos</b></td><td class="tel">06-00 11 22 02</td><td>Lid</td><td>ria.bos@voorbeeld.nl</td><td>Doet mee</td><td class="knop"><a class="btn secondary small">Wijzigen</a></td></tr><tr><td><b>Lenie Brouwer</b></td><td class="tel">06-00 11 22 03</td><td>Lid</td><td>lenie.brouwer@voorbeeld.nl</td><td>Doet mee</td><td class="knop"><a class="btn secondary small">Wijzigen</a></td></tr></tbody></table><p class="muted" style="margin:.8rem 0 0">… en de andere spelers, zoals nu.</p></div>
+</main>
+</div>
+<div class="venster">
+<header class="top"><div class="wrap"><div class="brand"><span class="suit" aria-hidden="true">♣</span> <span>De Samenspelers</span> <small>Beheer</small></div><span class="logout">Uitloggen</span></div></header>
+<nav class="tabs"><div class="wrap"><a aria-current="false">Avonden</a><a aria-current="false">Stand</a><a aria-current="page">Spelers</a><a aria-current="false">Instellingen</a></div></nav>
+<main class="wrap">
+<div class="banner ok"><p><b>De ledenlijst staat aan.</b> De spelers kunnen hem nu bekijken.</p></div><h1>Spelers</h1>
+<p class="lead">De leden en de invallers. Alleen leden staan in de jaarstand.</p><div class="card next schakel"><div>
+<p class="muted" style="margin:0">Ledenlijst voor de spelers</p><p class="when status-ok">✓ Staat aan</p>
+<p style="margin:.3rem 0 0; font-size:1.05rem">Iedereen met het wachtwoord van de spelers ziet van de 20 leden: telefoon, e-mail, adres en verjaardag. Invallers en leden die gestopt zijn staan er niet op.</p>
+<p class="muted" style="margin:.4rem 0 0; font-size:1rem">Uitzetten werkt meteen en voor iedereen. U raakt niets kwijt en kunt de lijst altijd weer aanzetten.</p></div>
+<div class="actions"><a class="btn secondary">Bekijken</a><a class="btn secondary">Ledenlijst printen</a><a class="btn danger">Ledenlijst uitzetten</a></div></div>
+</main>
+</div></div>
+
+<section class="stap"><div class="wrap"><h2>5. Wat een speler ziet als de lijst uit staat</h2><p>De knop Ledenlijst is dan weg. Wie de lijst nog open had staan of had bewaard, krijgt een korte melding.</p></div></section>
+
+<div class="telefoons">
+<figure><figcaption>De knop is weg</figcaption><div class="telefoon" style="height:520px"><header class="p-head"><div class="wrap"><span aria-hidden="true">♣</span> De Samenspelers 2026</div></header>
+<nav class="p-tabs"><div class="wrap"><a aria-current="page">Stand</a><a aria-current="false">Spelregels</a></div></nav><main class="wrap p-body"><h1>Stand na week 51</h1><p class="muted datum">maandag 14 december 2026</p>
+<p class="printen"><a class="btn secondary">🖨 Stand printen</a><a class="btn secondary">Alle uitslagen van 2026</a></p>
+<div class="p-card"><h2>Winnaars van de avond</h2><ol class="p-winnaars"><li><span class="medal c1">1</span> Corrie Smits <b>5312</b></li><li><span class="medal c2">2</span> Joop Verhoeven <b>5244</b></li><li><span class="medal c3">3</span> Kees Bakker <b>5178</b></li></ol></div>
+<h2>Punten</h2><table class="ptab"><thead><tr><th class="pl">#</th><th>Naam</th><th class="r">Totaal</th><th class="r">wk 51</th></tr></thead><tbody>
+<tr><td class="pl c1">1</td><td>Annie de Graaf</td><td class="r"><b>216483</b></td><td class="r">4918</td></tr><tr><td class="pl c2">2</td><td>Kees Bakker</td><td class="r"><b>211633</b></td><td class="r c3">5178</td></tr><tr><td class="pl c3">3</td><td>Joop Verhoeven</td><td class="r"><b>210077</b></td><td class="r c2">5244</td></tr><tr><td class="pl">4</td><td>Riet Mulder</td><td class="r"><b>209124</b></td><td class="r">4155</td></tr></tbody></table>
+<p class="muted klein">… en de rest, zoals nu.</p><p class="beheer-link"><span class="link">Beheer</span></p></main></div></figure>
+<figure><figcaption>Wie de lijst had bewaard</figcaption><div class="telefoon" style="height:520px"><header class="p-head"><div class="wrap"><span aria-hidden="true">♣</span> De Samenspelers 2026</div></header>
+<nav class="p-tabs"><div class="wrap"><a aria-current="false">Stand</a><a aria-current="false">Spelregels</a></div></nav><main class="wrap p-body"><h1>Ledenlijst</h1><p style="margin-top:.6rem">De ledenlijst staat op dit moment uit.</p><p><span class="link">Naar de stand</span></p><p class="beheer-link"><span class="link">Beheer</span></p></main></div></figure>
+</div>
+
+<section class="stap"><div class="wrap"><h2>6. Beheer: de gegevens van een lid</h2><p>Onder Wijzigen komen twee vakjes bij (geel omrand): Functie en Mobiel. Boven elk vakje staat nu ook wat erin hoort.</p></div></section>
+
+<div class="computer"><div class="venster">
+<header class="top"><div class="wrap"><div class="brand"><span class="suit" aria-hidden="true">♣</span> <span>De Samenspelers</span> <small>Beheer</small></div><span class="logout">Uitloggen</span></div></header>
+<nav class="tabs"><div class="wrap"><a aria-current="false">Avonden</a><a aria-current="false">Stand</a><a aria-current="page">Spelers</a><a aria-current="false">Instellingen</a></div></nav>
+<main class="wrap">
+<h1>Spelers</h1>
+<p class="lead">De leden en de invallers. Alleen leden staan in de jaarstand.</p><div class="card"><table class="list"><thead><tr><th>Naam</th><th>Telefoon</th><th>Soort</th><th>E-mailadres</th><th>Doet mee?</th><th></th></tr></thead><tbody><tr><td><b>Frits Hoekstra</b></td><td class="tel">06-00 11 22 08</td><td>Lid</td><td>frits.hoekstra@voorbeeld.nl</td><td>Doet mee</td><td class="knop"><a class="btn secondary small">Wijzigen</a></td></tr><tr><td colspan="6"><div class="bewerk vakken"><label class="vak" style="width:17rem"><span>Naam</span><input class="text" value="Theo Jansen"></label><label class="vak" style="width:8rem"><span>Soort</span><select><option>Lid</option></select></label><label class="vak" style="width:14rem"><span>Functie (mag leeg)</span><input class="text nieuw" value="Secretaris"></label>
+<label class="vak" style="width:13rem"><span>Mobiel</span><input class="text nieuw" value="06-00 11 22 09"></label><label class="vak" style="width:13rem"><span>Vaste telefoon</span><input class="text" value="0123-45 67 09"></label><label class="vak" style="width:22rem"><span>E-mailadres</span><input class="text" value="theo.jansen@voorbeeld.nl"></label>
+<label class="vak" style="width:30rem"><span>Adres, postcode en plaats</span><input class="text" value="Binnenweg 17, 1234 AB Ons Dorp"></label><label class="vak" style="width:12rem"><span>Verjaardag</span><input class="text" value="9 juni"></label><label class="vak" style="width:11rem"><span>Doet mee?</span><select><option>Doet mee</option></select></label><label class="vak" style="width:15rem"><span>In de stand?</span><select><option>Blijft in de stand</option></select></label>
+<div class="actions"><a class="btn small">Opslaan</a><a class="btn secondary small">Annuleren</a></div></div></td></tr><tr><td><b>Gerrit Kok</b></td><td class="tel">06-00 11 22 10</td><td>Lid</td><td>gerrit.kok@voorbeeld.nl</td><td>Doet mee</td><td class="knop"><a class="btn secondary small">Wijzigen</a></td></tr></tbody></table></div>
+</main>
+</div></div>
+
+<section class="stap"><div class="wrap"><h2>7. Beheer: zelf de teksten veranderen</h2><p>Op Instellingen komen twee dingen bij (geel omrand). De spelregels krijgen een eigen scherm.</p></div></section>
+
+<div class="computer"><div class="venster">
+<header class="top"><div class="wrap"><div class="brand"><span class="suit" aria-hidden="true">♣</span> <span>De Samenspelers</span> <small>Beheer</small></div><span class="logout">Uitloggen</span></div></header>
+<nav class="tabs"><div class="wrap"><a aria-current="false">Avonden</a><a aria-current="false">Stand</a><a aria-current="false">Spelers</a><a aria-current="page">Instellingen</a></div></nav>
+<main class="wrap">
+<h1>Instellingen</h1>
+<div class="card"><h2>Spelregels</h2>
+<div class="field"><span class="label">Punten bij afwezigheid</span><p class="help">Wie een avond overslaat, krijgt dit aantal punten en geen pitten.</p><input class="text short" value="4200" aria-label="Punten bij afwezigheid"></div>
+<div class="field" style="margin-bottom:0"><span class="label">De spelregels van de club</span><p class="help">Deze lezen de spelers op hun pagina, onder ‘Spelregels’.</p><a class="btn secondary nieuw">Spelregels wijzigen</a></div></div>
+<div class="card"><h2>Spelerspagina</h2>
+<div class="field"><span class="label">Wachtwoord voor de spelers</span><input class="text" value="klaverjas26" style="max-width:16rem" aria-label="Wachtwoord voor de spelers"></div>
+<div class="field" style="margin-bottom:0"><span class="label">Bovenaan de ledenlijst</span><p class="help">Bijvoorbeeld bij wie men zich kan afzeggen. Een telefoonnummer kan men op de telefoon aantikken om te bellen. Mag leeg.</p>
+<textarea class="text bovenaan nieuw" aria-label="Bovenaan de ledenlijst">Kunt u niet komen? Zeg het af vóór maandag 17.00 uur, bij Theo (secretaris) 06-00 11 22 09 of Kees (teller) 0123-45 67 01, of per e-mail: afzeggen@voorbeeld.nl</textarea></div></div>
+<p class="muted">… de rest van Instellingen blijft zoals nu.</p>
+</main>
+</div>
+<div class="venster">
+<header class="top"><div class="wrap"><div class="brand"><span class="suit" aria-hidden="true">♣</span> <span>De Samenspelers</span> <small>Beheer</small></div><span class="logout">Uitloggen</span></div></header>
+<nav class="tabs"><div class="wrap"><a aria-current="false">Avonden</a><a aria-current="false">Stand</a><a aria-current="false">Spelers</a><a aria-current="page">Instellingen</a></div></nav>
+<main class="wrap">
+<p class="terug"><span class="link">← Terug naar Instellingen</span></p><h1>Spelregels wijzigen</h1>
+<p class="lead">Verander wat u wilt en klik op <b>Opslaan</b>. De spelers zien het dan meteen.</p>
+<div class="card"><ul class="tekens"><li>Een nieuwe regel begint met een nummer en een punt: <code>6.</code></li><li>Eindigt die eerste zin op een dubbele punt, dan wordt het een kopje: <code>4. Roem:</code></li><li>Een lijstje maakt u met een streepje of een letter: <code>-</code> of <code>a.</code></li><li>Met een is-teken komt het in een tabelletje: <code>Troefboer = 20 punten</code></li></ul>
+<textarea class="text regeltekst" aria-label="De spelregels">1. Speelwijze:
+Bij binnenkomst wordt er eerst een nummer getrokken. U krijgt dan een puntenkaart met uw naam en het zojuist getrokken nummer erop. Op dit kaartje houdt u de stand en de pitten bij.
+Aan het einde van het derde spel dit inleveren bij de teller.
+Wij spelen volgens het Amsterdams / Utrechts klaverjassysteem.
+Per avond worden er 3 partijen van 16 spellen gedaan.
+Je speelt per avond nooit met dezelfde personen aan tafel.
+
+2. Geven:
+Er wordt gegeven 3-2-3 met de klok mee.
+
+3. Troef:
+De troef is naar eigen keuze, voor degene die links naast de schrijver zit en verplicht moet spelen.
+Elke kleur mag troef gemaakt worden, ook al heb je zelf de kleur niet.
+
+4. Roem:
+A. Alleen roem op tafel is geldig.
+B. Roem moet worden gemeld voor het opnemen van de slag.
+C. De roemkaarten zijn:
+4 boeren = 200 roem
+4 azen / heren / vrouwen / tienen = 100 roem
+Een vierkaart opvolgend = 50 roem
+Een driekaart opvolgend = 20 roem
+Stuk (vrouw + heer van de troef) = 20 roem
+
+5. De waarde van de kaarten + de laatste slag:
+Troefboer = 20 punten
+Troefnegen (nel) = 14 punten
+Azen = 11 punten
+Tienen = 10 punten
+Heren = 4 punten
+Vrouwen = 3 punten
+Boeren = 2 punten
+De laatste slag = 10 punten
+
+6. Een gevraagde kleur moet altijd bekend worden.
+
+7. Kan niet worden bekend, is men verplicht te troeven, tenzij de slag aan de maat ligt.
+
+8. Kan een volgende speler eveneens niet bekennen, moet deze een hogere troef spelen dan de reeds gespeelde troef, tenzij de slag aan de maat ligt.
+
+9. Indien een troef wordt voorgespeeld, moet iedere volgende speler een hogere troef spelen dan de hoogste der gespeelde kaarten (overtroeven). Is dit niet mogelijk, dan moet er normaal bekend worden.
+
+10. Ondertroeven is alleen toegestaan als men niet anders kan.
+
+11. Een gespeelde kaart mag niet worden teruggenomen.
+
+12. Een reeds gedekte slag mag niet meer worden ingezien, met uitzondering van de eerste slag, nadat eenieder zijn/haar tweede kaart heeft gespeeld.
+
+13. Spelers mogen, tijdens het spel, over het spel, geen inlichtingen of adviezen verstrekken.
+Er mag natuurlijk wel over allerlei andere zaken gepraat worden.
+Ook mag je voor het begin van het spel vragen hoe er gespeeld wordt (bijvoorbeeld kleintje boer, of de manier van seinen).
+
+14. Onder verzaken wordt verstaan het niet nakomen van de punten in 6 tot en met 10.
+
+15. Puntentelling:
+a. Behaalt het paar dat het spel heeft opgenomen de meerderheid van punten (= meer dan 81 punten), dan noteren alle spelers de behaalde punten van het eigen paar.
+b. Behaalt het spelende paar niet de meerderheid van punten, dan is het paar nat en gaan alle punten naar het niet spelende paar (162 punten + alle roem).
+c. Behaalt het paar dat het spel heeft opgenomen alle slagen, dan wordt daar een pit voor genoteerd, waarvoor 100 punten roem mogen worden geschreven (162 + 100).
+d. Voor het behalen van de meerderheid is nodig: meerderheid in punten + roem.
+e. Verzaken: onder verzaken wordt verstaan het niet volgen van de spelregels volgens het Amsterdams / Utrechts spelsysteem. Men heeft pas verzaakt wanneer de slag weg is; ligt de slag nog open, dan mag men herstellen. Bij het verzaken krijgt de niet verzakende partij 162 punten en de verzakende partij 0 punten.
+
+16. Slotbepaling:
+- Eventuele geschillen worden direct aan de wedstrijdleiding voorgelegd.
+- Na inleveren van de telstaten kan men niets meer wijzigen.
+- Bij ongeoorloofd spel kan de desbetreffende speler verdere deelname worden ontzegd.
+- Geen kaarten trekken en weer terugsteken, ook niet de nadruk leggen op een gespeelde kaart.
+- Afnemen van geschudde kaarten moet worden toegestaan.
+- Wanneer een tot spelen verplichte speler geen plaatje heeft, mag hij/zij laten overgeven. Een tien geldt wel als een plaatje.
+- Wanneer een speler een speelavond overslaat, krijgt hij/zij daar 4200 punten voor.
+- Wanneer een speler op een speelavond een ronde moet slapen (stilzitten), krijgt hij/zij daarvoor 1600 punten per ronde.
+- In gevallen waarin dit reglement niet voorziet, beslist het bestuur.</textarea>
+<div class="actions" style="margin-top:1rem"><a class="btn big">Opslaan</a><a class="btn secondary">Zo zien de spelers het</a><a class="btn secondary">Vorige tekst terughalen</a></div></div>
+</main>
+</div></div>
+
+<section class="stap"><div class="wrap"><h2>8. De ledenlijst op papier</h2><p>Alleen vanuit Beheer te printen, op één A4.</p></div></section>
+
+<div class="papier"><div class="vel"><div class="kop"><h1>Ledenlijst De Samenspelers</h1><span>bijgewerkt op 14 december 2026</span></div>
+<table><thead><tr><th>Naam</th><th>Telefoon</th><th>E-mail</th><th>Adres</th><th>Verjaardag</th></tr></thead><tbody><tr><td><b>Kees Bakker</b><br><span class="functie">Teller</span></td><td class="nw">06-00 11 22 01<br>0123-45 67 01</td><td>kees.bakker<wbr>@voorbeeld.nl</td><td class="nw">Dorpsstraat 2<br>1234 AB Ons Dorp</td><td class="nw">1 april</td></tr><tr><td><b>Ria Bos</b></td><td class="nw">06-00 11 22 02</td><td>ria.bos<wbr>@voorbeeld.nl</td><td class="nw">Molenweg 15<br>1234 AB Ons Dorp</td><td class="nw">8 mei</td></tr><tr><td><b>Lenie Brouwer</b></td><td class="nw">06-00 11 22 03</td><td>lenie.brouwer<wbr>@voorbeeld.nl</td><td class="nw">Kerkpad 31<br>1234 AB Ons Dorp</td><td class="nw">14 juli</td></tr><tr><td><b>Harrie van Dam</b></td><td class="nw">06-00 11 22 04<br>0123-45 67 04</td><td>harrie.vandam<wbr>@voorbeeld.nl</td><td class="nw">Lindelaan 4<br>1234 AB Ons Dorp</td><td class="nw">30 september</td></tr><tr><td><b>Ton Dekker</b></td><td class="nw">0123-45 67 05</td><td>ton.dekker<wbr>@voorbeeld.nl</td><td class="nw">Beukenhof 19<br>1234 AB Ons Dorp</td><td class="nw">16 november</td></tr><tr><td><b>Annie de Graaf</b></td><td class="nw">06-00 11 22 06</td><td>annie.degraaf<wbr>@voorbeeld.nl</td><td class="nw">Dorpsstraat 22<br>1234 AB Ons Dorp</td><td class="nw">6 augustus</td></tr><tr><td><b>Nel Hendriks</b><br><span class="functie">Voorzitter</span></td><td class="nw">06-00 11 22 07<br>0123-45 67 07</td><td>nel.hendriks<wbr>@voorbeeld.nl</td><td class="nw">Schoolstraat 9<br>1234 AB Ons Dorp</td><td class="nw">21 januari</td></tr><tr><td><b>Frits Hoekstra</b></td><td class="nw">06-00 11 22 08</td><td>frits.hoekstra<wbr>@voorbeeld.nl</td><td class="nw">Groene Weide 35<br>1234 AB Ons Dorp</td><td class="nw">13 oktober</td></tr><tr><td><b>Theo Jansen</b><br><span class="functie">Secretaris</span></td><td class="nw">06-00 11 22 09<br>0123-45 67 09</td><td>theo.jansen<wbr>@voorbeeld.nl</td><td class="nw">Binnenweg 17<br>1234 AB Ons Dorp</td><td class="nw">9 juni</td></tr><tr><td><b>Gerrit Kok</b></td><td class="nw">06-00 11 22 10</td><td>gerrit.kok<wbr>@voorbeeld.nl</td><td class="nw">Parkzicht 41<br>1234 AB Ons Dorp</td><td class="nw">27 december</td></tr><tr><td><b>Mien Koster</b></td><td class="nw">06-00 11 22 11<br>0123-45 67 11</td><td>mien.koster<wbr>@voorbeeld.nl</td><td class="nw">Molenweg 28<br>1234 AB Ons Dorp</td><td class="nw">2 februari</td></tr><tr><td><b>Sjaak Meijer</b></td><td class="nw">06-00 11 22 12</td><td>sjaak.meijer<wbr>@voorbeeld.nl</td><td class="nw">Akkerlaan 5<br>1234 AB Ons Dorp</td><td class="nw">18 maart</td></tr><tr><td><b>Riet Mulder</b></td><td class="nw">06-00 11 22 13<br>0123-45 67 13</td><td>riet.mulder<wbr>@voorbeeld.nl</td><td class="nw">Lindelaan 33<br>1234 AB Ons Dorp</td><td class="nw">31 juli</td></tr><tr><td><b>Wilhelmina van Oosterhout</b></td><td class="nw">06-00 11 22 14</td><td>wilhelmina.vanoosterhout<wbr>@voorbeeld.nl</td><td class="nw">Burgemeester de Vrieslaan 11<br>1234 AB Ons Dorp</td><td class="nw">15 september</td></tr><tr><td><b>Marga Peters</b><br><span class="functie">Penningmeester</span></td><td class="nw">06-00 11 22 15<br>0123-45 67 15</td><td>marga.peters<wbr>@voorbeeld.nl</td><td class="nw">Kerkpad 38<br>1234 AB Ons Dorp</td><td class="nw">20 november</td></tr><tr><td><b>Dineke Prins</b></td><td class="nw">0123-45 67 16</td><td></td><td class="nw">Beukenhof 20<br>1234 AB Ons Dorp</td><td class="nw">5 mei</td></tr><tr><td><b>Corrie Smits</b></td><td class="nw">06-00 11 22 17</td><td>corrie.smits<wbr>@voorbeeld.nl</td><td class="nw">Schoolstraat 14<br>1234 AB Ons Dorp</td><td class="nw">17 januari</td></tr><tr><td><b>Joop Verhoeven</b></td><td class="nw">06-00 11 22 18</td><td>joop.verhoeven<wbr>@voorbeeld.nl</td><td class="nw">Akkerlaan 43<br>1234 AB Ons Dorp</td><td class="nw">8 augustus</td></tr><tr><td><b>Bep Willems</b></td><td class="nw">0123-45 67 19</td><td></td><td class="nw">Parkzicht 25<br>1234 AB Ons Dorp</td><td class="nw">12 oktober</td></tr><tr><td><b>Piet de Wit</b></td><td class="nw">06-00 11 22 20</td><td>piet.dewit<wbr>@voorbeeld.nl</td><td class="nw">Binnenweg 8<br>1234 AB Ons Dorp</td><td class="nw">29 juni</td></tr></tbody></table>
+<p class="onder"><b>Kunt u niet komen?</b> Zeg het af vóór maandag 17.00 uur, bij Theo (secretaris) <span>06-00 11 22 09</span> of Kees (teller) <span>0123-45 67 01</span>, of per e-mail: <span>afzeggen@voorbeeld.nl</span></p></div></div>
+</body>
+</html>
