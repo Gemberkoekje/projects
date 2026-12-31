@@ -54,6 +54,11 @@
             }
         </select>
     </div>
+    <div class="field" style="margin-bottom:0">
+        <span class="label">De spelregels van de club</span>
+        <p class="help">Deze lezen de spelers op hun pagina, onder ‘Spelregels’.</p>
+        <a class="btn secondary" asp-page="/Beheer/Spelregels">Spelregels wijzigen</a>
+    </div>
 </div>
 
 <div class="card">
@@ -139,6 +144,11 @@
             <p class="help status-warn">Nog geen wachtwoord: de spelers kunnen de stand nog niet bekijken.</p>
         }
         <input id="spelerswachtwoord" class="text" name="Formulier.Spelerswachtwoord" value="@h.Spelerswachtwoord" style="max-width:16rem" autocomplete="off" autocapitalize="none" spellcheck="false" form="instellingen">
+    </div>
+    <div class="field">
+        <label for="ledenlijsttekst">Bovenaan de ledenlijst</label>
+        <p class="help">Bijvoorbeeld bij wie men zich kan afzeggen. Een telefoonnummer kan men op de telefoon aantikken om te bellen. Mag leeg.</p>
+        <textarea id="ledenlijsttekst" class="text bovenaan" name="Formulier.LedenlijstTekst" form="instellingen">@h.LedenlijstTekst</textarea>
     </div>
     <div class="field" style="margin-bottom:0">
         <span class="label">Briefjes om uit te delen</span>

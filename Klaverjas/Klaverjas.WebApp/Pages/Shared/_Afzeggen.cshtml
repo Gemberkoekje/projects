@@ -1,0 +1,38 @@
+@using Microsoft.AspNetCore.Html
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model string
+@{
+    // Dad's text above the member list, with its numbers and email addresses to tap. Built in code:
+    // written as markup, Razor's own line ends would put a space before the comma after a link.
+    var inhoud = new HtmlContentBuilder();
+    foreach (var stuk in Contactgegevens.Stukken(Model))
+    {
+        if (stuk.Link.Length > 0)
+        {
+            var link = new TagBuilder("a");
+            link.Attributes["href"] = stuk.Link;
+            link.InnerHtml.Append(stuk.Tekst);
+            inhoud.AppendHtml(link);
+        }
+        else if (stuk.IsKop)
+        {
+            var kop = new TagBuilder("b");
+            kop.InnerHtml.Append(stuk.Tekst);
+            inhoud.AppendHtml(kop);
+        }
+        else
+        {
+            var regels = stuk.Tekst.Split('\n');
+            for (var i = 0; i < regels.Length; i++)
+            {
+                if (i > 0)
+                {
+                    inhoud.AppendHtml("<br>");
+                }
+
+                inhoud.Append(regels[i]);
+            }
+        }
+    }
+}
+@inhoud

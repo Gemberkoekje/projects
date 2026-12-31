@@ -1,0 +1,19 @@
+@page
+@model Klaverjas.WebApp.Pages.Beheer.LedenlijstModel
+@{
+    Layout = "_Spelers";
+    ViewData["Title"] = "Ledenlijst";
+    ViewData["Tab"] = "ledenlijst";
+    ViewData["Voorbeeld"] = true;
+}
+
+<p class="terug"><a asp-page="/Beheer/Spelers">← Terug naar Spelers</a></p>
+@if (Model.Lijst.Aan)
+{
+    <div class="banner ok"><p>Zo zien de spelers de ledenlijst.</p></div>
+}
+else
+{
+    <div class="banner warn"><p>Zo gaan de spelers de ledenlijst zien. Hij staat nu uit: alleen u ziet dit.</p></div>
+}
+<partial name="_Ledenlijst" model="Model.Lijst" />

@@ -10,7 +10,7 @@ public sealed class Export_specs
     [Test]
     public void the_export_holds_the_standings_every_result_and_the_players()
     {
-        var annie = Lid("Annie de Graaf") with { Email = "annie@voorbeeld.nl" };
+        var annie = Lid("Annie de Graaf") with { Email = "annie@voorbeeld.nl", Mobiel = "06-12345678", Functie = "Secretaris" };
         var kees = Lid("Kees Bakker");
         var avonden = new[] { Avond(Wk45, Speelt(annie, 4285, pitten: 1), Afwezig(kees)), Avond(Wk46, Speelt(annie, 4479), Slaper(kees, 4826, ronde: 2)) };
 
@@ -33,6 +33,7 @@ public sealed class Export_specs
         (uitslagen.Cell(5, 1).IsEmpty(), uitslagen.Cell(6, 1).IsEmpty()).Should().Be((false, true));
         (uitslagen.Cell(4, 3).GetString(), uitslagen.Cell(4, 5).GetString(), uitslagen.Cell(4, 8).GetValue<int>()).Should().Be(("Kees Bakker", "Slaper", 2));
 
-        werkboek.Worksheet("Spelers").Cell(3, 3).GetString().Should().Be("annie@voorbeeld.nl");
+        var spelers = werkboek.Worksheet("Spelers");
+        (spelers.Cell(3, 3).GetString(), spelers.Cell(3, 5).GetString(), spelers.Cell(3, 8).GetString(), spelers.Cell(3, 10).GetString()).Should().Be(("annie@voorbeeld.nl", "06-12345678", "Secretaris", "Ja"));
     }
 }

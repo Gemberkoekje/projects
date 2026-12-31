@@ -30,6 +30,9 @@ public sealed record InstellingenOpslaan : ICommand
     /// <summary>The players' password; empty keeps the players' page closed.</summary>
     public string Spelerswachtwoord { get; init; } = string.Empty;
 
+    /// <summary>The text above the member list; may be empty.</summary>
+    public string LedenlijstTekst { get; init; } = string.Empty;
+
     /// <summary>Dad's new password; empty keeps the current one.</summary>
     public string NieuwWachtwoord { get; init; } = string.Empty;
 

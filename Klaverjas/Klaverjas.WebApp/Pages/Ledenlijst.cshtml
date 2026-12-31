@@ -1,0 +1,18 @@
+@page
+@model LedenlijstModel
+@{
+    Layout = "_Spelers";
+    ViewData["Title"] = "Ledenlijst";
+    ViewData["Tab"] = "ledenlijst";
+}
+
+@if (Model.Lijst.Aan)
+{
+    <partial name="_Ledenlijst" model="Model.Lijst" />
+}
+else
+{
+    <h1>Ledenlijst</h1>
+    <p>De ledenlijst staat op dit moment uit.</p>
+    <p><a class="link" asp-page="/Index">Naar de stand</a></p>
+}

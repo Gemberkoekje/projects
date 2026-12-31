@@ -1,0 +1,61 @@
+@page
+@model Klaverjas.WebApp.Pages.Beheer.SpelregelsModel
+@{
+    if (Model.IsVoorbeeld)
+    {
+        Layout = "_Spelers";
+        ViewData["Title"] = "Spelregels";
+        ViewData["Tab"] = "spelregels";
+    }
+    else
+    {
+        ViewData["Title"] = "Spelregels wijzigen";
+        ViewData["Tab"] = "instellingen";
+    }
+}
+
+@if (Model.IsVoorbeeld)
+{
+    <div class="banner warn"><p>Zo zien de spelers het als u op Opslaan klikt. Sluit dit tabblad om verder te gaan met typen.</p></div>
+    <partial name="_Spelregels" model="Model.Tekst" />
+}
+else
+{
+    <p class="terug"><a asp-page="/Beheer/Instellingen">← Terug naar Instellingen</a></p>
+    <h1>Spelregels wijzigen</h1>
+    <p class="lead">Verander wat u wilt en klik op <b>Opslaan</b>. De spelers zien het dan meteen.</p>
+
+    @if (!string.IsNullOrEmpty(Model.Bevestiging))
+    {
+        <div class="banner ok"><p>@Model.Bevestiging</p></div>
+    }
+    @if (Model.Meldingen.Count > 0)
+    {
+        <div class="banner warn" role="alert">
+            <ul>
+                @foreach (var melding in Model.Meldingen)
+                {
+                    <li>@melding</li>
+                }
+            </ul>
+        </div>
+    }
+
+    <form method="post" asp-page="/Beheer/Spelregels" class="card">
+        <ul class="tekens">
+            <li>Een nieuwe regel begint met een nummer en een punt: <code>6.</code></li>
+            <li>Eindigt die eerste zin op een dubbele punt, dan wordt het een kopje: <code>4. Roem:</code></li>
+            <li>Een lijstje maakt u met een streepje of een letter: <code>-</code> of <code>a.</code></li>
+            <li>Met een is-teken komt het in een tabelletje: <code>Troefboer = 20 punten</code></li>
+        </ul>
+        <textarea class="text regeltekst" name="Tekst" aria-label="De spelregels">@Model.Tekst</textarea>
+        <div class="actions" style="margin-top:1rem">
+            <button type="submit" class="btn big">Opslaan</button>
+            <button type="submit" class="btn secondary" asp-page="/Beheer/Spelregels" asp-page-handler="Voorbeeld" formtarget="_blank">Zo zien de spelers het</button>
+            @if (Model.HeeftVorige)
+            {
+                <button type="submit" class="btn secondary" asp-page="/Beheer/Spelregels" asp-page-handler="Terughalen">Vorige tekst terughalen</button>
+            }
+        </div>
+    </form>
+}

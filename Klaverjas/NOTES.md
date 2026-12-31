@@ -1128,3 +1128,56 @@ every screen became 2027, and the players saw a table of zeros. There was no way
 | `Klaverjas.WebApp/Pages/Beheer/Index.cshtml`, `Uitslag.cshtml` | the notice, the list and the button |
 | `Klaverjas.test/Commands/AvondWeghalen_specs.cs`, `NietTeVroeg_specs.cs` | the specs |
 | `mock/avond-weghalen.html` | the mock |
+
+## The member list and the rules for the players (2026-12-31)
+
+_To understand this, start by reading D22 and D23 in [PLAN.md](PLAN.md), then `LedenlijstOphalenHandler` (who gets what)
+and `SpelregelsTekst` (how plain text becomes the rules page)._
+
+Dad wants a member list that every member can see, with one switch that takes the whole list away, and the club's
+rules for the players to read.
+
+**Decisions**
+- **The switch sits in the query, not in the page.** While the list is off, `LedenlijstOphalenHandler` returns no member
+  unless Dad asks (`VoorBeheer`), so a players' page can't show one by mistake. `/ledenlijst` never asks as Dad, not even
+  when Dad opens it; his preview is a page of its own under `/beheer`.
+- **Live, not part of `OnlineStand`**: switching off must work at once. The pages with the list send `no-store`, so no
+  browser keeps a copy. A page that is already open on someone's phone stays there until it is loaded again.
+- **"Bijgewerkt op"** is the latest `Speler.Bijgewerkt`: the day a line on the list changed, or someone came on it or went
+  off it. A substitute's new number doesn't count. The date is left out until the first change.
+- **The rules are one text** in `Instellingen`, with the text before the last change next to it. Bringing that back swaps
+  the two, so it can be undone as well. An empty box is refused.
+- **What the reader of the rules doesn't recognise becomes a paragraph**, so nothing Dad types disappears.
+
+**Gotchas**
+- Until now there was one box for the phone, and it can hold a mobile number. `Speler.MetMobielApart` moves an 06 number
+  to "Mobiel" when a player is read; the document itself changes the next time Dad saves that player.
+- Settings stored before this have none of the new fields: the list is off and the rules are the club's text from the code.
+- `_Afzeggen.cshtml` builds its HTML in code: as Razor markup there was a space before the comma after a phone number.
+- The printed list has its margins on the page (`@page leden`), not on the sheet, so a list longer than one A4 runs on
+  with its header row repeated.
+- The table needs 72rem; narrower screens, tablets too, get the names to tap.
+- The export's sheet "Spelers" has two new columns, Mobiel and Functie.
+
+**Checked**
+- 382 specs pass; 38 are new.
+- Locally on PostgreSQL 16 with 20 invented members, by script in Chromium: every form; the list off, on and off again as a
+  player and as Dad; a player and a stranger refused on every Beheer page of this; no sideways scrolling from 320 to
+  1920 px; one A4 for 20 members and two for 34; documents without the new fields.
+- Not tried: a real phone, a real printer, and Dad's own data.
+
+**Files**
+
+| Where | What |
+|---|---|
+| `Klaverjas.core/Models/Speler.cs`, `Instellingen.cs` | the new fields |
+| `Klaverjas.core/Models/SpelregelsTekst.cs`, `Spelregel.cs` | the club's rules and how the text is read |
+| `Klaverjas.application/Queries/LedenlijstOphalen*.cs`, `ReadModels/Ledenlijst.cs` | the list, and what is missing on it |
+| `Klaverjas.application/Commands/LedenlijstZetten*.cs` | the switch |
+| `Klaverjas.application/Commands/SpelregelsOpslaan*.cs`, `SpelregelsTerughalen*.cs` | changing the rules and bringing the text back |
+| `Klaverjas.WebApp/Contactgegevens.cs` | numbers and addresses to tap, an address in two lines |
+| `Klaverjas.WebApp/Pages/Ledenlijst.cshtml`, `Spelregels.cshtml`, `Shared/_Ledenlijst.cshtml`, `_Spelregels.cshtml` | the players' pages |
+| `Klaverjas.WebApp/Pages/Shared/_Spelers.cshtml` | the tabs |
+| `Klaverjas.WebApp/Pages/Beheer/Spelers.cshtml`, `Ledenlijst.cshtml`, `Spelregels.cshtml`, `Afdrukken/Ledenlijst.cshtml` | the switch, the preview, the rules editor, the print |
+| `Klaverjas.test/Queries/Ledenlijst_specs.cs`, `Commands/LedenlijstDatum_specs.cs`, `Commands/Spelregels_specs.cs` | the specs |
+| `mock/ledenlijst-en-spelregels.html` | the mock |

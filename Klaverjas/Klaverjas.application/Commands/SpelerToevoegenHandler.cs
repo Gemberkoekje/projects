@@ -28,6 +28,7 @@ public sealed class SpelerToevoegenHandler(ISpelerStore spelers, IAvondStore avo
             Soort = command.Soort,
             Email = (command.Email ?? string.Empty).Trim(),
             LidVanaf = command.Soort == Soort.Lid ? vandaag : DateOnly.MinValue,
+            Bijgewerkt = command.Soort == Soort.Lid ? vandaag : DateOnly.MinValue,
         };
 
         var controle = Speler.Controleer(speler);

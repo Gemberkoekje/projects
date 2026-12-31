@@ -72,12 +72,12 @@ public sealed class StandWeergave_specs
     [Test]
     public void only_names_and_numbers_go_online()
     {
-        var metGegevens = annie with { Email = "annie@example.org", Telefoon = "06-12345678", Adres = "Dorpsstraat 1", Verjaardag = "12 maart" };
+        var metGegevens = annie with { Email = "annie@example.org", Telefoon = "0123-456700", Mobiel = "06-12345678", Functie = "Secretaris", Adres = "Dorpsstraat 1", Verjaardag = "12 maart" };
 
         var json = JsonSerializer.Serialize(Weergave([metGegevens], Standaard, Avond(Wk47, Speelt(metGegevens, 4000))));
 
         json.Should().Contain("Annie de Graaf");
-        json.Should().NotContainAny("example.org", "06-12345678", "Dorpsstraat", "maart");
+        json.Should().NotContainAny("example.org", "0123-456700", "06-12345678", "Secretaris", "Dorpsstraat", "maart");
     }
 
     [Test]

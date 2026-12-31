@@ -15,8 +15,14 @@ public sealed record SpelerAanpassen : ICommand
     /// <summary>Email address; may be empty.</summary>
     public string Email { get; init; } = string.Empty;
 
-    /// <summary>Phone number; may be empty.</summary>
+    /// <summary>Landline number; may be empty.</summary>
     public string Telefoon { get; init; } = string.Empty;
+
+    /// <summary>Mobile number; may be empty.</summary>
+    public string Mobiel { get; init; } = string.Empty;
+
+    /// <summary>What the member does for the club; may be empty.</summary>
+    public string Functie { get; init; } = string.Empty;
 
     /// <summary>Postal address; may be empty.</summary>
     public string Adres { get; init; } = string.Empty;

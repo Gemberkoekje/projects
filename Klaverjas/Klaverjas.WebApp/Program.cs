@@ -172,6 +172,9 @@ builder.Services.AddScoped<ImportAnnulerenHandler>();
 builder.Services.AddScoped<VoorbereidingOpslaanHandler>();
 builder.Services.AddScoped<StandOnlineZettenHandler>();
 builder.Services.AddScoped<StandMailenHandler>();
+builder.Services.AddScoped<LedenlijstZettenHandler>();
+builder.Services.AddScoped<SpelregelsOpslaanHandler>();
+builder.Services.AddScoped<SpelregelsTerughalenHandler>();
 
 // Query handlers.
 builder.Services.AddScoped<AvondenOphalenHandler>();
@@ -187,6 +190,7 @@ builder.Services.AddScoped<KaartjesOphalenHandler>();
 builder.Services.AddScoped<KerstkaartenOphalenHandler>();
 builder.Services.AddScoped<OnlineStandOphalenHandler>();
 builder.Services.AddScoped<MailOphalenHandler>();
+builder.Services.AddScoped<LedenlijstOphalenHandler>();
 
 var app = builder.Build();
 

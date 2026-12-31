@@ -38,6 +38,8 @@ public sealed class SpelerAanpassenHandler(ISpelerStore spelers, ILogger<SpelerA
             Soort = command.Soort,
             Email = (command.Email ?? string.Empty).Trim(),
             Telefoon = (command.Telefoon ?? string.Empty).Trim(),
+            Mobiel = (command.Mobiel ?? string.Empty).Trim(),
+            Functie = (command.Functie ?? string.Empty).Trim(),
             Adres = (command.Adres ?? string.Empty).Trim(),
             Verjaardag = (command.Verjaardag ?? string.Empty).Trim(),
             DoetMee = command.DoetMee,
@@ -56,9 +58,18 @@ public sealed class SpelerAanpassenHandler(ISpelerStore spelers, ILogger<SpelerA
             return Result.WithMessages(ValidationMessage.Error($"Er staat al een andere speler met de naam {nieuw.Naam} in de lijst."));
         }
 
+        if (LedenlijstVerandert(oud, nieuw))
+        {
+            nieuw = nieuw with { Bijgewerkt = Kalender.Vandaag() };
+        }
+
         await spelers.OpslaanAsync(nieuw, cancellationToken);
 
         logger.LogInformation("Speler {SpelerId} aangepast; doet mee: {DoetMee}, in de stand: {InStand}.", nieuw.Id, nieuw.DoetMee, nieuw.InStand);
         return Result.OK;
     }
+
+    // The member list says since when it is as it is (D22): someone comes on it, goes off it, or a line on it changes.
+    private static bool LedenlijstVerandert(Speler oud, Speler nieuw)
+        => oud.OpLedenlijst != nieuw.OpLedenlijst || (nieuw.OpLedenlijst && LedenlijstRegel.Van(oud) != LedenlijstRegel.Van(nieuw));
 }

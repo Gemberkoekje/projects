@@ -23,6 +23,11 @@ public static class Weergave
     /// <returns>The long form without the year, lower case.</returns>
     public static string ZonderJaar(DateOnly datum) => datum.ToString("dddd d MMMM", Nl);
 
+    /// <summary>"16 november 2026".</summary>
+    /// <param name="datum">The date.</param>
+    /// <returns>The date without the weekday.</returns>
+    public static string Datum(DateOnly datum) => datum.ToString("d MMMM yyyy", Nl);
+
     /// <summary>"Ma 16 nov".</summary>
     /// <param name="datum">The date.</param>
     /// <returns>The short form, capitalised.</returns>

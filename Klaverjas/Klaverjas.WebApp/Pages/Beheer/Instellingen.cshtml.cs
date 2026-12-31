@@ -7,7 +7,7 @@ namespace Klaverjas.WebApp.Pages.Beheer;
 /// <summary>
 /// Instellingen (D10): the club name, the absence score, the play day, the season and its evenings
 /// without play, the colours, the email's sender, reply address and subject, the players' password
-/// with its slips, and Dad's own password (D7).
+/// with its slips, the text above the member list (D22), and Dad's own password (D7).
 /// </summary>
 public sealed class InstellingenModel(
     IConfiguration configuration,
@@ -80,6 +80,7 @@ public sealed class InstellingenModel(
                 Antwoordadres = f.Antwoordadres,
                 Onderwerp = f.Onderwerp,
                 Spelerswachtwoord = f.Spelerswachtwoord,
+                LedenlijstTekst = f.LedenlijstTekst,
                 NieuwWachtwoord = f.NieuwWachtwoord,
                 NieuwWachtwoordHerhaald = f.NieuwWachtwoordHerhaald,
             },
@@ -188,6 +189,9 @@ public sealed class InstellingenFormulier
 
     /// <summary>The players' password.</summary>
     public string Spelerswachtwoord { get; set; } = string.Empty;
+
+    /// <summary>The text above the member list.</summary>
+    public string LedenlijstTekst { get; set; } = string.Empty;
 
     /// <summary>Dad's new password; empty keeps the current one.</summary>
     public string NieuwWachtwoord { get; set; } = string.Empty;

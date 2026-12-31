@@ -4,21 +4,31 @@ namespace Klaverjas.WebApp.Pages.Beheer;
 
 /// <summary>
 /// Spelers: members and substitutes, changed in place (D14, D16). Nobody is deleted: "Gestopt" and
-/// "Uit de stand" keep the scores and can always be undone.
+/// "Uit de stand" keep the scores and can always be undone. On top is the switch of the member list
+/// for the players (D22).
 /// </summary>
 public sealed class SpelersModel(
     SpelersOphalenHandler spelersOphalen,
     SpelerToevoegenHandler toevoegen,
     SpelerAanpassenHandler aanpassen,
-    SpelerWeghalenHandler weghalen) : PageModel
+    SpelerWeghalenHandler weghalen,
+    LedenlijstOphalenHandler ledenlijstOphalen,
+    LedenlijstZettenHandler ledenlijstZetten,
+    InstellingenOphalenHandler instellingenOphalen) : PageModel
 {
     private readonly SpelersOphalenHandler spelersOphalen = spelersOphalen ?? throw new ArgumentNullException(nameof(spelersOphalen));
     private readonly SpelerToevoegenHandler toevoegen = toevoegen ?? throw new ArgumentNullException(nameof(toevoegen));
     private readonly SpelerAanpassenHandler aanpassen = aanpassen ?? throw new ArgumentNullException(nameof(aanpassen));
     private readonly SpelerWeghalenHandler weghalen = weghalen ?? throw new ArgumentNullException(nameof(weghalen));
+    private readonly LedenlijstOphalenHandler ledenlijstOphalen = ledenlijstOphalen ?? throw new ArgumentNullException(nameof(ledenlijstOphalen));
+    private readonly LedenlijstZettenHandler ledenlijstZetten = ledenlijstZetten ?? throw new ArgumentNullException(nameof(ledenlijstZetten));
+    private readonly InstellingenOphalenHandler instellingenOphalen = instellingenOphalen ?? throw new ArgumentNullException(nameof(instellingenOphalen));
 
     /// <summary>Every player.</summary>
     public IReadOnlyList<Speler> Spelers { get; private set; } = [];
+
+    /// <summary>The member list as it is now, on or off.</summary>
+    public Ledenlijst Ledenlijst { get; private set; } = new Ledenlijst();
 
     /// <summary>The player being changed; <see cref="Guid.Empty"/> for none.</summary>
     [BindProperty(SupportsGet = true)]
@@ -82,6 +92,8 @@ public sealed class SpelersModel(
                 Soort = f.Soort,
                 Email = f.Email,
                 Telefoon = f.Telefoon,
+                Mobiel = f.Mobiel,
+                Functie = f.Functie,
                 Adres = f.Adres,
                 Verjaardag = f.Verjaardag,
                 DoetMee = f.DoetMee,
@@ -128,24 +140,28 @@ public sealed class SpelersModel(
         return RedirectToPage();
     }
 
-    /// <summary>The number for a <c>tel:</c> link, so Dad can call a player from his phone.</summary>
-    /// <param name="telefoon">The phone number as Dad typed it, such as <c>06-12345678</c>.</param>
-    /// <returns>Its digits, with a leading <c>+</c> kept; empty when there is nothing to call.</returns>
-    public static string BelLink(string telefoon)
+    /// <summary>"Ledenlijst aanzetten" and "Ledenlijst uitzetten" (D22).</summary>
+    /// <param name="aan">Whether the players can see the list from now on.</param>
+    /// <param name="cancellationToken">Cancels the work.</param>
+    /// <returns>The page with a confirmation.</returns>
+    public async Task<IActionResult> OnPostLedenlijstAsync(bool aan, CancellationToken cancellationToken)
     {
-        var tekst = (telefoon ?? string.Empty).Trim();
-        var cijfers = new string([.. tekst.Where(char.IsAsciiDigit)]);
-        if (cijfers.Length == 0 || !tekst.All(c => char.IsAsciiDigit(c) || c is ' ' or '-' or '(' or ')' or '.' or '+'))
-        {
-            return string.Empty;
-        }
+        await ledenlijstZetten.HandleAsync(new LedenlijstZetten { Aan = aan }, cancellationToken);
+        var open = (await instellingenOphalen.HandleAsync(new InstellingenOphalen(), cancellationToken)).Value.SpelerspaginaOpen;
 
-        return tekst.StartsWith('+') ? "+" + cijfers : cijfers;
+        Bevestiging = (aan, open) switch
+        {
+            (true, true) => "De ledenlijst staat aan. De spelers kunnen hem nu bekijken.",
+            (true, false) => "De ledenlijst staat aan. Er is alleen nog geen wachtwoord voor de spelers: kies dat bij Instellingen, dan kunnen ze hem bekijken.",
+            _ => "De ledenlijst staat uit. De spelers kunnen hem niet meer bekijken.",
+        };
+        return RedirectToPage();
     }
 
     private async Task LadenAsync(CancellationToken cancellationToken)
     {
         Spelers = (await spelersOphalen.HandleAsync(new SpelersOphalen(), cancellationToken)).Value;
+        Ledenlijst = (await ledenlijstOphalen.HandleAsync(new LedenlijstOphalen { VoorBeheer = true }, cancellationToken)).Value;
     }
 }
 
@@ -165,8 +181,14 @@ public sealed class SpelerFormulier
     /// <summary>Email address.</summary>
     public string Email { get; set; } = string.Empty;
 
-    /// <summary>Phone number.</summary>
+    /// <summary>Landline number.</summary>
     public string Telefoon { get; set; } = string.Empty;
+
+    /// <summary>Mobile number.</summary>
+    public string Mobiel { get; set; } = string.Empty;
+
+    /// <summary>What the member does for the club.</summary>
+    public string Functie { get; set; } = string.Empty;
 
     /// <summary>Postal address.</summary>
     public string Adres { get; set; } = string.Empty;
