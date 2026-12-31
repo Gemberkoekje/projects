@@ -1,0 +1,48 @@
+@page
+@model Klaverjas.WebApp.Pages.Beheer.Afdrukken.LedenlijstModel
+@{
+    Layout = "_Afdruk";
+    var lijst = Model.Lijst;
+    ViewData["Title"] = "Ledenlijst";
+    ViewData["Soort"] = "ledenlijst";
+    ViewData["Terug"] = Url.Page("/Beheer/Spelers");
+    ViewData["Uitleg"] = $"{Weergave.Getal(lijst.Leden.Count)} leden, op A4 (staand). Invallers en leden die gestopt zijn staan er niet op.";
+
+    void Regels(IEnumerable<string> regels)
+    {
+        foreach (var regel in regels.Where(r => r.Length > 0))
+        {
+            <div>@regel</div>
+        }
+    }
+}
+
+<div class="vel ledenvel">
+    <div class="kop">
+        <h1>Ledenlijst @lijst.Club</h1>
+        @if (lijst.Bijgewerkt != DateOnly.MinValue)
+        {
+            <span>bijgewerkt op @Weergave.Datum(lijst.Bijgewerkt)</span>
+        }
+    </div>
+    <table>
+        <thead><tr><th>Naam</th><th>Telefoon</th><th>E-mail</th><th>Adres</th><th>Verjaardag</th></tr></thead>
+        <tbody>
+            @foreach (var lid in lijst.Leden)
+            {
+                var bij = Math.Max(lid.Email.LastIndexOf('@'), 0);
+                <tr>
+                    <td><b>@lid.Naam</b>@if (lid.Functie.Length > 0) { <div class="functie">@lid.Functie</div> }</td>
+                    <td class="nw">@{ Regels([lid.Mobiel, lid.Telefoon]); }</td>
+                    <td class="email">@lid.Email[..bij]<wbr>@lid.Email[bij..]</td>
+                    <td>@{ Regels(Contactgegevens.Adresregels(lid.Adres)); }</td>
+                    <td class="nw">@lid.Verjaardag</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @if (lijst.Tekst.Length > 0)
+    {
+        <div class="onder"><partial name="_Afzeggen" model="lijst.Tekst" /></div>
+    }
+</div>

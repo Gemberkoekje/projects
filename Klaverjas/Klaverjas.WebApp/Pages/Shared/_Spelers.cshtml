@@ -1,6 +1,12 @@
 @inject InstellingenOphalenHandler Ophalen
 @{
     var instellingen = (await Ophalen.HandleAsync(new InstellingenOphalen())).Value;
+
+    // No tab on a page means no tabs at all: the sign-in page. While the member list is off its tab
+    // is gone too; only Dad's preview (which says so) shows it then.
+    var tab = ViewData["Tab"] as string ?? string.Empty;
+    var voorbeeld = ViewData["Voorbeeld"] is true;
+    string Huidig(string naam) => tab == naam ? "page" : "false";
 }
 <!doctype html>
 <html lang="nl">
@@ -19,6 +25,19 @@
     <header class="p-head">
         <div class="wrap"><span aria-hidden="true">♣</span> @instellingen.Club @ViewData["Jaar"]</div>
     </header>
+    @if (tab.Length > 0)
+    {
+        <nav class="p-tabs" aria-label="Hoofdmenu">
+            <div class="wrap">
+                <a asp-page="/Index" aria-current="@Huidig("stand")">Stand</a>
+                @if (instellingen.LedenlijstAan || (voorbeeld && tab == "ledenlijst"))
+                {
+                    <a asp-page="/Ledenlijst" aria-current="@Huidig("ledenlijst")">Ledenlijst</a>
+                }
+                <a asp-page="/Spelregels" aria-current="@Huidig("spelregels")">Spelregels</a>
+            </div>
+        </nav>
+    }
     <main class="wrap p-body">
         @RenderBody()
         <p class="beheer-link"><a href="~/beheer">Beheer</a></p>

@@ -7,6 +7,7 @@
     var kolommen = seizoen.Kolommen;
     var jaar = Weergave.Getal(seizoen.Jaar);
     ViewData["Title"] = "Alle uitslagen";
+    ViewData["Tab"] = "stand";
     ViewData["Jaar"] = seizoen.IsLeeg ? string.Empty : jaar;
     var invallers = seizoen.Invallers.Select(r => r.SpelerId).ToHashSet();
 

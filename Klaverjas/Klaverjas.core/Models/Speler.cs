@@ -21,10 +21,16 @@ public sealed record Speler
     /// <summary>Email address; empty when unknown.</summary>
     public string Email { get; init; } = string.Empty;
 
-    /// <summary>Phone number; empty when unknown.</summary>
+    /// <summary>Landline number; empty when unknown.</summary>
     public string Telefoon { get; init; } = string.Empty;
 
-    /// <summary>Postal address; empty when unknown.</summary>
+    /// <summary>Mobile number; empty when unknown.</summary>
+    public string Mobiel { get; init; } = string.Empty;
+
+    /// <summary>What the member does for the club ("Secretaris"); empty for most.</summary>
+    public string Functie { get; init; } = string.Empty;
+
+    /// <summary>Postal address, "street and number, postcode and town"; empty when unknown.</summary>
     public string Adres { get; init; } = string.Empty;
 
     /// <summary>Birthday as Dad writes it ("5 februari"); empty when unknown.</summary>
@@ -45,8 +51,25 @@ public sealed record Speler
     /// </summary>
     public DateOnly LidVanaf { get; init; } = DateOnly.MinValue;
 
+    /// <summary>
+    /// The day something the member list shows last changed (D22). <see cref="DateOnly.MinValue"/>
+    /// when nothing has changed since the list came.
+    /// </summary>
+    public DateOnly Bijgewerkt { get; init; } = DateOnly.MinValue;
+
     /// <summary>Whether this is a member (as opposed to a substitute).</summary>
     public bool IsLid => Soort == Soort.Lid;
+
+    /// <summary>Whether the player is on the member list: members who take part, no substitutes (D22).</summary>
+    public bool OpLedenlijst => IsLid && DoetMee;
+
+    /// <summary>
+    /// Puts a mobile number under <see cref="Mobiel"/>. Until the member list there was one box for
+    /// the phone, so a player stored before that can have a mobile number in it.
+    /// </summary>
+    /// <returns>This player, with a mobile number out of the landline box when the mobile box is empty.</returns>
+    public Speler MetMobielApart()
+        => Mobiel.Length == 0 && IsMobiel(Telefoon) ? this with { Mobiel = Telefoon, Telefoon = string.Empty } : this;
 
     /// <summary>Checks the fields Dad types.</summary>
     /// <param name="speler">The player to check.</param>
@@ -77,5 +100,13 @@ public sealed record Speler
         }
 
         return fouten.Count == 0 ? Result.OK : Result.WithMessages(fouten);
+    }
+
+    private static bool IsMobiel(string nummer)
+    {
+        var cijfers = new string([.. nummer.Where(char.IsAsciiDigit)]);
+        return cijfers.StartsWith("06", StringComparison.Ordinal)
+            || cijfers.StartsWith("316", StringComparison.Ordinal)
+            || cijfers.StartsWith("00316", StringComparison.Ordinal);
     }
 }

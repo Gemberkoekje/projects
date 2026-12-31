@@ -1,7 +1,7 @@
 # Klaverjas: repo conventions
 
 Dad's klaverjas competition: the evening's results in, the standings out. Read [PLAN.md](PLAN.md)
-first (the rules R1–R19, the decisions D1–D18 and the slices), then [NOTES.md](NOTES.md) for where
+first (the rules R1–R19, the decisions D1–D23 and the slices), then [NOTES.md](NOTES.md) for where
 the last slice stopped. [mock/index.html](mock/index.html) is the approved design: build what it shows.
 
 ## Template
@@ -33,6 +33,9 @@ configuration through the colon-path indexer, Razor Pages + vanilla JS, the anal
   `Pages/Beheer` and are locked by folder convention; anything new for Dad goes there.
 - **The players see only `OnlineStand`**, the copy made by "Zet de stand online": never compute the
   standings for the players' page, and keep personal details (email, phone, address) out of it.
+- **The member list is the one exception** (D22): `/ledenlijst` shows personal details, live, and only through
+  `LedenlijstOphalenHandler`, which returns no member at all while Dad's switch is off. Never load players
+  for a players' page any other way, and keep `NoStore` on every page that shows the list.
 - Dutch UI and domain nouns, English for technical names. Test methods are snake_case English sentences.
 - Built for a 70-year-old on a PC: Verdana, big type, plain words, one obvious next button.
 - StyleCop 1.1.118 predates some syntax: write `new Foo()` instead of `new()`, and avoid `required`.

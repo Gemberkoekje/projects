@@ -301,6 +301,25 @@ everything else is formulas.
   - **No results before the day itself.** Until then there is no "Uitslag invullen", and saving is
     refused. The card says a new season starts at 0 by itself, which is probably why he typed zeros.
   - Mock: `mock/avond-weghalen.html` (invented names), approved 2026-12-24.
+- **D22** **A member list the members can see** (your call for Dad, 2026-12-31), under "Ledenlijst" on the
+  players' page, behind the players' password.
+  - **What:** name, function, mobile and landline, email, address and birthday, by surname, with Dad's own
+    text on top (whom to tell when you can't come). A phone shows a name to tap and buttons to call; a
+    computer shows one table.
+  - **Who:** members who take part. Not the substitutes, and they don't get the players' password either.
+    Not the list of "Ons Genoegen".
+  - **One switch for the whole list**, on Beheer → Spelers. No member can opt out: if one member objects, the
+    whole list goes. Off means gone for the players at once, and the details stay in Beheer for Dad. It
+    starts off, so he can type everything first.
+  - **Always current**, unlike the standings (D2): a changed number or the switch must not wait for "Zet de
+    stand online".
+  - **Dad types the details himself**; no import. **Only Dad prints it** (one A4 portrait).
+  - Mock: `mock/ledenlijst-en-spelregels.html` (invented names), approved 2026-12-31.
+- **D23** **The club's rules on the players' page** (your call for Dad, 2026-12-31), under "Spelregels".
+  - The text of Dad's own sheet, **as it is, contradictions included**; only typing errors were corrected.
+  - Dad changes it himself as plain text, with a preview and "Vorige tekst terughalen".
+  - It is only text: the points the program counts with stay in Instellingen (D10).
+  - Same mock as D22.
 
 ## Lessons from samenspelers.nl (your answer, 2026-11-23)
 
@@ -397,12 +416,15 @@ Follow-ups, relayed by you the same day:
   the counts with "Opslaan en stand bekijken".
 - **Stand online:** the standings as players will see them, the note, "Zet de stand online",
   "Stand printen" (the PDF, whether or not mail is on), and optionally "Ook e-mailen".
-- **Spelers:** members and substitutes, with more details under "Wijzigen", and "Ledenlijst printen".
+- **Spelers:** the member list's switch with "Eerst bekijken" and "Ledenlijst printen" (D22), then members
+  and substitutes, with more details under "Wijzigen".
   Adding a member mid-season says how many evenings get 4200 (R17).
-- **Instellingen:** every setting from D10, and "Briefjes printen" for the players' slips (D5).
+- **Instellingen:** every setting from D10, "Briefjes printen" for the players' slips (D5), the text above
+  the member list (D22) and "Spelregels wijzigen" (D23).
 
 Also in the mock: the players' page on a phone (club password first), the email, and the /beheer sign-in.
-The players also get **Alle uitslagen** (D19, its own mock): every evening of the season.
+The players also get **Alle uitslagen** (D19, its own mock): every evening of the season, and the tabs
+**Stand**, **Ledenlijst** (while it is on, D22) and **Spelregels** (D23), with their own mock.
 At the end of the year Dad prints **Kerstkaarten** for the members (D20, its own mock).
 
 ## Risks

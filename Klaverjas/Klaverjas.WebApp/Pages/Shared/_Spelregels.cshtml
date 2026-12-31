@@ -1,0 +1,56 @@
+@model string
+@{
+    var regels = SpelregelsTekst.Lees(Model);
+    var koppen = regels.Select((r, i) => (r.Kop, Index: i)).Where(k => k.Kop.Length > 0).ToList();
+    static string Anker(int index) => $"regel-{Weergave.Getal(index + 1)}";
+
+    // "(= meer dan 81 punten)" never breaks right after the sign.
+    static string Vast(string tekst) => tekst.Replace("(= ", "(=\u00A0", StringComparison.Ordinal);
+}
+
+<h1>Spelregels</h1>
+@if (koppen.Count > 1)
+{
+    <nav class="snel" aria-label="Snel naar">
+        @foreach (var (kop, index) in koppen)
+        {
+            <a href="#@Anker(index)">@kop</a>
+        }
+    </nav>
+}
+<div class="regels">
+    @for (var i = 0; i < regels.Count; i++)
+    {
+        <section class="regel" id="@Anker(i)">
+            <div class="nr">@regels[i].Nummer</div>
+            <div>
+                @if (regels[i].Kop.Length > 0)
+                {
+                    <h2>@regels[i].Kop</h2>
+                }
+                @foreach (var deel in regels[i].Delen)
+                {
+                    if (deel.Waarden.Count > 0)
+                    {
+                        <table>
+                            <tbody>
+                                @foreach (var waarde in deel.Waarden)
+                                {
+                                    <tr><td>@waarde.Naam</td><td class="w">@waarde.Waarde</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else if (deel.Teken.Length > 0)
+                    {
+                        <p class="punt"><span>@deel.Teken</span><span>@Vast(deel.Tekst)</span></p>
+                    }
+                    else
+                    {
+                        <p>@Vast(deel.Tekst)</p>
+                    }
+                }
+            </div>
+        </section>
+    }
+</div>

@@ -147,7 +147,7 @@ public sealed class ClosedXmlExportSchrijver : IExportSchrijver
     private static void SpelersBlad(XLWorkbook werkboek, IReadOnlyList<Speler> spelers)
     {
         var blad = werkboek.AddWorksheet("Spelers");
-        Kop(blad, ["Naam", "Soort", "E-mailadres", "Telefoon", "Adres", "Verjaardag", "Doet mee", "In de stand"]);
+        Kop(blad, ["Naam", "Soort", "E-mailadres", "Telefoon", "Mobiel", "Adres", "Verjaardag", "Functie", "Doet mee", "In de stand"]);
 
         var rij = 2;
         foreach (var speler in spelers.OrderBy(s => s.IsLid ? 0 : 1).ThenBy(s => s.Naam, StandBerekening.NaamVolgorde))
@@ -156,10 +156,12 @@ public sealed class ClosedXmlExportSchrijver : IExportSchrijver
             blad.Cell(rij, 2).Value = speler.IsLid ? "Lid" : "Invaller";
             blad.Cell(rij, 3).Value = speler.Email;
             blad.Cell(rij, 4).Value = speler.Telefoon;
-            blad.Cell(rij, 5).Value = speler.Adres;
-            blad.Cell(rij, 6).Value = speler.Verjaardag;
-            blad.Cell(rij, 7).Value = speler.DoetMee ? "Ja" : "Gestopt";
-            blad.Cell(rij, 8).Value = speler.InStand ? "Ja" : "Nee";
+            blad.Cell(rij, 5).Value = speler.Mobiel;
+            blad.Cell(rij, 6).Value = speler.Adres;
+            blad.Cell(rij, 7).Value = speler.Verjaardag;
+            blad.Cell(rij, 8).Value = speler.Functie;
+            blad.Cell(rij, 9).Value = speler.DoetMee ? "Ja" : "Gestopt";
+            blad.Cell(rij, 10).Value = speler.InStand ? "Ja" : "Nee";
             rij++;
         }
 

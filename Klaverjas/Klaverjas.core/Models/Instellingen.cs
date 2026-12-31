@@ -41,6 +41,21 @@ public sealed record Instellingen
     /// </summary>
     public string BeheerWachtwoord { get; init; } = string.Empty;
 
+    /// <summary>
+    /// Whether the players can see the member list (D22). Off until Dad turns it on, and off for
+    /// everyone at once when he turns it off; the details themselves stay.
+    /// </summary>
+    public bool LedenlijstAan { get; init; }
+
+    /// <summary>Dad's text above the member list, such as whom to tell when you can't come; may be empty.</summary>
+    public string LedenlijstTekst { get; init; } = string.Empty;
+
+    /// <summary>The club's rules as Dad types them (D23); <see cref="SpelregelsTekst.Lees"/> says how the page reads them.</summary>
+    public string Spelregels { get; init; } = SpelregelsTekst.Standaard;
+
+    /// <summary>The rules before the last change, for "Vorige tekst terughalen"; empty when there was none.</summary>
+    public string VorigeSpelregels { get; init; } = string.Empty;
+
     /// <summary>Whether the players can sign in.</summary>
     public bool SpelerspaginaOpen => Spelerswachtwoord.Length > 0;
 

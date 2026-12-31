@@ -1,0 +1,101 @@
+@model Ledenlijst
+@{
+    var aantal = Model.Leden.Count == 1 ? "1 lid" : $"{Weergave.Getal(Model.Leden.Count)} leden";
+
+    // A long address may break before the @, never in the middle of a name.
+    void Mailadres(string email)
+    {
+        var bij = email.LastIndexOf('@');
+        <text>@email[..Math.Max(bij, 0)]<wbr>@email[Math.Max(bij, 0)..]</text>
+    }
+
+    void Belknop(string soort, string nummer, string klasse)
+    {
+        var link = Contactgegevens.BelLink(nummer);
+        if (link.Length > 0)
+        {
+            <a class="@klasse" href="tel:@link"><span class="wat">@soort</span> @nummer</a>
+        }
+        else if (nummer.Length > 0)
+        {
+            <p><span class="wat">@soort</span> @nummer</p>
+        }
+    }
+
+    void Nummer(string soort, string nummer)
+    {
+        var link = Contactgegevens.BelLink(nummer);
+        if (nummer.Length > 0)
+        {
+            <div><span class="soort">@soort</span> @if (link.Length > 0) { <a href="tel:@link">@nummer</a> } else { @nummer }</div>
+        }
+    }
+
+    void Adres(string adres)
+    {
+        foreach (var regel in Contactgegevens.Adresregels(adres))
+        {
+            <div>@regel</div>
+        }
+    }
+}
+
+<h1>Ledenlijst</h1>
+<p class="muted datum">@aantal@(Model.Bijgewerkt == DateOnly.MinValue ? string.Empty : $", bijgewerkt op {Weergave.Datum(Model.Bijgewerkt)}")</p>
+@if (Model.Tekst.Length > 0)
+{
+    <div class="p-card afzeggen"><partial name="_Afzeggen" model="Model.Tekst" /></div>
+}
+
+<div class="leden-telefoon">
+    <p>Tik op een naam voor het telefoonnummer en het adres.</p>
+    <div class="leden">
+        @foreach (var lid in Model.Leden)
+        {
+            <details class="lid">
+                <summary>@lid.Naam @if (lid.Functie.Length > 0) { <span class="functie">@lid.Functie</span> }</summary>
+                <div class="meer">
+                    @{ Belknop("Mobiel", lid.Mobiel, "btn"); }
+                    @{ Belknop("Vast", lid.Telefoon, lid.Mobiel.Length > 0 ? "btn secondary" : "btn"); }
+                    @if (lid.Email.Length > 0)
+                    {
+                        <a class="btn secondary email" href="mailto:@lid.Email"><span>@{ Mailadres(lid.Email); }</span></a>
+                    }
+                    <dl>
+                        @if (lid.Adres.Length > 0)
+                        {
+                            <dt>Adres</dt>
+                            <dd>@{ Adres(lid.Adres); }</dd>
+                        }
+                        @if (lid.Verjaardag.Length > 0)
+                        {
+                            <dt>Verjaardag</dt>
+                            <dd>@lid.Verjaardag</dd>
+                        }
+                    </dl>
+                </div>
+            </details>
+        }
+    </div>
+</div>
+
+<div class="leden-computer">
+    <table class="ledentabel">
+        <thead><tr><th>Naam</th><th>Telefoon</th><th>E-mail</th><th>Adres</th><th>Verjaardag</th></tr></thead>
+        <tbody>
+            @foreach (var lid in Model.Leden)
+            {
+                <tr>
+                    <td><b>@lid.Naam</b>@if (lid.Functie.Length > 0) { <br><span class="functie">@lid.Functie</span> }</td>
+                    <td class="nw">
+                        @{ Nummer("Mobiel", lid.Mobiel); }
+                        @{ Nummer("Vast", lid.Telefoon); }
+                    </td>
+                    <td>@if (lid.Email.Length > 0) { <a href="mailto:@lid.Email">@{ Mailadres(lid.Email); }</a> }</td>
+                    <td>@{ Adres(lid.Adres); }</td>
+                    <td class="nw">@lid.Verjaardag</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

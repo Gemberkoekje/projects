@@ -6,6 +6,7 @@
     var stand = online.Stand;
     var laatste = stand.LaatsteKolom;
     ViewData["Title"] = "Stand";
+    ViewData["Tab"] = "stand";
     ViewData["Jaar"] = online.IsLeeg ? string.Empty : Weergave.Getal(stand.Jaar);
 
     void PuntenCel(WeergaveCel cel)

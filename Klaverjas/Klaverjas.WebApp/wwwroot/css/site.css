@@ -286,3 +286,76 @@ textarea.text { font: inherit; width: 100%; max-width: 40rem; min-height: 6rem; 
 .mail iframe { display: block; width: 100%; border: 0; min-height: 30rem; }
 .attach { display: inline-flex; gap: .5rem; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: .45rem .8rem; background: #fafafa; font-size: 1rem; margin-top: .5rem; color: var(--ink); text-decoration: none; }
 .attach .pdf { background: #b3261e; color: #fff; font-weight: 700; font-size: .75rem; padding: .1rem .35rem; border-radius: 3px; }
+
+/* ---------- The players' tabs, the member list and the rules (D22, D23; mock/ledenlijst-en-spelregels.html) ---------- */
+.p-tabs { background: #fff; border-bottom: 2px solid var(--line); }
+.p-tabs .wrap { display: flex; flex-wrap: wrap; }
+.p-tabs a { font-weight: 700; font-size: 1.05rem; color: var(--accent); text-decoration: none; border-bottom: 5px solid transparent; padding: .75rem .7rem .5rem; }
+.p-tabs a:first-child { margin-left: -.7rem; }
+.p-tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
+
+.p-body .afzeggen { max-width: none; }
+.afzeggen b, .afzeggen a { white-space: nowrap; }
+.afzeggen a, table.ledentabel a, a.link { color: var(--accent); }
+.functie { display: inline-block; font-size: .9rem; font-weight: 400; color: var(--ink-soft); }
+
+/* Phone: one line per member, everything else opens under it (a <details>, so no script) */
+.leden-telefoon p { margin: 0; }
+.leden { margin: .8rem 0 1.25rem; border-top: 2px solid var(--line); background: #fff; }
+.lid { border-bottom: 1px solid var(--line); }
+.lid summary { display: flex; align-items: center; gap: .6rem; min-height: 3.2rem; margin: 0; padding: .4rem .7rem; list-style: none; color: var(--ink); font-size: 1.15rem; }
+.lid summary::-webkit-details-marker { display: none; }
+.lid summary::after { content: "+"; margin-left: auto; color: var(--accent); font-size: 1.7rem; line-height: 1; }
+.lid[open] summary::after { content: "\2212"; }
+.lid[open] { background: var(--accent-soft); }
+.lid .meer { padding: .2rem .7rem 1rem; }
+.lid .btn { width: 100%; margin-bottom: .5rem; justify-content: flex-start; }
+.lid .wat { font-weight: 400; min-width: 4.6rem; }
+.lid .btn.email { font-size: .95rem; overflow-wrap: anywhere; }
+.lid dl { margin: .5rem 0 0; }
+.lid dt { font-size: .9rem; color: var(--ink-soft); }
+.lid dd { margin: 0 0 .5rem; }
+
+/* Computer: everything in one table, two lines a member. It needs more room than the standings do. */
+.leden-computer { display: none; margin-top: 1.25rem; }
+@media (min-width: 72rem) {
+  .leden-telefoon { display: none; }
+  .leden-computer { display: block; }
+}
+table.ledentabel { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--line); font-size: 1.1rem; line-height: 1.4; }
+table.ledentabel th { text-align: left; background: var(--c-head); font-size: 1rem; padding: .5rem .8rem; border-bottom: 2px solid #6f7a73; }
+table.ledentabel td { padding: .5rem .8rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.ledentabel tbody tr:nth-child(even) td { background: #f6f9f7; }
+table.ledentabel .nw { white-space: nowrap; }
+table.ledentabel .soort { display: inline-block; min-width: 4.4rem; color: var(--ink-soft); font-size: .95rem; }
+
+.snel { display: flex; flex-wrap: wrap; gap: .5rem; margin: .8rem 0 1.2rem; }
+.snel a { font-size: 1rem; font-weight: 700; color: var(--accent); background: #fff; border: 2px solid var(--accent); border-radius: 8px; padding: .3rem .8rem; text-decoration: none; }
+.regels { max-width: 50rem; }
+.regel { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); padding: .8rem 0; border-top: 1px solid var(--line); }
+.regel > .nr { font-weight: 700; color: var(--accent); }
+.regel h2 { margin: 0 0 .4rem; font-size: 1.2rem; }
+.regel p { margin: 0 0 .5rem; overflow-wrap: anywhere; }
+.regel p:last-child { margin-bottom: 0; }
+.regel .punt { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr); }
+.regel table { border-collapse: collapse; margin: .2rem 0 .3rem; background: #fff; width: 100%; max-width: 32rem; }
+.regel td { border: 1px solid var(--line); padding: .3rem .6rem; }
+.regel td.w { text-align: right; white-space: nowrap; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* Beheer: the switch, the labelled boxes under "Wijzigen", the rules editor */
+.schakel { align-items: flex-start; }
+.schakel > div:first-child { flex: 1 1 30rem; }
+.schakel.uit { border-left-color: #8a978e; }
+.schakel .actions { flex: 0 1 auto; }
+.schakel p { margin: .3rem 0 0; font-size: 1.05rem; }
+.schakel p.muted { margin: 0; font-size: 1.1rem; }
+.schakel p.muted.klein { margin-top: .4rem; font-size: 1rem; }
+.bewerk .vak { max-width: 100%; }
+.bewerk .vak span { display: block; font-size: 1rem; font-weight: 700; margin-bottom: .15rem; }
+.bewerk .vak input.text, .bewerk .vak select { width: 100%; height: 3rem; }
+textarea.text.bovenaan { min-height: 8rem; }
+.vakken { align-items: flex-end; padding: .5rem 0; }
+.vakken .actions { width: 100%; }
+textarea.text.regeltekst { max-width: none; height: 34rem; line-height: 1.5; font-size: 1.1rem; }
+.tekens { margin: 0 0 1rem; padding-left: 1.4rem; font-size: 1.05rem; }
+.tekens code { font: inherit; font-weight: 700; background: var(--accent-soft); padding: 0 .3rem; border-radius: 4px; }
